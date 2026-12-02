@@ -5,7 +5,10 @@ import {
   createStripeClient,
   stripeEventScopeMatches,
 } from "@/lib/stripe-client.server";
-import { processStripeEvent } from "@/lib/stripe-reconciliation.server";
+import {
+  isPlatformStripeEvent,
+  processStripeEvent,
+} from "@/lib/stripe-reconciliation.server";
 import { dispatchPlatformStripeEvent } from "@/lib/stripe-platform-events.server";
 
 export const Route = createFileRoute("/api/public/webhooks/stripe")({
@@ -36,6 +39,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
           return new Response("Unexpected Stripe event scope or mode", {
             status: 400,
           });
+        if (!isPlatformStripeEvent(event.type)) return new Response("ok");
         try {
           await processStripeEvent(event, () =>
             dispatchPlatformStripeEvent(stripe, event),

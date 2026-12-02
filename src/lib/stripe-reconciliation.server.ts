@@ -44,6 +44,14 @@ export const connectStripeEvents = [
   "payout.reconciliation_completed",
 ] as const;
 
+export function isPlatformStripeEvent(type: string) {
+  return (platformStripeEvents as readonly string[]).includes(type);
+}
+
+export function isConnectStripeEvent(type: string) {
+  return (connectStripeEvents as readonly string[]).includes(type);
+}
+
 async function checked<T>(result: PromiseLike<{ data: T; error: unknown }>) {
   const { data, error } = await result;
   if (error) throw error;
@@ -145,7 +153,7 @@ export async function dispatchConnectEvent(
 ) {
   if (!event.account || !event.account.startsWith("acct_"))
     throw new Error("Connected account context required");
-  if (!(connectStripeEvents as readonly string[]).includes(event.type)) return;
+  if (!isConnectStripeEvent(event.type)) return;
   const trainer = await trainerForAccount(event.account);
   if (!trainer) {
     if (event.type === "account.updated") {

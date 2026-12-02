@@ -79,7 +79,15 @@ vi.mock("@/integrations/supabase/client.server", () => ({
     },
   },
 }));
-vi.mock("./runtime-env.server", () => ({ runtimeEnv: () => undefined }));
+vi.mock("./runtime-env.server", () => ({
+  runtimeEnv: (key: string) =>
+    ({
+      STRIPE_SECRET_KEY: "sk_test_fixture",
+      STRIPE_EXPECTED_MODE: "test",
+      STRIPE_WEBHOOK_SECRET: "whsec_platform_fixture",
+      STRIPE_CONNECT_WEBHOOK_SECRET: "whsec_connect_fixture",
+    })[key],
+}));
 
 import {
   requireStripeMode,
@@ -89,11 +97,17 @@ import {
 import {
   dispatchConnectEvent,
   observeStripeRefund,
+  platformStripeEvents,
   processStripeEvent,
   scanStripePages,
 } from "./stripe-reconciliation.server";
 import { recoverStripeRefund } from "./stripe-refund-recovery.server";
 import { reconcileStripeTransfer } from "./stripe-transfers.server";
+
+import { dispatchPlatformStripeEvent } from "./stripe-platform-events.server";
+import { replayPlatformStripeEvents } from "./stripe-maintenance.server";
+import { Route as PlatformRoute } from "@/routes/api/public/webhooks/stripe";
+import { Route as ConnectRoute } from "@/routes/api/public/webhooks/stripe.connect";
 
 const event = {
   id: "evt_test",
@@ -334,4 +348,90 @@ it("adopts an exact interrupted transfer and flags an unexplained external rever
       p_amount: 200,
     }),
   );
+});
+
+const unexpectedPlatformEvents = [
+  "customer.bank_account.updated",
+  "customer.card.updated",
+  "transfer.canceled",
+  "invoice.payment_succeeded",
+  "customer.subscription.paused",
+  "refund.unrecognized",
+  "payout.paid",
+];
+
+function ignoredEvent(type: string, account?: string) {
+  return {
+    id: "evt_ignored",
+    type,
+    livemode: false,
+    api_version: STRIPE_API_VERSION,
+    ...(account && { account }),
+    data: { object: { id: "fixture" } },
+  } as Stripe.Event;
+}
+
+it("acknowledges signed non-allowlisted events without claiming them and still checks authentication", async () => {
+  const stripe = new Stripe("sk_test_fixture");
+  const destinations = [
+    {
+      route: PlatformRoute,
+      secret: "whsec_platform_fixture",
+      types: unexpectedPlatformEvents,
+    },
+    {
+      route: ConnectRoute,
+      secret: "whsec_connect_fixture",
+      types: [
+        "payout.unrecognized",
+        "account.application.deauthorized",
+        "transfer.reversed",
+      ],
+      account: "acct_fixture",
+    },
+  ];
+  for (const { route, secret, types, account } of destinations) {
+    const { POST } = route.options.server!.handlers as {
+      POST(input: { request: Request }): Promise<Response>;
+    };
+    for (const type of types) {
+      const payload = JSON.stringify(ignoredEvent(type, account));
+      const header = stripe.webhooks.generateTestHeaderString({
+        payload,
+        secret,
+      });
+      const request = (signature: string) =>
+        new Request("https://qa.example/webhook", {
+          method: "POST",
+          body: payload,
+          headers: { "stripe-signature": signature },
+        });
+      expect((await POST({ request: request(header) })).status).toBe(200);
+      expect((await POST({ request: request("invalid") })).status).toBe(401);
+    }
+  }
+  expect(f.rpc).not.toHaveBeenCalled();
+  expect(f.calls).toEqual([]);
+});
+
+it("skips unexpected events in direct dispatch and scheduled replay before touching Stripe or the ledger", async () => {
+  const stripe = {} as Stripe;
+  const events = unexpectedPlatformEvents.map((type) => ignoredEvent(type));
+  for (const entry of events) await dispatchPlatformStripeEvent(stripe, entry);
+  await dispatchConnectEvent(
+    stripe,
+    ignoredEvent("payout.unrecognized", "acct_fixture"),
+  );
+  await replayPlatformStripeEvents(stripe, false, platformStripeEvents, events);
+  expect(f.rpc).not.toHaveBeenCalled();
+  expect(f.calls).toEqual([]);
+
+  f.rpc.mockResolvedValue({ data: "done", error: null });
+  await replayPlatformStripeEvents(stripe, false, platformStripeEvents, [
+    ...events,
+    { ...ignoredEvent("transfer.reversed"), id: "evt_allowed" },
+  ]);
+  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("claim_stripe_event", {
+    p_id: "evt_allowed",
+  });
 });

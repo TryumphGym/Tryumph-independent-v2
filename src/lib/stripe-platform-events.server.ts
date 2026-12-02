@@ -1,6 +1,7 @@
 import { confirmedRefundCents } from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
 import {
+  isPlatformStripeEvent,
   observeStripeRefund,
   observeStripeState,
   reconcileClosedCheckout,
@@ -208,6 +209,7 @@ export async function dispatchPlatformStripeEvent(
 ) {
   if (event.account)
     throw new Error("Unexpected connected-account event on platform");
+  if (!isPlatformStripeEvent(event.type)) return;
   if (
     event.type === "invoice.payment_failed" ||
     event.type === "invoice.payment_action_required" ||

@@ -6,6 +6,7 @@ import {
 } from "@/lib/stripe-client.server";
 import {
   dispatchConnectEvent,
+  isConnectStripeEvent,
   processStripeEvent,
 } from "@/lib/stripe-reconciliation.server";
 
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/api/public/webhooks/stripe/connect")({
           return new Response("Unexpected Stripe event scope or mode", {
             status: 400,
           });
+        if (!isConnectStripeEvent(event.type)) return new Response("ok");
         try {
           await processStripeEvent(event, () =>
             dispatchConnectEvent(stripe, event),

@@ -11,6 +11,8 @@ Use the existing sandbox, synthetic trainers and test cards. Configure the QA de
    - Refunds and disputes: `charge.refunded`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`.
    - Transfers: `transfer.created`, `transfer.updated`, `transfer.reversed`.
 
+   Stripe may display the legacy `customer.bank_account.updated`, `customer.card.updated` and `transfer.canceled` events after saving. With the exact server allowlists deployed, signed deliveries for these events are acknowledged without settlement or reconciliation. The scheduled platform replay filters returned events against the same configured event names.
+
 3. For **Connected accounts**, use `https://tryumph-qa.mackenzie-anne-ryan.workers.dev/api/public/webhooks/stripe/connect` and store its signing secret as `STRIPE_CONNECT_WEBHOOK_SECRET`.
 
    - Verification: `account.updated`, `capability.updated`, `account.external_account.created`, `account.external_account.updated`, `account.external_account.deleted`.

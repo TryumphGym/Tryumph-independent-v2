@@ -1,3 +1,4 @@
+import type Stripe from "stripe";
 import { runtimeEnv } from "./runtime-env.server";
 import { createStripeClient } from "./stripe-client.server";
 import { dispatchPlatformStripeEvent } from "./stripe-platform-events.server";
@@ -14,6 +15,22 @@ import {
 } from "./stripe-transfers.server";
 import { reconcilePendingTrainerTransfers } from "./transfer-reconciliation.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+export async function replayPlatformStripeEvents(
+  stripe: Stripe,
+  live: boolean,
+  types: readonly (typeof platformStripeEvents)[number][],
+  events: readonly Stripe.Event[],
+) {
+  for (const event of [...events].reverse()) {
+    if (!(types as readonly string[]).includes(event.type)) continue;
+    if (event.livemode !== live || event.account)
+      throw new Error("Unexpected Stripe event scope or mode");
+    await processStripeEvent(event, () =>
+      dispatchPlatformStripeEvent(stripe, event),
+    );
+  }
+}
 
 export async function maintainStripeReconciliation() {
   if (runtimeEnv("STRIPE_RECONCILIATION_ENABLED") !== "true") return;
@@ -32,13 +49,7 @@ export async function maintainStripeReconciliation() {
               created: { gte: since, lte: until },
               ...(after && { starting_after: after }),
             });
-            for (const event of [...page.data].reverse()) {
-              if (event.livemode !== live || event.account)
-                throw new Error("Unexpected Stripe event scope or mode");
-              await processStripeEvent(event, () =>
-                dispatchPlatformStripeEvent(stripe, event),
-              );
-            }
+            await replayPlatformStripeEvents(stripe, live, types, page.data);
             return page.has_more ? page.data.at(-1)!.id : null;
           },
         ),
