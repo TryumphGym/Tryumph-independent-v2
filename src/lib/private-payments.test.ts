@@ -15,7 +15,12 @@ vi.mock("stripe", () => ({
   },
 }));
 vi.mock("./runtime-env.server", () => ({
-  runtimeEnv: () => "test-only-not-a-real-key",
+  runtimeEnv: (name: string) =>
+    name === "STRIPE_SECRET_KEY"
+      ? "sk_test_fixture"
+      : name === "STRIPE_EXPECTED_MODE"
+        ? "test"
+        : undefined,
 }));
 vi.mock("./attendance.server", () => ({ enablePrivateParticipants: f.enable }));
 vi.mock("@/integrations/supabase/client.server", () => ({

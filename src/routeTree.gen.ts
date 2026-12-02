@@ -37,6 +37,7 @@ import { Route as ApiPublicHooksPushRemindersRouteImport } from './routes/api/pu
 import { Route as ApiPublicWebhooksAdsRouteImport } from './routes/api/public/webhooks/ads'
 import { Route as ApiPublicWebhooksLivekitRouteImport } from './routes/api/public/webhooks/livekit'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicWebhooksStripeConnectRouteImport } from './routes/api/public/webhooks/stripe.connect'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -180,6 +181,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksStripeConnectRoute =
+  ApiPublicWebhooksStripeConnectRouteImport.update({
+    id: '/connect',
+    path: '/connect',
+    getParentRoute: () => ApiPublicWebhooksStripeRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -209,7 +216,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
   '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
-  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -239,7 +247,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
   '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
-  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -270,7 +279,8 @@ export interface FileRoutesById {
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
   '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
-  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/stripe/connect'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/stripe/connect'
   id:
     | '__root__'
     | '/'
@@ -363,6 +375,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/stripe/connect'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -393,7 +406,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPushRemindersRoute: typeof ApiPublicHooksPushRemindersRoute
   ApiPublicWebhooksAdsRoute: typeof ApiPublicWebhooksAdsRoute
   ApiPublicWebhooksLivekitRoute: typeof ApiPublicWebhooksLivekitRoute
-  ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
+  ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -594,8 +607,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/stripe/connect': {
+      id: '/api/public/webhooks/stripe/connect'
+      path: '/connect'
+      fullPath: '/api/public/webhooks/stripe/connect'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeConnectRouteImport
+      parentRoute: typeof ApiPublicWebhooksStripeRoute
+    }
   }
 }
+
+interface ApiPublicWebhooksStripeRouteChildren {
+  ApiPublicWebhooksStripeConnectRoute: typeof ApiPublicWebhooksStripeConnectRoute
+}
+
+const ApiPublicWebhooksStripeRouteChildren: ApiPublicWebhooksStripeRouteChildren =
+  {
+    ApiPublicWebhooksStripeConnectRoute: ApiPublicWebhooksStripeConnectRoute,
+  }
+
+const ApiPublicWebhooksStripeRouteWithChildren =
+  ApiPublicWebhooksStripeRoute._addFileChildren(
+    ApiPublicWebhooksStripeRouteChildren,
+  )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -625,7 +659,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPushRemindersRoute: ApiPublicHooksPushRemindersRoute,
   ApiPublicWebhooksAdsRoute: ApiPublicWebhooksAdsRoute,
   ApiPublicWebhooksLivekitRoute: ApiPublicWebhooksLivekitRoute,
-  ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
+  ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

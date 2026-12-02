@@ -1,3 +1,7 @@
+import {
+  confirmedRefundCents,
+  recoverStripeRefund,
+} from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -417,6 +421,11 @@ export async function handleCreatorBillingEvent(
     const b = await boundSubscription(stripe, subId);
     if (!b) return false;
     if (event.type === "invoice.created") {
+      if (invoice.status === "paid") {
+        await settleCreatorInvoice(stripe, invoice.id);
+        return true;
+      }
+      if (invoice.status !== "draft" && invoice.status !== "open") return true;
       const eligible = checked(
         await db.rpc("creator_can_sell", { p_trainer: b.order.trainer_id }),
       );
@@ -505,7 +514,7 @@ export async function adjustCreatorCharge(
   optional(
     await db.rpc("adjust_creator_receipt", {
       p_receipt: r.id,
-      p_refunded: fresh.amount_refunded,
+      p_refunded: await confirmedRefundCents(stripe, fresh),
       p_dispute: d?.id ?? "",
       p_status:
         d?.status === "won" ? "won" : d?.status === "lost" ? "lost" : "open",
@@ -627,18 +636,15 @@ export async function processCreatorRefunds(stripe = programStripe()) {
       const charge = intent.latest_charge;
       if (!charge || typeof charge === "string")
         throw new Error("Refund charge unavailable");
-      if (charge.amount_refunded < r.price_cents) {
-        if (
-          !job.provider_id &&
-          Date.parse(job.created_at) < Date.now() - 23 * 3600000
-        )
-          throw new Error("Ambiguous refund requires provider reconciliation");
-        const refund = job.provider_id
-          ? await stripe.refunds.retrieve(job.provider_id)
-          : await stripe.refunds.create(
-              { payment_intent: r.intent_id },
-              { idempotencyKey: `creator-refund:${r.id}` },
-            );
+      if ((await confirmedRefundCents(stripe, charge)) < r.price_cents) {
+        const refund = await recoverStripeRefund(stripe, {
+          key: `creator-refund:${r.id}`,
+          intent: r.intent_id,
+          target: r.price_cents,
+          priorId: job.provider_id,
+          createdAt: job.created_at,
+        });
+        if (!refund) continue;
         optional(
           await db
             .from("creator_refund_jobs")
@@ -648,7 +654,8 @@ export async function processCreatorRefunds(stripe = programStripe()) {
         if (refund.status !== "succeeded") continue;
         const fresh = await stripe.charges.retrieve(charge.id);
         await adjustCreatorCharge(stripe, fresh);
-        if (fresh.amount_refunded < r.price_cents) continue;
+        if ((await confirmedRefundCents(stripe, fresh)) < r.price_cents)
+          continue;
       } else await adjustCreatorCharge(stripe, charge);
       optional(
         await db

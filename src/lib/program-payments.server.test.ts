@@ -7,12 +7,23 @@ const f = vi.hoisted(() => ({
   rpc: vi.fn(),
   tables: [] as string[],
   media: vi.fn(),
+  refunds: vi.fn(),
 }));
 vi.mock("./runtime-env.server", () => ({
   runtimeEnv: (name: string) => f.env[name],
 }));
 vi.mock("./app-origin.server", () => ({
   appOrigin: () => "https://staging.tryumph.invalid",
+}));
+vi.mock("./stripe-transfers.server", () => ({
+  assertNoTransferDiscrepancy: vi.fn(),
+}));
+vi.mock("./stripe-refund-recovery.server", () => ({
+  confirmedRefundCents: async (
+    _stripe: unknown,
+    charge: { amount_refunded: number },
+  ) => charge.amount_refunded,
+  recoverStripeRefund: f.refunds,
 }));
 vi.mock("./program-media.server", () => ({ assertProgramMediaReady: f.media }));
 vi.mock("@/integrations/supabase/client.server", () => ({
@@ -326,17 +337,18 @@ describe("program Stripe orchestration with mocked provider calls", () => {
       },
       { data: null, error: null },
     ];
-    s.refunds.create.mockResolvedValueOnce({
-      id: "re_fixture",
-      status: "pending",
-    });
+    f.refunds.mockResolvedValueOnce({ id: "re_fixture", status: "pending" });
     expect(await processProgramRefunds(asStripe(s))).toEqual({
       completed: 0,
       failed: 0,
     });
-    expect(s.refunds.create).toHaveBeenCalledWith(
-      { payment_intent: "pi_fixture" },
-      { idempotencyKey: `program-refund:${orderId}` },
+    expect(f.refunds).toHaveBeenCalledWith(
+      asStripe(s),
+      expect.objectContaining({
+        intent: "pi_fixture",
+        target: 10000,
+        key: `program-refund:${orderId}`,
+      }),
     );
     expect(f.rpc).not.toHaveBeenCalledWith(
       "adjust_program_payment",

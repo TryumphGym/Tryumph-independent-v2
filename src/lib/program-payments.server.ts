@@ -1,4 +1,9 @@
-import Stripe from "stripe";
+import {
+  confirmedRefundCents,
+  recoverStripeRefund,
+} from "./stripe-refund-recovery.server";
+import type Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
 import { executeConnectOperation } from "./native-commerce.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -11,7 +16,7 @@ const uuid =
 export function programStripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured");
-  return new Stripe(key);
+  return createStripeClient().stripe;
 }
 export async function createProgramCheckout(
   userId: string,
@@ -280,7 +285,7 @@ export async function adjustProgramCharge(
     p_order: o.id,
     p_checkout: session.id,
     p_intent: intentId,
-    p_refunded: charge.amount_refunded,
+    p_refunded: await confirmedRefundCents(stripe, charge),
     ...(fresh
       ? { p_dispute: fresh.id, p_status: status }
       : { p_dispute: "", p_status: "" }),
@@ -363,18 +368,15 @@ export async function processProgramRefunds(stripe = programStripe()) {
       const charge = intent.latest_charge;
       if (!charge || typeof charge === "string")
         throw new Error("Program refund charge unavailable");
-      if (charge.amount_refunded < o.price_cents) {
-        if (
-          !job.provider_id &&
-          new Date(job.created_at).getTime() < Date.now() - 23 * 3600000
-        )
-          throw new Error("Ambiguous refund requires provider reconciliation");
-        const refund = job.provider_id
-          ? await stripe.refunds.retrieve(job.provider_id)
-          : await stripe.refunds.create(
-              { payment_intent: o.intent_id },
-              { idempotencyKey: `program-refund:${o.id}` },
-            );
+      if ((await confirmedRefundCents(stripe, charge)) < o.price_cents) {
+        const refund = await recoverStripeRefund(stripe, {
+          key: `program-refund:${o.id}`,
+          intent: o.intent_id,
+          target: o.price_cents,
+          priorId: job.provider_id,
+          createdAt: job.created_at,
+        });
+        if (!refund) continue;
         const recorded = await db
           .from("program_refund_requests")
           .update({ provider_id: refund.id })
@@ -383,7 +385,8 @@ export async function processProgramRefunds(stripe = programStripe()) {
         if (refund.status !== "succeeded") continue;
         const fresh = await stripe.charges.retrieve(charge.id);
         await adjustProgramCharge(stripe, fresh);
-        if (fresh.amount_refunded < o.price_cents) continue;
+        if ((await confirmedRefundCents(stripe, fresh)) < o.price_cents)
+          continue;
       } else await adjustProgramCharge(stripe, charge);
       const done = await db
         .from("program_refund_requests")

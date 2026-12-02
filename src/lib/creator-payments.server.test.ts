@@ -184,6 +184,12 @@ function stripe() {
       }),
     },
     charges: { retrieve: vi.fn().mockResolvedValue(charge) },
+    refunds: {
+      list: vi.fn(async function* () {
+        yield { status: "succeeded", amount: 1400 };
+        yield { status: "pending", amount: 600 };
+      }),
+    },
     disputes: { retrieve: vi.fn() },
   };
 }
@@ -453,7 +459,7 @@ describe("server-authoritative recurring membership provider orchestration", () 
     ).toBe(true);
     expect(f.rpc).toHaveBeenCalledWith(
       "adjust_creator_receipt",
-      expect.objectContaining({ p_receipt: "receipt-id", p_refunded: 2000 }),
+      expect.objectContaining({ p_receipt: "receipt-id", p_refunded: 1400 }),
     );
     s.charges.retrieve.mockResolvedValue({
       ...charge,

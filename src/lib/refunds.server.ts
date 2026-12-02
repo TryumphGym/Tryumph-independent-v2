@@ -1,11 +1,15 @@
-import Stripe from "stripe";
+import {
+  confirmedRefundCents,
+  recoverStripeRefund,
+} from "./stripe-refund-recovery.server";
+import { createStripeClient } from "./stripe-client.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 /** Persisted jobs + stable Stripe keys survive network/process failures. */
 export async function processRefundJobs() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured; refund remains queued");
-  const stripe = new Stripe(key);
+  const { stripe } = createStripeClient();
   const jobs = await supabaseAdmin
     .from("refund_jobs")
     .select("checkout_id,target_cents,attempts,reason")
@@ -32,16 +36,31 @@ export async function processRefundJobs() {
       if (!charge || typeof charge === "string")
         throw new Error("Charge not available for refund");
       const target = job.target_cents ?? intentRecord.amount_received;
-      const delta = Math.max(0, target - charge.amount_refunded);
       let providerId = charge.id;
-      if (delta > 0) {
-        const refund = await stripe.refunds.create(
-          { payment_intent: intent, amount: delta },
-          { idempotencyKey: `refund-job:${job.checkout_id}:${target}` },
-        );
-        const confirmed = await stripe.refunds.retrieve(refund.id);
-        if (confirmed.status !== "succeeded") continue;
-        providerId = confirmed.id;
+      if (target > (await confirmedRefundCents(stripe, charge))) {
+        const refund = await recoverStripeRefund(stripe, {
+          key: `refund-job:${job.checkout_id}:${target}`,
+          intent,
+          target,
+        });
+        if (refund?.status !== "succeeded") continue;
+        providerId = refund.id;
+        if (
+          (await confirmedRefundCents(
+            stripe,
+            await stripe.charges.retrieve(charge.id),
+          )) < target
+        )
+          continue;
+      }
+      if (providerId === charge.id) {
+        const prior = await supabaseAdmin
+          .from("stripe_refund_operations")
+          .select("provider_id")
+          .eq("operation_key", `refund-job:${job.checkout_id}:${target}`)
+          .maybeSingle();
+        if (prior.error) throw prior.error;
+        providerId = prior.data?.provider_id ?? providerId;
       }
       const saved = await supabaseAdmin.rpc("apply_checkout_refund", {
         p_checkout_id: job.checkout_id,

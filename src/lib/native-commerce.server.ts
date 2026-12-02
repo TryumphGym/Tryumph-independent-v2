@@ -1,3 +1,4 @@
+import { assertNoTransferDiscrepancy } from "./stripe-transfers.server";
 import type Stripe from "stripe";
 /** Shared Connect execution for program and recurring-invoice ledgers. Claims/targets stay transactional in SQL. */
 export async function executeConnectOperation(
@@ -12,11 +13,12 @@ export async function executeConnectOperation(
     metadata?: Record<string, string>;
   },
 ) {
+  await assertNoTransferDiscrepancy(op.destination);
   if (op.kind === "reversal") {
     if (!op.transfer_id) throw new Error("Missing original transfer");
     const r = await stripe.transfers.createReversal(
       op.transfer_id,
-      { amount: op.amount },
+      { amount: op.amount, metadata: { tryumph_operation: op.idempotencyKey } },
       { idempotencyKey: op.idempotencyKey },
     );
     if (r.amount !== op.amount)
@@ -38,7 +40,7 @@ export async function executeConnectOperation(
       currency: "usd",
       destination: op.destination,
       transfer_group: op.group,
-      ...(op.metadata ? { metadata: op.metadata } : {}),
+      metadata: { ...op.metadata, tryumph_operation: op.idempotencyKey },
     },
     { idempotencyKey: op.idempotencyKey },
   );

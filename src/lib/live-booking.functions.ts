@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { appOrigin } from "./app-origin.server";
 import { z } from "zod";
-import Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 
@@ -59,7 +59,7 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
     if (existing) return { alreadyBooked: true, url: null };
     const key = runtimeEnv("STRIPE_SECRET_KEY");
     if (!key) throw new Error("Stripe not configured");
-    const stripe = new Stripe(key);
+    const { stripe } = createStripeClient();
     const { checkCreatorConnect } = await import("./creator-payments.server");
     await checkCreatorConnect(session.trainer_id, stripe);
     const origin = appOrigin();

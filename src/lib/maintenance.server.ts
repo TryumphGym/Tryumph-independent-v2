@@ -44,8 +44,12 @@ export async function runMaintenance() {
   ];
   const results = [
     ...preparation,
+
     ...(await Promise.allSettled([
       processRefundJobs(),
+      import("./stripe-maintenance.server").then((m) =>
+        m.maintainStripeReconciliation(),
+      ),
       import("./subscriber-live.server").then((m) =>
         m.reconcileSubscriberRooms(),
       ),

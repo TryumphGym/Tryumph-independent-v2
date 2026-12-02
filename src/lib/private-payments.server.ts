@@ -1,4 +1,5 @@
-import Stripe from "stripe";
+import type Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
 import type { RoomServiceClient } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -7,7 +8,7 @@ import { enablePrivateParticipants } from "./attendance.server";
 export function privateStripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured");
-  return new Stripe(key);
+  return createStripeClient().stripe;
 }
 export async function intentFee(stripe: Stripe, intentId: string) {
   const intent = await stripe.paymentIntents.retrieve(intentId, {
@@ -107,7 +108,7 @@ export async function advancePrivateAttendance(
   });
   if (claim.error) throw claim.error;
   const operation = claim.data?.[0];
-  if (!operation) return;
+  if (!operation || operation.status === "failed") return;
   const method = await supabaseAdmin
     .from("private_payment_methods")
     .select("customer_id,payment_method_id")
@@ -150,11 +151,13 @@ export async function advancePrivateAttendance(
     .update({
       intent_id: intent.id,
       status:
-        intent.status === "succeeded"
-          ? "processing"
-          : intent.status === "processing"
+        intent.status === "canceled"
+          ? "failed"
+          : intent.status === "succeeded"
             ? "processing"
-            : "requires_action",
+            : intent.status === "processing"
+              ? "processing"
+              : "requires_action",
       lease_until: new Date().toISOString(),
     })
     .eq("booking_id", b.checkout_id);

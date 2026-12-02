@@ -3017,6 +3017,107 @@ export type Database = {
         };
         Relationships: [];
       };
+      stripe_event_processing: {
+        Row: { id: string; completed_at: string | null; lease_until: string };
+        Insert: {
+          id: string;
+          completed_at?: string | null;
+          lease_until: string;
+        };
+        Update: {
+          id?: string;
+          completed_at?: string | null;
+          lease_until?: string;
+        };
+        Relationships: [];
+      };
+      stripe_provider_state: {
+        Row: {
+          scope: string;
+          id: string;
+          kind: string;
+          status: string;
+          amount: number | null;
+          currency: string | null;
+          parent_id: string | null;
+          trainer_id: string | null;
+          observed_at: string;
+        };
+        Insert: {
+          scope: string;
+          id: string;
+          kind: string;
+          status: string;
+          amount?: number | null;
+          currency?: string | null;
+          parent_id?: string | null;
+          trainer_id?: string | null;
+          observed_at: string;
+        };
+        Update: {
+          scope?: string;
+          id?: string;
+          kind?: string;
+          status?: string;
+          amount?: number | null;
+          currency?: string | null;
+          parent_id?: string | null;
+          trainer_id?: string | null;
+          observed_at?: string;
+        };
+        Relationships: [];
+      };
+      stripe_reconciliation_cursors: {
+        Row: {
+          scope: string;
+          since_epoch: number;
+          until_epoch: number;
+          after_id: string | null;
+        };
+        Insert: {
+          scope: string;
+          since_epoch: number;
+          until_epoch: number;
+          after_id?: string | null;
+        };
+        Update: {
+          scope?: string;
+          since_epoch?: number;
+          until_epoch?: number;
+          after_id?: string | null;
+        };
+        Relationships: [];
+      };
+      stripe_refund_operations: {
+        Row: {
+          operation_key: string;
+          intent_id: string;
+          target_cents: number;
+          provider_id: string | null;
+          attempt_key: string;
+          attempt_cents: number | null;
+          started_at: string;
+        };
+        Insert: {
+          operation_key: string;
+          intent_id: string;
+          target_cents: number;
+          provider_id?: string | null;
+          attempt_key: string;
+          attempt_cents?: number | null;
+          started_at?: string;
+        };
+        Update: {
+          operation_key?: string;
+          intent_id?: string;
+          target_cents?: number;
+          provider_id?: string | null;
+          attempt_key?: string;
+          attempt_cents?: number | null;
+          started_at?: string;
+        };
+        Relationships: [];
+      };
       subscriber_live_access: {
         Row: {
           session_id: string;
@@ -3140,6 +3241,7 @@ export type Database = {
           operation_lease_until: string | null;
           adjustment_for: string | null;
           fulfillment_pending: boolean;
+          operation_started_at: string | null;
         };
         Insert: {
           id?: string;
@@ -3164,6 +3266,7 @@ export type Database = {
           operation_lease_until?: string | null;
           adjustment_for?: string | null;
           fulfillment_pending?: boolean;
+          operation_started_at?: string | null;
         };
         Update: {
           id?: string;
@@ -3188,6 +3291,7 @@ export type Database = {
           operation_lease_until?: string | null;
           adjustment_for?: string | null;
           fulfillment_pending?: boolean;
+          operation_started_at?: string | null;
         };
         Relationships: [];
       };
@@ -4109,6 +4213,7 @@ export type Database = {
         Args: { p_egress_id: string };
         Returns: Database["public"]["Tables"]["live_recordings"]["Row"][];
       };
+      claim_stripe_event: { Args: { p_id: string }; Returns: string };
       close_trybe_poll: {
         Args: { p_id: string; p_reason?: string };
         Returns: Json;
@@ -4376,6 +4481,20 @@ export type Database = {
       notify_friend_attendance: {
         Args: { p_user: string; p_session: string };
         Returns: undefined;
+      };
+      observe_stripe_state: {
+        Args: {
+          p_scope: string;
+          p_id: string;
+          p_kind: string;
+          p_status: string;
+          p_observed_at: string;
+          p_amount?: number;
+          p_currency?: string;
+          p_parent_id?: string;
+          p_trainer_id?: string;
+        };
+        Returns: boolean;
       };
       partner_reservations: {
         Args: Record<never, never>;
@@ -4757,6 +4876,14 @@ export type Database = {
           p_recording?: boolean;
         };
         Returns: string;
+      };
+      stripe_known_transfer_page: {
+        Args: { p_after?: string };
+        Returns: { id: string }[];
+      };
+      stripe_trainer_financial_summary: {
+        Args: { p_trainer: string };
+        Returns: Json;
       };
       submit_creator_partnership: {
         Args: {

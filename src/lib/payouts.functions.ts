@@ -2,13 +2,13 @@ import { appOrigin } from "./app-origin.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 function stripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured yet.");
-  return new Stripe(key);
+  return createStripeClient().stripe;
 }
 
 // Trainer: create (or reuse) their Stripe payout account and return the bank-linking page.
@@ -156,9 +156,24 @@ export const getPayoutStatus = createServerFn({ method: "POST" })
       privateCount.error
     )
       throw new Error("Unable to load verified trainer statistics");
+    const financialResult = await supabaseAdmin.rpc(
+      "stripe_trainer_financial_summary",
+      {
+        p_trainer: context.userId,
+      },
+    );
+    if (financialResult.error) throw financialResult.error;
+    const financial = financialResult.data as unknown as {
+      pendingCents: number;
+      availableCents: number;
+      transferredCents: number;
+      bankPayouts: { currency: string; amount: number }[];
+      bankPayoutsTracked: boolean;
+    };
     return {
       linked: !!acct?.stripe_account_id,
       enabled,
+      financial,
       pending: sum((r) => r.status === "pending") + programPending,
       paid: sum((r) => r.status === "paid") + programTransferred,
       bySource: {

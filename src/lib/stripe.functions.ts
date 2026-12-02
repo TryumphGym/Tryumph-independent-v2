@@ -1,9 +1,10 @@
+import type Stripe from "stripe";
 import { offersPrivateCoaching } from "./trainer-services";
 import { runtimeEnv } from "./runtime-env.server";
 import { createServerFn } from "@tanstack/react-start";
 import { appOrigin } from "./app-origin.server";
 import { z } from "zod";
-import Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TOKEN_PRICE } from "./data";
 import { isTaken, type BusyRow } from "./availability";
@@ -11,7 +12,7 @@ import { isTaken, type BusyRow } from "./availability";
 function stripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured yet.");
-  return new Stripe(key);
+  return createStripeClient().stripe;
 }
 
 export const createTokenCheckout = createServerFn({ method: "POST" })

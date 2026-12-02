@@ -1,12 +1,14 @@
-import Stripe from "stripe";
+import { createStripeClient } from "./stripe-client.server";
+import {
+  assertNoTransferDiscrepancy,
+  refreshStripeTransferDestination,
+} from "./transfer-reconciliation-guards.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 /** Only an authenticated admin calls this. Amounts and durable operation keys come from locked DB records. */
 export async function reconcilePendingTrainerTransfers() {
-  const secret = runtimeEnv("STRIPE_SECRET_KEY");
-  if (!secret) throw new Error("Stripe not configured");
-  const stripe = new Stripe(secret);
+  const { stripe } = createStripeClient();
   const restored = await supabaseAdmin.rpc("restore_won_disputes", {});
   if (restored.error) throw restored.error;
   const result = await supabaseAdmin
@@ -32,6 +34,16 @@ export async function reconcilePendingTrainerTransfers() {
       waiting++;
       continue;
     }
+    if (account.error) throw account.error;
+    if (account.data?.stripe_account_id) {
+      try {
+        await assertNoTransferDiscrepancy(account.data.stripe_account_id);
+      } catch (error) {
+        console.error("Earning operation paused", candidate.id, error);
+        waiting++;
+        continue;
+      }
+    }
     const claim = await supabaseAdmin.rpc("claim_earning_operation", {
       p_id: candidate.id,
     });
@@ -45,18 +57,28 @@ export async function reconcilePendingTrainerTransfers() {
     if (row.operation_kind === "reversal" && row.transfer_id) {
       const reversal = await stripe.transfers.createReversal(
         row.transfer_id,
-        { amount: row.operation_amount },
+        {
+          amount: row.operation_amount,
+          metadata: { tryumph_operation: row.operation_key },
+        },
         { idempotencyKey: row.operation_key },
       );
       confirmation = reversal.id;
       reversed++;
     } else {
+      await refreshStripeTransferDestination(
+        stripe,
+        account.data!.stripe_account_id!,
+      );
       const transfer = await stripe.transfers.create(
         {
           amount: row.operation_amount,
           currency: "usd",
           destination: account.data!.stripe_account_id!,
-          metadata: { earning_id: row.id },
+          metadata: {
+            earning_id: row.id,
+            tryumph_operation: row.operation_key,
+          },
         },
         { idempotencyKey: row.operation_key },
       );

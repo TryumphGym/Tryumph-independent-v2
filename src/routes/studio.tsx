@@ -674,19 +674,45 @@ function Payouts() {
           <span>Processing fees deducted (before split)</span>
           <span>{$(st?.fees ?? 0)}</span>
         </div>
+        <div className="flex justify-between py-3">
+          <span>Pending earnings</span>
+          <span>{$(st.financial.pendingCents)}</span>
+        </div>
         <div className="flex justify-between py-3 font-bold">
-          <span>Waiting to be paid</span>
-          <span className="text-primary">{$(st?.pending ?? 0)}</span>
+          <span>Available for transfer</span>
+          <span className="text-primary">{$(st.financial.availableCents)}</span>
         </div>
         <div className="flex justify-between py-3">
-          <span>Paid to your bank</span>
-          <span>{$(st?.paid ?? 0)}</span>
+          <span>Transferred to Stripe</span>
+          <span>{$(st.financial.transferredCents)}</span>
+        </div>
+        <div className="flex justify-between gap-3 py-3">
+          <span>Bank payouts confirmed by Stripe</span>
+          <span className="text-right">
+            {st.financial.bankPayouts.length
+              ? st.financial.bankPayouts
+                  .map(({ currency, amount }) => {
+                    const format = new Intl.NumberFormat(undefined, {
+                      style: "currency",
+                      currency: currency.toUpperCase(),
+                    });
+                    return format.format(
+                      amount /
+                        10 **
+                          (format.resolvedOptions().maximumFractionDigits ?? 2),
+                    );
+                  })
+                  .join(" · ")
+              : st.financial.bankPayoutsTracked
+                ? "None confirmed"
+                : "Awaiting payout history"}
+          </span>
         </div>
       </div>
       {st?.enabled ? (
         <p className="mt-2 flex items-center gap-2 text-sm text-primary">
           <ShieldCheck className="h-4 w-4" />
-          Bank linked — earnings are transferred in a payout run.
+          Stripe can receive transfers. Stripe schedules deposits to your bank.
         </p>
       ) : (
         <button

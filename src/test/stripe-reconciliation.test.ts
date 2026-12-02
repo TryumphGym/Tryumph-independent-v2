@@ -1,0 +1,100 @@
+// @vitest-environment node
+import { afterAll, beforeAll, expect, it } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { createTestDatabase } from "./database";
+
+let db: PGlite;
+const trainer = "10000000-0000-4000-8000-000000000081";
+
+beforeAll(async () => {
+  db = await createTestDatabase();
+  await db.query(
+    "INSERT INTO auth.users(id,email) VALUES($1,'stripe-qa@example.com')",
+    [trainer],
+  );
+  await db.query(
+    "INSERT INTO trainer_accounts(user_id,stripe_account_id) VALUES($1,'acct_qa')",
+    [trainer],
+  );
+}, 30_000);
+
+afterAll(async () => {
+  await db?.close();
+});
+
+it("leases a duplicate event, recovers interrupted processing, and skips completed deliveries", async () => {
+  const claim = async () =>
+    (
+      await db.query<{ lease: string }>(
+        "SELECT claim_stripe_event('evt_qa') AS lease",
+      )
+    ).rows[0]?.lease;
+  expect(await claim()).not.toMatch(/busy|done/);
+  expect(await claim()).toBe("busy");
+  await db.exec(
+    "UPDATE stripe_event_processing SET lease_until=now()-interval '1 minute' WHERE id='evt_qa'",
+  );
+  expect(await claim()).not.toMatch(/busy|done/);
+  await db.exec(
+    "UPDATE stripe_event_processing SET completed_at=now() WHERE id='evt_qa'",
+  );
+  expect(await claim()).toBe("done");
+});
+
+it("ignores an older payout observation and separates confirmed bank amounts from transfers", async () => {
+  const payout = async (status: string, observed: string) =>
+    (
+      await db.query<{ applied: boolean }>(
+        "SELECT observe_stripe_state('acct_qa','po_qa','payout',$1,$2,1250,'usd','bank_account',$3) AS applied",
+        [status, observed, trainer],
+      )
+    ).rows[0]?.applied;
+  expect(await payout("paid", "2026-12-02T12:00:00Z")).toBe(true);
+  expect(await payout("pending", "2026-12-02T11:59:00Z")).toBe(false);
+  const summary = async () =>
+    (
+      await db.query<{ summary: unknown }>(
+        "SELECT stripe_trainer_financial_summary($1) AS summary",
+        [trainer],
+      )
+    ).rows[0]?.summary;
+  expect(await summary()).toMatchObject({
+    transferredCents: 0,
+    bankPayouts: [{ currency: "usd", amount: 1250 }],
+  });
+  expect(await payout("failed", "2026-12-02T12:01:00Z")).toBe(true);
+  expect(await summary()).toMatchObject({
+    transferredCents: 0,
+    bankPayouts: [],
+    bankPayoutsTracked: true,
+  });
+});
+
+it("blocks retry of an ambiguous legacy transfer after the provider idempotency window", async () => {
+  const row = await db.query<{ id: string }>(
+    "INSERT INTO trainer_earnings(trainer_slug,source,ref,gross_cents,fee_cents,net_cents,share_pct,payout_cents) VALUES($1,'live','stripe-reliability-fixture',500,50,450,50,225) RETURNING id",
+    [trainer],
+  );
+  const id = row.rows[0]?.id;
+  const first = await db.query(
+    "SELECT operation_started_at FROM claim_earning_operation($1)",
+    [id],
+  );
+  expect(first.rows[0]).toMatchObject({
+    operation_started_at: expect.any(Date),
+  });
+  await db.query(
+    "UPDATE trainer_earnings SET operation_lease_until=now()-interval '1 minute',operation_started_at=now()-interval '24 hours' WHERE id=$1",
+    [id],
+  );
+  await expect(
+    db.query("SELECT claim_earning_operation($1)", [id]),
+  ).rejects.toThrow("Ambiguous transfer");
+});
+
+it("denies browser access to provider journals and accounts-only earnings summaries", async () => {
+  const r = await db.query<{ allowed: boolean }>(
+    "SELECT has_table_privilege('authenticated','stripe_provider_state','SELECT') OR has_function_privilege('authenticated','stripe_trainer_financial_summary(uuid)','EXECUTE') AS allowed",
+  );
+  expect(r.rows[0]?.allowed).toBe(false);
+});
