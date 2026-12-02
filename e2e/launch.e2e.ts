@@ -1,0 +1,187 @@
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === baseURL) return route.continue();
+    if (url.origin === "http://127.0.0.1:43179") {
+      return route.fulfill({
+        json: [],
+        headers: { "access-control-allow-origin": "*" },
+      });
+    }
+    return route.abort();
+  });
+});
+
+test("public workout discovery fits the viewport", async ({ page }) => {
+  const response = await page.goto("/on-demand");
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { name: "Find your next workout" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+});
+
+test("anonymous visitors can switch from signup to sign in", async ({
+  page,
+}) => {
+  await page.goto("/account");
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page
+    .getByRole("button", { name: "Already have an account? Sign in" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+});
+
+test("anonymous visitors cannot open trainer tools", async ({ page }) => {
+  await page.goto("/studio");
+  await expect(page.getByText("Sign in with a trainer account")).toBeVisible();
+});
+
+test("anonymous visitors cannot open founder tools", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(
+    page.getByRole("heading", { name: "Admins only" }),
+  ).toBeVisible();
+});
+
+for (const [path, destination] of [
+  ["/nutrition", "/on-demand"],
+  ["/shop", "/trainers"],
+]) {
+  test(`paused route ${path} redirects on direct entry`, async ({ page }) => {
+    await page.goto(path!);
+    await expect(page).toHaveURL(new RegExp(`${destination}/?$`));
+  });
+}
+
+test("only an exact recovery marker opens the password reset form", async ({
+  page,
+}) => {
+  await page.goto("/account#notice=type=recovery");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
+  await page.goto("/account?type=recovery");
+  await expect(
+    page.getByRole("heading", { name: "Set a new password" }),
+  ).toBeVisible();
+});
+
+test("member can save goals and retry a workout submission after a lost response", async ({
+  context,
+  page,
+}) => {
+  const id = "10000000-0000-4000-8000-000000000001";
+  const user = {
+    id,
+    aud: "authenticated",
+    role: "authenticated",
+    email: "member@qa.invalid",
+    app_metadata: {},
+    user_metadata: {},
+  };
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const accessToken = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString(
+      "base64url",
+    ),
+    Buffer.from(
+      JSON.stringify({ sub: id, exp: expires, role: "authenticated" }),
+    ).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript(
+    (session) => {
+      localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
+    },
+    {
+      access_token: accessToken,
+      refresh_token: "local-fixture",
+      expires_at: expires,
+      user,
+    },
+  );
+
+  let goal = "";
+  const workouts = new Map<
+    string,
+    { id: string; title: string; logged_at: string }
+  >();
+  const attemptedIds: string[] = [];
+  await context.route("http://127.0.0.1:43179/**", async (route) => {
+    const headers = { "access-control-allow-origin": "*" };
+    const { pathname } = new URL(route.request().url());
+    const posting = route.request().method() === "POST";
+    switch (pathname) {
+      case "/auth/v1/user":
+        return route.fulfill({ headers, json: user });
+      case "/rest/v1/profiles":
+        return route.fulfill({
+          headers,
+          json: { id, name: "Synthetic Member", role: "member" },
+        });
+      case "/rest/v1/member_personal_goals":
+        if (posting) {
+          goal = route.request().postDataJSON().goal;
+          return route.fulfill({ headers, status: 201 });
+        }
+        return route.fulfill({ headers, json: goal ? [{ goal }] : [] });
+      case "/rest/v1/member_workout_log":
+        if (posting) {
+          const entry = route.request().postDataJSON() as {
+            id: string;
+            title: string;
+          };
+          attemptedIds.push(entry.id);
+          if (!workouts.has(entry.id)) {
+            workouts.set(entry.id, {
+              ...entry,
+              logged_at: new Date().toISOString(),
+            });
+          }
+          if (attemptedIds.length === 1)
+            return route.fulfill({
+              headers,
+              status: 400,
+              json: { message: "Synthetic lost acknowledgement" },
+            });
+          return route.fulfill({ headers, status: 201 });
+        }
+        return route.fulfill({ headers, json: [...workouts.values()] });
+      default:
+        return route.fallback();
+    }
+  });
+
+  await page.goto("/account");
+  const goalInput = page.getByRole("textbox", { name: "My current goal" });
+  await goalInput.fill("Build strength");
+  await page.getByRole("button", { name: "Save goal" }).click();
+  await expect(page.getByText("Goal saved", { exact: true })).toBeVisible();
+  const workoutInput = page.getByRole("textbox", {
+    name: "Workout description",
+  });
+  await workoutInput.fill("Walked after lunch");
+  const log = page.getByRole("button", { name: "Log workout" });
+  await log.click();
+  await expect(
+    page.getByText("Could not save your workout. Try again."),
+  ).toBeVisible();
+  await log.click();
+  await expect(page.getByText("Walked after lunch")).toBeVisible();
+  expect(attemptedIds).toHaveLength(2);
+  expect(attemptedIds[0]).toBe(attemptedIds[1]);
+  await page.reload();
+  await expect(goalInput).toHaveValue("Build strength");
+  await expect(page.getByText("Walked after lunch")).toHaveCount(1);
+});

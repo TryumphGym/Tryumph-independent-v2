@@ -1,4 +1,3 @@
-
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -13,7 +12,12 @@ export default defineConfig({
     },
   },
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    cloudflare({
+      viteEnvironment: { name: "ssr" },
+      ...(process.env["TRYUMPH_LOCAL_QA"] === "1" && {
+        configPath: "wrangler.qa.jsonc",
+      }),
+    }),
     tanstackStart(),
     react(),
     tailwindcss(),

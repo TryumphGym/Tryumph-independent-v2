@@ -1,0 +1,28 @@
+name: Launch staging browser checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/qa/launch-readiness'
+    environment: launch-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TRYUMPH_STAGING_ORIGIN: ${{ vars.TRYUMPH_STAGING_ORIGIN }}
+      TRYUMPH_STAGING_SUPABASE_URL: ${{ vars.TRYUMPH_STAGING_SUPABASE_URL }}
+      TRYUMPH_ISOLATED_STAGING_CONFIRMED: ${{ vars.TRYUMPH_ISOLATED_STAGING_CONFIRMED }}
+      TRYUMPH_QA_ACCOUNTS_JSON: ${{ secrets.TRYUMPH_QA_ACCOUNTS_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:staging

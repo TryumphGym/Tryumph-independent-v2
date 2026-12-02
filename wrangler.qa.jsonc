@@ -1,0 +1,11 @@
+{
+  "name": "tryumph-local-qa",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "SUPABASE_URL": "http://127.0.0.1:43179",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_local_qa",
+    "BUNNY_STREAM_LIBRARY_ID": "0"
+  }
+}

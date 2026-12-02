@@ -136,6 +136,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
+    document.documentElement.dataset["hydrated"] = "true";
     initAnalytics();
   }, []);
 

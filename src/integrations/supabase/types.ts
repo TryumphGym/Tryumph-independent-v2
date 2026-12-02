@@ -913,6 +913,69 @@ export type Database = {
         Update: { video_id?: string; public_at?: string; recorded_at?: string };
         Relationships: [];
       };
+      creator_tier_drafts: {
+        Row: {
+          trainer_id: string;
+          tier_no: number;
+          title: string;
+          description: string;
+          price_cents: number;
+          benefits: Json;
+          commission_bps: number;
+          updated_at: string;
+        };
+        Insert: {
+          trainer_id: string;
+          tier_no: number;
+          title: string;
+          description?: string;
+          price_cents: number;
+          benefits: Json;
+          commission_bps: number;
+          updated_at?: string;
+        };
+        Update: {
+          trainer_id?: string;
+          tier_no?: number;
+          title?: string;
+          description?: string;
+          price_cents?: number;
+          benefits?: Json;
+          commission_bps?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      creator_tier_policy: {
+        Row: {
+          singleton: boolean;
+          four_class_min_cents: number;
+          eight_class_min_cents: number;
+          unlimited_min_cents: number;
+          standard_commission_bps: number;
+          live_commission_bps: number;
+          updated_at: string;
+        };
+        Insert: {
+          singleton?: boolean;
+          four_class_min_cents?: number;
+          eight_class_min_cents?: number;
+          unlimited_min_cents?: number;
+          standard_commission_bps?: number;
+          live_commission_bps?: number;
+          updated_at?: string;
+        };
+        Update: {
+          singleton?: boolean;
+          four_class_min_cents?: number;
+          eight_class_min_cents?: number;
+          unlimited_min_cents?: number;
+          standard_commission_bps?: number;
+          live_commission_bps?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       creator_transfer_operations: {
         Row: {
           id: string;
@@ -1417,6 +1480,28 @@ export type Database = {
           approved_by?: string | null;
           approved_at?: string | null;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      member_personal_goals: {
+        Row: { user_id: string; goal: string };
+        Insert: { user_id?: string; goal: string };
+        Update: { user_id?: string; goal?: string };
+        Relationships: [];
+      };
+      member_workout_log: {
+        Row: { user_id: string; id: string; title: string; logged_at: string };
+        Insert: {
+          user_id?: string;
+          id: string;
+          title: string;
+          logged_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          id?: string;
+          title?: string;
+          logged_at?: string;
         };
         Relationships: [];
       };
@@ -3730,16 +3815,6 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
-      creator_tier_setup: { Args: Record<never, never>; Returns: Json };
-      save_creator_tier_draft: {
-        Args: { p_tier: number; p_title: string; p_description: string; p_price: number; p_benefits: Json };
-        Returns: undefined;
-      };
-      delete_creator_tier_draft: { Args: { p_tier: number }; Returns: undefined };
-      update_creator_tier_policy: {
-        Args: { p_four: number; p_eight: number; p_unlimited: number };
-        Returns: undefined;
-      };
       accept_friend_request: {
         Args: { p_requester_id: string };
         Returns: undefined;
@@ -4081,6 +4156,7 @@ export type Database = {
         Args: { p_limit?: number };
         Returns: Database["public"]["Tables"]["creator_orders"]["Row"][];
       };
+      creator_tier_setup: { Args: Record<never, never>; Returns: Json };
       creator_video_public: { Args: { p_video: string }; Returns: boolean };
       creator_video_token: {
         Args: { p_user: string; p_video: string };
@@ -4088,6 +4164,10 @@ export type Database = {
       };
       creator_workouts: { Args: { p_trainer: string }; Returns: Json };
       delete_community_post: { Args: { p_post: string }; Returns: undefined };
+      delete_creator_tier_draft: {
+        Args: { p_tier: number };
+        Returns: undefined;
+      };
       deliver_trybe_poll_notices: {
         Args: { p_limit?: number };
         Returns: number;
@@ -4487,6 +4567,16 @@ export type Database = {
         Args: { p_text: string; p_audience: string };
         Returns: string;
       };
+      save_creator_tier_draft: {
+        Args: {
+          p_tier: number;
+          p_title: string;
+          p_description: string;
+          p_price: number;
+          p_benefits: Json;
+        };
+        Returns: undefined;
+      };
       save_fitness_program: {
         Args: { p_data: Json; p_id?: string };
         Returns: string;
@@ -4607,6 +4697,10 @@ export type Database = {
       unfriend_user: { Args: { p_friend_id: string }; Returns: undefined };
       update_creator_partnership: {
         Args: { p_id: string; p_status: string };
+        Returns: undefined;
+      };
+      update_creator_tier_policy: {
+        Args: { p_four: number; p_eight: number; p_unlimited: number };
         Returns: undefined;
       };
       valid_discovery_tags: { Args: { p_tags: string[] }; Returns: boolean };

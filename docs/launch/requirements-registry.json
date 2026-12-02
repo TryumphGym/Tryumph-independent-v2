@@ -1,0 +1,2430 @@
+{
+  "baseline": "814c05e337084f91becfd78db6807c3ae1f0ebc1",
+  "note": "Acceptance status reflects verified environment. Tests listed under relatedAutomatedSuites are coverage leads. Evidence is scoped to each observation and may cover part of a case.",
+  "cases": [
+    {
+      "id": "AUTH-01",
+      "requirement": "signup and confirmation",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "AUTH-02",
+      "requirement": "password sign-in and logout",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts",
+        "e2e/staging/roles.staging.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Anonymous visitors switched from signup to sign-in on desktop and mobile Chromium. Real authentication and logout were not exercised.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "AUTH-03",
+      "requirement": "reset request and callback",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Exact recovery marker opened the password reset form. A lookalike fragment did not. Email delivery and password update remain unverified.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "AUTH-04",
+      "requirement": "role isolation",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Anonymous trainer and admin entry points displayed access denial. Role-specific server behavior requires staging.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "AUTH-05",
+      "requirement": "profile and avatar persistence",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "AUTH-06",
+      "requirement": "preferences and secure sessions",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0000_migration.sql",
+        "migrations/0052_notifications_and_eligibility.sql"
+      ],
+      "configuration": "Supabase Auth, staging origin and Resend SMTP",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/lib/profile-sync.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-01",
+      "requirement": "dashboard and history",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-02",
+      "requirement": "private personal goal",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx",
+        "src/components/MemberAccountability.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql",
+        "migrations/0079_private_member_activity.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts",
+        "src/test/private-member-activity.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-PGlite-and-mocked-browser",
+          "result": "Owner-only RLS and mocked UI goal persistence passed, including reload. Staging PostgREST remains unverified.",
+          "reference": "src/test/private-member-activity.test.ts"
+        }
+      ],
+      "acceptance": "Save and reload in isolated staging as one member. Verify a separate member and ordinary admin cannot read the rows. Retry an entry with the same ID and verify one row and an unchanged login streak."
+    },
+    {
+      "id": "MEMBER-03",
+      "requirement": "private self-reported workout log",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx",
+        "src/components/MemberAccountability.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql",
+        "migrations/0079_private_member_activity.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts",
+        "src/test/private-member-activity.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-PGlite-and-mocked-browser",
+          "result": "Owner-only RLS, append preservation, and same-ID retry passed. Browser simulated a write followed by a lost acknowledgement.",
+          "reference": "src/test/private-member-activity.test.ts"
+        }
+      ],
+      "acceptance": "Save and reload in isolated staging as one member. Verify a separate member and ordinary admin cannot read the rows. Retry an entry with the same ID and verify one row and an unchanged login streak."
+    },
+    {
+      "id": "MEMBER-04",
+      "requirement": "goal equipment duration and ability discovery",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Workout discovery rendered within desktop and mobile Chromium viewports. Real data-backed filtering was not exercised in this test.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-05",
+      "requirement": "Pick For Me",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-06",
+      "requirement": "local-day login streak",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-07",
+      "requirement": "friend and partner check-ins",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBER-08",
+      "requirement": "partner privacy",
+      "sources": [
+        "src/routes/account.tsx",
+        "src/routes/on-demand.tsx",
+        "src/routes/trybes.tsx",
+        "src/lib/store.tsx"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0056_friendship_contract.sql",
+        "migrations/0063_everyday_discovery.sql"
+      ],
+      "configuration": "Supabase Auth and staging fixtures",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/pick-for-me.test.ts",
+        "src/lib/workout-preferences.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-01",
+      "requirement": "directory and verification badge",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-02",
+      "requirement": "credential review and renewal",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-03",
+      "requirement": "60 30 14 and 7 day reminders",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-04",
+      "requirement": "expiry denies new activity and preserves history",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-05",
+      "requirement": "zero-video hosting",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "hosted-catalog-read-only",
+          "result": "Eligibility function omits the video quota and live trigger still requires payout eligibility. End-to-end hosting remains unverified.",
+          "reference": "docs/launch/QA_FOUNDER_REPORT.md"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "TRAINER-06",
+      "requirement": "payout eligibility independent of achievements",
+      "sources": [
+        "src/routes/trainers.index.tsx",
+        "src/components/CoachCredentials.tsx",
+        "src/lib/maintenance.server.ts"
+      ],
+      "migrations": [
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Verified and expired trainers, cron and email",
+      "relatedAutomatedSuites": [
+        "src/test/launch-security.test.ts",
+        "src/lib/trainer-achievements.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-01",
+      "requirement": "approved public catalog and filters",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-02",
+      "requirement": "Bunny upload encode and playback",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-03",
+      "requirement": "Spotify external links and recorded music review",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-04",
+      "requirement": "feedback and water-break timestamps",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-05",
+      "requirement": "no-break ad-free and break-only ads",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-06",
+      "requirement": "verified 50/50 ad revenue net fees before hosting",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-07",
+      "requirement": "subscriber and scheduled release",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "VOD-08",
+      "requirement": "raw media access",
+      "sources": [
+        "src/routes/on-demand.tsx",
+        "src/lib/video-playback.server.ts",
+        "src/routes/api/bunny-upload.ts",
+        "src/lib/ad-settlement.server.ts"
+      ],
+      "migrations": [
+        "migrations/0043_ad_measurements.sql",
+        "migrations/0061_creator_content.sql",
+        "migrations/0076_public_workout_discovery_security.sql"
+      ],
+      "configuration": "Isolated Bunny library, CDN, ad provider and music/content review",
+      "relatedAutomatedSuites": [
+        "src/components/OnDemandPlayer.test.tsx",
+        "src/lib/adBreaks.test.ts",
+        "src/test/creator-marketplace.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-01",
+      "requirement": "$5 drop-in and 50/50 net fee settlement",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-02",
+      "requirement": "scheduled and spontaneous rooms",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-03",
+      "requirement": "free reservation",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-04",
+      "requirement": "verified entry debit once and reconnect",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-05",
+      "requirement": "wallet and cancellations and refunds",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-06",
+      "requirement": "attendance and recording import",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "LIVE-07",
+      "requirement": "membership entitlement",
+      "sources": [
+        "src/routes/live.tsx",
+        "src/lib/live-access.server.ts",
+        "src/lib/attendance.server.ts",
+        "src/lib/recordings.server.ts"
+      ],
+      "migrations": [
+        "migrations/0042_booking_reservations.sql",
+        "migrations/0053_verified_live_attendance.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0077_optional_on_demand_for_live.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit, R2, recordings queue and fixtures",
+      "relatedAutomatedSuites": [
+        "src/lib/live-token.test.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/recordings.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-01",
+      "requirement": "trainer pricing and local availability",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-02",
+      "requirement": "25% deposit and credited balance",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-03",
+      "requirement": "75% only after both eligible attendees",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-04",
+      "requirement": "payment confirmation and private room scope",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-05",
+      "requirement": "90/10 after fees",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-06",
+      "requirement": "reschedule transfer once",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-07",
+      "requirement": "cancellation expiry and consensual transfer",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-08",
+      "requirement": "member cancellation policy review",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PRIVATE-09",
+      "requirement": "retry and no duplicate charge",
+      "sources": [
+        "src/lib/private-payments.server.ts",
+        "src/lib/live-access.server.ts",
+        "src/components/MemberSessions.tsx"
+      ],
+      "migrations": [
+        "migrations/0038_cancellation_refunds.sql",
+        "migrations/0054_private_deposits.sql"
+      ],
+      "configuration": "Stripe test mode, LiveKit and pricing and cancellation policy",
+      "relatedAutomatedSuites": [
+        "src/lib/private-payments.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-01",
+      "requirement": "automatic trainer Trybe and member creation",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-02",
+      "requirement": "unlimited joins and scoped feed",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-03",
+      "requirement": "public private subscriber posts and comments",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-04",
+      "requirement": "polls reporting and moderation",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-05",
+      "requirement": "photos require provider clearance",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "COMMUNITY-06",
+      "requirement": "community ads 100% platform and verified impressions",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/community-photos.server.ts",
+        "src/lib/community-ads.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0034_trybe_moderation.sql",
+        "migrations/0059_trybe_polls.sql",
+        "migrations/0064_community_photos_and_ads.sql",
+        "migrations/0072_creator_comment_moderation.sql"
+      ],
+      "configuration": "Specialist moderation approval and Cloudflare Images and verified ad inventory",
+      "relatedAutomatedSuites": [
+        "src/test/trybe-polls.test.ts",
+        "src/test/community-media-and-ads.test.ts",
+        "src/lib/community-feed.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MESSAGES-01",
+      "requirement": "accepted friend messages",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/moderation.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0056_friendship_contract.sql"
+      ],
+      "configuration": "Independent member, trainer and admin sessions",
+      "relatedAutomatedSuites": [
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MESSAGES-02",
+      "requirement": "trainer inquiries without friendship",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/moderation.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0056_friendship_contract.sql"
+      ],
+      "configuration": "Independent member, trainer and admin sessions",
+      "relatedAutomatedSuites": [
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MESSAGES-03",
+      "requirement": "block mute report and rate limits",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/moderation.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0056_friendship_contract.sql"
+      ],
+      "configuration": "Independent member, trainer and admin sessions",
+      "relatedAutomatedSuites": [
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MESSAGES-04",
+      "requirement": "inbox and unread",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/moderation.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0056_friendship_contract.sql"
+      ],
+      "configuration": "Independent member, trainer and admin sessions",
+      "relatedAutomatedSuites": [
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MESSAGES-05",
+      "requirement": "participant privacy and admin restrictions",
+      "sources": [
+        "src/routes/trybes.tsx",
+        "src/lib/moderation.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0056_friendship_contract.sql"
+      ],
+      "configuration": "Independent member, trainer and admin sessions",
+      "relatedAutomatedSuites": [
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-01",
+      "requirement": "free paid and members-only catalog",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-02",
+      "requirement": "structured weeks days variants and exercises",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-03",
+      "requirement": "PDF video and mixed builder",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-04",
+      "requirement": "progress and timers",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-05",
+      "requirement": "immutable reviewed editions",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-06",
+      "requirement": "protected downloads and media",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-07",
+      "requirement": "90/10 fees before hosting and prior terms preserved",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "PROGRAMS-08",
+      "requirement": "refunds entitlements and analytics",
+      "sources": [
+        "src/lib/programs.functions.ts",
+        "src/lib/program-media.server.ts",
+        "src/lib/program-payments.server.ts",
+        "src/components/TrainerProgramBuilder.tsx"
+      ],
+      "migrations": [
+        "migrations/0058_workout_program_builder.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0071_creator_program_analytics.sql",
+        "migrations/0075_public_program_discovery_rls.sql"
+      ],
+      "configuration": "Stripe test mode, private Bunny and Storage, malware process",
+      "relatedAutomatedSuites": [
+        "src/test/workout-programs.test.ts",
+        "src/test/creator-studio.test.ts",
+        "src/lib/program-payments.server.test.ts",
+        "src/lib/program-media.server.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-01",
+      "requirement": "optional recurring trainer subscription",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-02",
+      "requirement": "three purchasable configurable tiers",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "missing",
+      "evidence": [
+        {
+          "environment": "repository-review",
+          "result": "0078 saves private drafts. Active offers and attendance do not consume these drafts or enforce a monthly allowance.",
+          "reference": "migrations/0078_creator_membership_tier_drafts.sql"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-03",
+      "requirement": "draft price floors and benefit validation",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-PGlite",
+          "result": "Validated trainer-only writes, tier limit, price floor, explicit benefits, independent trainer reads, both draft splits and no active offer side effects.",
+          "reference": "src/test/creator-studio.test.ts"
+        }
+      ],
+      "acceptance": "Validate the draft owner, valid benefit payload, eligible tiers, minimum price, and absence of active billing or entitlement side effects."
+    },
+    {
+      "id": "MEMBERSHIPS-04",
+      "requirement": "90/10 standard and 80/20 live contracts",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-05",
+      "requirement": "31 included lives per month",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "missing",
+      "evidence": [
+        {
+          "environment": "repository-review",
+          "result": "0078 saves private drafts. Active offers and attendance do not consume these drafts or enforce a monthly allowance.",
+          "reference": "migrations/0078_creator_membership_tier_drafts.sql"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-06",
+      "requirement": "exclusive content and program access",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-07",
+      "requirement": "renewal SCA failed payment and cancellation",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "MEMBERSHIPS-08",
+      "requirement": "portal and historical contracts",
+      "sources": [
+        "src/components/CreatorMembership.tsx",
+        "src/components/CreatorTierWizard.tsx",
+        "src/lib/creator-payments.server.ts",
+        "src/lib/subscriber-live.server.ts"
+      ],
+      "migrations": [
+        "migrations/0060_creator_memberships.sql",
+        "migrations/0066_creator_studio_access.sql",
+        "migrations/0067_creator_program_benefits.sql",
+        "migrations/0073_included_live_payment_reconciliation.sql",
+        "migrations/0078_creator_membership_tier_drafts.sql"
+      ],
+      "configuration": "Stripe Billing and portal in test mode, commercial terms",
+      "relatedAutomatedSuites": [
+        "src/lib/creator-payments.server.test.ts",
+        "src/test/creator-marketplace.test.ts",
+        "src/test/creator-studio.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-01",
+      "requirement": "navigation and creator managers",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-02",
+      "requirement": "calendar earnings and payouts",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-03",
+      "requirement": "trainer school and guides",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-04",
+      "requirement": "demand trending gaps and my audience",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-05",
+      "requirement": "privacy aggregation sensitive filtering and dedup",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-06",
+      "requirement": "paid Spotlight stays gated",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STUDIO-07",
+      "requirement": "display-only achievements",
+      "sources": [
+        "src/routes/studio.tsx",
+        "src/routes/school.tsx",
+        "src/lib/demand.ts",
+        "src/components/StudioNavigation.tsx"
+      ],
+      "migrations": [
+        "migrations/0065_creator_studio_core.sql",
+        "migrations/0068_creator_demand.sql",
+        "migrations/0069_creator_business_metrics.sql",
+        "migrations/0070_creator_spotlight_foundation.sql"
+      ],
+      "configuration": "Approved Spotlight terms, synthetic creator analytics and Connect",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/demand.test.ts",
+        "src/lib/insights/aggregate.test.ts",
+        "src/components/TrainerWelcomeGuides.test.tsx"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STORE-01",
+      "requirement": "external affiliate and independent store links",
+      "sources": [
+        "src/routes/shop.tsx",
+        "src/routes/trainers.$id.tsx",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [],
+      "configuration": "External merchant links and future commercial approval",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "STORE-02",
+      "requirement": "central and Tryumph-sourced merchandise hidden",
+      "sources": [
+        "src/routes/shop.tsx",
+        "src/routes/trainers.$id.tsx",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [],
+      "configuration": "External merchant links and future commercial approval",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Direct navigation to /shop redirected to /trainers.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-01",
+      "requirement": "founder-only HQ",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Anonymous direct navigation displayed 'Admins only'. Access by the actual founder stays unverified.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-02",
+      "requirement": "verification and video approval",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-03",
+      "requirement": "reports restrictions appeals and audit",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-04",
+      "requirement": "targeted official announcements",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-05",
+      "requirement": "preferences dedup and notifications",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "ADMIN-06",
+      "requirement": "refunds disputes payouts and analytics",
+      "sources": [
+        "src/routes/admin.tsx",
+        "src/lib/founder-hq.functions.ts",
+        "src/lib/admin-operations.functions.ts"
+      ],
+      "migrations": [
+        "migrations/0051_safety_and_messaging.sql",
+        "migrations/0052_notifications_and_eligibility.sql",
+        "migrations/0069_creator_business_metrics.sql"
+      ],
+      "configuration": "Founder binding, staging roles and sandbox finance providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/launch-security.test.ts",
+        "src/test/launch-completion.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "DEFER-01",
+      "requirement": "nutrition and youth and homeschool hidden",
+      "sources": [
+        "src/routes/nutrition.tsx",
+        "src/routes/shop.tsx",
+        "src/lib/launch.ts",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [
+        "migrations/0050_restrictive_guards.sql"
+      ],
+      "configuration": "Launch flags and server authorization",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Direct navigation to /nutrition redirected to /on-demand. The test does not cover other endpoints.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "DEFER-02",
+      "requirement": "central merchandise hidden",
+      "sources": [
+        "src/routes/nutrition.tsx",
+        "src/routes/shop.tsx",
+        "src/lib/launch.ts",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [
+        "migrations/0050_restrictive_guards.sql"
+      ],
+      "configuration": "Launch flags and server authorization",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [
+        {
+          "environment": "local-mocked-browser",
+          "result": "Direct navigation to /shop redirected to /trainers.",
+          "reference": "e2e/launch.e2e.ts"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "DEFER-03",
+      "requirement": "commercial data monetization hidden",
+      "sources": [
+        "src/routes/nutrition.tsx",
+        "src/routes/shop.tsx",
+        "src/lib/launch.ts",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [
+        "migrations/0050_restrictive_guards.sql"
+      ],
+      "configuration": "Launch flags and server authorization",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "DEFER-04",
+      "requirement": "direct server access denied",
+      "sources": [
+        "src/routes/nutrition.tsx",
+        "src/routes/shop.tsx",
+        "src/lib/launch.ts",
+        "src/lib/future-features.ts"
+      ],
+      "migrations": [
+        "migrations/0050_restrictive_guards.sql"
+      ],
+      "configuration": "Launch flags and server authorization",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/lib/launch-rules.test.ts"
+      ],
+      "status": "code-only",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-01",
+      "requirement": "hosted schema and deployed Worker commit",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [
+        {
+          "environment": "hosted-catalog-read-only",
+          "result": "0076 and 0078 recorded, 0077 behavior present without matching migration name, 0079 not present. Worker deployment SHA remains unverified.",
+          "reference": "docs/launch/QA_FOUNDER_REPORT.md"
+        }
+      ],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-02",
+      "requirement": "database and Storage restore drill",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-03",
+      "requirement": "Cloudflare bindings cron and queue",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-04",
+      "requirement": "Stripe Connect webhook replay and disorder",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-05",
+      "requirement": "LiveKit room recording and reconnect",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-06",
+      "requirement": "Bunny private CDN",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-07",
+      "requirement": "controlled inbox and Resend",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-08",
+      "requirement": "ad provider and moderation gate",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-09",
+      "requirement": "privacy and legal approval",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-10",
+      "requirement": "mobile accessibility and performance",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    },
+    {
+      "id": "OPS-11",
+      "requirement": "monitoring and rollback",
+      "sources": [
+        "wrangler.jsonc",
+        "src/worker.ts",
+        "docs/launch/inspect-hosted-schema.sql"
+      ],
+      "migrations": [],
+      "configuration": "Authorized read-only catalog, isolated Worker and all sandbox providers",
+      "relatedAutomatedSuites": [
+        "e2e/launch.e2e.ts",
+        "src/test/schema-inspection.test.ts",
+        "src/test/schema-reconciliation.test.ts"
+      ],
+      "status": "blocked",
+      "evidence": [],
+      "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
+    }
+  ],
+  "asOf": "2026-12-02"
+}

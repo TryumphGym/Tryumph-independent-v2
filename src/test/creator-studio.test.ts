@@ -815,3 +815,55 @@ it.each(["membership-first", "topup-first"] as const)(
     ).toEqual([{ state: "refunded" }]);
   },
 );
+it("enforces tier drafts, price floors and access independently of active offers", async () => {
+  const benefits = {
+    scheduledLives: true,
+    memberOnlyLives: false,
+    liveClassesPerMonth: 4,
+    programAccess: "none",
+    selectedProgramIds: [],
+    memberVideos: false,
+    earlyAccess: false,
+    trybePosts: false,
+    autoIncludeNewPrograms: false,
+  };
+  const save = (actor: string, tier: number, price: number, config: unknown) =>
+    as(
+      actor,
+      "SELECT save_creator_tier_draft($1::smallint, 'Starter', '', $2, $3)",
+      [tier, price, JSON.stringify(config)],
+    );
+  await expect(save(member, 1, 999, benefits)).rejects.toThrow(
+    "Trainer sign-in required",
+  );
+  await expect(save(trainer, 4, 999, benefits)).rejects.toThrow(
+    "Invalid membership tier",
+  );
+  await expect(save(trainer, 1, 998, benefits)).rejects.toThrow(
+    "at least 999 cents",
+  );
+  await expect(
+    save(trainer, 1, 999, { ...benefits, memberVideos: undefined }),
+  ).rejects.toThrow("explicitly configured");
+  await save(trainer, 1, 999, benefits);
+  await save(trainer, 2, 500, {
+    ...benefits,
+    scheduledLives: false,
+    liveClassesPerMonth: 0,
+  });
+  expect(
+    await as(
+      trainer,
+      "SELECT tier_no,commission_bps FROM creator_tier_drafts ORDER BY tier_no",
+    ),
+  ).toEqual([
+    { tier_no: 1, commission_bps: 2000 },
+    { tier_no: 2, commission_bps: 1000 },
+  ]);
+  expect(await as(other, "SELECT tier_no FROM creator_tier_drafts")).toEqual(
+    [],
+  );
+  expect(
+    await q("SELECT trainer_id FROM creator_offers WHERE trainer_id=$1", [trainer]),
+  ).toEqual([]);
+});

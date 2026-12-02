@@ -1,3 +1,4 @@
+import { MemberAccountability } from "@/components/MemberAccountability";
 import { authenticatedExperience } from "@/lib/experience";
 import { MemberSubscriptions } from "@/components/CreatorMembership";
 import { Link as ProgramLink } from "@tanstack/react-router";
@@ -72,7 +73,8 @@ function Account() {
     });
     if (
       typeof window !== "undefined" &&
-      (window.location.hash.includes("type=recovery") ||
+      (new URLSearchParams(window.location.hash.slice(1)).get("type") ===
+        "recovery" ||
         new URLSearchParams(window.location.search).get("type") === "recovery")
     )
       setMode("reset");
@@ -555,6 +557,9 @@ function SignedInAccount() {
             role={s.role === "trainer" ? "trainer" : "member"}
           />
         </div>
+      )}
+      {s.role === "member" && s.accountId && (
+        <MemberAccountability key={s.accountId} userId={s.accountId} />
       )}
       {s.signedIn && s.role === "member" && (
         <div className="mb-6">

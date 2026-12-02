@@ -152,6 +152,7 @@ export const emptyExtra: Extra = {
 };
 
 export type State = {
+  accountId: string | null;
   signedIn: boolean;
   name: string;
   role: "member" | "trainer";
@@ -190,6 +191,7 @@ export type State = {
 };
 
 const initial: State = {
+  accountId: null,
   signedIn: false,
   name: "Guest",
   role: "member",
@@ -289,6 +291,7 @@ export function mergeExtra(v: unknown): Extra {
 function rowToState(row: ProfileRow): State {
   return {
     ...initial,
+    accountId: row.id,
     signedIn: true,
     name: row.name || "Member",
     role: row.role === "trainer" ? "trainer" : "member",
