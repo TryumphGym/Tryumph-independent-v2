@@ -58,6 +58,13 @@ Migration `0081` adds service-only delivery leases, reconciliation cursors, prov
 
 Local regression coverage uses signed synthetic Endive snapshots, mocked Stripe responses, and an isolated Postgres migration replay. It covers duplicate delivery leases, failed-handler retries, out-of-order payout updates, interrupted refunds and transfers, late refund failure, cursor recovery after a provider error, and separation of Stripe transfers from bank payouts. Pending refunds do not count toward confirmed refund totals. The dependency audit reported zero vulnerabilities.
 
+| Check | Local result |
+| --- | --- |
+| Full regression suite | 418 passed across 62 files, including three membership tiers, the 31-live cap, price floors, existing revenue splits, and attendance-based billing. |
+| Browser suite | 32 passed across desktop and mobile Chromium, Firefox, and WebKit. Initial Firefox and WebKit runs hit local browser launch errors. Both projects passed after repairing temporary browser dependencies and starting them with local-only settings. |
+| Webhook routes | Unconfigured local POSTs returned HTTP 503 from both handlers, with distinct platform and Connect responses. Signature verification used synthetic payloads. |
+| Build and migrations | Clean dependency install, typecheck, Worker build and isolated replay of all ordered migrations passed. Lint reported 0 errors and 74 warnings. |
+
 Unmatched transfers and external reversal discrepancies pause outgoing funds for the affected destination until the ledger is reviewed. Recovery revisits known transfer IDs and starts event replay within Stripe’s recent-event retention window. Older unlinked provider objects and a closed membership Checkout with a still-linked subscription require review. Confirm the QA Worker’s scheduled reconciliation progresses within its configured limits using sandbox data.
 
 The Stripe sandbox checklist supersedes the older single-destination setup. Keep the hosted staging evidence above distinct from the reliability implementation. Migration `0081` and its Worker have not been applied to either hosted environment. Real signed Stripe deliveries, missed-event replay, connected transfers, bank payout tracking, LiveKit attendance-triggered payments and hosted recording remain launch blockers. [Consolidated Stripe sandbox checklist](STRIPE_SANDBOX_CHECKLIST.md)
