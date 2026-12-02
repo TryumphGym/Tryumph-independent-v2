@@ -867,3 +867,245 @@ it("enforces tier drafts, price floors and access independently of active offers
     await q("SELECT trainer_id FROM creator_offers WHERE trainer_id=$1", [trainer]),
   ).toEqual([]);
 });
+
+const tierConfig = (limit: 0 | 4 | 8 | -1) => ({
+  scheduledLives: limit !== 0,
+  memberOnlyLives: limit === -1,
+  liveClassesPerMonth: limit,
+  programAccess: "none",
+  selectedProgramIds: [],
+  memberVideos: false,
+  earlyAccess: false,
+  trybePosts: false,
+  autoIncludeNewPrograms: false,
+});
+
+async function draftTier(tier: number, price: number, limit: 0 | 4 | 8 | -1) {
+  await as(
+    trainer,
+    "SELECT save_creator_tier_draft($1::smallint,'Tier fixture','',$2,$3)",
+    [tier, price, JSON.stringify(tierConfig(limit))],
+  );
+}
+
+async function publishTier(tier: number) {
+  await as(trainer, "SELECT publish_creator_tier($1::smallint,true)", [tier]);
+  return (
+    await q(
+      "SELECT revision FROM creator_published_tiers WHERE trainer_id=$1 AND tier_no=$2",
+      [trainer, tier],
+    )
+  )[0]!["revision"];
+}
+
+async function tierPayment(buyer: string, tier: number, revision: unknown) {
+  const [order] = await q(
+    "SELECT id, price_cents, commission_bps FROM begin_creator_tier_order($1,$2,$3::smallint,$4)",
+    [buyer, trainer, tier, revision],
+  );
+  const orderId = order!["id"];
+  await q("SELECT attach_creator_subscription($1,$2,$3,$4,'active',false)", [
+    orderId,
+    `cs_${buyer}`,
+    `sub_${buyer}`,
+    `cus_${buyer}`,
+  ]);
+  const [receipt] = await q(
+    "SELECT record_creator_invoice($1,$2,$3,$4,101,0,now()-interval '1 minute',now()+interval '1 month',now()) AS id",
+    [orderId, `in_${buyer}`, `pi_${buyer}`, order!["price_cents"]],
+  );
+  return { order, receiptId: receipt!["id"] };
+}
+
+it("publishes three tiers, guards prices at publish and checkout, and freezes both fee splits", async () => {
+  await q("SELECT approve_creator_terms($1,true,1000,'tier-approved')", [
+    admin,
+  ]);
+  await draftTier(1, 999, 0);
+  await draftTier(2, 1499, 4);
+  await draftTier(3, 2999, -1);
+  const standard = await publishTier(1);
+  const liveTier = await publishTier(2);
+  await publishTier(3);
+  const catalog = await as(
+    null,
+    "SELECT creator_membership_tiers($1) AS tiers",
+    [trainer],
+  );
+  expect(catalog[0]!["tiers"]).toMatchObject([
+    { tierNo: 1 },
+    { tierNo: 2 },
+    { tierNo: 3 },
+  ]);
+  await as(admin, "SELECT update_creator_tier_policy(1500,1800,2999)");
+  await expect(publishTier(2)).rejects.toThrow("current policy");
+  await expect(
+    q("SELECT begin_creator_tier_order($1,$2,2::smallint,$3)", [
+      member,
+      trainer,
+      liveTier,
+    ]),
+  ).rejects.toThrow("price changed");
+  await as(admin, "SELECT update_creator_tier_policy(999,1499,2999)");
+
+  const first = await tierPayment(member, 1, standard);
+  const second = await tierPayment(other, 2, liveTier);
+  expect(first.order).toMatchObject({ commission_bps: 1000, price_cents: 999 });
+  expect(second.order).toMatchObject({
+    commission_bps: 2000,
+    price_cents: 1499,
+  });
+  expect(
+    await q("SELECT amount FROM claim_creator_payout($1)", [first.receiptId]),
+  ).toEqual([{ amount: 808 }]);
+  expect(
+    await q("SELECT amount FROM claim_creator_payout($1)", [second.receiptId]),
+  ).toEqual([{ amount: 1118 }]);
+  await draftTier(2, 3199, 0);
+  await as(admin, "SELECT configure_creator_prices(50,3000,2999)");
+  await expect(publishTier(2)).rejects.toThrow("current policy");
+  await as(admin, "SELECT configure_creator_prices(50,1000000,2999)");
+  const replacement = await publishTier(2);
+  expect(replacement).not.toEqual(liveTier);
+  expect(
+    await q("SELECT creator_order_offer_active($1,$2) AS active", [
+      trainer,
+      liveTier,
+    ]),
+  ).toEqual([{ active: true }]);
+  expect(
+    await q(
+      "SELECT price_cents,commission_bps FROM creator_receipts WHERE id=$1",
+      [second.receiptId],
+    ),
+  ).toEqual([{ price_cents: 1499, commission_bps: 2000 }]);
+  expect(await q("SELECT revision FROM begin_creator_tier_order($1,$2,2::smallint,$3)", [
+    other, trainer, replacement,
+  ])).toEqual([{ revision: liveTier }]);
+  await as(trainer, "SELECT publish_creator_tier(2::smallint,false)");
+  expect(
+    await q("SELECT creator_order_offer_active($1,$2) AS active", [
+      trainer,
+      liveTier,
+    ]),
+  ).toEqual([{ active: false }]);
+  expect(
+    await q("SELECT creator_has_access($1,$2) AS access", [other, trainer]),
+  ).toEqual([{ access: true }]);
+});
+
+it("holds the last of 31 shared live slots and keeps reconnects idempotent", async () => {
+  await q("SELECT approve_creator_terms($1,true,1000,'tier-approved')", [
+    admin,
+  ]);
+  await draftTier(3, 2999, -1);
+  await tierPayment(member, 3, await publishTier(3));
+  const [scheduled, subscriber, blocked] = await q(
+    `INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,minutes,session_type)
+     SELECT $1,'Trainer','Cap fixture',now()+position*interval '1 minute',45,kind
+     FROM unnest(ARRAY['scheduled','subscriber','scheduled']) WITH ORDINALITY AS rooms(kind,position) RETURNING id`,
+    [trainer],
+  );
+  await q(
+    `WITH added AS (
+       INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,minutes)
+       SELECT $1,'Trainer','Past allocation',now()+(n+5)*interval '1 minute',45 FROM generate_series(1,30) n RETURNING id
+     )
+     INSERT INTO subscriber_live_access(session_id,user_id,trainer_id,allowance_month,attended_at)
+     SELECT id,$2,$1,(SELECT date_trunc('month',starts_at AT TIME ZONE 'America/Chicago')::date FROM live_sessions WHERE id=$3),now() FROM added`,
+    [trainer, member, scheduled!["id"]],
+  );
+  const access = "SELECT admit_creator_live($1,$2) IS NOT NULL AS allowed";
+  expect(await q(access, [member, scheduled!["id"]])).toEqual([
+    { allowed: true },
+  ]);
+  expect(await q(access, [member, subscriber!["id"]])).toEqual([
+    { allowed: false },
+  ]);
+  await q(
+    "UPDATE subscriber_live_access SET hold_until=now()-interval '1 second' WHERE session_id=$1",
+    [scheduled!["id"]],
+  );
+  expect(await q(access, [member, subscriber!["id"]])).toEqual([
+    { allowed: true },
+  ]);
+  await q(
+    "UPDATE subscriber_live_access SET hold_until=now()-interval '1 second' WHERE session_id=$1",
+    [subscriber!["id"]],
+  );
+  await q("SELECT consume_attended_live_token($1,$2)", [
+    member,
+    scheduled!["id"],
+  ]);
+  await q("SELECT consume_attended_live_token($1,$2)", [
+    member,
+    scheduled!["id"],
+  ]);
+  expect(await q(access, [member, scheduled!["id"]])).toEqual([
+    { allowed: true },
+  ]);
+  expect(await q(access, [member, blocked!["id"]])).toEqual([
+    { allowed: false },
+  ]);
+  expect(
+    await q(
+      "SELECT count(*)::integer AS attended FROM subscriber_live_access WHERE user_id=$1 AND attended_at IS NOT NULL",
+      [member],
+    ),
+  ).toEqual([{ attended: 31 }]);
+  await expect(as(member, access, [member, blocked!["id"]])).rejects.toThrow(
+    "permission denied",
+  );
+});
+
+it("denies unpurchased live and content benefits and enforces the lower four-class tier", async () => {
+  await q("SELECT approve_creator_terms($1,true,1000,'tier-approved')", [
+    admin,
+  ]);
+  await draftTier(1, 999, 0);
+  await draftTier(2, 999, 4);
+  await tierPayment(member, 1, await publishTier(1));
+  await tierPayment(other, 2, await publishTier(2));
+  const [scheduled, subscriber] = await q(
+    `INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,minutes,session_type)
+     SELECT $1,'Trainer','Selected benefit fixture',now()+position*interval '1 minute',45,kind
+     FROM unnest(ARRAY['scheduled','subscriber']) WITH ORDINALITY AS rooms(kind,position) RETURNING id`,
+    [trainer],
+  );
+  const access =
+    "SELECT live_subscription_deadline($1,$2) IS NOT NULL AS allowed";
+  expect(await q(access, [member, scheduled!["id"]])).toEqual([
+    { allowed: false },
+  ]);
+  expect(await q(access, [other, subscriber!["id"]])).toEqual([
+    { allowed: false },
+  ]);
+  expect(await q(access, [other, scheduled!["id"]])).toEqual([
+    { allowed: true },
+  ]);
+  expect(
+    await q(
+      "SELECT creator_membership_benefit($1,$2,'trybePosts') AS posts, creator_membership_benefit($1,$2,'memberVideos') AS videos",
+      [member, trainer],
+    ),
+  ).toEqual([{ posts: false, videos: false }]);
+  await q(
+    `WITH added AS (
+       INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,minutes)
+       SELECT $1,'Trainer','Four allocations',now()+(n+5)*interval '1 minute',45 FROM generate_series(1,4) n RETURNING id
+     )
+     INSERT INTO subscriber_live_access(session_id,user_id,trainer_id,allowance_month,attended_at)
+     SELECT id,$2,$1,(SELECT date_trunc('month',starts_at AT TIME ZONE 'America/Chicago')::date FROM live_sessions WHERE id=$3),now() FROM added`,
+    [trainer, other, scheduled!["id"]],
+  );
+  expect(await q(access, [other, scheduled!["id"]])).toEqual([
+    { allowed: false },
+  ]);
+  await q(
+    "UPDATE subscriber_live_access SET allowance_month=(allowance_month - interval '1 month')::date WHERE user_id=$1",
+    [other],
+  );
+  expect(await q(access, [other, scheduled!["id"]])).toEqual([
+    { allowed: true },
+  ]);
+});

@@ -1,3 +1,5 @@
+import { creatorCheckoutEnabled } from "@/lib/creator.functions";
+import type { CreatorMembershipTier } from "@/lib/creators";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
@@ -59,6 +61,8 @@ export function CreatorTierWizard() {
   ) : null;
 }
 function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
+  const [published, setPublished] = useState<CreatorMembershipTier[]>([]);
+  const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [tiers, setTiers] = useState<Tier[]>([]);
   const [policy, setPolicy] = useState<Policy>(DEFAULT_POLICY);
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -170,6 +174,53 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      supabase.rpc("creator_membership_tiers", { p_trainer: trainerId }),
+      creatorCheckoutEnabled(),
+    ])
+      .then(([result, enabled]) => {
+        if (!active) return;
+        if (!result.error && Array.isArray(result.data))
+          setPublished(result.data as unknown as CreatorMembershipTier[]);
+        setCheckoutEnabled(enabled);
+      })
+      .catch(() => {
+        if (active) setCheckoutEnabled(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [trainerId]);
+
+  const publish = async (enable: boolean) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const result = await supabase.rpc("publish_creator_tier", {
+        p_tier: current,
+        p_publish: enable,
+      });
+      if (result.error) throw result.error;
+      const refreshed = await supabase.rpc("creator_membership_tiers", {
+        p_trainer: trainerId,
+      });
+      if (refreshed.error) throw refreshed.error;
+      setPublished(refreshed.data as unknown as CreatorMembershipTier[]);
+      setNotice(
+        enable
+          ? "Saved draft published for new subscribers."
+          : "Tier unpublished. Paid access continues through its eligible period.",
+      );
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const remove = async () => {
     if (!tiers.some((tier) => tier.tier_no === current) ||
         !window.confirm(`Delete draft tier ${current}? No customer subscriptions will be changed.`)) return;
@@ -193,8 +244,8 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
       <div className="space-y-2">
         <h2 className="text-xl font-bold">Build your membership tiers</h2>
         <p className="text-sm text-muted-foreground">
-          Create up to three plans with your own price and benefits. Your plans are saved as drafts;
-          paid tier checkout is not active until Tryumph completes payment and access testing.
+          Create up to three plans. Save your price and benefits, then publish the saved
+          version when membership checkout is enabled.
         </p>
       </div>
       <div className="grid grid-cols-3 gap-2" aria-label="Membership tiers">
@@ -254,7 +305,7 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
               {([
                 { value: 4, label: "4 classes", minimum: policy.four_class_min_cents },
                 { value: 8, label: "8 classes", minimum: policy.eight_class_min_cents },
-                { value: -1, label: "Unlimited eligible classes", minimum: policy.unlimited_min_cents },
+                { value: -1, label: "31 eligible classes", minimum: policy.unlimited_min_cents },
               ] as const).map((option) =>
                 <label key={option.value} className="flex justify-between gap-2 text-sm">
                   <span className="flex items-center gap-2">
@@ -347,7 +398,7 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
           <p className="text-sm whitespace-pre-wrap">{description}</p>
           <div className="rounded-lg border p-4 text-sm space-y-2">
             <p><strong>Live:</strong> {hasLive ?
-              `${benefits.liveClassesPerMonth === -1 ? "Unlimited eligible" : benefits.liveClassesPerMonth} classes per month · ${[
+              `${benefits.liveClassesPerMonth === -1 ? "31 eligible" : benefits.liveClassesPerMonth} classes per month · ${[
                 benefits.scheduledLives ? "scheduled" : "",
                 benefits.memberOnlyLives ? "members-only" : "",
               ].filter(Boolean).join(" and ")}` : "Not included"}</p>
@@ -359,12 +410,12 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
             <p><strong>Revenue split:</strong> {revenueShare}% trainer / {100 - revenueShare}% Tryumph after payment-processing fees</p>
             {hasLive && <p className="text-xs text-muted-foreground">
               Including live classes may reduce drop-in income for subscribing members.
-              Unlimited live access covers only your eligible sessions, not private coaching.
+              Included classes share a calendar-month allowance in America/Chicago.
             </p>}
           </div>
           <p className="text-sm text-muted-foreground">
-            This saves your configuration as a draft. It does not activate Stripe billing or
-            grant access to paid benefits. Tryumph must complete tier-aware checkout and usage tests first.
+            Publishing applies your saved draft to new checkouts. Existing subscriptions
+            keep their purchased price and benefits.
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-outline" onClick={() => setStep(2)}>Back to benefits</button>
@@ -375,6 +426,27 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void remove()}>
                 Delete draft
               </button>}
+            {tiers.some((tier) => tier.tier_no === current) &&
+              checkoutEnabled && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={busy}
+                  onClick={() => void publish(true)}
+                >
+                  Publish saved draft
+                </button>
+              )}
+            {published.some((tier) => tier.tierNo === current) && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={busy}
+                onClick={() => void publish(false)}
+              >
+                Unpublish tier
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -51,24 +51,47 @@ export async function createCreatorCheckout(
   user: string,
   trainer: string,
   stripe = programStripe(),
+  tier?: { tierNo: number; revision: number },
 ) {
   if (runtimeEnv("CREATOR_MEMBERSHIPS_ENABLED") !== "true")
     throw new Error(
       "Optional memberships await sandbox configuration and owner activation",
     );
   await checkCreatorConnect(trainer, stripe);
-  let order = checked(
-    await db.rpc("begin_creator_order", { p_user: user, p_trainer: trainer }),
-  )[0];
-  if (!order) throw new Error("Membership unavailable");
-  if (order.state === "confirmed")
-    throw new Error(
-      "A subscription already exists. Manage its payment or cancellation instead of starting another charge.",
-    );
+  const begin = async () =>
+    checked(
+      tier
+        ? await db.rpc("begin_creator_tier_order", {
+            p_user: user,
+            p_trainer: trainer,
+            p_tier: tier.tierNo,
+            p_revision: tier.revision,
+          })
+        : await db.rpc("begin_creator_order", {
+            p_user: user,
+            p_trainer: trainer,
+          }),
+    )[0];
+  const matchesSelection = (revision: number) =>
+    tier ? revision === tier.revision : revision > 0;
+  const requirePending = (order: Awaited<ReturnType<typeof begin>>) => {
+    if (!order) throw new Error("Membership unavailable");
+    if (order.state === "confirmed")
+      throw new Error(
+        "A subscription already exists. Manage its payment or cancellation instead of starting another charge.",
+      );
+    return order;
+  };
+  let order = requirePending(await begin());
   if (order.checkout_id) {
     const previous = await stripe.checkout.sessions.retrieve(order.checkout_id);
-    if (previous.status === "open" && previous.url)
+    if (previous.status === "open" && previous.url) {
+      if (!matchesSelection(order.revision))
+        throw new Error(
+          "Complete or expire your existing membership checkout before choosing another tier.",
+        );
       return { url: previous.url };
+    }
     if (previous.status !== "expired" || previous.payment_status !== "unpaid")
       throw new Error(
         "Existing checkout requires confirmation; do not start another charge",
@@ -86,11 +109,12 @@ export async function createCreatorCheckout(
         .eq("id", order.id)
         .eq("state", "pending"),
     );
-    order = checked(
-      await db.rpc("begin_creator_order", { p_user: user, p_trainer: trainer }),
-    )[0];
-    if (!order) throw new Error("Membership unavailable");
+    order = requirePending(await begin());
   }
+  if (!matchesSelection(order.revision))
+    throw new Error(
+      "Complete or expire your existing membership checkout before choosing another tier.",
+    );
   if (
     Date.parse(order.expires_at) < Date.now() + 31 * 60000 ||
     Date.parse(order.created_at) < Date.now() - 23 * 3600000
@@ -139,7 +163,7 @@ export async function createCreatorCheckout(
         unit_amount: order.price_cents,
         recurring: { interval: "month" },
         product_data: {
-          name: "Trybe monthly membership",
+          name: priceRow.tier_title ?? "Trybe monthly membership",
           metadata: { trainer_id: trainer },
         },
         metadata: { trainer_id: trainer, revision: String(order.revision) },
@@ -167,7 +191,9 @@ export async function createCreatorCheckout(
       custom_text: {
         submit: {
           message:
-            "Optional monthly trainer membership. Renews until cancelled; cancel future renewal in your Tryumph account. Separate program purchases are not included.",
+            priceRow.tier_no != null
+              ? "Optional monthly trainer membership. Renews until cancelled. Manage renewal in your Tryumph account. Benefits are those listed for the selected tier."
+              : "Optional monthly trainer membership. Renews until cancelled; cancel future renewal in your Tryumph account. Separate program purchases are not included.",
         },
       },
       customer,
@@ -394,18 +420,11 @@ export async function handleCreatorBillingEvent(
       const eligible = checked(
         await db.rpc("creator_can_sell", { p_trainer: b.order.trainer_id }),
       );
-      const offer = checked(
-        await db
-          .from("creator_offers")
-          .select("enabled,blocked")
-          .eq("trainer_id", b.order.trainer_id)
-          .single(),
+      const readyOffer = await creatorOrderOfferActive(
+        b.order.trainer_id,
+        b.order.revision,
       );
-      let ready =
-        eligible &&
-        offer.enabled &&
-        !offer.blocked &&
-        !b.order.renewal_stop_requested;
+      let ready = eligible && readyOffer && !b.order.renewal_stop_requested;
       if (ready) {
         try {
           await checkCreatorConnect(b.order.trainer_id, stripe);
@@ -648,6 +667,15 @@ export async function processCreatorRefunds(stripe = programStripe()) {
     }
   return { completed, failed };
 }
+async function creatorOrderOfferActive(trainer: string, revision: number) {
+  return checked(
+    await db.rpc("creator_order_offer_active", {
+      p_trainer: trainer,
+      p_revision: revision,
+    }),
+  );
+}
+
 export async function maintainCreatorRenewals(stripe = programStripe()) {
   const batch = await db.rpc("creator_renewal_batch", { p_limit: 100 });
   if (batch.error) {
@@ -661,14 +689,6 @@ export async function maintainCreatorRenewals(stripe = programStripe()) {
       ready = checked(
         await db.rpc("creator_can_sell", { p_trainer: o.trainer_id }),
       );
-      const offer = checked(
-        await db
-          .from("creator_offers")
-          .select("enabled,blocked")
-          .eq("trainer_id", o.trainer_id)
-          .single(),
-      );
-      ready = ready && offer.enabled && !offer.blocked;
       if (ready)
         try {
           await checkCreatorConnect(o.trainer_id, stripe);
@@ -682,6 +702,11 @@ export async function maintainCreatorRenewals(stripe = programStripe()) {
         }
       eligibility.set(o.trainer_id, ready);
     }
-    if (!ready || o.renewal_stop_requested) await stopRenewal(stripe, o);
+    if (
+      !ready ||
+      o.renewal_stop_requested ||
+      !(await creatorOrderOfferActive(o.trainer_id, o.revision))
+    )
+      await stopRenewal(stripe, o);
   }
 }

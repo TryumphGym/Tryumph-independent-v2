@@ -67,8 +67,9 @@ export function CreatorAdmin() {
             <fieldset disabled={busy} className="space-y-2">
               <legend className="font-bold">Owner commercial approval</legend>
               <p>
-                Trainer 90% / platform 10% after actual payment fees, before
-                infrastructure. Existing subscription prices and frozen terms
+                Trainer 90% / platform 10% for standard tiers, and trainer 80% /
+                platform 20% for tiers with included lives. Both apply after actual
+                payment fees and before infrastructure. Existing prices and frozen terms
                 remain unchanged. Legal and provider sandbox review are required
                 before activation.
               </p>

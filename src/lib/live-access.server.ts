@@ -86,7 +86,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
       waiting: false,
       expiresAt: start + (session.minutes + 15) * 60000,
     };
-  const subscription = await supabaseAdmin.rpc("live_subscription_deadline", {
+  const subscription = await supabaseAdmin.rpc("admit_creator_live", {
     p_user: userId,
     p_session: session.id,
   });
@@ -96,7 +96,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
     return {
       isHost: false,
       isPrivate: false,
-      waiting: false,
+      waiting: true,
       expiresAt: Math.min(
         Date.parse(subscription.data),
         start + (session.minutes + 15) * 60000,

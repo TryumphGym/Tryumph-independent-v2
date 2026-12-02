@@ -1,3 +1,19 @@
+export type CreatorMembershipTier = {
+  tierNo: number;
+  revision: number;
+  title: string;
+  description: string;
+  priceCents: number;
+  benefits: {
+    scheduledLives: boolean;
+    memberOnlyLives: boolean;
+    liveClassesPerMonth: 0 | 4 | 8 | -1;
+    programAccess: "none" | "all" | "selected";
+    memberVideos: boolean;
+    earlyAccess: boolean;
+    trybePosts: boolean;
+  };
+};
 export type CreatorOffer = {
   trainerId: string;
   title: string;
@@ -42,4 +58,4 @@ export type CreatorWorkout = {
   isPublic: boolean;
 };
 export const MEMBERSHIP_POLICY =
-  "Optional monthly membership to this trainer only. Renews automatically until cancelled. Cancel future renewal at any time; an already paid period remains available until its end unless refunded, disputed or moderated. Includes this trainer’s scheduled and subscriber lives, subscriber workouts and posts, and members-only programs. Separately sold programs are included only when explicitly configured. No live-entry token is deducted for included attendance.";
+  "Optional monthly membership to this trainer only. Renews automatically until cancelled. Cancel future renewal at any time; an already paid period remains available until its end unless refunded, disputed or moderated. Includes up to 31 of this trainer’s scheduled and subscriber lives per calendar month, subscriber workouts and posts, and members-only programs. Separately sold programs are included only when explicitly configured. No live-entry token is deducted for included attendance.";

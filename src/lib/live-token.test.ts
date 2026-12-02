@@ -25,7 +25,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       data:
         name === "account_can_act"
           ? true
-          : name === "live_subscription_deadline"
+          : name === "admit_creator_live"
             ? state.deadline
             : state.eligible,
       error: null,
@@ -182,7 +182,7 @@ it("bounds subscriber attendee tokens by the real paid period, without broadcast
   );
   expect(token.video).toMatchObject({
     canPublish: false,
-    canSubscribe: true,
+    canSubscribe: false,
     canPublishData: false,
     roomAdmin: false,
     roomRecord: false,

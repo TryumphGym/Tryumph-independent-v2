@@ -39,12 +39,26 @@ export const subscribeToCreator = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ trainerId: uuid, consent: z.literal("monthly-auto-renew-v1") })
+      .object({
+        trainerId: uuid,
+        consent: z.literal("monthly-auto-renew-v1"),
+        tier: z
+          .object({
+            tierNo: z.number().int().min(1).max(3),
+            revision: z.number().int().min(-2147483648).max(-1),
+          })
+          .optional(),
+      })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { createCreatorCheckout } = await import("./creator-payments.server");
-    return createCreatorCheckout(context.userId, data.trainerId);
+    return createCreatorCheckout(
+      context.userId,
+      data.trainerId,
+      undefined,
+      data.tier,
+    );
   });
 export const cancelCreatorSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

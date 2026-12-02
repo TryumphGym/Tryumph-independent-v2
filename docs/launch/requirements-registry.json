@@ -1560,7 +1560,8 @@
         "migrations/0066_creator_studio_access.sql",
         "migrations/0067_creator_program_benefits.sql",
         "migrations/0073_included_live_payment_reconciliation.sql",
-        "migrations/0078_creator_membership_tier_drafts.sql"
+        "migrations/0078_creator_membership_tier_drafts.sql",
+        "migrations/0080_creator_tier_checkout.sql"
       ],
       "configuration": "Stripe Billing and portal in test mode, commercial terms",
       "relatedAutomatedSuites": [
@@ -1568,12 +1569,12 @@
         "src/test/creator-marketplace.test.ts",
         "src/test/creator-studio.test.ts"
       ],
-      "status": "missing",
+      "status": "code-only",
       "evidence": [
         {
-          "environment": "repository-review",
-          "result": "0078 saves private drafts. Active offers and attendance do not consume these drafts or enforce a monthly allowance.",
-          "reference": "migrations/0078_creator_membership_tier_drafts.sql"
+          "environment": "local-PGlite-and-provider-mocks",
+          "result": "Three independent publishable price revisions use a server-authoritative Stripe checkout. Provider sandbox not exercised.",
+          "reference": "src/test/creator-studio.test.ts"
         }
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
@@ -1592,7 +1593,8 @@
         "migrations/0066_creator_studio_access.sql",
         "migrations/0067_creator_program_benefits.sql",
         "migrations/0073_included_live_payment_reconciliation.sql",
-        "migrations/0078_creator_membership_tier_drafts.sql"
+        "migrations/0078_creator_membership_tier_drafts.sql",
+        "migrations/0080_creator_tier_checkout.sql"
       ],
       "configuration": "Stripe Billing and portal in test mode, commercial terms",
       "relatedAutomatedSuites": [
@@ -1603,8 +1605,8 @@
       "status": "code-only",
       "evidence": [
         {
-          "environment": "local-PGlite",
-          "result": "Validated trainer-only writes, tier limit, price floor, explicit benefits, independent trainer reads, both draft splits and no active offer side effects.",
+          "environment": "local-PGlite-and-provider-mocks",
+          "result": "Per-allowance price floors and global bounds are validated again at publish and checkout.",
           "reference": "src/test/creator-studio.test.ts"
         }
       ],
@@ -1624,7 +1626,8 @@
         "migrations/0066_creator_studio_access.sql",
         "migrations/0067_creator_program_benefits.sql",
         "migrations/0073_included_live_payment_reconciliation.sql",
-        "migrations/0078_creator_membership_tier_drafts.sql"
+        "migrations/0078_creator_membership_tier_drafts.sql",
+        "migrations/0080_creator_tier_checkout.sql"
       ],
       "configuration": "Stripe Billing and portal in test mode, commercial terms",
       "relatedAutomatedSuites": [
@@ -1633,7 +1636,13 @@
         "src/test/creator-studio.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        {
+          "environment": "local-PGlite-and-provider-mocks",
+          "result": "Frozen snapshots use 90/10 standard and 80/20 live after the recorded processing fee.",
+          "reference": "src/test/creator-studio.test.ts"
+        }
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1650,7 +1659,8 @@
         "migrations/0066_creator_studio_access.sql",
         "migrations/0067_creator_program_benefits.sql",
         "migrations/0073_included_live_payment_reconciliation.sql",
-        "migrations/0078_creator_membership_tier_drafts.sql"
+        "migrations/0078_creator_membership_tier_drafts.sql",
+        "migrations/0080_creator_tier_checkout.sql"
       ],
       "configuration": "Stripe Billing and portal in test mode, commercial terms",
       "relatedAutomatedSuites": [
@@ -1658,12 +1668,12 @@
         "src/test/creator-marketplace.test.ts",
         "src/test/creator-studio.test.ts"
       ],
-      "status": "missing",
+      "status": "code-only",
       "evidence": [
         {
-          "environment": "repository-review",
-          "result": "0078 saves private drafts. Active offers and attendance do not consume these drafts or enforce a monthly allowance.",
-          "reference": "migrations/0078_creator_membership_tier_drafts.sql"
+          "environment": "local-PGlite-and-provider-mocks",
+          "result": "Admission serializes shared scheduled/subscriber allowance, denies entry above 31, deduplicates rejoins and releases expired holds.",
+          "reference": "src/test/creator-studio.test.ts"
         }
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
@@ -1682,7 +1692,8 @@
         "migrations/0066_creator_studio_access.sql",
         "migrations/0067_creator_program_benefits.sql",
         "migrations/0073_included_live_payment_reconciliation.sql",
-        "migrations/0078_creator_membership_tier_drafts.sql"
+        "migrations/0078_creator_membership_tier_drafts.sql",
+        "migrations/0080_creator_tier_checkout.sql"
       ],
       "configuration": "Stripe Billing and portal in test mode, commercial terms",
       "relatedAutomatedSuites": [
@@ -1691,7 +1702,13 @@
         "src/test/creator-studio.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        {
+          "environment": "local-PGlite-and-provider-mocks",
+          "result": "Purchased revisions gate protected posts, videos, early access and included programs.",
+          "reference": "src/test/creator-studio.test.ts"
+        }
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {

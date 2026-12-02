@@ -200,13 +200,12 @@ beforeEach(() => {
       payouts_enabled: true,
     },
     creator_customers: { customer_id: "cus_member" },
-    creator_offers: { enabled: true, blocked: false },
   };
   f.rpc.mockReset().mockImplementation(async (name: string) => ({
     data:
-      name === "creator_can_sell"
+      name === "creator_can_sell" || name === "creator_order_offer_active"
         ? true
-        : name === "begin_creator_order"
+        : name === "begin_creator_order" || name === "begin_creator_tier_order"
           ? [f.rows["creator_orders"]]
           : name === "record_creator_invoice"
             ? "receipt-id"
@@ -256,6 +255,86 @@ describe("server-authoritative recurring membership provider orchestration", () 
       expect.objectContaining({ p_order: id, p_checkout: "cs_member" }),
     );
   });
+  it("uses the selected published revision and its Stripe price for tier checkout", async () => {
+    f.rows["creator_orders"] = {
+      ...order,
+      revision: -3,
+      price_cents: 2999,
+      commission_bps: 2000,
+      state: "pending",
+      checkout_id: null,
+      subscription_id: null,
+    };
+    f.rows["creator_prices"] = {
+      tier_no: 3,
+      tier_title: "All Access",
+      stripe_price_id: null,
+    };
+    const s = stripe();
+    await createCreatorCheckout(user, trainer, provider(s), {
+      tierNo: 3,
+      revision: -3,
+    });
+    expect(f.rpc).toHaveBeenCalledWith("begin_creator_tier_order", {
+      p_user: user,
+      p_trainer: trainer,
+      p_tier: 3,
+      p_revision: -3,
+    });
+    expect(s.prices.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        unit_amount: 2999,
+        recurring: { interval: "month" },
+        product_data: { name: "All Access", metadata: { trainer_id: trainer } },
+      }),
+      { idempotencyKey: `creator-price:${trainer}:-3` },
+    );
+    expect(s.checkout.sessions.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks a competing open tier checkout and permits switching after Stripe confirms unpaid expiry", async () => {
+    const pending = {
+      ...order,
+      state: "pending",
+      subscription_id: null,
+      revision: -1,
+    };
+    f.rows["creator_orders"] = pending;
+    f.rows["creator_prices"] = { tier_no: 2, stripe_price_id: "price_month" };
+    const s = stripe();
+    const wanted = { tierNo: 2, revision: -2 };
+    await expect(
+      createCreatorCheckout(user, trainer, provider(s), wanted),
+    ).rejects.toThrow("existing membership checkout");
+    expect(s.checkout.sessions.create).not.toHaveBeenCalled();
+
+    s.checkout.sessions.retrieve.mockResolvedValueOnce({
+      status: "expired",
+      payment_status: "unpaid",
+      url: null,
+    } as unknown as Awaited<ReturnType<typeof s.checkout.sessions.retrieve>>);
+    const next = {
+      ...pending,
+      id: "replacement",
+      revision: -2,
+      checkout_id: null,
+    };
+    let starts = 0;
+    f.rpc.mockImplementation(async (name: string) => ({
+      data:
+        name === "begin_creator_tier_order"
+          ? [starts++ === 0 ? pending : next]
+          : null,
+      error: null,
+    }));
+    await createCreatorCheckout(user, trainer, provider(s), wanted);
+    expect(f.mutations).toContainEqual({
+      table: "creator_orders",
+      value: { state: "cancelled", billing_status: "incomplete_expired" },
+    });
+    expect(s.checkout.sessions.create).toHaveBeenCalledTimes(1);
+  });
+
   it("fails closed when fresh Connect transfer capability or payouts are unavailable", async () => {
     const s = stripe();
     s.accounts.retrieve.mockResolvedValue({

@@ -5,6 +5,7 @@ import { useUserId } from "@/lib/community";
 import {
   MEMBERSHIP_POLICY,
   type CreatorOffer,
+  type CreatorMembershipTier,
   type CreatorWorkout,
   type CreatorDashboard,
 } from "@/lib/creators";
@@ -40,6 +41,8 @@ function CreatorMembershipForViewer({
   me: string | null;
 }) {
   const [offer, setOffer] = useState<CreatorOffer | null>(null),
+    [tiers, setTiers] = useState<CreatorMembershipTier[]>([]),
+    [selected, setSelected] = useState<number>(),
     [enabled, setEnabled] = useState(false),
     [consent, setConsent] = useState(false),
     [error, setError] = useState(""),
@@ -52,7 +55,8 @@ function CreatorMembershipForViewer({
     void Promise.all([
       supabase.rpc("creator_offer_details", { p_trainer: trainerId }),
       creatorCheckoutEnabled(),
-    ]).then(([r, on]) => {
+      supabase.rpc("creator_membership_tiers", { p_trainer: trainerId }),
+    ]).then(([r, on, published]) => {
       if (active) {
         if (r.error) setError("Membership information unavailable");
         else if (
@@ -62,6 +66,12 @@ function CreatorMembershipForViewer({
           "trainerId" in r.data
         )
           setOffer(r.data as unknown as CreatorOffer);
+        if (!published.error && Array.isArray(published.data)) {
+          const available =
+            published.data as unknown as CreatorMembershipTier[];
+          setTiers(available);
+          setSelected(available[0]?.tierNo);
+        }
         setEnabled(on);
       }
     });
@@ -69,16 +79,67 @@ function CreatorMembershipForViewer({
       active = false;
     };
   }, [trainerId, me]);
-  if (!offer) return error ? <p role="status">{error}</p> : null;
+  const tier = tiers.find((item) => item.tierNo === selected);
+  if (!tier && !offer) return error ? <p role="status">{error}</p> : null;
+  const benefits = tier?.benefits;
   return (
     <section className="card my-5 space-y-3 p-5">
-      <h2 className="text-xl font-bold">{offer.title}</h2>
-      <p className="whitespace-pre-wrap">{offer.description}</p>
-      <p className="font-bold">
-        ${(offer.priceCents / 100).toFixed(2)} / month · optional
+      {tiers.length > 0 && (
+        <label className="block">
+          Membership tier
+          <select
+            className="field"
+            value={selected}
+            disabled={busy}
+            onChange={(event) => {
+              setSelected(Number(event.target.value));
+              setConsent(false);
+              setError("");
+            }}
+          >
+            {tiers.map((item) => (
+              <option key={item.tierNo} value={item.tierNo}>
+                {item.title} · ${(item.priceCents / 100).toFixed(2)} / month
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <h2 className="text-xl font-bold">{tier?.title ?? offer?.title}</h2>
+      <p className="whitespace-pre-wrap">
+        {tier?.description ?? offer?.description}
       </p>
-      <p className="text-sm">{MEMBERSHIP_POLICY}</p>
-      {offer.subscribed ? (
+      <p className="font-bold">
+        ${((tier?.priceCents ?? offer?.priceCents ?? 0) / 100).toFixed(2)} /
+        month · optional
+      </p>
+      {benefits ? (
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {benefits.liveClassesPerMonth !== 0 && (
+            <li>
+              {benefits.liveClassesPerMonth === -1
+                ? 31
+                : benefits.liveClassesPerMonth}{" "}
+              included live classes per calendar month
+              {benefits.scheduledLives && " · scheduled classes"}
+              {benefits.memberOnlyLives && " · subscriber live classes"}
+            </li>
+          )}
+          {benefits.programAccess !== "none" && (
+            <li>
+              {benefits.programAccess === "all"
+                ? "Trainer programs included by this tier"
+                : "Selected trainer programs"}
+            </li>
+          )}
+          {benefits.memberVideos && <li>Subscriber workouts</li>}
+          {benefits.earlyAccess && <li>Early workout access</li>}
+          {benefits.trybePosts && <li>Subscriber Trybe posts</li>}
+        </ul>
+      ) : (
+        <p className="text-sm">{MEMBERSHIP_POLICY}</p>
+      )}
+      {offer?.subscribed ? (
         <p>
           Subscriber access is active.{" "}
           <Link className="underline" to="/account">
@@ -88,7 +149,7 @@ function CreatorMembershipForViewer({
       ) : (
         <>
           <p>Free Trybe membership remains available.</p>
-          {me && me !== trainerId && offer.enabled && enabled ? (
+          {me && me !== trainerId && (tier || offer?.enabled) && enabled ? (
             <>
               <label className="flex gap-2 text-sm">
                 <input
@@ -105,7 +166,13 @@ function CreatorMembershipForViewer({
                 onClick={() => {
                   setBusy(true);
                   void subscribeToCreator({
-                    data: { trainerId, consent: "monthly-auto-renew-v1" },
+                    data: {
+                      trainerId,
+                      consent: "monthly-auto-renew-v1",
+                      ...(tier && {
+                        tier: { tierNo: tier.tierNo, revision: tier.revision },
+                      }),
+                    },
                   })
                     .then((r) => window.location.assign(r.url))
                     .catch((e) => {

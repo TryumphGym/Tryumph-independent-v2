@@ -803,6 +803,11 @@ export type Database = {
           price_cents: number;
           stripe_price_id: string | null;
           created_at: string;
+          tier_no: number | null;
+          tier_title: string | null;
+          tier_description: string | null;
+          tier_benefits: Json | null;
+          tier_commission_bps: number | null;
         };
         Insert: {
           trainer_id: string;
@@ -810,6 +815,11 @@ export type Database = {
           price_cents: number;
           stripe_price_id?: string | null;
           created_at?: string;
+          tier_no?: number | null;
+          tier_title?: string | null;
+          tier_description?: string | null;
+          tier_benefits?: Json | null;
+          tier_commission_bps?: number | null;
         };
         Update: {
           trainer_id?: string;
@@ -817,7 +827,18 @@ export type Database = {
           price_cents?: number;
           stripe_price_id?: string | null;
           created_at?: string;
+          tier_no?: number | null;
+          tier_title?: string | null;
+          tier_description?: string | null;
+          tier_benefits?: Json | null;
+          tier_commission_bps?: number | null;
         };
+        Relationships: [];
+      };
+      creator_published_tiers: {
+        Row: { trainer_id: string; tier_no: number; revision: number };
+        Insert: { trainer_id: string; tier_no: number; revision: number };
+        Update: { trainer_id?: string; tier_no?: number; revision?: number };
         Relationships: [];
       };
       creator_receipts: {
@@ -3003,6 +3024,9 @@ export type Database = {
           reserved_at: string;
           attended_at: string | null;
           paid_rebooked_at: string | null;
+          allowance_month: string | null;
+          trainer_id: string | null;
+          hold_until: string | null;
         };
         Insert: {
           session_id: string;
@@ -3010,6 +3034,9 @@ export type Database = {
           reserved_at?: string;
           attended_at?: string | null;
           paid_rebooked_at?: string | null;
+          allowance_month?: string | null;
+          trainer_id?: string | null;
+          hold_until?: string | null;
         };
         Update: {
           session_id?: string;
@@ -3017,6 +3044,9 @@ export type Database = {
           reserved_at?: string;
           attended_at?: string | null;
           paid_rebooked_at?: string | null;
+          allowance_month?: string | null;
+          trainer_id?: string | null;
+          hold_until?: string | null;
         };
         Relationships: [];
       };
@@ -3856,6 +3886,10 @@ export type Database = {
         Args: { p_photo: string; p_approve: boolean; p_reason: string };
         Returns: undefined;
       };
+      admit_creator_live: {
+        Args: { p_user: string; p_session: string };
+        Returns: string;
+      };
       apply_checkout_refund: {
         Args: {
           p_checkout_id: string;
@@ -4003,6 +4037,15 @@ export type Database = {
         Args: { p_user: string; p_trainer: string };
         Returns: Database["public"]["Tables"]["creator_orders"]["Row"][];
       };
+      begin_creator_tier_order: {
+        Args: {
+          p_user: string;
+          p_trainer: string;
+          p_tier: number;
+          p_revision: number;
+        };
+        Returns: Database["public"]["Tables"]["creator_orders"]["Row"][];
+      };
       begin_post_photo: {
         Args: { p_post: string; p_alt: string; p_ext: string };
         Returns: Database["public"]["Tables"]["post_photos"]["Row"][];
@@ -4128,10 +4171,42 @@ export type Database = {
         Args: { p_user: string; p_trainer: string };
         Returns: boolean;
       };
+      creator_live_entitlement: {
+        Args: { p_user: string; p_session: string };
+        Returns: { deadline: string; allowance: number }[];
+      };
+      creator_live_slots_used: {
+        Args: {
+          p_user: string;
+          p_trainer: string;
+          p_month: string;
+          p_except: string;
+        };
+        Returns: number;
+      };
       creator_live_video_count: {
         Args: { p_trainer: string };
         Returns: number;
       };
+      creator_membership_benefit: {
+        Args: {
+          p_user: string;
+          p_trainer: string;
+          p_benefit: string;
+          p_program?: string;
+        };
+        Returns: boolean;
+      };
+      creator_membership_benefit_deadline: {
+        Args: {
+          p_user: string;
+          p_trainer: string;
+          p_benefit: string;
+          p_program?: string;
+        };
+        Returns: string;
+      };
+      creator_membership_tiers: { Args: { p_trainer: string }; Returns: Json };
       creator_notify: {
         Args: {
           p_user: string;
@@ -4142,6 +4217,10 @@ export type Database = {
         Returns: undefined;
       };
       creator_offer_details: { Args: { p_trainer: string }; Returns: Json };
+      creator_order_offer_active: {
+        Args: { p_trainer: string; p_revision: number };
+        Returns: boolean;
+      };
       creator_price_limits: { Args: Record<never, never>; Returns: Json };
       creator_program_access: {
         Args: { p_user: string; p_edition: string };
@@ -4155,6 +4234,14 @@ export type Database = {
       creator_renewal_batch: {
         Args: { p_limit?: number };
         Returns: Database["public"]["Tables"]["creator_orders"]["Row"][];
+      };
+      creator_subscriber_post_access: {
+        Args: { p_trainer: string };
+        Returns: boolean;
+      };
+      creator_tier_price_allowed: {
+        Args: { p_price: number; p_benefits: Json };
+        Returns: boolean;
       };
       creator_tier_setup: { Args: Record<never, never>; Returns: Json };
       creator_video_public: { Args: { p_video: string }; Returns: boolean };
@@ -4390,6 +4477,10 @@ export type Database = {
           alt: string;
           deadline: string;
         }[];
+      };
+      publish_creator_tier: {
+        Args: { p_tier: number; p_publish: boolean };
+        Returns: undefined;
       };
       publish_official_announcement: {
         Args: { p_body: string };
