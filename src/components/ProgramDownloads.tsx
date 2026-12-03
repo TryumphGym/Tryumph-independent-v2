@@ -184,26 +184,28 @@ export function ProgramDownloads({
             />
             Guide {i + 1} complete (manual/offline)
           </label>
-          <button
-            key={id}
-            className="btn btn-outline mr-2"
-            disabled={!!busy}
-            onClick={async () => {
-              setBusy(id);
-              try {
-                const url = await getProgramDownload({
-                  data: { editionId, assetId: id },
-                });
-                window.location.assign(url);
-              } catch (e) {
-                failure(e);
-              } finally {
-                setBusy(null);
-              }
-            }}
-          >
-            {busy === id ? "Preparing…" : `Download guide ${i + 1}`}
-          </button>
+          {(["view", "download"] as const).map((disposition) => (
+            <button
+              key={disposition}
+              className="btn btn-outline mr-2"
+              disabled={!!busy}
+              onClick={async () => {
+                setBusy(id);
+                try {
+                  const url = await getProgramDownload({
+                    data: { editionId, assetId: id, disposition },
+                  });
+                  window.location.assign(url);
+                } catch (e) {
+                  failure(e);
+                } finally {
+                  setBusy(null);
+                }
+              }}
+            >
+              {disposition === "view" ? "View" : "Download"} guide {i + 1}
+            </button>
+          ))}
         </div>
       ))}
     </section>

@@ -67,7 +67,11 @@ export const getProgramDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ editionId: z.string().uuid(), assetId: z.string().uuid() })
+      .object({
+        editionId: z.string().uuid(),
+        assetId: z.string().uuid(),
+        disposition: z.enum(["view", "download"]).default("download"),
+      })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -93,7 +97,11 @@ export const getProgramDownload = createServerFn({ method: "POST" })
     if (seconds < 1) throw new Error("Access expired");
     const r = await supabaseAdmin.storage
       .from("program-downloads")
-      .createSignedUrl(a.path, seconds, { download: true });
+      .createSignedUrl(
+        a.path,
+        seconds,
+        data.disposition === "download" ? { download: true } : undefined,
+      );
     if (r.error) throw new Error("Download unavailable");
     return r.data.signedUrl;
   });

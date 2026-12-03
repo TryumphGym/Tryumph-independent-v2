@@ -565,6 +565,42 @@ describe("business tools and privacy", () => {
   });
 });
 
+it("authorizes free PDF access only after enrollment and denies it after asset rejection", async () => {
+  const p = await program("free", false, "pdf");
+  const asset = p.doc.downloads[0];
+  const access = (user: string) =>
+    q("SELECT path FROM program_asset_access($1,$2,$3)", [
+      user,
+      p.edition,
+      asset,
+    ]);
+  await expect(access(member)).rejects.toThrow("Purchased file access denied");
+  await as(member, "SELECT enroll_fitness_program($1)", [p.id]);
+  expect(await access(member)).toEqual([
+    { path: trainer + "/" + asset + ".pdf" },
+  ]);
+  await expect(access(other)).rejects.toThrow("Purchased file access denied");
+  await as(admin, "SELECT review_program_asset($1,'rejected')", [asset]);
+  await expect(access(member)).rejects.toThrow("Purchased file access denied");
+});
+
+it("limits member-only PDF access to active enrolled subscribers", async () => {
+  const receipt = await paidPeriod();
+  const p = await program("members", false, "pdf");
+  const access = (user: string) =>
+    q("SELECT deadline FROM program_asset_access($1,$2,$3)", [
+      user,
+      p.edition,
+      p.doc.downloads[0],
+    ]);
+  await expect(access(member)).rejects.toThrow("Purchased file access denied");
+  await as(member, "SELECT enroll_fitness_program($1)", [p.id]);
+  expect((await access(member))[0]?.["deadline"]).toBeTruthy();
+  await expect(access(other)).rejects.toThrow("Purchased file access denied");
+  await q("SELECT adjust_creator_receipt($1,2999,'','')", [receipt]);
+  await expect(access(member)).rejects.toThrow("Purchased file access denied");
+});
+
 it.each(["pdf", "mixed"] as const)(
   "settles hosted %s at 90/10 and records authorized offline completion",
   async (format) => {
@@ -575,10 +611,23 @@ it.each(["pdf", "mixed"] as const)(
     const o = (
       await q("SELECT id FROM begin_program_order($1,$2)", [member, p.id])
     )[0]!["id"];
+    const fileAccess = (user: string) =>
+      q("SELECT path FROM program_asset_access($1,$2,$3)", [
+        user,
+        p.edition,
+        p.doc.downloads[0],
+      ]);
+    await expect(fileAccess(member)).rejects.toThrow(
+      "Purchased file access denied",
+    );
     await q("SELECT attach_program_checkout($1,'cs_pdf','pi_pdf')", [o]);
     await q("SELECT confirm_program_order($1,'cs_pdf','pi_pdf',5000,175,0)", [
       o,
     ]);
+    expect(await fileAccess(member)).toHaveLength(1);
+    await expect(fileAccess(other)).rejects.toThrow(
+      "Purchased file access denied",
+    );
     expect(
       (await q("SELECT * FROM claim_program_payout($1)", [o]))[0],
     ).toMatchObject({ amount: 4342 });
