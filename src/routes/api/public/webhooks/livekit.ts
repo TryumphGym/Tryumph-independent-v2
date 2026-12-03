@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WebhookReceiver } from "livekit-server-sdk";
+import {
+  recordQaLiveKitAttendance,
+  usesQaLiveKitIsolation,
+} from "@/lib/qa-livekit.server";
+import { QA_LIVEKIT_ROOM } from "@/lib/qa-livekit-room";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { env } from "cloudflare:workers";
@@ -25,6 +30,25 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
         } catch {
           return new Response("Invalid signature", { status: 401 });
         }
+        if (usesQaLiveKitIsolation()) {
+          if (
+            event.event !== "participant_joined" ||
+            event.room?.name !== QA_LIVEKIT_ROOM ||
+            !event.participant?.identity
+          )
+            return new Response("ok");
+          try {
+            await recordQaLiveKitAttendance(
+              event.room.name,
+              event.participant.identity,
+            );
+            return new Response("ok");
+          } catch (error) {
+            console.error("QA attendance will retry", error);
+            return new Response("Retry attendance", { status: 500 });
+          }
+        }
+        if (event.room?.name === QA_LIVEKIT_ROOM) return new Response("ok");
         if (
           event.event === "participant_joined" &&
           event.room?.name &&

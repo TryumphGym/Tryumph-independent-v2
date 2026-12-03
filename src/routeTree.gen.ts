@@ -19,6 +19,7 @@ import { Route as LiveRouteImport } from './routes/live'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as OnDemandRouteImport } from './routes/on-demand'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as QaAttendanceRouteImport } from './routes/qa-attendance'
 import { Route as SchoolRouteImport } from './routes/school'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as StudioRouteImport } from './routes/studio'
@@ -87,6 +88,11 @@ const OnDemandRoute = OnDemandRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QaAttendanceRoute = QaAttendanceRouteImport.update({
+  id: '/qa-attendance',
+  path: '/qa-attendance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchoolRoute = SchoolRouteImport.update({
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/nutrition': typeof NutritionRoute
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
+  '/qa-attendance': typeof QaAttendanceRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/nutrition': typeof NutritionRoute
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
+  '/qa-attendance': typeof QaAttendanceRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/nutrition': typeof NutritionRoute
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
+  '/qa-attendance': typeof QaAttendanceRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/on-demand'
     | '/privacy'
+    | '/qa-attendance'
     | '/school'
     | '/shop'
     | '/studio'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/on-demand'
     | '/privacy'
+    | '/qa-attendance'
     | '/school'
     | '/shop'
     | '/studio'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/nutrition'
     | '/on-demand'
     | '/privacy'
+    | '/qa-attendance'
     | '/school'
     | '/shop'
     | '/studio'
@@ -389,6 +401,7 @@ export interface RootRouteChildren {
   NutritionRoute: typeof NutritionRoute
   OnDemandRoute: typeof OnDemandRoute
   PrivacyRoute: typeof PrivacyRoute
+  QaAttendanceRoute: typeof QaAttendanceRoute
   SchoolRoute: typeof SchoolRoute
   ShopRoute: typeof ShopRoute
   StudioRoute: typeof StudioRoute
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qa-attendance': {
+      id: '/qa-attendance'
+      path: '/qa-attendance'
+      fullPath: '/qa-attendance'
+      preLoaderRoute: typeof QaAttendanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/school': {
@@ -642,6 +662,7 @@ const rootRouteChildren: RootRouteChildren = {
   NutritionRoute: NutritionRoute,
   OnDemandRoute: OnDemandRoute,
   PrivacyRoute: PrivacyRoute,
+  QaAttendanceRoute: QaAttendanceRoute,
   SchoolRoute: SchoolRoute,
   ShopRoute: ShopRoute,
   StudioRoute: StudioRoute,

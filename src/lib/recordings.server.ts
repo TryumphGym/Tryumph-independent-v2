@@ -1,3 +1,4 @@
+import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { assertProgramMediaReady } from "./program-media.server";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -15,6 +16,8 @@ function recordingsBucket(): {
 
 /** Stream the R2 recording to Bunny. Never expose the raw object or provider keys in the browser. */
 export async function finishRecordedClass(egressId: string) {
+  if (usesQaLiveKitIsolation())
+    throw new Error("Recording disabled for QA attendance");
   const { data: recording, error } = await supabaseAdmin
     .from("live_recordings")
     .select("*")

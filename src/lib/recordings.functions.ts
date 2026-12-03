@@ -1,3 +1,4 @@
+import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { runtimeEnv } from "@/lib/runtime-env.server";
@@ -8,6 +9,8 @@ export const startClassRecording = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ sessionId: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
+    if (usesQaLiveKitIsolation())
+      throw new Error("Recording disabled for QA attendance");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const { data: session, error } = await supabaseAdmin

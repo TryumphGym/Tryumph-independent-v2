@@ -1,4 +1,8 @@
 import { AccessToken, TrackSource } from "livekit-server-sdk";
+import {
+  issueQaLiveKitToken,
+  usesQaLiveKitIsolation,
+} from "./qa-livekit.server";
 import { authorizeLiveRoom } from "./live-access.server";
 import { runtimeEnv } from "./runtime-env.server";
 export async function issueLiveRoomToken(
@@ -6,6 +10,7 @@ export async function issueLiveRoomToken(
   room: string,
   name: string,
 ) {
+  if (usesQaLiveKitIsolation()) return issueQaLiveKitToken(userId, room);
   const { isHost, isPrivate, waiting, expiresAt } = await authorizeLiveRoom(
     userId,
     room,

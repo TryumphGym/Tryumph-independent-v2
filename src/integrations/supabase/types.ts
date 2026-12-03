@@ -2831,6 +2831,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      qa_livekit_attendance: {
+        Row: { room_name: string; user_id: string; verified_at: string };
+        Insert: { room_name: string; user_id: string; verified_at?: string };
+        Update: { room_name?: string; user_id?: string; verified_at?: string };
+        Relationships: [];
+      };
       recording_start_locks: {
         Row: { session_id: string; reserved_at: string };
         Insert: { session_id: string; reserved_at?: string };

@@ -1,8 +1,10 @@
+import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { RoomServiceClient, TrackSource } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
 
 export function roomService() {
+  if (usesQaLiveKitIsolation()) throw new Error("QA permits attendance only");
   const url = runtimeEnv("LIVEKIT_URL"),
     key = runtimeEnv("LIVEKIT_API_KEY"),
     secret = runtimeEnv("LIVEKIT_API_SECRET");
@@ -13,6 +15,7 @@ export function roomService() {
 /** Called only after WebhookReceiver verifies the provider signature. Always re-read
  * current provider presence: replayed/out-of-order joined events cannot invent attendance. */
 export async function handleVerifiedAttendance(room: string, identity: string) {
+  if (usesQaLiveKitIsolation()) return;
   const service = roomService();
   const participants = await service.listParticipants(room);
   if (!participants.some((p) => p.identity === identity)) return;

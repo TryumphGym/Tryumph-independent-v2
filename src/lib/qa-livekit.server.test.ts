@@ -1,0 +1,161 @@
+// @vitest-environment node
+import { createHash } from "node:crypto";
+import { AccessToken, TokenVerifier } from "livekit-server-sdk";
+import { beforeEach, expect, it, vi } from "vitest";
+
+const f = vi.hoisted(() => ({
+  env: {} as Record<string, string>,
+  listParticipants: vi.fn(),
+  from: vi.fn(),
+  upsert: vi.fn(),
+  billedAttendance: vi.fn(),
+}));
+
+vi.mock("./runtime-env.server", () => ({
+  runtimeEnv: (key: string) => f.env[key],
+}));
+vi.mock("livekit-server-sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("livekit-server-sdk")>()),
+  RoomServiceClient: class {
+    listParticipants = f.listParticipants;
+  },
+}));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from: f.from },
+}));
+vi.mock("./attendance.server", () => ({
+  handleVerifiedAttendance: f.billedAttendance,
+}));
+
+import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
+import { issueLiveRoomToken } from "./live-token.server";
+import { Route } from "@/routes/api/public/webhooks/livekit";
+
+const identity = "454d3acf-8878-4590-8f12-87c3dd908ef5";
+const key = "qa-livekit-key";
+const secret = "qa-livekit-fixture-secret-32-bytes";
+const { POST } = Route.options.server!.handlers as {
+  POST(context: { request: Request }): Promise<Response>;
+};
+
+async function deliver(
+  room: string,
+  event = "participant_joined",
+  user = identity,
+  valid = true,
+) {
+  const body = JSON.stringify({
+    event,
+    room: { name: room },
+    participant: { identity: user },
+    egressInfo: { roomName: room, egressId: "egress-test" },
+  });
+  const token = new AccessToken(key, valid ? secret : "incorrect-secret");
+  token.sha256 = createHash("sha256").update(body).digest("base64");
+  return POST({
+    request: new Request("https://qa.example/livekit", {
+      method: "POST",
+      body,
+      headers: { Authorization: await token.toJwt() },
+    }),
+  });
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  f.env = {
+    APP_ORIGIN: "https://tryumph-qa.mackenzie-anne-ryan.workers.dev",
+    SUPABASE_URL: "https://nrnivekaxbmkkpvyuwyp.supabase.co",
+    LIVEKIT_QA_ATTENDANCE_ONLY: "true",
+    LIVEKIT_URL: "wss://rooms.example",
+    LIVEKIT_API_KEY: key,
+    LIVEKIT_API_SECRET: secret,
+    STRIPE_EXPECTED_MODE: "test",
+    CREATOR_MEMBERSHIPS_ENABLED: "false",
+    STRIPE_AUTO_RECONCILE_TRANSFERS: "false",
+    STRIPE_RECONCILIATION_ENABLED: "false",
+  };
+  f.listParticipants.mockResolvedValue([{ identity }]);
+  f.from.mockReturnValue({ upsert: f.upsert });
+  f.upsert.mockResolvedValue({ error: null });
+});
+
+it("ignores signed foreign rooms, egress, and unrelated identities before provider or database access", async () => {
+  for (const [room, event, user] of [
+    [
+      "live-11111111-1111-4111-8111-111111111111",
+      "participant_joined",
+      identity,
+    ],
+    [
+      "oneonone-11111111-1111-4111-8111-111111111111-2026-12-03-12:00",
+      "participant_joined",
+      identity,
+    ],
+    [QA_LIVEKIT_ROOM + "-other", "participant_joined", identity],
+    [QA_LIVEKIT_ROOM, "egress_ended", identity],
+    [QA_LIVEKIT_ROOM, "participant_joined", "foreign-user"],
+  ])
+    expect((await deliver(room!, event, user)).status).toBe(200);
+  expect(
+    (await deliver(QA_LIVEKIT_ROOM, undefined, identity, false)).status,
+  ).toBe(401);
+  expect(f.listParticipants).not.toHaveBeenCalled();
+  expect(f.from).not.toHaveBeenCalled();
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+});
+
+it("records only current signed QA attendance with an idempotent insert", async () => {
+  f.listParticipants.mockResolvedValueOnce([]);
+  expect((await deliver(QA_LIVEKIT_ROOM)).status).toBe(200);
+  expect(f.from).not.toHaveBeenCalled();
+
+  expect((await deliver(QA_LIVEKIT_ROOM)).status).toBe(200);
+  expect(f.listParticipants).toHaveBeenLastCalledWith(QA_LIVEKIT_ROOM);
+  expect(f.from).toHaveBeenCalledExactlyOnceWith("qa_livekit_attendance");
+  expect(f.upsert).toHaveBeenCalledExactlyOnceWith(
+    { room_name: QA_LIVEKIT_ROOM, user_id: identity },
+    { onConflict: "room_name,user_id", ignoreDuplicates: true },
+  );
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+});
+
+it("issues join-only room grants and fails closed when any QA safety gate is missing", async () => {
+  const result = await issueLiveRoomToken(identity, QA_LIVEKIT_ROOM, "QA");
+  const claims = await new TokenVerifier(key, secret).verify(result.token);
+  expect(claims.video).toMatchObject({
+    room: QA_LIVEKIT_ROOM,
+    roomJoin: true,
+    canPublish: false,
+    canPublishData: false,
+    canSubscribe: false,
+    roomAdmin: false,
+    roomRecord: false,
+  });
+  await expect(
+    issueLiveRoomToken(identity, "live-foreign", "QA"),
+  ).rejects.toThrow("denied");
+  await expect(
+    issueLiveRoomToken("foreign-user", QA_LIVEKIT_ROOM, "QA"),
+  ).rejects.toThrow("denied");
+
+  for (const [binding, value] of Object.entries({
+    APP_ORIGIN: "https://unexpected.example",
+    SUPABASE_URL: "https://unexpected.example",
+    STRIPE_EXPECTED_MODE: "live",
+    STRIPE_AUTO_RECONCILE_TRANSFERS: "true",
+    STRIPE_RECONCILIATION_ENABLED: "true",
+    CREATOR_MEMBERSHIPS_ENABLED: "true",
+    LIVEKIT_QA_ATTENDANCE_ONLY: "false",
+  })) {
+    const previous = f.env[binding]!;
+    f.env[binding] = value;
+    await expect(
+      issueLiveRoomToken(identity, QA_LIVEKIT_ROOM, "QA"),
+    ).rejects.toThrow("denied");
+    expect((await deliver(QA_LIVEKIT_ROOM)).status).toBe(200);
+    f.env[binding] = previous;
+  }
+  expect(f.listParticipants).not.toHaveBeenCalled();
+  expect(f.from).not.toHaveBeenCalled();
+});

@@ -1,6 +1,8 @@
+import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 export async function stopRecordedClass(sessionId: string, userId: string) {
+  if (usesQaLiveKitIsolation()) return;
   const session = await supabaseAdmin
     .from("live_sessions")
     .select("trainer_id")

@@ -1,7 +1,9 @@
+import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { stopRecordedClass } from "./recording-control.server";
 import { processRefundJobs } from "./refunds.server";
 export async function runMaintenance() {
+  if (usesQaLiveKitIsolation()) return;
   const { advancePresentPrivateSessions } =
     await import("./private-payments.server");
   const attendance = await Promise.allSettled([
@@ -109,6 +111,7 @@ async function closeRooms() {
 }
 
 export async function closePrivateRooms() {
+  if (usesQaLiveKitIsolation()) return;
   const jobs = await supabaseAdmin
     .from("private_room_shutdown_jobs")
     .select("booking_id")
