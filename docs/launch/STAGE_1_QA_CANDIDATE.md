@@ -4,6 +4,8 @@ This is a review packet for the full January 1 scope. No deployment, runtime fla
 
 ## Candidate and release boundary
 
+- Exact QA code candidate `13a7f69bcecca1edbeeebbe64f951ad167d7a440`. The build from a clean archive of that commit passed locally using the QA Supabase configuration and the existing Stripe test publishable key. The built server entrypoint SHA-256 was `bdfb3eb4fc265a01b28cee325b36c380ee62f3efcc2b863e7676231f6635788b`. The candidate has not been deployed.
+
 - Target Worker `tryumph-qa` at `https://tryumph-qa.mackenzie-anne-ryan.workers.dev`. The only database target is `nrnivekaxbmkkpvyuwyp`. QA is already through `0082_qa_livekit_attendance.sql`. The candidate adds no migrations.
 - Keep the QA browser build pinned to its existing test publishable key, QA Supabase URL and QA Supabase publishable key. Preserve existing Worker secrets and the existing QA-only LiveKit signing key. Use an exact SHA, isolated artifact, verified configuration and `--name tryumph-qa --keep-vars` only after approval. No production routes, R2 or queues in the artifact.
 - Initial deployment review values are `STRIPE_EXPECTED_MODE=test`, `CREATOR_MEMBERSHIPS_ENABLED=false`, `STRIPE_AUTO_RECONCILE_TRANSFERS=false`, `STRIPE_RECONCILIATION_ENABLED=false`, `PROGRAM_DOWNLOADS_VERIFIED=false`, `PROGRAM_NATIVE_CHECKOUT_ENABLED=false`, `BUNNY_PROGRAM_MEDIA_VERIFIED=false`, `LIVEKIT_QA_ATTENDANCE_ONLY=true` and `LIVEKIT_QA_SANDBOX_PAYMENTS=false`. Keep `LIVEKIT_QA_SANDBOX_ROOM` and `LIVEKIT_QA_SANDBOX_UNTIL` unset.

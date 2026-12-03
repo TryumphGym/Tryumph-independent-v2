@@ -109,3 +109,7 @@ The founder added the QA credentials and destination to the existing project. Cl
 The founder joined the fixed QA room as synthetic trainer B. Camera and microphone controls were disabled. The QA attendance journal recorded exactly one row for that trainer at 17:11:39.964 UTC. Only the signed webhook path writes this row, and it checks current LiveKit presence before writing. A separate hosted attempt by synthetic member B was denied before connecting to LiveKit. A second allowed participant has yet to join successfully from a browser.
 
 The post-join check found zero checkout payments, private payments, trainer earnings, recordings, or transfer/refund/payout provider rows. The 24 focused LiveKit, Stripe, private payment and recording tests passed. The attendance-only deployment remains in place. A future attendance-triggered card confirmation still requires approval for a synthetic payment and a QA path with payment integration enabled.
+
+## December 3 Stage 1 evidence
+
+The [Stage 1 QA candidate and configuration queue](STAGE_1_QA_CANDIDATE.md) records the pushed code SHA, local build, hosted private PDF storage checks, and pending application delivery and scan gates. Hosted financial scenarios, payment-room activation and deployment remain subject to separate approval.
