@@ -1,4 +1,6 @@
 # Tryumph Gym — launch QA mission
+
+The current scope decision, founder sessions and release gates are in the [January 1 completion plan](JANUARY_1_COMPLETION_PLAN.md).
 Target January 1, 2027. Baseline main 93855bbd2837b061037a758d7984d8e5347b3fd4, inspected December 2.
 Work on qa/launch-readiness. Do actual engineering and verification, not just planning. No production writes, live money, DNS changes, production deploys, secret exposure, paid resources or main merges without explicit founder approval. Use isolated staging, synthetic data and sandbox providers. Do not assume main is deployed. Preserve existing customer data and historical financial contracts.
 
@@ -44,7 +46,7 @@ The deployed QA Worker version `858a97a5-ced3-4bed-a6f8-455dade55af8` serves bra
 
 The first hosted refund-queue fixture used 10:00, which the booking function correctly rejected outside its supported slots. The rerun used 12:00 and passed. Production, pricing plans and resources were unchanged.
 
-### Founder checklist for the next provider run
+### December 2 provider checklist (historical)
 
 - [ ] **Stripe sandbox.** Use an existing sandbox and an eligible synthetic Connect trainer. Configure the separate QA platform and Connect destinations in Workbench following the linked checklist. In `tryumph-qa`, store the test-mode API key and the two separate destination signing secrets. Share the sandbox and synthetic Connect account IDs only. Add a sandbox publishable key for the QA build when testing card confirmation and a sandbox portal configuration for testing the portal. Leave `CREATOR_MEMBERSHIPS_ENABLED=false` and the database sales switch off. Real recurring checkout needs a private QA entry point or isolated test deployment before it can be exercised under that constraint. [Stripe event list and binding details](STRIPE_SANDBOX_CHECKLIST.md)
 - [ ] **LiveKit QA.** Use the founder-approved existing Tryumph Gym project with a separate QA key and an additional QA webhook destination. Begin with the isolated attendance test. [Shared LiveKit QA setup](LIVEKIT_QA_ATTENDANCE.md)

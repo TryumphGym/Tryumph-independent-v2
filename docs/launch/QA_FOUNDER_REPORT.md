@@ -1,5 +1,7 @@
 # January 1 launch QA
 
+This report preserves the December 2 evidence. Use the [January 1 completion plan](JANUARY_1_COMPLETION_PLAN.md) for the current launch decision and founder sessions.
+
 **NO-GO for January 1, 2027.** QA run dated December 2, 2026. Local development and an authorized catalog inspection advanced the launch mission. Isolated provider acceptance, deployment confirmation, and dates for any enablement remain open. Production received read-only catalog queries. No deployment, migration, main merge, provider activation, payment, email, or DNS change occurred.
 
 ## Revision and hosted schema

@@ -1,5 +1,7 @@
 # Founder setup for launch staging
 
+For the current founder sessions, use the [January 1 completion plan](JANUARY_1_COMPLETION_PLAN.md). The provider steps below document the original staging setup.
+
 Complete one provider at a time. Start with Supabase and wait for the staging identity to be verified before configuring the Worker. Use synthetic accounts and test-mode payments throughout. Share project references, public origins, and confirmation that secrets are installed. Keep secret values in the provider dashboards or approved secret store.
 
 - [ ] **Supabase staging.** Open the Supabase dashboard and select an existing independent Tryumph QA project. If no independent project exists, approve a staging project before creating one and check the cost shown by the dashboard. Copy the project reference from **Project Settings → General** and the Project URL from **Connect**. Confirm the reference differs from production `ptdoswinanmsldyefsjs`, then share the staging reference and grant access to staging. Use a separate staging database and Storage. Once the staging Worker URL is known, set **Authentication → URL Configuration → Site URL** to that origin and allow its exact `/welcome` and `/account` redirects. The QA operator reconciles staging and applies only the missing ordered migrations through 0080, seeds synthetic roles, and rehearses database plus Storage restoration. [Supabase dashboard](https://supabase.com/dashboard)
