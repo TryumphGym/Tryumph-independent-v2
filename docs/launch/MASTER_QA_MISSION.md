@@ -67,4 +67,15 @@ Local regression coverage uses signed synthetic Endive snapshots, mocked Stripe 
 
 Unmatched transfers and external reversal discrepancies pause outgoing funds for the affected destination until the ledger is reviewed. Recovery revisits known transfer IDs and starts event replay within Stripe’s recent-event retention window. Older unlinked provider objects and a closed membership Checkout with a still-linked subscription require review. Confirm the QA Worker’s scheduled reconciliation progresses within its configured limits using sandbox data.
 
-The Stripe sandbox checklist supersedes the older single-destination setup. Keep the hosted staging evidence above distinct from the reliability implementation. Migration `0081` and its Worker have not been applied to either hosted environment. Real signed Stripe deliveries, missed-event replay, connected transfers, bank payout tracking, LiveKit attendance-triggered payments and hosted recording remain launch blockers. [Consolidated Stripe sandbox checklist](STRIPE_SANDBOX_CHECKLIST.md)
+### December 3 hosted Stripe sandbox evidence
+
+Migration `0081` is installed on Tryumph-QA and Worker version `fe5af312-e01d-4827-9494-116ce34bfa84` serves QA commit `7a0fec5`. Stripe runs in test mode. Membership checkout, the scheduled Stripe sweep and automatic transfers are disabled.
+
+| Check | Hosted result |
+| --- | --- |
+| Platform signed delivery and resend | `payment_intent.succeeded` completed exactly once at 13:16:29 UTC. Stripe returned HTTP 200 for both deliveries. |
+| Connect signed delivery | `account.updated` event `evt_1Uia3fLq044WKw1xBcu1b1QV` completed at 13:28:24.297 UTC. Stripe reported HTTP 200 using snapshot API `2026-08-26.dahlia`. The QA journal showed 24 completed events and no pending events at the pre-onboarding check. |
+| Finance isolation | QA had zero trainer earnings, private booking payments, checkout payment state entries and membership receipts after the signed delivery checks. |
+| Fresh Express onboarding | A verified synthetic trainer with no linked account signed in to QA Trainer Studio and opened Earnings & Payouts. Selecting “Link your bank for payouts” returned Stripe’s Accounts v1 creation restriction. No Stripe onboarding redirect was returned. New-trainer onboarding remains a launch blocker. |
+
+The signed Connect delivery verifies the existing Dahlia destination. Hosted missed-event replay, connected transfers, bank payout tracking, LiveKit attendance-triggered payments and hosted recording remain open. [Consolidated Stripe sandbox checklist](STRIPE_SANDBOX_CHECKLIST.md)

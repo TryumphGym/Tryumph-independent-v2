@@ -25,3 +25,9 @@ Use the existing sandbox, synthetic trainers and test cards. Configure the QA de
 Reconciliation can reattach app-created transfers and reversals with exact operation metadata. Unmatched transfers and out-of-band reversal amounts pause outgoing operations for the affected destination for review. Compare the provider and app operation IDs, destination, currency, gross and reversed amounts before clearing any alert. A successful transfer is accounted separately from money Stripe reports as paid to a bank. The bank totals cover tracked payouts for that connected account and can include money from other sources.
 
 Event recovery starts with the preceding 29 days and uses a durable paginated cursor with a 15-minute overlap. The scheduled sweep revisits known transfer IDs regardless of age. Recover older unlinked objects from original Stripe IDs and statements. No live Stripe operation or account plan change is needed for sandbox acceptance.
+
+## Existing QA destination and onboarding gate
+
+The existing QA Connect destination delivered an `account.updated` snapshot at `2026-08-26.dahlia` successfully. Keep that destination for QA. The Worker retrieves current provider objects using its pinned Endive client.
+
+After sandbox Connect business model setup, a fresh synthetic trainer still hit Stripe’s Accounts v1 creation restriction in QA Trainer Studio. New Express onboarding requires either a compatibility change scoped to the isolated sandbox or an approved Accounts v2 implementation, followed by a fresh Trainer Studio retest. If the scope of the compatibility setting is unclear, leave it as is. [Stripe's Accounts v1 compatibility guidance](https://support.stripe.com/questions/fix-the-accounts-v1-is-no-longer-recommended-error-for-connect-integrations)
