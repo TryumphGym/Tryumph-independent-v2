@@ -97,3 +97,7 @@ Stripe reliability and private payments tests passed 16 of 16. The linked synthe
 The founder authorized one temporary $20 private-coaching offer on the existing linked synthetic QA trainer. A synthetic member opened the $5 unpaid deposit Checkout through the normal QA booking UI. Stripe returned HTTP 200 for a `cs_test_` session, and the publishable key in the backend-created Checkout matched the deployed QA browser key exactly. No card or payment was submitted.
 
 The full profile and offer fingerprints matched the baseline after restoration. QA had zero checkout payments, private payments, trainer earnings, membership receipts, or transfer/refund/payout provider rows. The unpaid session was left to expire normally. Hosted card confirmation still requires separate payment approval and signed LiveKit attendance for the private balance flow.
+
+### December 3 LiveKit hosted attendance attempt
+
+The founder added the QA credentials and destination to the existing project. Cloudflare settings confirmed attendance-only mode, test-mode Stripe and disabled membership checkout, automatic transfers and scheduled Stripe recovery. The deployed webhook rejected unsigned delivery with HTTP 401. Both existing synthetic accounts established signaling with the shared project. The automated runner failed to establish WebRTC even on relay, so signed attendance remains unverified and the service-only attendance ledger stayed empty. QA payment, earnings, recording and financial provider tables remained empty. [Shared LiveKit QA setup](LIVEKIT_QA_ATTENDANCE.md)
