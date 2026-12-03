@@ -9,6 +9,7 @@ const f = vi.hoisted(() => ({
   from: vi.fn(),
   upsert: vi.fn(),
   billedAttendance: vi.fn(),
+  authorize: vi.fn(),
 }));
 
 vi.mock("./runtime-env.server", () => ({
@@ -23,10 +24,12 @@ vi.mock("livekit-server-sdk", async (importOriginal) => ({
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: f.from },
 }));
+vi.mock("./live-access.server", () => ({ authorizeLiveRoom: f.authorize }));
 vi.mock("./attendance.server", () => ({
   handleVerifiedAttendance: f.billedAttendance,
 }));
 
+import { qaSandboxRoomService } from "./qa-livekit.server";
 import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
 import { issueLiveRoomToken } from "./live-token.server";
 import { Route } from "@/routes/api/public/webhooks/livekit";
@@ -158,4 +161,89 @@ it("issues join-only room grants and fails closed when any QA safety gate is mis
   }
   expect(f.listParticipants).not.toHaveBeenCalled();
   expect(f.from).not.toHaveBeenCalled();
+});
+
+it("only dispatches a signed test payment room inside the approved window", async () => {
+  const logical =
+    "oneonone-aef066d4-3bd6-4c22-905d-64dd13fbe162-2026-12-03-12:00";
+  const providerRoom = "tryumph-qa-nrnivekaxbmkkpvyuwyp-pay-" + logical;
+  f.env["LIVEKIT_QA_SANDBOX_ROOM"] = logical;
+  f.env["LIVEKIT_QA_SANDBOX_UNTIL"] = new Date(
+    Date.now() + 600_000,
+  ).toISOString();
+  f.env["STRIPE_SECRET_KEY"] = "sk_test_fixture";
+
+  expect((await deliver(providerRoom)).status).toBe(200);
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+
+  f.env["LIVEKIT_QA_SANDBOX_PAYMENTS"] = "true";
+  expect((await deliver(logical)).status).toBe(200);
+  expect((await deliver(providerRoom + "-other")).status).toBe(200);
+  expect(
+    (await deliver(providerRoom, "participant_joined", "outside-fixture"))
+      .status,
+  ).toBe(200);
+  expect((await deliver(providerRoom, "egress_ended")).status).toBe(200);
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+
+  expect((await deliver(providerRoom)).status).toBe(200);
+  expect(f.billedAttendance).toHaveBeenCalledExactlyOnceWith(logical, identity);
+
+  f.billedAttendance.mockClear();
+  f.env["STRIPE_SECRET_KEY"] = "sk_live_fixture";
+  expect((await deliver(providerRoom)).status).toBe(200);
+  f.env["STRIPE_SECRET_KEY"] = "sk_test_fixture";
+  f.env["LIVEKIT_QA_SANDBOX_UNTIL"] = new Date(Date.now() - 1).toISOString();
+  expect((await deliver(providerRoom)).status).toBe(200);
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+  expect(f.listParticipants).not.toHaveBeenCalled();
+  expect(f.from).not.toHaveBeenCalled();
+});
+
+it("confines provider methods to the exact namespaced QA room", async () => {
+  const logical = "live-11111111-1111-4111-8111-111111111111";
+  f.env["LIVEKIT_QA_SANDBOX_PAYMENTS"] = "true";
+  f.env["LIVEKIT_QA_SANDBOX_ROOM"] = logical;
+  f.env["LIVEKIT_QA_SANDBOX_UNTIL"] = new Date(
+    Date.now() + 600_000,
+  ).toISOString();
+  f.env["STRIPE_SECRET_KEY"] = "sk_test_fixture";
+
+  const room = await qaSandboxRoomService(logical, identity);
+  expect(() => room.listParticipants("live-production")).toThrow("closed");
+  expect(f.listParticipants).not.toHaveBeenCalled();
+  await room.listParticipants(logical);
+  expect(f.listParticipants).toHaveBeenCalledExactlyOnceWith(
+    "tryumph-qa-nrnivekaxbmkkpvyuwyp-pay-" + logical,
+  );
+  f.env["LIVEKIT_QA_SANDBOX_PAYMENTS"] = "false";
+  expect(() => room.listParticipants(logical)).toThrow("closed");
+  expect(f.listParticipants).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the approved test token in the QA provider namespace and uses normal entitlement checks", async () => {
+  const logical = "live-11111111-1111-4111-8111-111111111111";
+  const deadline = Date.now() + 600_000;
+  f.env["LIVEKIT_QA_SANDBOX_PAYMENTS"] = "true";
+  f.env["LIVEKIT_QA_SANDBOX_ROOM"] = logical;
+  f.env["LIVEKIT_QA_SANDBOX_UNTIL"] = new Date(deadline).toISOString();
+  f.env["STRIPE_SECRET_KEY"] = "sk_test_fixture";
+  f.authorize.mockResolvedValue({
+    isHost: false,
+    isPrivate: false,
+    waiting: true,
+    expiresAt: Date.now() + 900_000,
+  });
+  const result = await issueLiveRoomToken(identity, logical, "QA");
+  expect(f.authorize).toHaveBeenCalledExactlyOnceWith(identity, logical);
+  const claims = await new TokenVerifier(key, secret).verify(result.token);
+  expect(claims.video).toMatchObject({
+    room: "tryumph-qa-nrnivekaxbmkkpvyuwyp-pay-" + logical,
+    roomJoin: true,
+    canPublish: false,
+    canSubscribe: false,
+    roomAdmin: false,
+    roomRecord: false,
+  });
+  expect(claims.exp).toBeLessThanOrEqual(Math.floor(deadline / 1000));
 });

@@ -1,5 +1,12 @@
-import { usesQaLiveKitIsolation } from "./qa-livekit.server";
-import { RoomServiceClient, TrackSource } from "livekit-server-sdk";
+import {
+  qaSandboxRoomService,
+  usesQaLiveKitIsolation,
+} from "./qa-livekit.server";
+import {
+  RoomServiceClient,
+  TrackSource,
+  type UpdateParticipantOptions,
+} from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
 
@@ -12,11 +19,29 @@ export function roomService() {
   return new RoomServiceClient(url.replace(/^ws/, "http"), key, secret);
 }
 
-/** Called only after WebhookReceiver verifies the provider signature. Always re-read
- * current provider presence: replayed/out-of-order joined events cannot invent attendance. */
+export type AttendanceRoomService = Pick<
+  RoomServiceClient,
+  "listParticipants" | "deleteRoom" | "removeParticipant"
+> & {
+  updateParticipant(
+    room: string,
+    identity: string,
+    options: UpdateParticipantOptions,
+  ): ReturnType<RoomServiceClient["updateParticipant"]>;
+};
+
+export async function roomServiceForAttendance(
+  room: string,
+  identity: string,
+): Promise<AttendanceRoomService> {
+  return usesQaLiveKitIsolation()
+    ? qaSandboxRoomService(room, identity)
+    : roomService();
+}
+
+/** Called only after signing verification. Re-read provider presence before accepting attendance. */
 export async function handleVerifiedAttendance(room: string, identity: string) {
-  if (usesQaLiveKitIsolation()) return;
-  const service = roomService();
+  const service = await roomServiceForAttendance(room, identity);
   const participants = await service.listParticipants(room);
   if (!participants.some((p) => p.identity === identity)) return;
   const live = /^live-([0-9a-f-]{36})$/i.exec(room);
@@ -78,7 +103,7 @@ export async function enablePrivateParticipants(
   room: string,
   member: string,
   trainer: string,
-  service = roomService(),
+  service: AttendanceRoomService = roomService(),
 ) {
   const sources = [TrackSource.CAMERA, TrackSource.MICROPHONE];
   for (const identity of [member, trainer])

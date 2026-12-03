@@ -1,6 +1,7 @@
 import { AccessToken, TrackSource } from "livekit-server-sdk";
 import {
   issueQaLiveKitToken,
+  qaSandboxPaymentRoom,
   usesQaLiveKitIsolation,
 } from "./qa-livekit.server";
 import { authorizeLiveRoom } from "./live-access.server";
@@ -10,7 +11,9 @@ export async function issueLiveRoomToken(
   room: string,
   name: string,
 ) {
-  if (usesQaLiveKitIsolation()) return issueQaLiveKitToken(userId, room);
+  const qa = usesQaLiveKitIsolation();
+  const scoped = qa ? qaSandboxPaymentRoom(room, userId) : null;
+  if (qa && !scoped) return issueQaLiveKitToken(userId, room);
   const { isHost, isPrivate, waiting, expiresAt } = await authorizeLiveRoom(
     userId,
     room,
@@ -24,16 +27,22 @@ export async function issueLiveRoomToken(
     name: name.slice(0, 80) || "Member",
     ttl: Math.max(
       1,
-      Math.min(900, Math.floor((expiresAt - Date.now()) / 1000)),
+      Math.min(
+        900,
+        Math.floor(
+          (Math.min(expiresAt, scoped?.expiresAt ?? expiresAt) - Date.now()) /
+            1000,
+        ),
+      ),
     ),
   });
   token.addGrant({
-    room,
+    room: scoped?.providerRoom ?? room,
     roomJoin: true,
     canPublish: !waiting && (isHost || isPrivate),
     canSubscribe: !waiting,
     canPublishData: !waiting && !isPrivate && isHost,
-    roomAdmin: isHost && !isPrivate,
+    roomAdmin: !scoped && isHost && !isPrivate,
     roomRecord: false,
     ...(isPrivate
       ? { canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE] }

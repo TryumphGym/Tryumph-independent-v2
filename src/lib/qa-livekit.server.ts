@@ -1,3 +1,4 @@
+import type { UpdateParticipantOptions } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
 import { runtimeEnv } from "./runtime-env.server";
@@ -27,6 +28,57 @@ function qaAttendanceEnabled() {
     runtimeEnv("STRIPE_AUTO_RECONCILE_TRANSFERS") === "false" &&
     runtimeEnv("STRIPE_RECONCILIATION_ENABLED") === "false"
   );
+}
+
+// The provider room name is never used as a database booking or session key.
+export const QA_PAYMENT_ROOM_PREFIX = "tryumph-qa-nrnivekaxbmkkpvyuwyp-pay-";
+const logicalPaymentRoom =
+  /^(?:live-[0-9a-f-]{36}|oneonone-[0-9a-f-]{36}-\d{4}-\d{2}-\d{2}-\d{2}:\d{2})$/i;
+
+export function qaSandboxPaymentRoom(room: string, userId: string) {
+  const deadline = Date.parse(runtimeEnv("LIVEKIT_QA_SANDBOX_UNTIL") ?? "");
+  const remaining = deadline - Date.now();
+  const stripeKey = runtimeEnv("STRIPE_SECRET_KEY") ?? "";
+  if (
+    !qaAttendanceEnabled() ||
+    runtimeEnv("LIVEKIT_QA_SANDBOX_PAYMENTS") !== "true" ||
+    !(remaining > 0 && remaining <= 3600_000) ||
+    !/^(sk|rk)_test_/.test(stripeKey) ||
+    !qaIdentities.has(userId) ||
+    !logicalPaymentRoom.test(room) ||
+    runtimeEnv("LIVEKIT_QA_SANDBOX_ROOM") !== room
+  )
+    return null;
+  return { providerRoom: QA_PAYMENT_ROOM_PREFIX + room, expiresAt: deadline };
+}
+
+export async function qaSandboxRoomService(room: string, userId: string) {
+  const scope = qaSandboxPaymentRoom(room, userId);
+  if (!scope) throw new Error("QA sandbox room is closed");
+  const { url, key, secret } = qaLiveKitCredentials();
+  const { RoomServiceClient } = await import("livekit-server-sdk");
+  const service = new RoomServiceClient(
+    url.replace(/^ws/, "http"),
+    key,
+    secret,
+  );
+  const providerRoom = (logical: string) => {
+    if (logical !== room || !qaSandboxPaymentRoom(room, userId))
+      throw new Error("QA sandbox room is closed");
+    return scope.providerRoom;
+  };
+  return {
+    listParticipants: (logical: string) =>
+      service.listParticipants(providerRoom(logical)),
+    deleteRoom: (logical: string) => service.deleteRoom(providerRoom(logical)),
+    removeParticipant: (logical: string, identity: string) =>
+      service.removeParticipant(providerRoom(logical), identity),
+    updateParticipant: (
+      logical: string,
+      identity: string,
+      options: UpdateParticipantOptions,
+    ) => service.updateParticipant(providerRoom(logical), identity, options),
+  };
 }
 
 function qaLiveKitCredentials() {

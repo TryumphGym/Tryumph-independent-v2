@@ -1,9 +1,15 @@
 import type Stripe from "stripe";
 import { createStripeClient } from "./stripe-client.server";
-import type { RoomServiceClient } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  qaSandboxPaymentRoom,
+  usesQaLiveKitIsolation,
+} from "./qa-livekit.server";
 import { runtimeEnv } from "./runtime-env.server";
-import { enablePrivateParticipants } from "./attendance.server";
+import {
+  type AttendanceRoomService,
+  enablePrivateParticipants,
+} from "./attendance.server";
 
 export function privateStripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
@@ -63,7 +69,7 @@ export async function settlePrivateBalance(stripe: Stripe, intentId: string) {
 export async function advancePrivateAttendance(
   room: string,
   present: string[],
-  service: RoomServiceClient,
+  service: AttendanceRoomService,
 ) {
   const match =
     /^oneonone-([0-9a-f-]{36})-(\d{4}-\d{2}-\d{2})-(\d{2}:\d{2})$/i.exec(room);
@@ -115,6 +121,8 @@ export async function advancePrivateAttendance(
     .eq("booking_id", b.checkout_id)
     .single();
   if (method.error) throw method.error;
+  if (usesQaLiveKitIsolation() && !qaSandboxPaymentRoom(room, b.member_id))
+    throw new Error("QA sandbox room is closed");
   const stripe = privateStripe();
   let intent: Stripe.PaymentIntent;
   if (operation.intent_id)

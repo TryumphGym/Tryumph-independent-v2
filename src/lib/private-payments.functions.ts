@@ -1,5 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  qaSandboxPaymentRoom,
+  usesQaLiveKitIsolation,
+} from "./qa-livekit.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /** Polling reconciles an EXISTING intent; a click/poll can never initiate a charge. */
@@ -15,6 +19,11 @@ export const getPrivatePaymentState = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (
+      usesQaLiveKitIsolation() &&
+      !qaSandboxPaymentRoom(data.room, context.userId)
+    )
+      throw new Error("QA sandbox room is closed");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const match =
@@ -89,9 +98,9 @@ export const getPrivatePaymentState = createServerFn({ method: "POST" })
           ? Date.parse(b.both_present_at) + 3600000
           : Date.parse(b.starts_at) + 3600000)
     ) {
-      const { roomService, enablePrivateParticipants } =
+      const { roomServiceForAttendance, enablePrivateParticipants } =
         await import("./attendance.server");
-      const service = roomService();
+      const service = await roomServiceForAttendance(data.room, context.userId);
       const present = await service.listParticipants(data.room);
       if (
         present.some((p) => p.identity === b.member_id) &&

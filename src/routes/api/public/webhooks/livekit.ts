@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WebhookReceiver } from "livekit-server-sdk";
 import {
+  QA_PAYMENT_ROOM_PREFIX,
+  qaSandboxPaymentRoom,
   recordQaLiveKitAttendance,
   usesQaLiveKitIsolation,
 } from "@/lib/qa-livekit.server";
@@ -33,22 +35,34 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
         if (usesQaLiveKitIsolation()) {
           if (
             event.event !== "participant_joined" ||
-            event.room?.name !== QA_LIVEKIT_ROOM ||
+            !event.room?.name ||
             !event.participant?.identity
           )
             return new Response("ok");
           try {
-            await recordQaLiveKitAttendance(
-              event.room.name,
-              event.participant.identity,
-            );
+            const room = event.room.name;
+            const identity = event.participant.identity;
+            if (room === QA_LIVEKIT_ROOM) {
+              await recordQaLiveKitAttendance(room, identity);
+            } else if (room.startsWith(QA_PAYMENT_ROOM_PREFIX)) {
+              const logical = room.slice(QA_PAYMENT_ROOM_PREFIX.length);
+              if (qaSandboxPaymentRoom(logical, identity)) {
+                const { handleVerifiedAttendance } =
+                  await import("@/lib/attendance.server");
+                await handleVerifiedAttendance(logical, identity);
+              }
+            }
             return new Response("ok");
           } catch (error) {
             console.error("QA attendance will retry", error);
             return new Response("Retry attendance", { status: 500 });
           }
         }
-        if (event.room?.name === QA_LIVEKIT_ROOM) return new Response("ok");
+        if (
+          event.room?.name === QA_LIVEKIT_ROOM ||
+          event.room?.name?.startsWith(QA_PAYMENT_ROOM_PREFIX)
+        )
+          return new Response("ok");
         if (
           event.event === "participant_joined" &&
           event.room?.name &&
