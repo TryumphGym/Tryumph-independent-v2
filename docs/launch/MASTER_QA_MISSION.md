@@ -84,4 +84,10 @@ The signed Connect delivery verifies the existing Dahlia destination. Hosted mis
 
 The sandbox-only Stripe setting does not establish that the production Stripe platform accepts the current Accounts v1 Express account creation and Account Link calls. Before enabling new trainer onboarding in production, obtain Stripe confirmation of live-mode compatibility for the existing integration or approve an Accounts v2 implementation and verify it in QA. Keep production unchanged until launch approval.
 
-Stripe sandbox acceptance still needs private-balance browser confirmation with the QA build-time publishable key, a sandbox Billing Portal configuration, a controlled recurring-checkout path, and hosted tests for settlement, refunds, disputes, transfers, payouts and missed-event replay.
+Stripe sandbox acceptance still needs hosted private-balance browser confirmation, a sandbox Billing Portal configuration, a controlled recurring-checkout path, and hosted tests for settlement, refunds, disputes, transfers, payouts and missed-event replay.
+
+### QA browser publishable key
+
+Worker version `376225ea-3950-413f-8f69-a61cc656796c` was built from `bb85a95` with the supplied test publishable key. The hosted JavaScript asset matched the build output byte for byte. Stripe accepted the key on a read-only probe and reported that the intentionally nonexistent PaymentIntent was missing. Exact sandbox parity with the Worker secret still requires using the browser key against an intent created by the QA backend.
+
+Stripe reliability and private payments tests passed 16 of 16. The linked synthetic trainer had no private-coaching offer. Automatic approval review rejected adding one to the existing QA profile during the publishable-key test, so no profile changes or sandbox payments were made. Hosted private-balance confirmation also requires verified LiveKit attendance. Membership checkout, automatic transfers and scheduled Stripe recovery remain gated as before.
