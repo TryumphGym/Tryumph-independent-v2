@@ -101,3 +101,9 @@ The full profile and offer fingerprints matched the baseline after restoration. 
 ### December 3 LiveKit hosted attendance attempt
 
 The founder added the QA credentials and destination to the existing project. Cloudflare settings confirmed attendance-only mode, test-mode Stripe and disabled membership checkout, automatic transfers and scheduled Stripe recovery. The deployed webhook rejected unsigned delivery with HTTP 401. Both existing synthetic accounts established signaling with the shared project. The automated runner failed to establish WebRTC even on relay, so signed attendance remains unverified and the service-only attendance ledger stayed empty. QA payment, earnings, recording and financial provider tables remained empty. [Shared LiveKit QA setup](LIVEKIT_QA_ATTENDANCE.md)
+
+### December 3 verified hosted LiveKit attendance
+
+The founder joined the fixed QA room as synthetic trainer B. Camera and microphone controls were disabled. The QA attendance journal recorded exactly one row for that trainer at 17:11:39.964 UTC. Only the signed webhook path writes this row, and it checks current LiveKit presence before writing. A separate hosted attempt by synthetic member B was denied before connecting to LiveKit. A second allowed participant has yet to join successfully from a browser.
+
+The post-join check found zero checkout payments, private payments, trainer earnings, recordings, or transfer/refund/payout provider rows. The 24 focused LiveKit, Stripe, private payment and recording tests passed. The attendance-only deployment remains in place. A future attendance-triggered card confirmation still requires approval for a synthetic payment and a QA path with payment integration enabled.
