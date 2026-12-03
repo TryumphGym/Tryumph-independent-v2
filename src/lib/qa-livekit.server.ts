@@ -1,4 +1,3 @@
-import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
 import { runtimeEnv } from "./runtime-env.server";
@@ -47,6 +46,7 @@ export async function issueQaLiveKitToken(userId: string, room: string) {
     throw new Error("QA attendance room access denied");
 
   const { url, key, secret } = qaLiveKitCredentials();
+  const { AccessToken } = await import("livekit-server-sdk");
   const token = new AccessToken(key, secret, { identity: userId, ttl: 120 });
   token.addGrant({
     room: QA_LIVEKIT_ROOM,
@@ -78,6 +78,7 @@ export async function recordQaLiveKitAttendance(
     return;
 
   const { url, key, secret } = qaLiveKitCredentials();
+  const { RoomServiceClient } = await import("livekit-server-sdk");
   const participants = await new RoomServiceClient(
     url.replace(/^ws/, "http"),
     key,
