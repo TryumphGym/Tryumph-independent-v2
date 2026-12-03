@@ -91,3 +91,9 @@ Stripe sandbox acceptance still needs hosted private-balance browser confirmatio
 Worker version `376225ea-3950-413f-8f69-a61cc656796c` was built from `bb85a95` with the supplied test publishable key. The hosted JavaScript asset matched the build output byte for byte. Stripe accepted the key on a read-only probe and reported that the intentionally nonexistent PaymentIntent was missing. Exact sandbox parity with the Worker secret still requires using the browser key against an intent created by the QA backend.
 
 Stripe reliability and private payments tests passed 16 of 16. The linked synthetic trainer had no private-coaching offer. Automatic approval review rejected adding one to the existing QA profile during the publishable-key test, so no profile changes or sandbox payments were made. Hosted private-balance confirmation also requires verified LiveKit attendance. Membership checkout, automatic transfers and scheduled Stripe recovery remain gated as before.
+
+### QA browser key pairing verified
+
+The founder authorized one temporary $20 private-coaching offer on the existing linked synthetic QA trainer. A synthetic member opened the $5 unpaid deposit Checkout through the normal QA booking UI. Stripe returned HTTP 200 for a `cs_test_` session, and the publishable key in the backend-created Checkout matched the deployed QA browser key exactly. No card or payment was submitted.
+
+The full profile and offer fingerprints matched the baseline after restoration. QA had zero checkout payments, private payments, trainer earnings, membership receipts, or transfer/refund/payout provider rows. The unpaid session was left to expire normally. Hosted card confirmation still requires separate payment approval and signed LiveKit attendance for the private balance flow.
