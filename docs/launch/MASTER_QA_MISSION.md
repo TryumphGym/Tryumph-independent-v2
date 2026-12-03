@@ -76,6 +76,12 @@ Migration `0081` is installed on Tryumph-QA and Worker version `fe5af312-e01d-48
 | Platform signed delivery and resend | `payment_intent.succeeded` completed exactly once at 13:16:29 UTC. Stripe returned HTTP 200 for both deliveries. |
 | Connect signed delivery | `account.updated` event `evt_1Uia3fLq044WKw1xBcu1b1QV` completed at 13:28:24.297 UTC. Stripe reported HTTP 200 using snapshot API `2026-08-26.dahlia`. The QA journal showed 24 completed events and no pending events at the pre-onboarding check. |
 | Finance isolation | QA had zero trainer earnings, private booking payments, checkout payment state entries and membership receipts after the signed delivery checks. |
-| Fresh Express onboarding | A verified synthetic trainer with no linked account signed in to QA Trainer Studio and opened Earnings & Payouts. Selecting “Link your bank for payouts” returned Stripe’s Accounts v1 creation restriction. No Stripe onboarding redirect was returned. New-trainer onboarding remains a launch blocker. |
+| Fresh Express onboarding | With sandbox-only Accounts v1 support enabled, a never-attempted synthetic trainer created an Express account through QA Trainer Studio and received a Stripe-hosted onboarding page (HTTP 200). A previously attempted fixture still returned the Accounts v1 error. The new account was linked to the trainer, and Stripe's restricted status synchronized to QA with payouts disabled. Payout-ready activation remains unverified. |
 
 The signed Connect delivery verifies the existing Dahlia destination. Hosted missed-event replay, connected transfers, bank payout tracking, LiveKit attendance-triggered payments and hosted recording remain open. [Consolidated Stripe sandbox checklist](STRIPE_SANDBOX_CHECKLIST.md)
+
+### Production Stripe compatibility requirement
+
+The sandbox-only Stripe setting does not establish that the production Stripe platform accepts the current Accounts v1 Express account creation and Account Link calls. Before enabling new trainer onboarding in production, obtain Stripe confirmation of live-mode compatibility for the existing integration or approve an Accounts v2 implementation and verify it in QA. Keep production unchanged until launch approval.
+
+Stripe sandbox acceptance still needs completed synthetic Express onboarding and a payout-ready status transition, private-balance browser confirmation with the QA build-time publishable key, a sandbox Billing Portal configuration, a controlled recurring-checkout path, and hosted tests for settlement, refunds, disputes, transfers, payouts and missed-event replay.
