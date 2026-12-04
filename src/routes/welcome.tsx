@@ -86,8 +86,7 @@ const toggle = (list: string[], v: string) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
 function Welcome() {
-  const { s, set, setExtra, uid } = useStore();
-  const navigate = useNavigate();
+  const { s } = useStore();
   const { apply } = Route.useSearch();
   if (!s.signedIn)
     return (
@@ -102,7 +101,7 @@ function Welcome() {
 }
 
 function MemberSetup() {
-  const { s, set, setExtra, uid } = useStore();
+  const { s, set, setExtra } = useStore();
   const navigate = useNavigate();
 
   const p = s.profile;
@@ -117,10 +116,15 @@ function MemberSetup() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        eyebrow="Step 1 of 1"
+        eyebrow="Optional setup"
         title="Let's build your profile"
-        sub="This helps us recommend workouts that fit your body and life."
+        sub="Share what you’re comfortable with to personalize your workout suggestions."
       />
+      <div className="mb-4 flex justify-end">
+        <Link to="/" className="btn btn-outline">
+          Skip for now
+        </Link>
+      </div>
       <div className="card space-y-6 p-6">
         <div className="grid grid-cols-3 gap-3">
           <HeightInput
@@ -228,7 +232,6 @@ function MemberSetup() {
         </label>
         <button
           className="btn btn-primary w-full"
-          disabled={!p.height || !p.weight || e.goals.length === 0}
           onClick={finish}
         >
           Save profile

@@ -163,6 +163,15 @@ test("member can save goals and retry a workout submission after a lost response
     }
   });
 
+  await page.goto("/welcome");
+  await expect(page.getByRole("heading", { name: "Let's build your profile" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save profile" })).toBeEnabled();
+  await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL("/");
+  await page.goto("/account");
+  await page.getByRole("link", { name: "Edit workout preferences" }).click();
+  await expect(page.getByRole("heading", { name: "Let's build your profile" })).toBeVisible();
+  await page.getByRole("link", { name: "Skip for now" }).click();
   await page.goto("/account");
   const goalInput = page.getByRole("textbox", { name: "My current goal" });
   await goalInput.fill("Build strength");

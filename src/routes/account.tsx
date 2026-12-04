@@ -650,6 +650,9 @@ function SignedInAccount() {
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="card space-y-4 p-6">
             <h2 className="text-xl font-bold">Health baseline</h2>
+              <Link to="/welcome" className="btn btn-outline">
+                Edit workout preferences
+              </Link>
             {editing ? (
               <>
                 <label className="block text-sm">
