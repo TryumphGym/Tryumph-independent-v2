@@ -109,17 +109,19 @@ export const previewProgramAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const r = await context.supabase
-      .from("program_assets")
-      .select("path")
-      .eq("id", data.id)
-      .single();
-    if (r.error) throw new Error("Not your review asset");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
+    const r = await supabaseAdmin.rpc("program_pdf_review_path", {
+      p_user: context.userId,
+      p_asset: data.id,
+    });
+    if (r.error || !r.data)
+      throw new Error(
+        "Private PDF preview requires ownership or a clean scan and reviewer access",
+      );
     const signed = await supabaseAdmin.storage
       .from("program-downloads")
-      .createSignedUrl(r.data.path, 120, { download: true });
+      .createSignedUrl(r.data, 120, { download: true });
     if (signed.error) throw signed.error;
     return signed.data.signedUrl;
   });

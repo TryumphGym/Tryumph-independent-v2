@@ -15,7 +15,7 @@ export async function createPlatformDatabase() {
     CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}');
     CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean DEFAULT false,
       file_size_limit bigint,allowed_mime_types text[]);
-    CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text);
+    CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text,version text DEFAULT gen_random_uuid()::text);
     ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
     CREATE FUNCTION storage.foldername(text) RETURNS text[] LANGUAGE sql IMMUTABLE AS
       $$ SELECT string_to_array($1,'/') $$;
@@ -53,4 +53,19 @@ export async function asUser(db: PGlite, id: string, sql: string) {
   } finally {
     await db.exec("RESET ROLE");
   }
+}
+
+export async function attestProgramPdfFixture(
+  db: PGlite,
+  assetId: string,
+  path: string,
+) {
+  await db.query(
+    `SELECT record_program_pdf_scan($1,id,version,jsonb_build_object(
+      'sha256', repeat('a',64), 'decision', 'clean', 'clamav_version', 'ClamAV test',
+      'definition_version', '1', 'definition_built_at', now(), 'scanned_at', clock_timestamp(),
+      'qpdf_version', 'qpdf test'))
+     FROM storage.objects WHERE bucket_id='program-downloads' AND name=$2`,
+    [assetId, path],
+  );
 }

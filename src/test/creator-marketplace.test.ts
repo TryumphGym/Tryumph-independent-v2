@@ -10,7 +10,7 @@ import {
 } from "vitest";
 import { newProgram } from "../lib/programs";
 import type { PGlite } from "@electric-sql/pglite";
-import { createTestDatabase } from "./database";
+import { attestProgramPdfFixture, createTestDatabase } from "./database";
 const trainer = "11111111-1111-4111-8111-111111111111",
   member = "22222222-2222-4222-8222-222222222222",
   other = "33333333-3333-4333-8333-333333333333",
@@ -387,6 +387,48 @@ describe("creator membership SQL authority and independent paid periods", () => 
     await expect(
       as(trainer, "SELECT review_program_asset($1,'approved')", [asset]),
     ).rejects.toThrow("Independent");
+    await expect(
+      as(admin, "SELECT review_program_asset($1,'approved')", [asset]),
+    ).rejects.toThrow("Current clean scan");
+    expect(
+      await as(admin, "SELECT name FROM storage.objects WHERE name=$1", [path]),
+    ).toEqual([]);
+    expect(
+      await as(trainer, "SELECT name FROM storage.objects WHERE name=$1", [
+        path,
+      ]),
+    ).toEqual([{ name: path }]);
+    expect(
+      await q("SELECT program_pdf_review_path($1,$2) path", [admin, asset]),
+    ).toEqual([{ path: null }]);
+    await expect(
+      as(
+        admin,
+        "SELECT record_program_pdf_scan($1,gen_random_uuid(),'version','{}')",
+        [asset],
+      ),
+    ).rejects.toThrow("permission");
+    expect(
+      await q("SELECT path FROM program_pdf_scan_source($1)", [asset]),
+    ).toEqual([{ path }]);
+    await expect(
+      as(admin, "SELECT path FROM program_pdf_scan_source($1)", [asset]),
+    ).rejects.toThrow("permission");
+    await expect(
+      q(
+        `SELECT record_program_pdf_scan($1,id,'wrong-version','{}')
+         FROM storage.objects WHERE name=$2`,
+        [asset, path],
+      ),
+    ).rejects.toThrow("object version");
+    await expect(
+      q(
+        `SELECT record_program_pdf_scan($1,id,version,jsonb_build_object(
+        'decision','clean','scanned_at',now(),'definition_built_at',now()-interval '49 hours'))
+        FROM storage.objects WHERE name=$2`,
+        [asset, path],
+      ),
+    ).rejects.toThrow("Fresh PDF scan");
     const doc = {
       ...newProgram(),
       title: "A real digital guide",
@@ -402,6 +444,13 @@ describe("creator membership SQL authority and independent paid periods", () => 
     await expect(
       as(trainer, "SELECT submit_fitness_program($1)", [program]),
     ).rejects.toThrow("approved");
+    await attestProgramPdfFixture(db, asset, path);
+    expect(
+      await as(admin, "SELECT name FROM storage.objects WHERE name=$1", [path]),
+    ).toEqual([{ name: path }]);
+    expect(
+      await q("SELECT program_pdf_review_path($1,$2) path", [admin, asset]),
+    ).toEqual([{ path }]);
     await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
     const edition = (
       await as<{ id: string }>(
@@ -449,6 +498,42 @@ describe("creator membership SQL authority and independent paid periods", () => 
         "SELECT name FROM storage.objects WHERE bucket_id='program-downloads'",
       ),
     ).toEqual([]);
+    await q(
+      `SELECT record_program_pdf_scan($1,id,version,jsonb_build_object(
+        'decision','error','scanned_at',clock_timestamp()))
+        FROM storage.objects WHERE name=$2`,
+      [asset, path],
+    );
+    await expect(
+      q("SELECT * FROM program_asset_access($1,$2,$3)", [
+        member,
+        edition,
+        asset,
+      ]),
+    ).rejects.toThrow("denied");
+    await q(
+      "UPDATE storage.objects SET version='new-object-version' WHERE name=$1",
+      [path],
+    );
+    await attestProgramPdfFixture(db, asset, path);
+    await expect(
+      q("SELECT * FROM program_asset_access($1,$2,$3)", [
+        member,
+        edition,
+        asset,
+      ]),
+    ).rejects.toThrow("denied");
+    await expect(
+      as(trainer, "SELECT set_fitness_program_visibility($1,true)", [program]),
+    ).rejects.toThrow("without current scan and review");
+    await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
+    expect(
+      await q("SELECT path FROM program_asset_access($1,$2,$3)", [
+        member,
+        edition,
+        asset,
+      ]),
+    ).toEqual([{ path }]);
     await as(admin, "SELECT review_program_asset($1,'rejected')", [asset]);
     expect(
       await q("SELECT published FROM trainer_programs WHERE id=$1", [program]),
@@ -495,6 +580,7 @@ describe("creator membership SQL authority and independent paid periods", () => 
             [path],
           )
         )[0]!.id;
+        await attestProgramPdfFixture(db, asset, path);
         await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
         doc.downloads = [asset];
       }
@@ -553,13 +639,13 @@ describe("creator membership SQL authority and independent paid periods", () => 
         );
         expect(
           await q(
-          "SELECT fee_cents,commission_bps FROM program_orders WHERE id=$1",
+            "SELECT fee_cents,commission_bps FROM program_orders WHERE id=$1",
             [order],
           ),
-      ).toEqual([{ fee_cents: 300, commission_bps: 1000 }]);
-      expect(
-        await q("SELECT kind,amount FROM claim_program_payout($1)", [order]),
-      ).toEqual([{ kind: "transfer", amount: 8730 }]);
+        ).toEqual([{ fee_cents: 300, commission_bps: 1000 }]);
+        expect(
+          await q("SELECT kind,amount FROM claim_program_payout($1)", [order]),
+        ).toEqual([{ kind: "transfer", amount: 8730 }]);
       } else {
         if (mode === "members") {
           await expect(
@@ -625,6 +711,36 @@ describe("creator membership SQL authority and independent paid periods", () => 
           ],
         },
       ]);
+      if (mode === "native" && format === "pdf") {
+        const pending = (
+          await q<{ id: string }>("SELECT id FROM begin_program_order($1,$2)", [
+            other,
+            program,
+          ])
+        )[0]!.id;
+        await q(
+          `SELECT record_program_pdf_scan($1,id,version,jsonb_build_object(
+              'decision','rejected','scanned_at',clock_timestamp()))
+           FROM storage.objects WHERE name=$2`,
+          [doc.downloads[0], path],
+        );
+        await expect(
+          q("SELECT id FROM begin_program_order($1,$2)", [other, program]),
+        ).rejects.toThrow("without current scan and review");
+        await q(
+          "SELECT confirm_program_order($1,'cs_pending_pdf','pi_pending_pdf',10000,300,0)",
+          [pending],
+        );
+        expect(
+          await q("SELECT refund_pending FROM program_orders WHERE id=$1", [
+            pending,
+          ]),
+        ).toEqual([{ refund_pending: true }]);
+        expect(
+          await q("SELECT * FROM claim_program_payout($1)", [pending]),
+        ).toEqual([]);
+        await attestProgramPdfFixture(db, doc.downloads[0]!, path);
+      }
     },
   );
   it("does not allow owner commercial settings to change the confirmed subscription 90/10 split", async () => {

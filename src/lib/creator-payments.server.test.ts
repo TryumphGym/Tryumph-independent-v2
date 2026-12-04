@@ -227,7 +227,7 @@ beforeEach(() => {
 });
 describe("server-authoritative recurring membership provider orchestration", () => {
   it("opens a payment-method-only portal for the authenticated user's mapped Stripe customer", async () => {
-    f.env.CREATOR_PORTAL_CONFIGURATION_ID = "bpc_fixture";
+    f.env["CREATOR_PORTAL_CONFIGURATION_ID"] = "bpc_fixture";
     const create = vi.fn().mockResolvedValue({
       url: "https://billing.stripe.com/p/session/test_fixture",
     });
@@ -248,7 +248,7 @@ describe("server-authoritative recurring membership provider orchestration", () 
       flow_data: { type: "payment_method_update" },
     });
 
-    delete f.env.CREATOR_PORTAL_CONFIGURATION_ID;
+    delete f.env["CREATOR_PORTAL_CONFIGURATION_ID"];
     await expect(creatorBillingPortal(user, provider(s))).rejects.toThrow(
       "Configure the membership payment-management portal first",
     );

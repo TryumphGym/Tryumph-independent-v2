@@ -8,7 +8,7 @@ import {
   expect,
   describe,
 } from "vitest";
-import { createTestDatabase } from "./database";
+import { attestProgramPdfFixture, createTestDatabase } from "./database";
 import type { PGlite } from "@electric-sql/pglite";
 import { newProgram } from "../lib/programs";
 const trainer = "11111111-1111-4111-8111-111111111111",
@@ -86,10 +86,17 @@ async function program(
   ];
   if (format !== "video") {
     const asset = crypto.randomUUID();
+    const path = trainer + "/" + asset + ".pdf";
     await q(
-      "INSERT INTO program_assets(id,trainer_id,path,title,review_status,reviewed_by,reviewed_at) VALUES($1,$2,$3,'Fixture PDF','approved',$4,now())",
-      [asset, trainer, trainer + "/" + asset + ".pdf", admin],
+      "INSERT INTO storage.objects(bucket_id,name) VALUES('program-downloads',$1)",
+      [path],
     );
+    await q(
+      "INSERT INTO program_assets(id,trainer_id,path,title) VALUES($1,$2,$3,'Fixture PDF')",
+      [asset, trainer, path],
+    );
+    await attestProgramPdfFixture(db, asset, path);
+    await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
     doc.downloads = [asset];
     if (format === "pdf") {
       doc.product_type = "download";
@@ -168,8 +175,13 @@ describe("Creator Studio authorization, commercial terms and benefits", () => {
         )
       )[0],
     ).toEqual({ ok: true, credentials: true });
-    await q("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1", [trainer]);
-    expect((await q("SELECT trainer_is_eligible($1,true) ok", [trainer]))[0]!["ok"]).toBe(false);
+    await q(
+      "UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",
+      [trainer],
+    );
+    expect(
+      (await q("SELECT trainer_is_eligible($1,true) ok", [trainer]))[0]!["ok"],
+    ).toBe(false);
     await expect(
       as(trainer, "SELECT start_subscriber_live('Subscriber live',45)"),
     ).rejects.toThrow("eligibility");
@@ -243,7 +255,10 @@ describe("Creator Studio authorization, commercial terms and benefits", () => {
       ),
     ).toEqual([{ n: 1 }]);
     // A trainer with zero on-demand uploads can still start a subscriber live.
-    const liveOnlyHost = await as(other, "SELECT start_subscriber_live('Live-only host',45) id");
+    const liveOnlyHost = await as(
+      other,
+      "SELECT start_subscriber_live('Live-only host',45) id",
+    );
     expect(liveOnlyHost[0]?.["id"]).toBeTruthy();
   });
   it("enforces trainer-specific members-only access, edition pinning, progress and refund revocation", async () => {
@@ -913,7 +928,9 @@ it("enforces tier drafts, price floors and access independently of active offers
     [],
   );
   expect(
-    await q("SELECT trainer_id FROM creator_offers WHERE trainer_id=$1", [trainer]),
+    await q("SELECT trainer_id FROM creator_offers WHERE trainer_id=$1", [
+      trainer,
+    ]),
   ).toEqual([]);
 });
 
@@ -1028,9 +1045,12 @@ it("publishes three tiers, guards prices at publish and checkout, and freezes bo
       [second.receiptId],
     ),
   ).toEqual([{ price_cents: 1499, commission_bps: 2000 }]);
-  expect(await q("SELECT revision FROM begin_creator_tier_order($1,$2,2::smallint,$3)", [
-    other, trainer, replacement,
-  ])).toEqual([{ revision: liveTier }]);
+  expect(
+    await q(
+      "SELECT revision FROM begin_creator_tier_order($1,$2,2::smallint,$3)",
+      [other, trainer, replacement],
+    ),
+  ).toEqual([{ revision: liveTier }]);
   await as(trainer, "SELECT publish_creator_tier(2::smallint,false)");
   expect(
     await q("SELECT creator_order_offer_active($1,$2) AS active", [

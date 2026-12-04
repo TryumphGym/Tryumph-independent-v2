@@ -4556,6 +4556,23 @@ export type Database = {
         Args: { p_user: string; p_edition: string; p_asset: string };
         Returns: { path: string; deadline: string }[];
       };
+      program_pdf_review_path: {
+        Args: { p_user: string; p_asset: string };
+        Returns: string | null;
+      };
+      program_pdf_scan_source: {
+        Args: { p_asset: string };
+        Returns: { path: string; object_id: string; object_version: string }[];
+      };
+      record_program_pdf_scan: {
+        Args: {
+          p_asset: string;
+          p_object_id: string;
+          p_object_version: string;
+          p_report: Json;
+        };
+        Returns: undefined;
+      };
       program_media_access: {
         Args: {
           p_user: string;

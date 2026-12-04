@@ -28,7 +28,10 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { rpc: f.rpc, storage: { from: f.from } },
 }));
 
-import { getProgramDownload } from "./program-assets.functions";
+import {
+  getProgramDownload,
+  previewProgramAsset,
+} from "./program-assets.functions";
 
 const issue = getProgramDownload as unknown as (input: {
   context: { userId: string };
@@ -99,4 +102,30 @@ it("returns no signed link when the delivery gate is closed or access is expired
   });
   await expect(issue(request)).rejects.toThrow("Access expired");
   expect(f.sign).not.toHaveBeenCalled();
+});
+
+it("requires database-authorized review access before signing a preview", async () => {
+  const preview = previewProgramAsset as unknown as (input: {
+    context: { userId: string };
+    data: { id: string };
+  }) => Promise<string>;
+  const request = {
+    context: { userId: "synthetic-reviewer" },
+    data: { id: "asset" },
+  };
+  f.rpc.mockResolvedValue({ data: null, error: null });
+  await expect(preview(request)).rejects.toThrow("clean scan");
+  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("program_pdf_review_path", {
+    p_user: "synthetic-reviewer",
+    p_asset: "asset",
+  });
+  expect(f.sign).not.toHaveBeenCalled();
+
+  f.rpc.mockResolvedValue({ data: "trainer/guide.pdf", error: null });
+  await expect(preview(request)).resolves.toBe(
+    "https://storage.example/signed",
+  );
+  expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
+    download: true,
+  });
 });
