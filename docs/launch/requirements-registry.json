@@ -2292,7 +2292,9 @@
         "src/test/schema-reconciliation.test.ts"
       ],
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "Local recovery drill restored the migrated PostgreSQL schema and a synthetic row from a snapshot, and independently verified the restored file SHA-256. Hosted database and object restoration remain blocked."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2453,7 +2455,8 @@
       ],
       "status": "blocked",
       "evidence": [
-        "Local player regression verifies an accessible error and retry instead of a never-ending loading state when signed playback URL authorization fails. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+        "Local player regression verifies an accessible error and retry instead of a never-ending loading state when signed playback URL authorization fails. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md.",
+        "32 local desktop/mobile Chromium, Firefox and WebKit browser cases passed after focused retries. Full hosted accessibility and performance remain open."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },

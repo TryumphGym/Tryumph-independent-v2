@@ -32,7 +32,8 @@ Exact candidate `8373fa1ddfb02dd6d2138a93490ada4b8b4ba784` targets only Worker `
 
 - Clean install, TypeScript, ordered isolated migration replay and QA Worker build passed on the exact code candidate. Lint reported 0 errors and 74 warnings. Both full and production-only dependency audits reported zero vulnerabilities.
 - All 32 local browser cases passed across Chromium desktop and mobile, Firefox and WebKit, counting focused reruns of initial launch/runtime failures. Firefox needed a runner-only sandbox workaround for the local browser process. The application protections were unchanged. All ten hosted synthetic role checks passed on the separately deployed QA version.
-- The full clean Vitest rerun is tracked separately from the 86 focused PDF/marketplace cases, 52 payment/recording cases and nine Python scanner unit tests.
+- The final clean serial Vitest run passed all 451 tests across 65 files. Nine Python scanner unit tests passed separately. Initial overlapping runs hit local database setup timeouts. The final run used one worker and passed without changing expiry, access, financial rules or test assertions.
+- A local recovery rehearsal restored the full migrated PostgreSQL schema and synthetic record from an isolated snapshot. A separate private-file copy matched its original SHA-256. This does not replace a hosted database and object restore rehearsal.
 
 ## Critical path and founder queue
 
