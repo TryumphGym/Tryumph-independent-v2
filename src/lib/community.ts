@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export function useUserId() {
   const [id, setId] = useState<string | null>(null);
   useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setId(data.session?.user.id ?? null));
-    const { data } = supabase.auth.onAuthStateChange((_e, sess) =>
-      setId(sess?.user.id ?? null),
-    );
-    return () => data.subscription.unsubscribe();
+    let active = true;
+    let sawAuthChange = false;
+    const { data } = supabase.auth.onAuthStateChange((_e, sess) => {
+      sawAuthChange = true;
+      if (active) setId(sess?.user.id ?? null);
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && !sawAuthChange) setId(data.session?.user.id ?? null);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
   return id;
 }
@@ -49,33 +56,29 @@ export type FriendRequest = {
   recipient_name: string;
 };
 export function useFriendRequests(me: string | null) {
-  const [incoming, setIncoming] = useState<FriendRequest[]>([]);
-  const [outgoing, setOutgoing] = useState<FriendRequest[]>([]);
-  const reload = useCallback(async () => {
-    if (!me) {
-      setIncoming([]);
-      setOutgoing([]);
-      return;
-    }
-    const { data, error } = await supabase
-      .from("friend_requests")
-      .select("requester_id,recipient_id,requester_name,recipient_name")
-      .or(`requester_id.eq.${me},recipient_id.eq.${me}`);
-    if (error) {
-      console.error("Friend requests unavailable", error);
-      return;
-    }
-    setIncoming((data ?? []).filter((item) => item.recipient_id === me));
-    setOutgoing((data ?? []).filter((item) => item.requester_id === me));
-  }, [me]);
-  useEffect(() => {
-    void reload();
-    const poll = window.setInterval(() => {
-      void reload();
-    }, 5000);
-    return () => window.clearInterval(poll);
-  }, [reload]);
-  return { incoming, outgoing, reload };
+  const query = useQuery({
+    queryKey: ["friend-requests", me],
+    enabled: !!me,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 5000,
+    queryFn: async ({ signal }) => {
+      if (!me) return [];
+      const { data, error } = await supabase
+        .from("friend_requests")
+        .select("requester_id,recipient_id,requester_name,recipient_name")
+        .or(`requester_id.eq.${me},recipient_id.eq.${me}`)
+        .abortSignal(signal);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const requests: FriendRequest[] = query.isError ? [] : (query.data ?? []);
+  return {
+    incoming: requests.filter((item) => item.recipient_id === me),
+    outgoing: requests.filter((item) => item.requester_id === me),
+    reload: query.refetch,
+  };
 }
 
 export type Msg = {
@@ -230,64 +233,110 @@ export function usePosts(
 }
 
 export function useFriends(me: string | null) {
-  const [friends, setFriends] = useState<Friend[]>([]);
-  const load = useCallback(async () => {
-    if (!me) {
-      setFriends([]);
-      return;
-    }
-    const { data } = await supabase
-      .from("friendships")
-      .select("friend_id,friend_name,partner")
-      .eq("user_id", me);
-    setFriends(data ?? []);
-  }, [me]);
-  useEffect(() => {
-    void load();
-    const poll = window.setInterval(() => {
-      void load();
-    }, 5000);
-    return () => window.clearInterval(poll);
-  }, [load]);
-  return { friends, reload: load };
+  const query = useQuery({
+    queryKey: ["friendships", me],
+    enabled: !!me,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 5000,
+    queryFn: async ({ signal }) => {
+      if (!me) return [];
+      const { data, error } = await supabase
+        .from("friendships")
+        .select("friend_id,friend_name,partner")
+        .eq("user_id", me)
+        .abortSignal(signal);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const friends: Friend[] = query.isError ? [] : (query.data ?? []);
+  return { friends, reload: query.refetch };
+}
+
+export function usePartnerAlerts(me: string | null, partnerIds: string) {
+  const { data, isError } = useQuery({
+    queryKey: ["partner-alerts", me, partnerIds],
+    enabled: !!me && !!partnerIds,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 30000,
+    queryFn: async ({ signal }) => {
+      if (!me || !partnerIds) return [];
+      const { data: reservations, error } = await supabase
+        .rpc("partner_reservations")
+        .abortSignal(signal);
+      if (error) throw error;
+      const authorized = new Set(partnerIds.split(","));
+      const namesBySession = new Map<string, Set<string>>();
+      for (const partner of reservations ?? []) {
+        if (!authorized.has(partner.friend_id)) continue;
+        const ids = Array.isArray(partner.reservations)
+          ? partner.reservations
+          : [];
+        for (const id of ids) {
+          if (typeof id !== "string") continue;
+          if (!namesBySession.has(id)) namesBySession.set(id, new Set());
+          namesBySession.get(id)!.add(partner.friend_name);
+        }
+      }
+      if (!namesBySession.size) return [];
+      const { data: sessions, error: sessionError } = await supabase
+        .from("live_sessions")
+        .select("id,title,starts_at,status")
+        .in("id", [...namesBySession.keys()])
+        .eq("status", "scheduled")
+        .gte("starts_at", new Date().toISOString())
+        .abortSignal(signal);
+      if (sessionError) throw sessionError;
+      return sessions.flatMap((session) =>
+        [...(namesBySession.get(session.id) ?? [])].map((name) => ({
+          name,
+          title: session.title,
+          when: new Date(session.starts_at).toLocaleString(),
+        })),
+      );
+    },
+  });
+  return isError ? [] : (data ?? []);
 }
 
 export function useChat(me: string | null, other: string | null) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [version, refresh] = useState(0);
-  useEffect(() => {
-    if (!me || !other) {
-      setMsgs([]);
-      return;
-    }
-    let alive = true;
-    const load = async () => {
-      const { data } = await supabase
+  const { data, isError, refetch } = useQuery({
+    queryKey: ["friend-chat", me, other],
+    enabled: !!me && !!other,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 4000,
+    queryFn: async ({ signal }) => {
+      if (!me || !other) return [];
+      const { data, error } = await supabase
         .from("messages")
         .select("*")
         .or(
           `and(sender_id.eq.${me},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${me})`,
         )
-        .order("created_at");
-      if (alive) setMsgs(data ?? []);
-    };
-    void load();
-    const interval = window.setInterval(() => {
-      void load();
-    }, 4000);
+        .order("created_at")
+        .abortSignal(signal);
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (!me || !other) return;
+    const refresh = () => void refetch();
     const ch = supabase
       .channel(`chat-${me}-${other}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
-        load,
+        refresh,
       )
       .subscribe();
     return () => {
-      alive = false;
-      window.clearInterval(interval);
       void supabase.removeChannel(ch);
     };
-  }, [me, other, version]);
-  return { msgs, refresh: () => refresh((x) => x + 1) };
+  }, [me, other, refetch]);
+  const msgs: Msg[] = isError ? [] : (data ?? []);
+  return { msgs, refresh: refetch };
 }

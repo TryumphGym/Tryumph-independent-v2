@@ -3559,6 +3559,7 @@ export type Database = {
       };
       trybes: {
         Row: {
+          admission_mode: string;
           id: string;
           name: string;
           owner_id: string;
@@ -3566,6 +3567,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          admission_mode?: string;
           id: string;
           name: string;
           owner_id: string;
@@ -3573,6 +3575,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          admission_mode?: string;
           id?: string;
           name?: string;
           owner_id?: string;
@@ -4429,6 +4432,19 @@ export type Database = {
       };
       is_creator_subscriber: { Args: { p_trainer: string }; Returns: boolean };
       joinable_trybe: { Args: { p_id: string }; Returns: boolean };
+      list_trybe_join_requests: {
+        Args: { p_trybe: string };
+        Returns: { applicant_id: string; applicant_name: string; requested_at: string }[];
+      };
+      request_trybe_join: { Args: { p_trybe: string }; Returns: string };
+      review_trybe_join_request: {
+        Args: { p_trybe: string; p_applicant: string; p_approve: boolean };
+        Returns: string;
+      };
+      trybe_join_state: {
+        Args: { p_trybe: string };
+        Returns: { mode: string; status: string | null; can_review: boolean }[];
+      };
       live_subscription_deadline: {
         Args: { p_user: string; p_session: string };
         Returns: string;

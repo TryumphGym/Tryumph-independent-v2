@@ -322,7 +322,9 @@
         "src/test/launch-completion.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local streak regression verified distinct local calendar days, leap day and return grace."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -347,7 +349,9 @@
         "src/test/launch-completion.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Hosted existing friend request and acceptance passed with synthetic authenticated accounts, including owner-only partner flags, opt-out and mutual removal. No full calendar journey was simulated."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -372,7 +376,9 @@
         "src/test/launch-completion.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local account switch and consent regressions reject stale partner activity. Shared calendar delivery and coaching access revocation remain open."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1130,7 +1136,8 @@
       ],
       "status": "code-only",
       "evidence": [
-        "Hosted multi-account QA: two synthetic identities joined the same existing Trybe and could see its private fixture. New memberships were cleaned up."
+        "Hosted multi-account QA: two synthetic identities joined the same existing Trybe and could see its private fixture. New memberships were cleaned up.",
+        "Migration 0085 and local UI/DB tests prove private requests, independent authorized review, outsider denial and preserved open public joins. Invitation issuance and hosted rollout remain pending."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
@@ -1326,7 +1333,9 @@
         "src/test/launch-completion.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local delayed response tests verified that old conversations cannot restore messages after account or conversation change. Hosted retest awaits candidate approval."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {

@@ -16,7 +16,7 @@ import {
   UserPlus,
   Bell,
 } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import {
@@ -32,6 +32,7 @@ import {
   useChat,
   useFriendRequests,
   useFriends,
+  usePartnerAlerts,
   usePosts,
   useUserId,
 } from "@/lib/community";
@@ -41,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
 import { PollEditor, TrybePollCard } from "@/components/TrybePoll";
+import { TrybeAdmission } from "@/components/TrybeAdmission";
 import { TrybeReply } from "@/components/TrybeReply";
 import { ReportContent } from "@/components/ReportContent";
 
@@ -74,6 +76,13 @@ function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
   const { s, setExtra } = useStore();
   const me = useUserId();
+  const currentFriendAccount = useRef(me);
+  useEffect(() => {
+    currentFriendAccount.current = me;
+    return () => {
+      currentFriendAccount.current = null;
+    };
+  }, [me]);
 
   const { friends, reload: reloadFriends } = useFriends(me);
   const { incoming, outgoing, reload: reloadRequests } = useFriendRequests(me);
@@ -138,6 +147,7 @@ function Trybes() {
     };
   }, []);
   const [membershipsReady, setMembershipsReady] = useState(false);
+  const [membershipsVersion, setMembershipsVersion] = useState(0);
   useEffect(() => {
     let active = true;
     setMembershipsReady(false);
@@ -161,7 +171,7 @@ function Trybes() {
     return () => {
       active = false;
     };
-  }, [me]);
+  }, [me, membershipsVersion]);
   const changeMembership = async (id: string, join: boolean) => {
     if (!me || !membershipsReady || id === "all") return;
     const result = join
@@ -188,11 +198,26 @@ function Trybes() {
   };
   const [text, setText] = useState("");
   const [kind, setKind] = useState("Goal");
-  const [chatWith, setChatWith] = useState<string | null>(null);
-  const [msg, setMsg] = useState("");
-  const [alerts, setAlerts] = useState<
-    { name: string; title: string; when: string }[]
-  >([]);
+  const [chat, setChat] = useState<{
+    accountId: string;
+    recipient: string;
+  } | null>(null);
+  const [draft, setDraft] = useState<{
+    accountId: string;
+    recipient: string;
+    text: string;
+  } | null>(null);
+  const [updatingPartner, setUpdatingPartner] = useState(false);
+  const chatWith =
+    chat?.accountId === me &&
+    friends.some((friend) => friend.friend_id === chat.recipient)
+      ? chat.recipient
+      : null;
+  const msg =
+    draft?.accountId === me && draft.recipient === chatWith ? draft.text : "";
+  const setMsg = (text: string) => {
+    if (me && chatWith) setDraft({ accountId: me, recipient: chatWith, text });
+  };
   const { msgs, refresh: refreshChat } = useChat(me, chatWith);
   const e = s.extra;
   const isMod = s.signedIn && s.role === "trainer";
@@ -201,6 +226,7 @@ function Trybes() {
     .map((p) => p.friend_id)
     .sort()
     .join(",");
+  const alerts = usePartnerAlerts(me, partnerIds);
   // Private Trybes: posts are only ever visible to joined members.
   const canSee = (id: string) =>
     id === `coach-${me}` || !isPrivateTrybe(id) || joinedIds.includes(id);
@@ -303,69 +329,6 @@ function Trybes() {
     setTrybe(t ?? "all");
     setText("");
   }, [t]);
-
-  useEffect(() => {
-    if (!me || !partnerIds) {
-      setAlerts([]);
-      return;
-    }
-    let active = true;
-    const authorizedPartners = new Set(partnerIds.split(","));
-    const loadPartnerAlerts = async () => {
-      const { data: reservations, error } = await supabase.rpc(
-        "partner_reservations",
-      );
-      if (error) {
-        console.error("Partner reservations unavailable", error);
-        if (active) setAlerts([]);
-        return;
-      }
-      const partnerBySession = new Map<string, Set<string>>();
-      for (const partner of reservations ?? []) {
-        if (!authorizedPartners.has(partner.friend_id)) continue;
-        const ids = Array.isArray(partner.reservations)
-          ? partner.reservations
-          : [];
-        for (const id of ids) {
-          if (typeof id !== "string") continue;
-          if (!partnerBySession.has(id)) partnerBySession.set(id, new Set());
-          partnerBySession.get(id)!.add(partner.friend_name);
-        }
-      }
-      const ids = [...partnerBySession.keys()];
-      if (!ids.length) {
-        if (active) setAlerts([]);
-        return;
-      }
-      const { data: sessions, error: sessionError } = await supabase
-        .from("live_sessions")
-        .select("id,title,starts_at,status")
-        .in("id", ids)
-        .eq("status", "scheduled")
-        .gte("starts_at", new Date().toISOString());
-      if (sessionError) {
-        console.error("Partner live sessions unavailable", sessionError);
-        if (active) setAlerts([]);
-        return;
-      }
-      const output = (sessions ?? []).flatMap((session) =>
-        [...(partnerBySession.get(session.id) ?? [])].map((name) => ({
-          name,
-          title: session.title,
-          when: new Date(session.starts_at).toLocaleString(),
-        })),
-      );
-      if (active) setAlerts(output);
-    };
-    void loadPartnerAlerts();
-    const poll = window.setInterval(() => {
-      void loadPartnerAlerts();
-    }, 30000);
-    return () => {
-      active = false;
-      window.clearInterval(poll);
-    };
-  }, [me, partnerIds]);
 
   const needAuth = (what: string) => {
     if (!s.signedIn || !me) {
@@ -477,6 +440,7 @@ function Trybes() {
       requester_name: s.name,
       recipient_name: name,
     });
+    if (currentFriendAccount.current !== me) return;
     if (error) {
       toast.error(`Couldn't send friend request: ${error.message}`);
       return;
@@ -495,6 +459,7 @@ function Trybes() {
           .delete()
           .eq("requester_id", requesterId)
           .eq("recipient_id", me);
+    if (currentFriendAccount.current !== me) return;
     if (result.error) {
       toast.error(
         `Couldn't ${accept ? "accept" : "decline"} request: ${result.error.message}`,
@@ -516,31 +481,52 @@ function Trybes() {
     )
       return;
     const { error } = await supabase.rpc("unfriend_user", { p_friend_id: id });
+    if (currentFriendAccount.current !== me) return;
     if (error) {
       toast.error(`Couldn't unfriend ${name}: ${error.message}`);
       return;
     }
-    if (chatWith === id) setChatWith(null);
+    setChat((current) =>
+      current?.accountId === me && current.recipient === id ? null : current,
+    );
+    setDraft((current) =>
+      current?.accountId === me && current.recipient === id ? null : current,
+    );
     toast.success(`${name} removed from friends`);
     void reloadFriends();
     void reloadRequests();
   };
   const togglePartner = async (id: string, on: boolean) => {
-    await supabase
-      .from("friendships")
-      .update({ partner: !on })
-      .eq("user_id", me!)
-      .eq("friend_id", id);
-    reloadFriends();
+    if (!me || updatingPartner) return;
+    setUpdatingPartner(true);
+    try {
+      const { data, error } = await supabase
+        .from("friendships")
+        .update({ partner: !on })
+        .eq("user_id", me)
+        .eq("friend_id", id)
+        .select("friend_id")
+        .maybeSingle();
+      if (currentFriendAccount.current !== me) return;
+      if (error || !data)
+        toast.error("Could not update this accountability partnership.");
+      await reloadFriends();
+    } finally {
+      setUpdatingPartner(false);
+    }
   };
   // Check-ins use the existing private, friend-only message channel. Never
   // expose a member's activity or goals without their choosing to share them.
-  const prepareCheckIn = (kind: "showed-up" | "workout" | "goal" | "encourage") => {
+  const prepareCheckIn = (
+    kind: "showed-up" | "workout" | "goal" | "encourage",
+  ) => {
     const templates = {
-      "showed-up": "Checking in 💪 I showed up for myself today, and that counts!",
+      "showed-up":
+        "Checking in 💪 I showed up for myself today, and that counts!",
       workout: "Workout check-in 💪 Today I completed: ",
       goal: "My goal this week is: ",
-      encourage: "Hey! Just checking in. How are you doing with your goals? You've got this! 💛",
+      encourage:
+        "Hey! Just checking in. How are you doing with your goals? You've got this! 💛",
     };
     setMsg(templates[kind]);
   };
@@ -552,12 +538,19 @@ function Trybes() {
       sender_name: s.name,
       text: msg.trim(),
     });
+    if (currentFriendAccount.current !== me) return;
     if (error) {
       toast.error(`Couldn't send message: ${error.message}`);
       return;
     }
-    setMsg("");
-    refreshChat();
+    setDraft((current) =>
+      current?.accountId === me &&
+      current.recipient === chatWith &&
+      current.text === msg
+        ? null
+        : current,
+    );
+    void refreshChat();
   };
 
   return (
@@ -651,15 +644,19 @@ function Trybes() {
                 "Trainer-led group for classes, tips and encouragement."}
             </p>
           </div>
-          <button
-            className={`btn ${joined ? "btn-ghost" : "btn-primary"}`}
-            onClick={() => {
-              if (needAuth("join a Trybe")) return;
-              void changeMembership(trybe, !joined);
+          <TrybeAdmission
+            key={`${me ?? "anonymous"}:${trybe}`}
+            trybe={trybe}
+            signedIn={Boolean(me && s.signedIn)}
+            joined={joined}
+            membershipsReady={membershipsReady}
+            onOpenJoin={joinTrybe}
+            onLeave={() => void changeMembership(trybe, false)}
+            onMembershipChanged={() => {
+              setMembershipsVersion((n) => n + 1);
+              reload();
             }}
-          >
-            {joined ? "Joined ✓" : "Join Trybe"}
-          </button>
+          />
         </div>
       )}
       {trybe.startsWith("coach-") && (
@@ -785,25 +782,16 @@ function Trybes() {
               </p>
               <p className="text-sm text-muted-foreground">
                 Discussions, wins and questions in this group are visible only
-                to members. Who has joined is never shown to anyone outside. Tap
-                Join to enter the safe space.
+                to members. Use the membership controls above to request access.
               </p>
-              <button className="btn btn-primary" onClick={joinTrybe}>
-                Join Trybe
-              </button>
             </div>
           ) : (
             <div className="card flex flex-wrap items-center gap-3 p-4">
               <p className="flex-1 text-sm text-muted-foreground">
                 {trybe === "all"
                   ? "Join a Trybe to see its updates and start posting."
-                  : "🔒 Members only — join this Trybe to share wins, goals and questions."}
+                  : "🔒 Members can share wins, goals and questions."}
               </p>
-              {trybe !== "all" && trybe !== "discover" && (
-                <button className="btn btn-primary" onClick={joinTrybe}>
-                  Join Trybe
-                </button>
-              )}
             </div>
           )}
           {!locked && (
@@ -1152,7 +1140,9 @@ function Trybes() {
                   )}
                   <button
                     className={`ml-auto chip ${f.partner ? "chip-active" : ""}`}
-                    onClick={() => togglePartner(f.friend_id, f.partner)}
+                    disabled={updatingPartner}
+                    aria-pressed={f.partner}
+                    onClick={() => void togglePartner(f.friend_id, f.partner)}
                   >
                     {f.partner ? "Partner ✓" : "Make partner"}
                   </button>
@@ -1203,7 +1193,12 @@ function Trybes() {
                   <button
                     key={p.friend_id}
                     className={`chip ${chatWith === p.friend_id ? "chip-active" : ""}`}
-                    onClick={() => setChatWith(p.friend_id)}
+                    onClick={() => {
+                      if (me && p.friend_id !== chatWith) {
+                        setChat({ accountId: me, recipient: p.friend_id });
+                        setDraft(null);
+                      }
+                    }}
                   >
                     {p.friend_name}
                     {p.partner ? " · Partner" : ""}
