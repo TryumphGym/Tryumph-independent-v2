@@ -46,3 +46,8 @@ Use the [Codex-calibrated completion scenarios and founder queue](CODEX_COMPLETI
 Branch checkpoint `cfef063` adds local private Trybe admissions and account-scoped social reads. The five-file focused run passed 16 tests, TypeScript passed, and ordered isolated migration replay passed through `0085`. Migration `0085_private_trybe_admissions.sql` SHA-256 is `77b29a29f8e18bf2c0282941251d4af87b77b8fd653edf74850ed3e78cc66f83`. The hosted QA migration and application deployment remain pending approval.
 
 The full serial suite passed 464 tests across 69 files in 210 seconds during this work block. The final focused run covered the revised admission locks and account-switch cases. The slower full run compared with the earlier 101–119-second runs illustrates runner contention and is included in the time-budget assumptions.
+
+
+### Combined candidate and external review
+
+The [integrated QA review](QA_INTEGRATED_CANDIDATE.md) pins the new application SHA, four migrations and locked gates. Local builds and preflight passed. Existing hosted QA passed three recurring social checks, and the existing PDF signer returned a bounded integer JWT expiry in a separate provider-format check. Protected Bunny unsigned embed remains denied; unsigned direct CDN and authorized playback still await the hostname and gate review. There was no upload, provider configuration change or paid test. The [external review packet](EXTERNAL_REVIEW_PACKET.md) identifies exact launch review materials, responsibilities, qualified review options and parallel work.

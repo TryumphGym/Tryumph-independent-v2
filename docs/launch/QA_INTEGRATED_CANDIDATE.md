@@ -1,0 +1,28 @@
+# Integrated QA release review — December 4, 2026
+
+Application candidate `0581adb22892d742ca2b2006e02815c283c53fa2`. The isolated targets are only Worker `tryumph-qa` and Supabase project `nrnivekaxbmkkpvyuwyp`. The settings API reported Worker version `b8cc837e-138f-4d4f-be41-eaa10ccd1dab` at 100%, and Supabase reported migrations through `0082`. These are hosted baseline observations. This candidate is not deployed. The clean build and Wrangler dry run passed. Worker entrypoint SHA-256 is `fc332826ca6f350d3bbd4deecf494e77a9580c01614af57e9da6b7f682e0489b`. The target-specific review configuration SHA-256 is `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`. A read-only QA preflight found zero public posts in the restricted postpartum Trybe, one versioned synthetic PDF and zero checkout, earnings or recording rows.
+
+| Migration | SHA-256 |
+| --- | --- |
+| `0083_program_download_uniqueness.sql` | `3f3b972981fa6d08713a154b493778f86c303873719d94b391e2343905efab0d` |
+| `0084_program_pdf_scan_attestations.sql` | `458ebdf3c8d43a09f129dce63cb5b2d51e5ff55beb3a87bb7bb57c3a785af95c` |
+| `0085_private_trybe_admissions.sql` | `77b29a29f8e18bf2c0282941251d4af87b77b8fd653edf74850ed3e78cc66f83` |
+| `0086_coaching_progress_permissions.sql` | `f4e43c373d3cbff68b88dd01e3362580b1833d4b5fe1bd2090c199d18723e598` |
+
+## Exact QA acceptance change
+
+1. Re-read QA project and Worker identities, live binding names, active Worker version and schedule, current migration ledger, existing private object version and restricted Trybe visibility. Stop on a different target, provider resource, open gate, unresolved public post in the restricted group, or migration mismatch. Preserve existing QA secrets.
+2. Apply `0083`, deploy this exact Worker artifact with the reviewed QA configuration, then apply `0084`, `0085` and `0086` in order. The new reviewer preview fails closed without its RPC. The worker-first transition for `0084` keeps old service-role preview logic from bypassing the new reviewer authorization after migration.
+3. Initially keep `CREATOR_MEMBERSHIPS_ENABLED=false`, `STRIPE_EXPECTED_MODE=test`, `STRIPE_AUTO_RECONCILE_TRANSFERS=false`, `STRIPE_RECONCILIATION_ENABLED=false`, `LIVEKIT_QA_ATTENDANCE_ONLY=true`, `LIVEKIT_QA_SANDBOX_PAYMENTS=false`, `PROGRAM_DOWNLOADS_VERIFIED=false`, `PROGRAM_NATIVE_CHECKOUT_ENABLED=false`, `BUNNY_PROGRAM_MEDIA_VERIFIED=false`, `COMMUNITY_PHOTOS_VERIFIED=false` and `COMMUNITY_FEED_ADS_VERIFIED=false`. Keep payment room and deadline unset, preserve the five-minute cron and current isolated provider IDs. No production routes, R2 or queues are included. QA recording remains disabled.
+4. Verify the applied migration ledger and active Worker version, required bindings and safety gates. Run unsigned webhook denial, baseline community roles and direct API negative cases. Then exercise synthetic private Trybe admissions, message controls and separate goal/manual-history sharing, including revoke and end. Capture acceptance by exact code and schema.
+5. Media remains a separate optional test step. Verify direct CDN denial using the existing short trial fixture and its CDN hostname. After separate gate approval, exercise an entitled playback and expiry with the QA library only. Isolated PDF proof and human review can be prepared while delivery is off. A later controlled delivery-gate window needs explicit approval. Stripe v2/provider payments and recording are excluded from this rollout approval.
+6. On app regression, stop further gates and assess rollback compatibility. If `0084` was applied, the previous Worker is unsafe for reviewer previews with service-role storage. Use a reviewed forward fix or compatible rollback that preserves this boundary. Do not undo additive consent or audit data.
+
+**Approval wording.** “I approve QA-only rollout of commit `0581adb22892d742ca2b2006e02815c283c53fa2` and migrations `0083`–`0086` using the listed gate-off configuration. No production, financial testing, further gate activation, recording or additional spending.” Review time about 5–10 minutes. For Bunny, open the protected library `831745` in Stream and copy its CDN hostname from the library API details. Check Billing for the current trial balance. Share only the hostname and balance. Keep tokens and keys private. That read-only check takes about two minutes. [External review materials](EXTERNAL_REVIEW_PACKET.md)
+
+## Verified evidence and measured blocks
+
+- Exact archive passed typecheck, isolated replay through `0086`, build, QA dry run and **475 tests across 73 files**. The serial suite took 108.76 seconds. The shorter 19-case focused run took 4.85 seconds after fixing its local fixture ID.
+- First instrumented work window, 12:43:25–12:45:12 p.m. Central on December 4, covered baseline and 3 hosted community regressions in 13.9 seconds, external source checks and an initial PDF regression. Recorded window at least 1 minute 47 seconds.
+- Resumed instrumented work window, 5:35:10–5:39:49 p.m. Central, covered one new hosted Storage token-format check, coaching UI and SQL acceptance locally, integration tests and candidate packaging. Recorded window 4 minutes 39 seconds, including automated verification. The intervening environment gap is excluded. The combined 6 minutes 26 seconds is observed wall time for those windows, not a complete measure of agent hours or a sustainable weekly rate.
+- First rollout moves the target closer by clearing local integration and preflight. The calendar forecast remains conditional. Shared-calendar lifecycle, additional coaching and tracking scopes, signed Bunny/direct-CDN access, hosted PDF delivery, Stripe v2 sandbox parity, paid acceptance, recording and qualified sign-off are still open.
