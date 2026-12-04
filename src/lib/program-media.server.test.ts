@@ -154,6 +154,56 @@ it("bounds private credentials by entitlement expiry and refuses expired access 
   );
   expect(f.single).toHaveBeenCalledTimes(1);
 });
+
+it("does not extend the Bunny grant when metadata and usage calls take time", async () => {
+  f.env["BUNNY_PROGRAM_MEDIA_VERIFIED"] = "true";
+  const started = Date.parse("2026-12-04T12:00:00.100Z");
+  const deadline = started + 10_000;
+  const clock = vi.spyOn(Date, "now").mockReturnValue(started);
+  try {
+    const access = {
+      data: [
+        {
+          id: guid,
+          path: `bunny:999:${guid}`,
+          access_scope: "program",
+          access_expires_at: new Date(deadline).toISOString(),
+        },
+      ],
+      error: null,
+    };
+    f.single.mockResolvedValue({
+      data: {
+        id: guid,
+        title: "Approved",
+        minutes: 20,
+        breaks: [],
+        break_seconds: 15,
+      },
+      error: null,
+    });
+    f.rpc.mockResolvedValueOnce(access).mockImplementationOnce(async () => {
+      clock.mockReturnValue(started + 7000);
+      return { data: "usage-id", error: null };
+    });
+    const result = await programPlayback("member", "edition", "step");
+    const tokenExpiry = Number(new URL(result.url).searchParams.get("expires"));
+    expect(tokenExpiry).toBe(Math.floor(deadline / 1000));
+    expect(result.expiresAt).toBe(tokenExpiry * 1000);
+
+    clock.mockReturnValue(started);
+    f.rpc.mockResolvedValueOnce(access).mockImplementationOnce(async () => {
+      clock.mockReturnValue(deadline + 1000);
+      return { data: "just-recorded-before-expiry", error: null };
+    });
+    await expect(programPlayback("member", "edition", "step")).rejects.toThrow(
+      "Program access expired",
+    );
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 it("suppresses public water-break ads when the entitlement is a purchased program", async () => {
   f.rpc
     .mockResolvedValueOnce({

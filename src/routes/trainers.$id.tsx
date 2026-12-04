@@ -11,6 +11,8 @@ import { Avatar } from "@/components/Avatar";
 import type { PublicTrainer } from "@/lib/public-trainers";
 import { PrivateBookingForm } from "@/components/PrivateBookingForm";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
+import { CoachingRequest } from "@/components/CoachingRelationships";
+import { useStore } from "@/lib/store";
 import { TrainerMessages } from "@/components/TrainerMessages";
 import { TrainerAchievementBadges } from "@/components/TrainerAchievementBadges";
 
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/trainers/$id")({
 });
 function TrainerProfile() {
   const { id } = Route.useParams();
+  const { s } = useStore();
   const [trainer, setTrainer] = useState<PublicTrainer | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -167,6 +170,10 @@ function TrainerProfile() {
             {showMessages ? "Close messages" : "Message Trainer"}
           </button>
           {showMessages && <TrainerMessages selectedTrainerId={trainer.id} />}
+          {s.signedIn && s.role === "member" && s.accountId &&
+            (!trainer.services || trainer.services.includes("coaching")) && (
+              <CoachingRequest key={`${s.accountId}:${trainer.id}`} userId={s.accountId} trainerId={trainer.id} />
+            )}
         </section>
       )}
       {trainer &&

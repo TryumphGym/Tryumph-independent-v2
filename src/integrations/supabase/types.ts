@@ -4436,6 +4436,36 @@ export type Database = {
         Args: { p_trybe: string };
         Returns: { applicant_id: string; applicant_name: string; requested_at: string }[];
       };
+      list_coaching_relationships: {
+        Args: Record<never, never>;
+        Returns: {
+          other_id: string;
+          other_name: string;
+          state: string;
+          share_goal: boolean;
+          share_workout_history: boolean;
+        }[];
+      };
+      accept_coaching_relationship: {
+        Args: { p_member: string };
+        Returns: undefined;
+      };
+      end_coaching_relationship: {
+        Args: { p_other: string };
+        Returns: undefined;
+      };
+      read_coaching_progress: {
+        Args: { p_member: string; p_scope: string };
+        Returns: Json;
+      };
+      request_coaching_relationship: {
+        Args: { p_trainer: string };
+        Returns: undefined;
+      };
+      set_coaching_progress_permission: {
+        Args: { p_trainer: string; p_scope: string; p_enabled: boolean };
+        Returns: undefined;
+      };
       request_trybe_join: { Args: { p_trybe: string }; Returns: string };
       review_trybe_join_request: {
         Args: { p_trybe: string; p_applicant: string; p_approve: boolean };

@@ -104,6 +104,45 @@ it("returns no signed link when the delivery gate is closed or access is expired
   expect(f.sign).not.toHaveBeenCalled();
 });
 
+it("discards time-limited Storage URLs that overrun the entitlement or cannot be verified", async () => {
+  const accessEnd = Math.floor(Date.now() / 1000) + 60;
+  const request = {
+    ...input,
+    data: { ...input.data, disposition: "view" as const },
+  };
+  f.rpc.mockResolvedValue({
+    data: [
+      {
+        path: "trainer/guide.pdf",
+        deadline: new Date(accessEnd * 1000).toISOString(),
+      },
+    ],
+    error: null,
+  });
+  const urlExpiringAt = (exp: number) =>
+    "https://storage.example/signed?token=header." +
+    Buffer.from(JSON.stringify({ exp })).toString("base64url") +
+    ".signature";
+
+  f.sign.mockResolvedValueOnce({
+    data: { signedUrl: urlExpiringAt(accessEnd + 1) },
+  });
+  await expect(issue(request)).rejects.toThrow("Download unavailable");
+  await expect(issue(request)).rejects.toThrow("Download unavailable"); // No expiry.
+  f.sign.mockResolvedValueOnce({
+    data: { signedUrl: urlExpiringAt(accessEnd) },
+  });
+  await expect(issue(request)).resolves.toBe(urlExpiringAt(accessEnd));
+
+  f.sign.mockClear();
+  f.rpc.mockResolvedValue({
+    data: [{ path: "trainer/guide.pdf", deadline: "invalid" }],
+    error: null,
+  });
+  await expect(issue(request)).rejects.toThrow("Access expired");
+  expect(f.sign).not.toHaveBeenCalled();
+});
+
 it("requires database-authorized review access before signing a preview", async () => {
   const preview = previewProgramAsset as unknown as (input: {
     context: { userId: string };

@@ -1,6 +1,6 @@
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { signVideoPath } from "./video-playback.server";
+import { signVideoPath, videoGrantExpiresAt } from "./video-playback.server";
 
 export function assertProgramMediaReady() {
   const library = runtimeEnv("BUNNY_PROGRAM_LIBRARY_ID");
@@ -19,13 +19,14 @@ export async function signProgramPath(
   path: string,
   scope: string,
   seconds = 900,
+  expiresBy?: number,
 ) {
-  if (scope === "public") return signVideoPath(path, seconds);
+  if (scope === "public") return signVideoPath(path, seconds, expiresBy);
   const library = assertProgramMediaReady(),
     match = /^bunny:(\d+):([a-f0-9-]{36})$/i.exec(path);
   if (!match || match[1] !== library)
     throw new Error("Protected video library mismatch");
-  const expires = Math.floor(Date.now() / 1000) + seconds;
+  const expires = videoGrantExpiresAt(seconds, expiresBy) / 1000;
   const digest = await crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(
@@ -52,15 +53,11 @@ export async function programPlayback(
   if (access.error || !access.data?.[0])
     throw new Error("Program access denied or approved workout unavailable");
   const video = access.data[0];
-  const seconds = video.access_expires_at
-    ? Math.min(
-        900,
-        Math.floor(
-          (new Date(video.access_expires_at).getTime() - Date.now()) / 1000,
-        ),
-      )
-    : 900;
-  if (seconds < 1) throw new Error("Program access expired");
+  const deadline =
+    video.access_expires_at == null
+      ? undefined
+      : Date.parse(video.access_expires_at);
+  videoGrantExpiresAt(900, deadline);
   const metadata = await supabaseAdmin
     .from("trainer_videos")
     .select("id,title,minutes,breaks,break_seconds")
@@ -70,12 +67,17 @@ export async function programPlayback(
   if (metadata.error) throw new Error("Approved workout unavailable");
   let imageUrl: string | null = null;
   if (video.image_path) {
+    const now = Date.now();
     const image = await supabaseAdmin.storage
       .from("program-demonstrations")
-      .createSignedUrl(video.image_path, Math.min(seconds, 300));
+      .createSignedUrl(
+        video.image_path,
+        Math.floor((videoGrantExpiresAt(300, deadline) - now) / 1000),
+      );
     if (image.error) throw new Error("Approved image unavailable");
     imageUrl = image.data.signedUrl;
   }
+  videoGrantExpiresAt(900, deadline);
   const usage = await supabaseAdmin.rpc("start_program_usage", {
     p_user: userId,
     p_edition: editionId,
@@ -84,13 +86,14 @@ export async function programPlayback(
   });
   if (usage.error)
     throw new Error("Program playback authorization unavailable");
+  const expiresAt = videoGrantExpiresAt(900, deadline);
   return {
     imageUrl,
     usageId: usage.data,
     url:
-      (await signProgramPath(video.path, video.access_scope, seconds)) +
+      (await signProgramPath(video.path, video.access_scope, 900, expiresAt)) +
       (variationId ? "&loop=true" : ""),
-    expiresAt: Date.now() + seconds * 1000,
+    expiresAt,
     video: {
       ...metadata.data,
       breaks: video.ads_allowed ? metadata.data.breaks : [],

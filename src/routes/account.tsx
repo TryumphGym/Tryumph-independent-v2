@@ -3,6 +3,7 @@ import { authenticatedExperience } from "@/lib/experience";
 import { MemberSubscriptions } from "@/components/CreatorMembership";
 import { Link as ProgramLink } from "@tanstack/react-router";
 import { MemberSessions } from "@/components/MemberSessions";
+import { CoachingRelationships } from "@/components/CoachingRelationships";
 import { TrainerMessages } from "@/components/TrainerMessages";
 import { ActiveMilestones } from "@/components/ActiveMilestones";
 import { AccountNoticeCenter } from "@/components/AccountNoticeCenter";
@@ -559,7 +560,10 @@ function SignedInAccount() {
         </div>
       )}
       {s.role === "member" && s.accountId && (
-        <MemberAccountability key={s.accountId} userId={s.accountId} />
+        <>
+          <MemberAccountability key={s.accountId} userId={s.accountId} />
+          <CoachingRelationships key={s.accountId} userId={s.accountId} />
+        </>
       )}
       {s.signedIn && s.role === "member" && (
         <div className="mb-6">

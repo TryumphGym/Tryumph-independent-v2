@@ -138,14 +138,11 @@ export const getCreatorVideo = createServerFn({ method: "POST" })
     });
     if (a.error || !a.data[0])
       throw new Error("Subscriber video access denied");
-    const access = a.data[0],
-      seconds = access.deadline
-        ? Math.min(
-            600,
-            Math.floor((Date.parse(access.deadline) - Date.now()) / 1000),
-          )
-        : 600;
-    if (seconds < 1) throw new Error("Access expired");
+    const access = a.data[0];
+    const deadline =
+      access.deadline == null ? undefined : Date.parse(access.deadline);
+    const { videoGrantExpiresAt } = await import("./video-playback.server");
+    videoGrantExpiresAt(600, deadline);
     const r = await supabaseAdmin
       .from("trainer_videos")
       .select("id,title,minutes,breaks,break_seconds")
@@ -154,10 +151,11 @@ export const getCreatorVideo = createServerFn({ method: "POST" })
       .single();
     if (r.error) throw r.error;
     const { signProgramPath } = await import("./program-media.server");
+    const expiresAt = videoGrantExpiresAt(600, deadline);
     return {
-      url: await signProgramPath(access.path, "program", seconds),
+      url: await signProgramPath(access.path, "program", 600, expiresAt),
       video: { ...r.data, breaks: access.is_public ? r.data.breaks : [] },
-      expiresAt: Date.now() + seconds * 1000,
+      expiresAt,
     };
   });
 export const approveCreatorTerms = createServerFn({ method: "POST" })

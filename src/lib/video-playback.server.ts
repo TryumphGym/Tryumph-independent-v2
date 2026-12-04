@@ -1,12 +1,28 @@
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-export async function signVideoPath(path: string, seconds = 3600) {
+
+export function videoGrantExpiresAt(seconds: number, expiresBy?: number) {
+  const now = Date.now();
+  const expiry =
+    Math.floor(Math.min(now + seconds * 1000, expiresBy ?? Infinity) / 1000) *
+    1000;
+  if (!Number.isFinite(expiry) || expiry - now < 1000)
+    throw new Error("Program access expired");
+  return expiry;
+}
+
+export async function signVideoPath(
+  path: string,
+  seconds = 3600,
+  expiresBy?: number,
+) {
+  const expiry = videoGrantExpiresAt(seconds, expiresBy);
   if (path.startsWith("bunny:")) {
     const match = /^bunny:(\d+):([a-f0-9-]{36})$/i.exec(path);
     const key = runtimeEnv("BUNNY_STREAM_TOKEN_KEY");
     if (!match || !key || match[1] === runtimeEnv("BUNNY_PROGRAM_LIBRARY_ID"))
       throw new Error("Secure video playback is not configured");
-    const expires = Math.floor(Date.now() / 1000) + seconds;
+    const expires = expiry / 1000;
     const bytes = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(`${key}${match[2]}${expires}`),
@@ -18,7 +34,7 @@ export async function signVideoPath(path: string, seconds = 3600) {
   }
   const signed = await supabaseAdmin.storage
     .from("videos")
-    .createSignedUrl(path, seconds);
+    .createSignedUrl(path, Math.floor((expiry - Date.now()) / 1000));
   if (signed.error || !signed.data?.signedUrl)
     throw new Error("Unable to open this workout");
   return signed.data.signedUrl;

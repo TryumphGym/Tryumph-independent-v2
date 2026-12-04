@@ -63,6 +63,24 @@ export const reviewProgramAsset = createServerFn({ method: "POST" })
     if (r.error) throw new Error(r.error.message);
     return true;
   });
+function verifyBoundedDownload(url: string, deadline: number) {
+  try {
+    // Storage computes relative TTL on its clock. Check the returned expiry
+    // before sharing a link that might outlast the entitlement.
+    const payload = new URL(url).searchParams.get("token")?.split(".")[1];
+    const expires = payload
+      ? JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))?.exp
+      : undefined;
+    return (
+      Number.isSafeInteger(expires) &&
+      expires * 1000 <= deadline &&
+      expires * 1000 > Date.now()
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const getProgramDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -87,22 +105,27 @@ export const getProgramDownload = createServerFn({ method: "POST" })
     });
     if (access.error || !access.data[0])
       throw new Error("Purchased file access denied");
-    const a = access.data[0],
-      seconds = a.deadline
-        ? Math.min(
-            120,
-            Math.floor((Date.parse(a.deadline) - Date.now()) / 1000),
-          )
-        : 120;
-    if (seconds < 1) throw new Error("Access expired");
+    const asset = access.data[0];
+    const deadline =
+      asset.deadline === null ? null : Date.parse(asset.deadline);
+    const seconds =
+      deadline === null
+        ? 120
+        : Math.min(120, Math.floor((deadline - Date.now()) / 1000));
+    if (!Number.isFinite(seconds) || seconds < 1)
+      throw new Error("Access expired");
     const r = await supabaseAdmin.storage
       .from("program-downloads")
       .createSignedUrl(
-        a.path,
+        asset.path,
         seconds,
         data.disposition === "download" ? { download: true } : undefined,
       );
-    if (r.error) throw new Error("Download unavailable");
+    if (
+      r.error ||
+      (deadline !== null && !verifyBoundedDownload(r.data.signedUrl, deadline))
+    )
+      throw new Error("Download unavailable");
     return r.data.signedUrl;
   });
 export const previewProgramAsset = createServerFn({ method: "POST" })

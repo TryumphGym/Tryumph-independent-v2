@@ -21,6 +21,7 @@ import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { TrainerFocusEditor } from "@/components/TrainerFocusEditor";
 import { TrainerProgramBuilder } from "@/components/TrainerProgramBuilder";
 import { MemberSessions } from "@/components/MemberSessions";
+import { CoachingRelationships } from "@/components/CoachingRelationships";
 import { TrainerMessages } from "@/components/TrainerMessages";
 import { ActiveMilestones } from "@/components/ActiveMilestones";
 import { TrainerAchievementsPanel } from "@/components/TrainerAchievementBadges";
@@ -285,9 +286,10 @@ function StudioForIdentity({ me }: { me: string | null }) {
       )}
       {tab === "Messages & Partnerships" && (
         <>
-          {subnav([{id:"messages",label:"Member messages"},{id:"partnerships",label:"Work With Me inquiries"}], "messages")}
-          {activeView(["messages","partnerships"],"messages")==="messages" && <TrainerMessages />}
-          {activeView(["messages","partnerships"],"messages")==="partnerships" && <PartnershipInbox />}
+          {subnav([{id:"messages",label:"Member messages"},{id:"partnerships",label:"Work With Me inquiries"},{id:"coaching",label:"Coaching clients"}], "messages")}
+          {activeView(["messages","partnerships","coaching"],"messages")==="messages" && <TrainerMessages />}
+          {activeView(["messages","partnerships","coaching"],"messages")==="partnerships" && <PartnershipInbox />}
+          {activeView(["messages","partnerships","coaching"],"messages")==="coaching" && me && <CoachingRelationships userId={me} trainer />}
         </>
       )}
       {tab === "Analytics" && (
