@@ -1,6 +1,7 @@
 import { renderHook, act, waitFor, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 const f = vi.hoisted(() => ({
+  failRange: null as number | null,
   requests: [] as {
     table: string;
     range: [number, number] | null;
@@ -29,6 +30,13 @@ vi.mock("@/integrations/supabase/client", () => ({
           return b;
         },
         then: (resolve: (r: unknown) => unknown) => {
+          if (table === "posts" && request.range?.[0] === f.failRange) {
+            f.failRange = null;
+            return Promise.resolve({
+              data: null,
+              error: new Error("offline"),
+            }).then(resolve);
+          }
           const all = Array.from({ length: 45 }, (_, i) => ({
             id: `post-${i}`,
             author_id: "trainer",
@@ -58,6 +66,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { usePosts } from "./community";
 beforeEach(() => {
   f.requests = [];
+  f.failRange = null;
 });
 afterEach(cleanup);
 it("paginates posts and scopes comments and likes to the returned page", async () => {
@@ -88,4 +97,21 @@ it("restarts pagination after refresh rather than losing earlier-page ordinary p
   await waitFor(() => expect(result.current.posts).toHaveLength(20));
   expect(result.current.posts[0]?.kind).toBe("Poll");
   expect(result.current.posts[1]?.kind).toBe("Win");
+});
+
+it("retries the failed page without skipping posts or discarding earlier pages", async () => {
+  const { result } = renderHook(() =>
+    usePosts("member", "coach-trainer", ["coach-trainer"]),
+  );
+  await waitFor(() => expect(result.current.posts).toHaveLength(20));
+  f.failRange = 20;
+  act(() => result.current.loadMore());
+  await waitFor(() => expect(result.current.error).toContain("Please retry"));
+  expect(result.current.posts).toHaveLength(20);
+  act(() => result.current.loadMore());
+  act(() => result.current.retry());
+  await waitFor(() => expect(result.current.posts).toHaveLength(40));
+  expect(
+    f.requests.filter((r) => r.table === "posts").map((r) => r.range?.[0]),
+  ).toEqual([0, 20, 20]);
 });

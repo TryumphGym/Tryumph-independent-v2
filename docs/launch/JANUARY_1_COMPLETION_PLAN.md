@@ -55,3 +55,7 @@ Approve items individually below or as one bounded QA-only batch. Propose **at m
 ## Finish line
 
 One pinned full-scope candidate, all seven workstream gates passed, no critical security/privacy/money defect, and a rehearsed restore/rollback with recorded founder release approval. Leave historical exclusions such as nutrition, youth/homeschool, central merchandise, commercial data monetization and unrelated outreach out of this candidate. No essential feature is silently removed to make the date.
+
+## Expanded founder brief
+
+Use the [expanded sprint tracker](EXPANDED_SPRINT_STATUS.md) for the updated critical path and rough estimate. The community, private progress and coaching workstreams have dedicated acceptance gates. The milestones above remain targets. Accounts v2 planning can proceed in parallel with the support inquiry.

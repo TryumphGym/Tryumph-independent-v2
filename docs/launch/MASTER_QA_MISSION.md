@@ -117,3 +117,7 @@ The [Stage 1 QA candidate and configuration queue](STAGE_1_QA_CANDIDATE.md) reco
 ## December 4 autonomous sprint
 
 See the [sprint report](AUTONOMOUS_SPRINT_REPORT.md) for the current QA-only candidate, fixes, blocked cases and founder approval queue. The [requirements registry](requirements-registry.json) separates staging acceptance from local and partial evidence. [Production release runbook](PRODUCTION_RELEASE_RUNBOOK.md) · [PDF quarantine runbook](PDF_QUARANTINE_RUNBOOK.md)
+
+## Expanded product and community acceptance
+
+The [expanded founder specification](MASTER_PRODUCT_REQUIREMENTS.md), [founder decision record](FOUNDER_DECISIONS.md) and [expanded sprint status](EXPANDED_SPRINT_STATUS.md) supplement the existing registry and plans. The community workstream has separate local, hosted and open acceptance evidence. The full release remains NO-GO.

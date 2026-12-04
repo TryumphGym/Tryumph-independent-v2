@@ -99,7 +99,8 @@ export function usePosts(
     [hasMore, setHasMore] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
-    [version, setVersion] = useState(0);
+    [version, setVersion] = useState(0),
+    [attempt, setAttempt] = useState(0);
   const joinedKey = JSON.stringify(joined),
     contextKey = JSON.stringify([
       me,
@@ -201,7 +202,17 @@ export function usePosts(
     return () => {
       active = false;
     };
-  }, [me, selected, joinedKey, page, version, focusId, contextKey, audience]);
+  }, [
+    me,
+    selected,
+    joinedKey,
+    page,
+    version,
+    focusId,
+    contextKey,
+    audience,
+    attempt,
+  ]);
   return {
     posts: snapshotKey === contextKey ? posts : [],
     reload: () => {
@@ -211,7 +222,10 @@ export function usePosts(
     hasMore,
     loading,
     error,
-    loadMore: () => setPage((n) => n + 1),
+    retry: () => setAttempt((n) => n + 1),
+    loadMore: () => {
+      if (!loading && hasMore && !error) setPage(page + 1);
+    },
   };
 }
 

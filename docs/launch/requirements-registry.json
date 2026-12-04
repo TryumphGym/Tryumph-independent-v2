@@ -1129,7 +1129,9 @@
         "src/lib/community-feed.test.tsx"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Hosted multi-account QA: two synthetic identities joined the same existing Trybe and could see its private fixture. New memberships were cleaned up."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1153,7 +1155,9 @@
         "src/lib/community-feed.test.tsx"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Hosted multi-account QA: private post and reply persisted between joined members. Unjoined trainer and anonymous readers were denied, and the unjoined trainer could not reply. Post and reply cleaned up."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1177,7 +1181,9 @@
         "src/lib/community-feed.test.tsx"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local UI and SQL poll cases passed. Full moderation and reporting workflow acceptance is still open."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2456,7 +2462,8 @@
       "status": "blocked",
       "evidence": [
         "Local player regression verifies an accessible error and retry instead of a never-ending loading state when signed playback URL authorization fails. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md.",
-        "32 local desktop/mobile Chromium, Firefox and WebKit browser cases passed after focused retries. Full hosted accessibility and performance remain open."
+        "32 local desktop/mobile Chromium, Firefox and WebKit browser cases passed after focused retries. Full hosted accessibility and performance remain open.",
+        "Current deployed QA Trybes page fit a 390px Chromium viewport for synthetic member and trainer."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
@@ -2480,5 +2487,199 @@
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     }
   ],
-  "asOf": "2026-12-02"
+  "asOf": "2026-12-02",
+  "expandedScope": {
+    "source": "MASTER_PRODUCT_REQUIREMENTS.md",
+    "decisionLog": "FOUNDER_DECISIONS.md",
+    "tracker": "EXPANDED_SPRINT_STATUS.md",
+    "note": "Expanded IDs identify numbered founder sections. Status and evidence are scoped. Existing historical IDs remain valid and listed evidence is not inherited for newly added behavior.",
+    "requirements": [
+      {
+        "id": "EXP-03",
+        "sourceSection": 3,
+        "status": "partial",
+        "evidence": "Hosted signup and reset passed; onboarding skip, guest access and role gates still need complete acceptance."
+      },
+      {
+        "id": "EXP-04",
+        "sourceSection": 4,
+        "status": "partial",
+        "evidence": "Existing profile and private fitness policies; expanded sharing and visibility unverified."
+      },
+      {
+        "id": "EXP-05",
+        "sourceSection": 5,
+        "status": "partial",
+        "evidence": "Dashboard and workout suggestions exist; integrated activity, follows and calendar unverified."
+      },
+      {
+        "id": "EXP-06",
+        "sourceSection": 6,
+        "status": "partial",
+        "evidence": "Existing goal/log foundations; private progress photos and new goal-specific and health workflows need engineering and review."
+      },
+      {
+        "id": "EXP-07",
+        "sourceSection": 7,
+        "status": "engineering-required",
+        "evidence": "Coaching sharing and revocation acceptance not established; do not infer access from marketplace relationships."
+      },
+      {
+        "id": "EXP-08",
+        "sourceSection": 8,
+        "status": "partial",
+        "evidence": "Local activity and streak foundations; integrated history, milestones and achievement sharing need verification."
+      },
+      {
+        "id": "EXP-09",
+        "sourceSection": 9,
+        "status": "partial",
+        "evidence": "Hosted private post, comment, joined-member read and outsider denial passed. New creation/publishing controls remain open."
+      },
+      {
+        "id": "EXP-10",
+        "sourceSection": 10,
+        "status": "partial",
+        "evidence": "Implemented friendship and check-in foundations. Expanded discovery, permission shares and revocation need complete acceptance."
+      },
+      {
+        "id": "EXP-11",
+        "sourceSection": 11,
+        "status": "partial",
+        "evidence": "Existing reservations and coach calendar. Shared and personal scheduling acceptance remains open."
+      },
+      {
+        "id": "EXP-12",
+        "sourceSection": 12,
+        "status": "partial",
+        "evidence": "Existing messaging, inquiry, notification and safety controls. Integrated multi-account lifecycle and privacy still unverified."
+      },
+      {
+        "id": "EXP-13",
+        "sourceSection": 13,
+        "status": "partial",
+        "evidence": "Existing local discovery coverage; new browsing and filtering routes need acceptance."
+      },
+      {
+        "id": "EXP-14",
+        "sourceSection": 14,
+        "status": "partial",
+        "evidence": "Local player and ad-break coverage; hosted guest access and Bunny playback incomplete."
+      },
+      {
+        "id": "EXP-15",
+        "sourceSection": 15,
+        "status": "blocked",
+        "evidence": "Hosted commercial inventory and receipt acceptance need provider and policy approval."
+      },
+      {
+        "id": "EXP-16",
+        "sourceSection": 16,
+        "status": "partial",
+        "evidence": "Prior local and rollback-only SQL billing; approved hosted payment and admission still pending."
+      },
+      {
+        "id": "EXP-17",
+        "sourceSection": 17,
+        "status": "partial",
+        "evidence": "Signed attendance-only QA proven; recording and two-party room admission still open."
+      },
+      {
+        "id": "EXP-18",
+        "sourceSection": 18,
+        "status": "partial",
+        "evidence": "Local private deposit and balance safeguards verified; hosted financial approval needed."
+      },
+      {
+        "id": "EXP-19",
+        "sourceSection": 19,
+        "status": "locally-verified-subset",
+        "evidence": "Nine local combinations passed; hosted scan, delivery, paid access and video still open."
+      },
+      {
+        "id": "EXP-20",
+        "sourceSection": 20,
+        "status": "locally-verified-subset",
+        "evidence": "Tier and allowance safeguards locally covered; hosted recurring lifecycle pending."
+      },
+      {
+        "id": "EXP-21",
+        "sourceSection": 21,
+        "status": "hosted-verified-subset",
+        "evidence": "Synthetic sandbox Express and payouts status sync verified; new v2 and production readiness pending."
+      },
+      {
+        "id": "EXP-22",
+        "sourceSection": 22,
+        "status": "partial",
+        "evidence": "Existing Studio and Academy foundations; expanded creator management needs engineering and acceptance."
+      },
+      {
+        "id": "EXP-23",
+        "sourceSection": 23,
+        "status": "partial",
+        "evidence": "External storefront foundations; expanded hosted scenarios pending."
+      },
+      {
+        "id": "EXP-24",
+        "sourceSection": 24,
+        "status": "partial",
+        "evidence": "Draft-only Spotlight exists; placement, attribution and approval remain open."
+      },
+      {
+        "id": "EXP-25",
+        "sourceSection": 25,
+        "status": "partial",
+        "evidence": "Local demand privacy foundations; expanded reporting needs source-by-source verification."
+      },
+      {
+        "id": "EXP-26",
+        "sourceSection": 26,
+        "status": "partial",
+        "evidence": "Founder HQ role verified in hosted QA; expanded business intelligence open."
+      },
+      {
+        "id": "EXP-27",
+        "sourceSection": 27,
+        "status": "locally-verified-subset",
+        "evidence": "Existing ledger and provider mock tests; hosted financial reconciliation approval and acceptance pending."
+      },
+      {
+        "id": "EXP-28",
+        "sourceSection": 28,
+        "status": "engineering-required",
+        "evidence": "Current v1 sandbox verified; v2 plan prepared and isolated parity pending."
+      },
+      {
+        "id": "EXP-29",
+        "sourceSection": 29,
+        "status": "partial",
+        "evidence": "Hosted QA SMTP and signed callbacks partly verified; Bunny, Egress, recovery and provider evidence pending."
+      },
+      {
+        "id": "EXP-30",
+        "sourceSection": 30,
+        "status": "partial",
+        "evidence": "Role and privacy boundaries partially tested; stronger privileged auth, complete data rights and operational evidence open."
+      },
+      {
+        "id": "EXP-31",
+        "sourceSection": 31,
+        "status": "partial",
+        "evidence": "Hosted mobile entry and prior local browser suite; integrated mobile and accessibility open."
+      },
+      {
+        "id": "EXP-33",
+        "sourceSection": 33,
+        "status": "deferred",
+        "evidence": "Explicit future feature bank; commercial activation of launch-scope features is tracked separately."
+      },
+      {
+        "id": "EXP-34",
+        "sourceSection": 34,
+        "status": "hosted-verified-subset",
+        "evidence": "Private Trybe interaction and mobile entry passed; the integrated end-to-end social journey remains open."
+      }
+    ]
+  }
 }

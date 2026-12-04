@@ -41,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
 import { PollEditor, TrybePollCard } from "@/components/TrybePoll";
+import { TrybeReply } from "@/components/TrybeReply";
 import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/trybes")({
@@ -187,7 +188,6 @@ function Trybes() {
   };
   const [text, setText] = useState("");
   const [kind, setKind] = useState("Goal");
-  const [comment, setComment] = useState<Record<string, string>>({});
   const [chatWith, setChatWith] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [alerts, setAlerts] = useState<
@@ -216,6 +216,7 @@ function Trybes() {
     loading: feedLoading,
     error: feedError,
     loadMore,
+    retry: retryFeed,
   } = usePosts(
     me,
     trybe,
@@ -433,18 +434,23 @@ function Trybes() {
       await supabase.from("post_likes").insert({ post_id: id, user_id: me! });
     reload();
   };
-  const reply = async (id: string) => {
-    const c = comment[id]?.trim();
-    if (!c || needAuth("reply")) return;
+  const reply = async (id: string, text: string) => {
+    if (needAuth("reply") || !me) return false;
     if (!joinedIds.includes(all.find((post) => post.id === id)?.trybe ?? "")) {
       toast.error("Join this Trybe to comment.");
-      return;
+      return false;
     }
-    await supabase
-      .from("post_comments")
-      .insert({ post_id: id, author_id: me!, author_name: s.name, text: c });
-    setComment({ ...comment, [id]: "" });
-    reload();
+    try {
+      const { error } = await supabase
+        .from("post_comments")
+        .insert({ post_id: id, author_id: me, author_name: s.name, text });
+      if (error) throw error;
+      reload();
+      return true;
+    } catch {
+      toast.error("Could not send your reply. Please try again.");
+      return false;
+    }
   };
   const removeOwn = async (id: string) => {
     await supabase.rpc("delete_community_post", { p_post: id });
@@ -717,8 +723,8 @@ function Trybes() {
               <button
                 className="underline ml-2"
                 onClick={() => {
-                  reload();
-                  pollState.refresh();
+                  if (feedError) retryFeed();
+                  if (pollState.error) pollState.refresh();
                 }}
               >
                 Retry
@@ -845,7 +851,7 @@ function Trybes() {
                   </div>
                 </div>
               )}
-              {posts.length === 0 && (
+              {posts.length === 0 && !feedError && !feedLoading && (
                 <p className="text-sm text-muted-foreground">
                   No posts here yet — be the first!
                 </p>
@@ -1011,22 +1017,7 @@ function Trybes() {
                         )}
                       </div>
                     ))}
-                    <div className="mt-3 flex gap-2">
-                      <input
-                        className="field"
-                        placeholder="Say something encouraging…"
-                        value={comment[p.id] ?? ""}
-                        onChange={(ev) =>
-                          setComment({ ...comment, [p.id]: ev.target.value })
-                        }
-                      />
-                      <button
-                        className="btn btn-ghost"
-                        onClick={() => reply(p.id)}
-                      >
-                        Reply
-                      </button>
-                    </div>
+                    <TrybeReply send={(text) => reply(p.id, text)} />
                   </article>
                   {adSlot?.afterPost === p.id && (
                     <CommunityFeedAd creative={adSlot.creative} />
@@ -1035,7 +1026,7 @@ function Trybes() {
               ))}
             </>
           )}
-          {hasMore && !locked && (
+          {hasMore && !locked && !feedError && (
             <button
               className="btn btn-outline"
               disabled={feedLoading}
