@@ -9,6 +9,7 @@ import {
   PROGRAM_SAFETY,
 } from "./programs";
 const video = "11111111-1111-4111-8111-111111111111";
+const pdf = "e8b795a9-c526-40d5-88a9-a11c9d4dc8ea";
 function complete() {
   const p = newProgram();
   p.title = "A real trainer program";
@@ -18,6 +19,33 @@ function complete() {
   return p;
 }
 describe("program input, safety, ordering and progress", () => {
+  it.each(["download", "video_course", "workout_program"] as const)(
+    "accepts the %s content model with all three native access modes",
+    (type) => {
+      for (const mode of ["free", "native", "members"] as const) {
+        const p = complete();
+        p.product_type = type;
+        p.mode = mode;
+        p.price_cents = mode === "native" ? 1500 : 0;
+        p.downloads = type === "video_course" ? [] : [pdf];
+        if (type === "download") p.weeks[0]!.days[0]!.workouts = [];
+        expect(programSchema.parse(p)).toMatchObject({
+          product_type: type,
+          mode,
+          downloads: p.downloads,
+        });
+      }
+    },
+  );
+  it("counts a repeated guide once and keeps the creator's guide order", () => {
+    const second = "c06a210b-e91e-4ec7-930f-b307c41304d6";
+    const p = {
+      ...complete(),
+      downloads: [pdf, second, pdf.toUpperCase(), second],
+    };
+    expect(programDraftSchema.parse(p).downloads).toEqual([pdf, second]);
+    expect(programSchema.parse(p).downloads).toEqual([pdf, second]);
+  });
   it("allows unfinished drafts but requires approved workout references before submission", () => {
     const p = newProgram();
     p.title = "Draft";

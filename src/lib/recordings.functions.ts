@@ -115,7 +115,7 @@ export const startClassRecording = createServerFn({ method: "POST" })
           object_key: file.filepath,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "egress_id" },
+        { onConflict: "egress_id", ignoreDuplicates: true },
       );
     if (saveError) throw new Error(saveError.message);
     return { egressId: egress.egressId, alreadyRecording: false };

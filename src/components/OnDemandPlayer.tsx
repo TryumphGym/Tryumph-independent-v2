@@ -10,16 +10,10 @@ import {
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Droplets, X } from "lucide-react";
-import { toast } from "sonner";
 import { nextWaterBreak } from "@/lib/adBreaks";
 import { getVideoUrl } from "@/lib/videos.functions";
 import { WaterBreakSponsor } from "./WaterBreakSponsor";
-export function OnDemandPlayer({
-  video,
-  onClose,
-  initialUrl,
-  synchronization,
-}: {
+type OnDemandPlayerProps = {
   video: {
     id: string;
     title: string;
@@ -35,10 +29,23 @@ export function OnDemandPlayer({
     onPause: () => void;
   };
   onClose: () => void;
-}) {
+};
+
+export function OnDemandPlayer(props: OnDemandPlayerProps) {
+  return <WorkoutPlayback key={props.video.id} {...props} />;
+}
+
+function WorkoutPlayback({
+  video,
+  onClose,
+  initialUrl,
+  synchronization,
+}: OnDemandPlayerProps) {
   const synchronizationRef = useRef(synchronization);
   synchronizationRef.current = synchronization;
   const [url, setUrl] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [ad, setAd] = useState(0);
   const [activeBreak, setActiveBreak] = useState<number | null>(null);
   const [soon, setSoon] = useState(false);
@@ -147,23 +154,30 @@ export function OnDemandPlayer({
     ],
   );
   useEffect(() => {
+    let current = true;
     setDone(new Set());
     previous.current = 0;
     watched.current = 0;
     setFeedbackEligible(false);
     setAd(0);
     setActiveBreak(null);
+    setSoon(false);
     setUrl(null);
+    setLoadFailed(false);
     (initialUrl
       ? Promise.resolve(initialUrl)
       : sign({ data: { id: video.id } })
     )
-      .then(setUrl)
+      .then((nextUrl) => {
+        if (current) setUrl(nextUrl);
+      })
       .catch(() => {
-        setUrl(null);
-        toast.error("Unable to open this workout. Please try again.");
+        if (current) setLoadFailed(true);
       });
-  }, [video.id, initialUrl, sign]);
+    return () => {
+      current = false;
+    };
+  }, [video.id, initialUrl, sign, loadAttempt]);
   useLayoutEffect(() => {
     if (!bunny) return;
     const frame = frameRef.current;
@@ -296,8 +310,22 @@ export function OnDemandPlayer({
             onTimeUpdate={(e) => progress(e.currentTarget.currentTime)}
             className="aspect-video w-full"
           />
+        ) : loadFailed ? (
+          <div className="grid aspect-video place-content-center gap-3 p-4 text-center">
+            <p role="alert">Unable to open this workout.</p>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+            >
+              Retry playback
+            </button>
+          </div>
         ) : (
-          <div className="grid aspect-video place-items-center text-muted-foreground">
+          <div
+            role="status"
+            className="grid aspect-video place-items-center text-muted-foreground"
+          >
             Loading…
           </div>
         )}

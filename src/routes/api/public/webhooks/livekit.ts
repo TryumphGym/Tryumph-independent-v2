@@ -81,8 +81,9 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
           }
           return new Response("ok");
         }
-        if (event.event !== "egress_ended" && event.event !== "egress_updated")
-          return new Response("ok");
+        // Recording creation already marks the row as processing. Delayed
+        // progress events cannot change the state of a finished recording.
+        if (event.event !== "egress_ended") return new Response("ok");
         const info = event.egressInfo;
         if (!info?.egressId || !info.roomName) return new Response("ok");
         const match = /^live-([0-9a-f]{8}-[0-9a-f-]{27,})$/i.exec(
@@ -101,21 +102,25 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
             status: 503,
           });
         if (row.session_id !== match[1]) return new Response("ok");
-        const isDone = event.event === "egress_ended";
-        const failed =
-          isDone &&
-          (Number(info.status) !== 3 ||
-            !info.fileResults?.some(
-              (file) =>
-                file.filename === row.object_key && BigInt(file.size) > 0n,
-            ));
-        const status = failed ? "failed" : isDone ? "completed" : "processing";
-        const { error } = await supabaseAdmin
+        const completed =
+          Number(info.status) === 3 &&
+          info.fileResults?.some(
+            (file) =>
+              file.filename === row.object_key && BigInt(file.size) > 0n,
+          );
+        const update = supabaseAdmin
           .from("live_recordings")
-          .update({ status, updated_at: new Date().toISOString() })
+          .update({
+            status: completed ? "completed" : "failed",
+            updated_at: new Date().toISOString(),
+          })
           .eq("egress_id", info.egressId);
+        const { error } = await (completed
+          ? update.neq("status", "completed")
+          : update.eq("status", "processing"));
         if (error) return new Response("Retry webhook", { status: 500 });
-        if (isDone && !failed) {
+        // A successful retry must still enqueue work if the first queue send failed.
+        if (completed) {
           try {
             const queue = env["RECORDING_IMPORTS"] as
               | { send: (message: { egressId: string }) => Promise<void> }

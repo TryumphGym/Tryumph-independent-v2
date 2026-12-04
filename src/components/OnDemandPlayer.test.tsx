@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, it, expect, vi } from "vitest";
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/videos.functions", () => ({
@@ -19,6 +25,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("./WorkoutFeedback", () => ({ WorkoutFeedback: () => null }));
 vi.mock("./WorkoutComments", () => ({ WorkoutComments: () => null }));
 import { OnDemandPlayer } from "./OnDemandPlayer";
+import { getVideoUrl } from "@/lib/videos.functions";
 afterEach(cleanup);
 describe("Bunny player synchronization without changing marked-water-break rules", () => {
   it("seeks a newly selected demonstration to the existing step time and accepts events only from its own frame", async () => {
@@ -100,19 +107,122 @@ describe("Bunny player synchronization without changing marked-water-break rules
     );
     const frame =
       await screen.findByTitle<HTMLIFrameElement>("No break workout");
-    act(() =>
-      window.dispatchEvent(
-        new MessageEvent("message", {
-          origin: "https://iframe.mediadelivery.net",
-          source: frame.contentWindow,
-          data: {
-            context: "player.js",
-            event: "timeupdate",
-            value: { seconds: 180 },
-          },
-        }),
-      ),
-    );
+    for (const seconds of [177, 179, 180]) {
+      act(() =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            origin: "https://iframe.mediadelivery.net",
+            source: frame.contentWindow,
+            data: {
+              context: "player.js",
+              event: "timeupdate",
+              value: { seconds },
+            },
+          }),
+        ),
+      );
+    }
     expect(screen.queryByText("Water break 💧")).not.toBeInTheDocument();
+  });
+
+  it("opens one water break at the trainer-marked crossing and keeps playback ad-free when seeking back", async () => {
+    render(
+      <OnDemandPlayer
+        video={{
+          id: "marked-break",
+          title: "Workout with one water break",
+          minutes: 20,
+          breaks: [180],
+          break_seconds: 15,
+        }}
+        onClose={() => {}}
+      />,
+    );
+    const frame = await screen.findByTitle<HTMLIFrameElement>(
+      "Workout with one water break",
+    );
+    const advance = (seconds: number) =>
+      act(() =>
+        window.dispatchEvent(
+          new MessageEvent("message", {
+            origin: "https://iframe.mediadelivery.net",
+            source: frame.contentWindow,
+            data: {
+              context: "player.js",
+              event: "timeupdate",
+              value: { seconds },
+            },
+          }),
+        ),
+      );
+
+    advance(177);
+    advance(179);
+    expect(screen.queryByText("Water break 💧")).not.toBeInTheDocument();
+    advance(180);
+    expect(screen.getByText("Water break 💧")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resume now" }));
+    advance(179);
+    advance(180);
+    expect(screen.queryByText("Water break 💧")).not.toBeInTheDocument();
+  });
+});
+
+describe("workout playback source", () => {
+  const workout = {
+    id: "old",
+    title: "Old workout",
+    minutes: 20,
+    breaks: [],
+    break_seconds: 0,
+  };
+  const previousUrl =
+    "https://iframe.mediadelivery.net/embed/123/old?token=old";
+  const currentUrl =
+    "https://iframe.mediadelivery.net/embed/123/current?token=current";
+
+  it("ignores a signing response that resolves after the selected workout changes", async () => {
+    let finishOldRequest!: (url: string) => void;
+    vi.mocked(getVideoUrl)
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishOldRequest = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(currentUrl);
+    const { rerender } = render(
+      <OnDemandPlayer video={workout} onClose={() => {}} />,
+    );
+    rerender(
+      <OnDemandPlayer
+        video={{ ...workout, id: "current", title: "Current workout" }}
+        onClose={() => {}}
+      />,
+    );
+    const iframe = await screen.findByTitle("Current workout");
+    expect(iframe).toHaveAttribute("src", currentUrl);
+    await act(async () => finishOldRequest(previousUrl));
+    expect(screen.getByTitle("Current workout")).toHaveAttribute(
+      "src",
+      currentUrl,
+    );
+  });
+
+  it("offers an accessible retry after the playback URL request fails", async () => {
+    vi.mocked(getVideoUrl)
+      .mockRejectedValueOnce(new Error("Please retry"))
+      .mockResolvedValueOnce(currentUrl);
+    render(<OnDemandPlayer video={workout} onClose={() => {}} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to open this workout",
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry playback" }));
+    expect(await screen.findByTitle(workout.title)).toHaveAttribute(
+      "src",
+      currentUrl,
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ const f = vi.hoisted(() => ({
   env: {} as Record<string, string>,
   rpc: vi.fn(),
   tables: [] as string[],
+  filters: [] as { table: string; column: string; value: unknown }[],
   rows: {} as Record<string, unknown>,
   mutations: [] as { table: string; value: unknown }[],
 }));
@@ -22,7 +23,10 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       let mutation = false;
       const b = {
         select: () => b,
-        eq: () => b,
+        eq: (column: string, value: unknown) => {
+          f.filters.push({ table, column, value });
+          return b;
+        },
         in: () => b,
         is: () => b,
         order: () => b,
@@ -54,6 +58,7 @@ import {
   settleCreatorInvoice,
   handleCreatorBillingEvent,
   cancelCreatorMembership,
+  creatorBillingPortal,
   adjustCreatorCharge,
 } from "./creator-payments.server";
 const user = "11111111-1111-4111-8111-111111111111",
@@ -197,6 +202,7 @@ const provider = (s: ReturnType<typeof stripe>) => s as unknown as Stripe;
 beforeEach(() => {
   f.env = { CREATOR_MEMBERSHIPS_ENABLED: "true" };
   f.tables = [];
+  f.filters = [];
   f.mutations = [];
   f.rows = {
     creator_orders: { ...order },
@@ -220,6 +226,35 @@ beforeEach(() => {
   }));
 });
 describe("server-authoritative recurring membership provider orchestration", () => {
+  it("opens a payment-method-only portal for the authenticated user's mapped Stripe customer", async () => {
+    f.env.CREATOR_PORTAL_CONFIGURATION_ID = "bpc_fixture";
+    const create = vi.fn().mockResolvedValue({
+      url: "https://billing.stripe.com/p/session/test_fixture",
+    });
+    const s = { ...stripe(), billingPortal: { sessions: { create } } };
+
+    await expect(creatorBillingPortal(user, provider(s))).resolves.toEqual({
+      url: "https://billing.stripe.com/p/session/test_fixture",
+    });
+    expect(f.filters).toContainEqual({
+      table: "creator_customers",
+      column: "user_id",
+      value: user,
+    });
+    expect(create).toHaveBeenCalledExactlyOnceWith({
+      customer: "cus_member",
+      configuration: "bpc_fixture",
+      return_url: "https://staging.tryumph.invalid/account",
+      flow_data: { type: "payment_method_update" },
+    });
+
+    delete f.env.CREATOR_PORTAL_CONFIGURATION_ID;
+    await expect(creatorBillingPortal(user, provider(s))).rejects.toThrow(
+      "Configure the membership payment-management portal first",
+    );
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps native memberships off without explicit runtime activation", async () => {
     f.env = {};
     const s = stripe();

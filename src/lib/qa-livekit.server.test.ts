@@ -10,6 +10,7 @@ const f = vi.hoisted(() => ({
   upsert: vi.fn(),
   billedAttendance: vi.fn(),
   authorize: vi.fn(),
+  sendRecording: vi.fn(),
 }));
 
 vi.mock("./runtime-env.server", () => ({
@@ -27,6 +28,9 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 vi.mock("./live-access.server", () => ({ authorizeLiveRoom: f.authorize }));
 vi.mock("./attendance.server", () => ({
   handleVerifiedAttendance: f.billedAttendance,
+}));
+vi.mock("cloudflare:workers", () => ({
+  env: { RECORDING_IMPORTS: { send: f.sendRecording } },
 }));
 
 import { qaSandboxRoomService } from "./qa-livekit.server";
@@ -46,12 +50,16 @@ async function deliver(
   event = "participant_joined",
   user = identity,
   valid = true,
+  egress: {
+    status?: string;
+    fileResults?: { filename: string; size: string }[];
+  } = {},
 ) {
   const body = JSON.stringify({
     event,
     room: { name: room },
     participant: { identity: user },
-    egressInfo: { roomName: room, egressId: "egress-test" },
+    egressInfo: { roomName: room, egressId: "egress-test", ...egress },
   });
   const token = new AccessToken(key, valid ? secret : "incorrect-secret");
   token.sha256 = createHash("sha256").update(body).digest("base64");
@@ -81,6 +89,60 @@ beforeEach(() => {
   f.listParticipants.mockResolvedValue([{ identity }]);
   f.from.mockReturnValue({ upsert: f.upsert });
   f.upsert.mockResolvedValue({ error: null });
+});
+
+it("preserves completed recordings during late events and retries a failed queue delivery", async () => {
+  f.env = { LIVEKIT_API_KEY: key, LIVEKIT_API_SECRET: secret };
+  const session = "11111111-1111-4111-8111-111111111111";
+  const room = `live-${session}`;
+  const objectKey = `live-recordings/${session}/recording.mp4`;
+  let status = "processing";
+  const update = vi.fn((change: { status: string }) => ({
+    eq: () => ({
+      eq: (_column: string, state: string) => {
+        if (status === state) status = change.status;
+        return { error: null };
+      },
+      neq: (_column: string, state: string) => {
+        if (status !== state) status = change.status;
+        return { error: null };
+      },
+    }),
+  }));
+  f.from.mockReturnValue({
+    select: () => ({
+      eq: () => ({
+        maybeSingle: () => ({
+          data: { session_id: session, object_key: objectKey },
+          error: null,
+        }),
+      }),
+    }),
+    update,
+  });
+  f.sendRecording.mockRejectedValueOnce(new Error("temporary failure"));
+  const complete = () =>
+    deliver(room, "egress_ended", identity, true, {
+      status: "EGRESS_COMPLETE",
+      fileResults: [{ filename: objectKey, size: "1024" }],
+    });
+
+  expect((await complete()).status).toBe(500);
+  expect(status).toBe("completed");
+  expect((await deliver(room, "egress_updated")).status).toBe(200);
+  expect(update).toHaveBeenCalledTimes(1);
+  expect(
+    (
+      await deliver(room, "egress_ended", identity, true, {
+        status: "EGRESS_FAILED",
+      })
+    ).status,
+  ).toBe(200);
+  expect(status).toBe("completed");
+  expect(f.sendRecording).toHaveBeenCalledTimes(1);
+  expect((await complete()).status).toBe(200);
+  expect(status).toBe("completed");
+  expect(f.sendRecording).toHaveBeenCalledTimes(2);
 });
 
 it("ignores signed foreign rooms, egress, and unrelated identities before provider or database access", async () => {

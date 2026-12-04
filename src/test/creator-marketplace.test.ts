@@ -467,6 +467,166 @@ describe("creator membership SQL authority and independent paid periods", () => 
       ),
     ).toEqual([{ n: 1 }]);
   });
+  it.each(
+    (["pdf", "video", "hybrid"] as const).flatMap((format) =>
+      (["free", "native", "members"] as const).map((mode) => ({
+        format,
+        mode,
+      })),
+    ),
+  )(
+    "enforces $mode enrollment and progress for a $format program",
+    async ({ format, mode }) => {
+      const doc = newProgram();
+      doc.title = "Test training plan";
+      doc.mode = mode;
+      doc.price_cents = mode === "native" ? 10000 : 0;
+      doc.product_type = format === "pdf" ? "download" : "video_course";
+      const path = `${trainer}/matrix-guide.pdf`;
+      if (format !== "video") {
+        await q(
+          "INSERT INTO storage.objects(bucket_id,name) VALUES('program-downloads',$1)",
+          [path],
+        );
+        const asset = (
+          await as<{ id: string }>(
+            trainer,
+            "SELECT register_program_asset($1,'Matrix guide') id",
+            [path],
+          )
+        )[0]!.id;
+        await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
+        doc.downloads = [asset];
+      }
+      const step = {
+        id: crypto.randomUUID(),
+        instructions: "Synthetic lesson",
+      };
+      if (format !== "pdf") {
+        doc.weeks[0]!.days[0]!.workouts = [
+          { ...step, video_id: await video() },
+        ];
+      }
+      const program = (
+        await as<{ id: string }>(
+          trainer,
+          "SELECT save_fitness_program($1) id",
+          [JSON.stringify(doc)],
+        )
+      )[0]!.id;
+      const edition = (
+        await as<{ id: string }>(
+          trainer,
+          "SELECT submit_fitness_program($1) id",
+          [program],
+        )
+      )[0]!.id;
+      await as(
+        admin,
+        "SELECT review_fitness_program($1,'approved','Reviewed test edition')",
+        [edition],
+      );
+      await as(trainer, "SELECT set_fitness_program_visibility($1,true)", [
+        program,
+      ]);
+      expect(
+        await as(member, "SELECT program_access($1) allowed", [edition]),
+      ).toEqual([{ allowed: false }]);
+
+      if (mode === "native") {
+        await q(
+          "SELECT approve_program_terms($1,true,1000,'fixture-approved-terms')",
+          [admin],
+        );
+        const order = (
+          await q<{ id: string }>("SELECT id FROM begin_program_order($1,$2)", [
+            member,
+            program,
+          ])
+        )[0]!.id;
+        expect(
+          await as(member, "SELECT program_access($1) allowed", [edition]),
+        ).toEqual([{ allowed: false }]);
+        await q(
+          "SELECT confirm_program_order($1,'cs_matrix','pi_matrix',10000,300,0)",
+          [order],
+        );
+        expect(
+          await q(
+          "SELECT fee_cents,commission_bps FROM program_orders WHERE id=$1",
+            [order],
+          ),
+      ).toEqual([{ fee_cents: 300, commission_bps: 1000 }]);
+      expect(
+        await q("SELECT kind,amount FROM claim_program_payout($1)", [order]),
+      ).toEqual([{ kind: "transfer", amount: 8730 }]);
+      } else {
+        if (mode === "members") {
+          await expect(
+            as(member, "SELECT enroll_fitness_program($1)", [program]),
+          ).rejects.toThrow("Active subscription");
+          await receipt(await order());
+        }
+        await as(member, "SELECT enroll_fitness_program($1)", [program]);
+      }
+
+      expect(
+        await as(member, "SELECT program_access($1) allowed", [edition]),
+      ).toEqual([{ allowed: true }]);
+      expect(
+        await as(other, "SELECT program_access($1) allowed", [edition]),
+      ).toEqual([{ allowed: false }]);
+      for (const asset of doc.downloads) {
+        await expect(
+          q("SELECT path FROM program_asset_access($1,$2,$3)", [
+            other,
+            edition,
+            asset,
+          ]),
+        ).rejects.toThrow("denied");
+        expect(
+          await q("SELECT path FROM program_asset_access($1,$2,$3)", [
+            member,
+            edition,
+            asset,
+          ]),
+        ).toEqual([{ path }]);
+        await as(member, "SELECT complete_program_download($1,$2,true)", [
+          edition,
+          asset,
+        ]);
+      }
+      if (format !== "pdf") {
+        await expect(
+          q("SELECT id FROM program_media_access($1,$2,$3)", [
+            other,
+            edition,
+            step.id,
+          ]),
+        ).rejects.toThrow("denied");
+        expect(
+          await q("SELECT access_scope FROM program_media_access($1,$2,$3)", [
+            member,
+            edition,
+            step.id,
+          ]),
+        ).toEqual([{ access_scope: "program" }]);
+        await as(member, "SELECT set_program_progress($1,$2,true)", [
+          edition,
+          step.id,
+        ]);
+      }
+      expect(
+        await as(trainer, "SELECT creator_program_analytics() analytics"),
+      ).toMatchObject([
+        {
+          analytics: [
+            { id: program, averageProgress: 100, completionRate: 100 },
+          ],
+        },
+      ]);
+    },
+  );
   it("does not allow owner commercial settings to change the confirmed subscription 90/10 split", async () => {
     await expect(
       q(

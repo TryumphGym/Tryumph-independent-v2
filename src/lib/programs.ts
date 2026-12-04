@@ -60,7 +60,11 @@ export const programDraftSchema = z
     product_type: z
       .enum(["workout_program", "video_course", "challenge", "download"])
       .default("workout_program"),
-    downloads: z.array(z.string().uuid()).max(20).default([]),
+    downloads: z
+      .array(z.string().uuid())
+      .max(20)
+      .default([])
+      .transform((ids) => [...new Set(ids.map((id) => id.toLowerCase()))]),
     discovery_tags: z.array(z.string()).max(24).default([]),
     intensity: z.enum(["", "gentle", "moderate", "challenging"]).default(""),
     title: z.string().trim().min(1).max(160),
