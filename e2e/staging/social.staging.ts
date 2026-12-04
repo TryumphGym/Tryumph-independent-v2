@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 const qaOrigin = "https://tryumph-qa.mackenzie-anne-ryan.workers.dev";
 const qaDatabase = "https://nrnivekaxbmkkpvyuwyp.supabase.co";
@@ -7,9 +7,7 @@ const trybe = "g-beginner";
 type Fixture = { email: string; password: string; id: string };
 type Actor = { id: string; bearer: string };
 
-test("private Trybe posts and replies persist for members only", async ({
-  request,
-}) => {
+function socialApi(request: APIRequestContext) {
   expect(process.env["TRYUMPH_ISOLATED_STAGING_CONFIRMED"]).toBe("yes");
   expect(process.env["TRYUMPH_STAGING_ORIGIN"]).toBe(qaOrigin);
   expect(process.env["TRYUMPH_STAGING_SUPABASE_URL"]).toBe(qaDatabase);
@@ -52,6 +50,13 @@ test("private Trybe posts and replies persist for members only", async ({
     expect(body.user?.id === f.id).toBe(true);
     return { id: f.id, bearer: body.access_token };
   }
+  return { api, login };
+}
+
+test("private Trybe posts and replies persist for members only", async ({
+  request,
+}) => {
+  const { api, login } = socialApi(request);
   const [owner, member, outsider] = await Promise.all([
     login("MEMBER_A"),
     login("MEMBER_B"),
@@ -130,6 +135,80 @@ test("private Trybe posts and replies persist for members only", async ({
     for (const actor of added)
       cleanups.push((await api(path(actor), "DELETE", actor)).status());
     expect(cleanups.every((status) => [200, 204].includes(status))).toBe(true);
+  }
+});
+
+test("friend acceptance and accountability flags are private and revocable", async ({
+  request,
+}) => {
+  const { api, login } = socialApi(request);
+  const [a, b, outsider] = await Promise.all([
+    login("MEMBER_A"),
+    login("MEMBER_B"),
+    login("UNVERIFIED_TRAINER"),
+  ]);
+  expect(new Set([a.id, b.id, outsider.id]).size).toBe(3);
+  const requests = "/rest/v1/friend_requests";
+  const between = `${requests}?or=(and(requester_id.eq.${a.id},recipient_id.eq.${b.id}),and(requester_id.eq.${b.id},recipient_id.eq.${a.id}))`;
+  const edge = (owner: Actor, other: Actor) =>
+    `/rest/v1/friendships?user_id=eq.${owner.id}&friend_id=eq.${other.id}`;
+  async function rows(path: string, actor: Actor) {
+    const response = await api(path, "GET", actor);
+    expect(response.status()).toBe(200);
+    return response.json();
+  }
+  for (const actor of [a, b]) expect(await rows(between, actor)).toEqual([]);
+  expect(await rows(edge(a, b), a)).toEqual([]);
+  expect(await rows(edge(b, a), b)).toEqual([]);
+  let created = false;
+  try {
+    const requested = await api(requests, "POST", a, {
+      requester_id: a.id,
+      recipient_id: b.id,
+      requester_name: "QA Fixture",
+      recipient_name: "QA Fixture",
+    });
+    created = requested.status() === 201;
+    expect(created).toBe(true);
+    expect(await rows(between, outsider)).toEqual([]);
+    expect(await rows(between, b)).toHaveLength(1);
+    const acceptance = { p_requester_id: a.id };
+    const accept = "/rest/v1/rpc/accept_friend_request";
+    expect((await api(accept, "POST", outsider, acceptance)).ok()).toBe(false);
+    expect((await api(accept, "POST", b, acceptance)).ok()).toBe(true);
+    expect((await api(accept, "POST", b, acceptance)).ok()).toBe(true);
+    for (const [owner, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const path = edge(owner, other);
+      expect(await rows(path, owner)).toHaveLength(1);
+      const update = await api(path, "PATCH", owner, { partner: true });
+      expect(update.status()).toBe(200);
+      expect(await rows(path + "&select=partner", owner)).toEqual([
+        { partner: true },
+      ]);
+      expect(await rows(path, outsider)).toEqual([]);
+    }
+    expect(
+      (await api(edge(a, b), "PATCH", a, { partner: false })).status(),
+    ).toBe(200);
+    expect(await rows(edge(a, b) + "&select=partner", a)).toEqual([
+      { partner: false },
+    ]);
+  } finally {
+    if (created) {
+      expect(
+        (
+          await api("/rest/v1/rpc/unfriend_user", "POST", a, {
+            p_friend_id: b.id,
+          })
+        ).ok(),
+      ).toBe(true);
+      expect(await rows(between, a)).toEqual([]);
+      expect(await rows(edge(a, b), a)).toEqual([]);
+      expect(await rows(edge(b, a), b)).toEqual([]);
+    }
   }
 });
 
