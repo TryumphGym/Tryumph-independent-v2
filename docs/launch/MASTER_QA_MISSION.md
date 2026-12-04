@@ -113,3 +113,7 @@ The post-join check found zero checkout payments, private payments, trainer earn
 ## December 3 Stage 1 evidence
 
 The [Stage 1 QA candidate and configuration queue](STAGE_1_QA_CANDIDATE.md) records the pushed code SHA, local build, hosted private PDF storage checks, and pending application delivery and scan gates. Hosted financial scenarios, payment-room activation and deployment remain subject to separate approval.
+
+## December 4 autonomous sprint
+
+See the [sprint report](AUTONOMOUS_SPRINT_REPORT.md) for the current QA-only candidate, fixes, blocked cases and founder approval queue. The [requirements registry](requirements-registry.json) separates staging acceptance from local and partial evidence. [Production release runbook](PRODUCTION_RELEASE_RUNBOOK.md) · [PDF quarantine runbook](PDF_QUARANTINE_RUNBOOK.md)

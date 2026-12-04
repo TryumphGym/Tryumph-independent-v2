@@ -19,8 +19,10 @@
         "src/test/launch-security.test.ts",
         "src/lib/profile-sync.test.ts"
       ],
-      "status": "code-only",
-      "evidence": [],
+      "status": "staging-pass",
+      "evidence": [
+        "Hosted QA: controlled inbox received signup confirmation from the QA sender. Link signed the synthetic member in and opened profile setup. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -68,13 +70,14 @@
         "src/test/launch-security.test.ts",
         "src/lib/profile-sync.test.ts"
       ],
-      "status": "code-only",
+      "status": "staging-pass",
       "evidence": [
         {
           "environment": "local-mocked-browser",
           "result": "Exact recovery marker opened the password reset form. A lookalike fragment did not. Email delivery and password update remain unverified.",
           "reference": "e2e/launch.e2e.ts"
-        }
+        },
+        "Hosted QA: controlled inbox received recovery email, link opened the new-password form, and the synthetic member signed in with the replacement password. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
@@ -101,7 +104,8 @@
           "environment": "local-mocked-browser",
           "result": "Anonymous trainer and admin entry points displayed access denial. Role-specific server behavior requires staging.",
           "reference": "e2e/launch.e2e.ts"
-        }
+        },
+        "Hosted QA December 4: ten existing synthetic roles signed in to their expected identity, with founder access to HQ and others denied. Additional role and session cases are still scoped separately."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
@@ -596,7 +600,9 @@
         "src/test/creator-marketplace.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local player tests verify a marked water-break crossing exactly once, without re-triggering during a seek back. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -620,7 +626,9 @@
         "src/test/creator-marketplace.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local player tests verified ordinary no-break playback and ignored out-of-date signed playback responses that could attribute metrics to the wrong workout. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -854,7 +862,10 @@
         "src/lib/recordings.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Hosted QA: one signed attendance entry and no financial or recording rows for the attendance-only fixture. Two-person attendance, reconnect, Egress and import remain unverified. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md.",
+        "Local signed webhook test: verified completion survived delayed Egress progress/failure and re-enqueued on successful retry after a queue error. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1335,7 +1346,9 @@
         "src/lib/program-media.server.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local PostgreSQL: all 3 × 3 combinations of PDF-only, video-only and hybrid with free, paid and membership-exclusive access passed. Paid provider journeys are pending. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1413,7 +1426,9 @@
         "src/lib/program-media.server.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local PostgreSQL: all nine matrix cases reached 100% progress. Migration 0083 repaired duplicate historical PDF IDs that made the completion target unreachable. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1465,7 +1480,10 @@
         "src/lib/program-media.server.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Hosted QA: private PDF upload and owner/reviewer reads passed; unentitled signing and raw public access were denied; reviewer inline and attachment downloads passed. Actual scanned and reviewed member delivery and Bunny playback remain pending. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md.",
+        "Local migration 0084 and Worker tests enforce service-only scan proof per immutable Storage version, independent review, exact approved hash and denial on missing, replaced or withdrawn proof. Real local AV and qpdf fixture checks passed. Hosted operator and member delivery acceptance remain open."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1491,7 +1509,9 @@
         "src/lib/program-media.server.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Local PostgreSQL: all three individually purchased content formats preserve 90/10 after mocked processing fees. Hosted Stripe settlement is pending. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -1674,7 +1694,8 @@
           "environment": "local-PGlite-and-provider-mocks",
           "result": "Admission serializes shared scheduled/subscriber allowance, denies entry above 31, deduplicates rejoins and releases expired holds.",
           "reference": "src/test/creator-studio.test.ts"
-        }
+        },
+        "Hosted QA rollback-only SQL: the 31st entry was admitted, the 32nd denied and a replay consumed one slot. Hosted room admission and settlement are unverified. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md."
       ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
@@ -1760,7 +1781,10 @@
         "src/test/creator-studio.test.ts"
       ],
       "status": "code-only",
-      "evidence": [],
+      "evidence": [
+        "Stripe sandbox portal configuration active and QA binding verified. Hosted portal session, historical membership contracts and cancellation event handling still need end-to-end acceptance. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md.",
+        "Local Stripe mock asserts the portal session uses the current member customer mapping, explicit QA config, payment-method-only flow and scoped return URL. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2306,7 +2330,9 @@
         "src/test/schema-reconciliation.test.ts"
       ],
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "Hosted QA: signed Stripe platform and Connect deliveries accepted. Platform resend did not create duplicate financial entries. Hosted disorder and automated reconciliation acceptance remain pending. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2325,7 +2351,9 @@
         "src/test/schema-reconciliation.test.ts"
       ],
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "Local LiveKit mock/signed coverage verifies approval, presence and isolate-by-room rules, with monotonic Egress completion and queue retry. Hosted recording still pending. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2344,7 +2372,9 @@
         "src/test/schema-reconciliation.test.ts"
       ],
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "Hosted provider: unsigned and invalid-token Bunny embeds returned a denial page (HTML 403, transport HTTP 200) after the synthetic clip encoding cleared. Authorized application playback and unsigned direct-CDN denial are pending."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2362,8 +2392,10 @@
         "src/test/schema-inspection.test.ts",
         "src/test/schema-reconciliation.test.ts"
       ],
-      "status": "blocked",
-      "evidence": [],
+      "status": "staging-pass",
+      "evidence": [
+        "Hosted QA: Resend-backed Supabase SMTP delivered signup and recovery to the controlled inbox. The separate Contact form transport remains unverified. See docs/launch/MASTER_QA_MISSION.md and STAGE_1_QA_CANDIDATE.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
@@ -2420,7 +2452,9 @@
         "src/test/schema-reconciliation.test.ts"
       ],
       "status": "blocked",
-      "evidence": [],
+      "evidence": [
+        "Local player regression verifies an accessible error and retry instead of a never-ending loading state when signed playback URL authorization fails. See docs/launch/AUTONOMOUS_SPRINT_REPORT.md."
+      ],
       "acceptance": "Run in isolated staging and record matching UI, durable state and provider evidence where applicable."
     },
     {
