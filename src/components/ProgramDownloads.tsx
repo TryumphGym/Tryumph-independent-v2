@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -211,84 +212,128 @@ export function ProgramDownloads({
     </section>
   ) : null;
 }
+const scanLabels: Record<string, string> = {
+  independent_reviewer: "Another administrator must review this file",
+  storage_unavailable: "Storage object or version unavailable",
+  awaiting_scan: "Quarantined · awaiting scan",
+  rescan_required: "Storage version changed · rescan required",
+  scan_rejected: "Rejected by scanner",
+  scan_failed: "Scan failed · quarantined",
+  approved_current: "Approved for the current file version",
+  ready_for_review: "Clean scan · ready for independent review",
+};
+
 export function ProgramAssetAdmin() {
-  const [items, setItems] = useState<Tables<"program_assets">[]>([]),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = () =>
-    void supabase
-      .from("program_assets")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100)
-      .then((r) => {
-        if (r.error) setError("Private asset report unavailable");
-        else {
-          setItems(r.data);
-          setError("");
-        }
-      });
-  useEffect(load, []);
+  const me = useUserId();
+  const [busy, setBusy] = useState(false);
+  const queue = useQuery({
+    queryKey: ["program-pdf-review-queue", me],
+    enabled: !!me,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .rpc("list_program_pdf_review_queue")
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
   const act = async (run: () => Promise<unknown>) => {
     setBusy(true);
     try {
       await run();
-      load();
+      await queue.refetch();
     } catch (e) {
       failure(e);
     } finally {
       setBusy(false);
     }
   };
+  function openPreview(assetId: string) {
+    // Open inside the click event so browsers retain the user gesture.
+    const tab = window.open("", "_blank");
+    if (!tab) {
+      toast.error("Allow a new tab to preview this PDF.");
+      return;
+    }
+    tab.opener = null;
+    void act(async () => {
+      try {
+        const url = await previewProgramAsset({ data: { id: assetId } });
+        tab.location.replace(url);
+      } catch (error) {
+        tab.close();
+        throw error;
+      }
+    });
+  }
   return (
     <section className="card space-y-3 p-4">
       <h3 className="font-bold">Private PDF review · latest 100 files</h3>
       <p className="text-sm">
-        Approval requires verified private storage and the documented
-        malware/security review process. Static signature checks alone do not
-        establish file safety. Independently inspect each file. Revocation stops
-        new delivery and unpublishes affected listings; it cannot recall
-        existing downloads.
+        Inspect each clean file independently before approving it. Revocation
+        stops new delivery and unpublishes affected listings.
       </p>
-      {error && <p role="alert">{error}</p>}
-      <button className="btn btn-outline" onClick={load}>
+      {queue.isPending && <p role="status">Loading the PDF review queue…</p>}
+      {queue.isError && <p role="alert">Private asset report unavailable</p>}
+      <button
+        type="button"
+        className="btn btn-outline"
+        onClick={() => void queue.refetch()}
+        disabled={!me || busy}
+      >
         Refresh files
       </button>
-      {items.map((a) => (
-        <div key={a.id} className="border-t pt-3">
-          <p>
-            {a.title} · {a.review_status} · Trainer {a.trainer_id}
-          </p>
-          <button
-            className="btn btn-ghost"
-            disabled={busy}
-            onClick={() =>
-              void act(async () => {
-                const url = await previewProgramAsset({ data: { id: a.id } });
-                window.open(url, "_blank", "noopener,noreferrer");
-              })
-            }
-          >
-            Review private PDF
-          </button>
-          {(["approved", "rejected"] as const).map((status) => (
-            <button
-              key={status}
-              className="btn btn-outline mr-2"
-              disabled={busy}
-              onClick={() =>
-                void act(() =>
-                  reviewProgramAsset({ data: { id: a.id, status } }),
-                )
-              }
-            >
-              {status === "approved"
-                ? "Approve reviewed file"
-                : "Reject / revoke file"}
-            </button>
-          ))}
-        </div>
-      ))}
+      {queue.isSuccess &&
+        queue.data.map((asset) => {
+          const mayPreview = ["ready_for_review", "approved_current"].includes(
+            asset.scan_status,
+          );
+          return (
+            <div key={asset.asset_id} className="border-t pt-3">
+              <p>
+                {asset.title} · {asset.review_status} · Trainer{" "}
+                {asset.trainer_id}
+              </p>
+              <p className="text-sm" role="status">
+                {scanLabels[asset.scan_status] ?? "Scan status unavailable"}
+              </p>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy || !mayPreview}
+                onClick={() => openPreview(asset.asset_id)}
+              >
+                Review private PDF
+              </button>
+              {(["approved", "rejected"] as const).map((status) => (
+                <button
+                  type="button"
+                  key={status}
+                  className="btn btn-outline mr-2"
+                  disabled={
+                    busy ||
+                    (status === "approved"
+                      ? asset.scan_status !== "ready_for_review"
+                      : asset.scan_status === "independent_reviewer")
+                  }
+                  onClick={() =>
+                    void act(() =>
+                      reviewProgramAsset({
+                        data: { id: asset.asset_id, status },
+                      }),
+                    )
+                  }
+                >
+                  {status === "approved"
+                    ? "Approve reviewed file"
+                    : "Reject / revoke file"}
+                </button>
+              ))}
+            </div>
+          );
+        })}
     </section>
   );
 }

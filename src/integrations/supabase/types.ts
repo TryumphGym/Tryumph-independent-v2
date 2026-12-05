@@ -4730,6 +4730,16 @@ export type Database = {
         Args: { p_asset: string };
         Returns: { path: string; object_id: string; object_version: string }[];
       };
+      list_program_pdf_review_queue: {
+        Args: Record<never, never>;
+        Returns: {
+          asset_id: string;
+          trainer_id: string;
+          title: string;
+          review_status: string;
+          scan_status: string;
+        }[];
+      };
       record_program_pdf_scan: {
         Args: {
           p_asset: string;

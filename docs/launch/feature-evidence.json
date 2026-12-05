@@ -510,14 +510,14 @@
     "remaining": "Recheck at final release."
   },
   "Independent malware scanning": {
-    "origin": "Existing",
+    "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified in part",
-    "hosted": "Hosted verified in part",
+    "frontend": "Admin queue shows current scan and hold states",
+    "backend": "Private acquisition, version-bound scanning and attestation tools",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+    "remaining": "Provision or verify trusted scanner availability, scan exact private QA object bytes, verify independent review and protected delivery with separately approved gates."
   },
   "Exact-file review and scan attestations": {
     "origin": "Existing",

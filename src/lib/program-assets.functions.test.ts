@@ -165,6 +165,14 @@ it("requires database-authorized review access before signing a preview", async 
     "https://storage.example/signed",
   );
   expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
+    download: false,
+  });
+
+  f.sign.mockClear();
+  await expect(
+    preview({ ...request, context: { userId: "trainer" } }),
+  ).resolves.toBe("https://storage.example/signed");
+  expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
     download: true,
   });
 });

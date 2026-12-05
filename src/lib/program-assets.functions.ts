@@ -144,7 +144,11 @@ export const previewProgramAsset = createServerFn({ method: "POST" })
       );
     const signed = await supabaseAdmin.storage
       .from("program-downloads")
-      .createSignedUrl(r.data, 120, { download: true });
+      .createSignedUrl(r.data, 120, {
+        // The owner can retrieve their original file before review. Only the
+        // independent reviewer branch of the RPC requires a clean scan.
+        download: r.data.split("/")[0] === context.userId,
+      });
     if (signed.error) throw signed.error;
     return signed.data.signedUrl;
   });

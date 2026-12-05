@@ -372,6 +372,8 @@ describe("creator membership SQL authority and independent paid periods", () => 
     ).rejects.toThrow("Unknown");
   });
   it("keeps private approved guides behind independent review and separate program enrollment, including after file revocation", async () => {
+    const queue = () =>
+      as(admin, "SELECT * FROM list_program_pdf_review_queue()");
     const path = `${trainer}/guide.pdf`;
     await q(
       "INSERT INTO storage.objects(bucket_id,name) VALUES('program-downloads',$1)",
@@ -384,6 +386,18 @@ describe("creator membership SQL authority and independent paid periods", () => 
         [path],
       )
     )[0]!.id;
+    await expect(
+      as(trainer, "SELECT * FROM list_program_pdf_review_queue()"),
+    ).rejects.toThrow("reviewer role");
+    expect(await queue()).toEqual([
+      {
+        asset_id: asset,
+        trainer_id: trainer,
+        title: "My guide",
+        review_status: "pending",
+        scan_status: "awaiting_scan",
+      },
+    ]);
     await expect(
       as(trainer, "SELECT review_program_asset($1,'approved')", [asset]),
     ).rejects.toThrow("Independent");
@@ -445,6 +459,7 @@ describe("creator membership SQL authority and independent paid periods", () => 
       as(trainer, "SELECT submit_fitness_program($1)", [program]),
     ).rejects.toThrow("approved");
     await attestProgramPdfFixture(db, asset, path);
+    expect(await queue()).toMatchObject([{ scan_status: "ready_for_review" }]);
     expect(
       await as(admin, "SELECT name FROM storage.objects WHERE name=$1", [path]),
     ).toEqual([{ name: path }]);
@@ -452,6 +467,7 @@ describe("creator membership SQL authority and independent paid periods", () => 
       await q("SELECT program_pdf_review_path($1,$2) path", [admin, asset]),
     ).toEqual([{ path }]);
     await as(admin, "SELECT review_program_asset($1,'approved')", [asset]);
+    expect(await queue()).toMatchObject([{ scan_status: "approved_current" }]);
     const edition = (
       await as<{ id: string }>(
         trainer,
@@ -504,6 +520,7 @@ describe("creator membership SQL authority and independent paid periods", () => 
         FROM storage.objects WHERE name=$2`,
       [asset, path],
     );
+    expect(await queue()).toMatchObject([{ scan_status: "scan_failed" }]);
     await expect(
       q("SELECT * FROM program_asset_access($1,$2,$3)", [
         member,
@@ -515,7 +532,9 @@ describe("creator membership SQL authority and independent paid periods", () => 
       "UPDATE storage.objects SET version='new-object-version' WHERE name=$1",
       [path],
     );
+    expect(await queue()).toMatchObject([{ scan_status: "rescan_required" }]);
     await attestProgramPdfFixture(db, asset, path);
+    expect(await queue()).toMatchObject([{ scan_status: "ready_for_review" }]);
     await expect(
       q("SELECT * FROM program_asset_access($1,$2,$3)", [
         member,
