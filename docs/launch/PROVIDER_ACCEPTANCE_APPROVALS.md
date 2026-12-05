@@ -4,7 +4,7 @@ Use the existing `tryumph-qa` Worker and QA Supabase project `nrnivekaxbmkkpvyuw
 
 ## LiveKit attendance only
 
-No flag change or recording is needed. In a normal browser, sign in as existing synthetic Member A and open [QA attendance](https://tryumph-qa.mackenzie-anne-ryan.workers.dev/qa-attendance). Join briefly and disconnect. To prove simultaneous presence, use a separate browser profile for existing synthetic Trainer B during the same check. Keep cameras and microphones disabled. QA will verify two unique participants in the fixed room, signed delivery, duplicate handling and unchanged financial and recording counts. [Attendance runbook](LIVEKIT_QA_ATTENDANCE.md)
+Two distinct signed joins in the fixed QA room are verified. The controlled member and Trainer B joined in separate runs. Simultaneous presence and reconnect are still open. Use those existing accounts in separate normal browser profiles, join the [QA attendance room](https://tryumph-qa.mackenzie-anne-ryan.workers.dev/qa-attendance) briefly together, then reconnect one participant once. Keep cameras and microphones disabled. No flag change or recording is needed. QA verifies presence overlap and the same two unique ledger rows afterward. [Attendance runbook](LIVEKIT_QA_ATTENDANCE.md)
 
 ## Protected Bunny playback
 
