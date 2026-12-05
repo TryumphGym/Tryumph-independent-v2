@@ -275,3 +275,29 @@ it("denies direct private photo Storage access to the owner and ordinary admin",
     ).rows,
   ).toEqual([{ name: key }]);
 });
+
+it("exports selected fitness records for the authenticated member only", async () => {
+  const openExport = (actor: string, requested: string) =>
+    asUser(db, actor, "SELECT export_my_fitness_data($1) AS data", [requested]);
+  const result = (await openExport(owner, owner)).rows[0]?.data;
+  expect(result).toMatchObject({
+    format_version: 1,
+    current_goal: "Build strength",
+    goals: [{ title: "Daily walk", metrics: ["strength", "energy"] }],
+    workout_log: expect.arrayContaining([
+      { id: entry, title: "Walk", logged_at: expect.any(String) },
+    ]),
+  });
+  await expect(openExport(partner, owner)).rejects.toThrow(
+    "Member account access required",
+  );
+  await expect(openExport(admin, owner)).rejects.toThrow(
+    "Member account access required",
+  );
+  expect((await openExport(partner, partner)).rows[0]?.data).toMatchObject({
+    goals: [],
+    workout_log: [],
+    progress: [],
+    core_observations: [],
+  });
+});

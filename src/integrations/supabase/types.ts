@@ -4593,6 +4593,10 @@ export type Database = {
           workout_id: string | null;
         }[];
       };
+      export_my_fitness_data: {
+        Args: { p_account: string };
+        Returns: Json;
+      };
       save_member_progress_entry: {
         Args: {
           p_id: string;

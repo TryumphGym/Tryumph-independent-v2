@@ -1,0 +1,30 @@
+BEGIN;
+
+CREATE FUNCTION public.export_my_fitness_data(p_account uuid) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = '' AS $$
+DECLARE viewer uuid := auth.uid();
+BEGIN
+  IF viewer IS NULL OR viewer IS DISTINCT FROM p_account
+    OR NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = viewer AND role = 'member')
+  THEN
+    RAISE EXCEPTION 'Member account access required';
+  END IF;
+
+  RETURN jsonb_build_object(
+    'format_version', 1,
+    'exported_at', now(),
+    'goals', (SELECT coalesce(jsonb_agg(jsonb_build_object('id',g.id,'title',g.title,'completed',g.completed,'created_at',g.created_at,'metrics',g.metrics) ORDER BY g.created_at, g.id), '[]'::jsonb)
+      FROM public.member_fitness_goals g WHERE g.user_id = viewer),
+    'current_goal', (SELECT g.goal FROM public.member_personal_goals g WHERE g.user_id = viewer),
+    'workout_log', (SELECT coalesce(jsonb_agg(jsonb_build_object('id',w.id,'title',w.title,'logged_at',w.logged_at) ORDER BY w.logged_at, w.id), '[]'::jsonb)
+      FROM public.member_workout_log w WHERE w.user_id = viewer),
+    'progress', (SELECT coalesce(jsonb_agg(jsonb_build_object('id',e.id,'metric',e.metric,'date',e.measured_on,'label',e.label,'value',e.value,'repetitions',e.repetitions,'minutes',e.minutes,'created_at',e.created_at) ORDER BY e.measured_on, e.id), '[]'::jsonb)
+      FROM public.member_progress_entries e WHERE e.user_id = viewer),
+    'core_observations', (SELECT coalesce(jsonb_agg(jsonb_build_object('id',e.id,'date',e.observed_on,'method',e.method,'above_cm',e.above_cm,'at_cm',e.at_cm,'below_cm',e.below_cm,'notes',e.notes) ORDER BY e.observed_on, e.id), '[]'::jsonb)
+      FROM public.member_core_observations e WHERE e.user_id = viewer)
+  );
+END
+$$;
+REVOKE ALL ON FUNCTION public.export_my_fitness_data(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.export_my_fitness_data(uuid) TO authenticated;
+COMMIT;

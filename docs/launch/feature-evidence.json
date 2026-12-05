@@ -1128,5 +1128,35 @@
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Disabled gallery and private raw bucket denial passed. Hosted upload, view and delete require separate gate approval. Side-by-side comparison, notes and explicit photo sharing remain open."
+  },
+  "Personal data access": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Account fitness data download",
+    "backend": "Caller-bound RLS export of private fitness records",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted export and identity-switch acceptance. Broader personal data access and account deletion remain open."
+  },
+  "Account deletion": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Not started",
+    "backend": "Not started",
+    "local": "Not run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement confirmed deletion, retention controls, Storage cleanup and verified privacy handling."
+  },
+  "Attendance verification": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "QA attendance room with camera and microphone disabled",
+    "backend": "Verified signed events, current provider presence and idempotent journal",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Two distinct signed QA joins recorded. Simultaneous presence, reconnect and financial acceptance remain open."
   }
 }

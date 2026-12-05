@@ -1,3 +1,4 @@
+import { MemberFitnessDataExport } from "@/components/MemberFitnessDataExport";
 import { MemberProgressPhotos } from "@/components/MemberProgressPhotos";
 import { MemberCoreObservations } from "@/components/MemberCoreObservations";
 import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
@@ -586,6 +587,7 @@ function SignedInAccount() {
           </div>
           <CoachingRelationships userId={s.accountId} />
           <CoachingFeedbackInbox userId={s.accountId} />
+          <MemberFitnessDataExport key={s.accountId} userId={s.accountId} />
         </>
       )}
       {s.signedIn && s.role === "member" && (
