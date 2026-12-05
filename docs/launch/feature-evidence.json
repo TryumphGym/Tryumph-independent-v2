@@ -1118,5 +1118,15 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted owner and delegate role tests, and remaining protected group moderation workflows."
+  },
+  "Private progress photos": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Owner-only dated gallery, upload, inline view and deletion",
+    "backend": "Private Storage and authenticated owner-scoped server access",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted upload, view and delete under a separately approved window. Side-by-side comparison, notes and explicit photo sharing remain open."
   }
 }

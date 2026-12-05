@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 112/799. Documented implementation: 75/799 (9.4%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
+**Reviewed rows: 113/799. Documented implementation: 75/799 (9.4%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 75/112 (67.0%) and hosted acceptance is 17/112 (15.2%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 75/113 (66.4%) and hosted acceptance is 17/113 (15.0%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -19,7 +19,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Member Registration, Onboarding And Access | 6/28 | 5/28 | 3/28 |
 | Member Profiles And Privacy | 0/13 | 0/13 | 0/13 |
 | Member Dashboard | 13/15 | 13/15 | 0/15 |
-| Fitness Goals And Progress Tracking | 11/43 | 8/43 | 2/43 |
+| Fitness Goals And Progress Tracking | 12/43 | 8/43 | 2/43 |
 | Trainer-Client Coaching Relationships | 10/24 | 6/24 | 1/24 |
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
 | Trybes And Community Feed | 20/58 | 10/58 | 5/58 |
@@ -129,7 +129,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F06-52d8c02f78 | Endurance tracking | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted member acceptance and final release review. |
 | F06-6fd13e7e91 | Workout history | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-a5c7559dab | Custom manual activity logging | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F06-66d04d5716 | Private progress photos | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F06-66d04d5716 | Private progress photos | Newly requested | Partially implemented | Owner-only dated gallery, upload, inline view and deletion | Private Storage and authenticated owner-scoped server access | Locally verified in part | Pending hosted acceptance | Pending release | Hosted upload, view and delete under a separately approved window. Side-by-side comparison, notes and explicit photo sharing remain open. |
 | F06-7052ae1771 | Goal-relevant educational tips | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-c76aee6230 | Encouraging progress feedback | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-b3a3049d78 | Non-scale victories | Newly requested | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Hosted synthetic browser journey passed on the pinned 0093–0095 candidate. Release approval and final smoke test remain. |

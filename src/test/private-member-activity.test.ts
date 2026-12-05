@@ -240,3 +240,38 @@ it("keeps dated core observations owner-only, bounds measurements and supports d
     (await asUser(db, owner, "SELECT * FROM member_core_observations")).rows,
   ).toEqual([]);
 });
+
+it("denies direct private photo Storage access to the owner and ordinary admin", async () => {
+  const key = `${owner}/2026-12-05_front_10000000-0000-4000-8000-000000000007.webp`;
+  await db.query(
+    "INSERT INTO storage.objects(bucket_id,name) VALUES ('member-progress-photos',$1)",
+    [key],
+  );
+  for (const user of [owner, partner, admin]) {
+    expect(
+      (
+        await asUser(
+          db,
+          user,
+          "SELECT name FROM storage.objects WHERE bucket_id='member-progress-photos'",
+        )
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (
+        await asUser(
+          db,
+          user,
+          "DELETE FROM storage.objects WHERE bucket_id='member-progress-photos' RETURNING name",
+        )
+      ).rows,
+    ).toEqual([]);
+  }
+  expect(
+    (
+      await db.query(
+        "SELECT name FROM storage.objects WHERE bucket_id='member-progress-photos'",
+      )
+    ).rows,
+  ).toEqual([{ name: key }]);
+});

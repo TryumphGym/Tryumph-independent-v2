@@ -1,3 +1,4 @@
+import { MemberProgressPhotos } from "@/components/MemberProgressPhotos";
 import { MemberCoreObservations } from "@/components/MemberCoreObservations";
 import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
 import { MemberProgressHistory } from "@/components/MemberProgressHistory";
@@ -578,6 +579,7 @@ function SignedInAccount() {
           <div id="private-progress-history" className="scroll-mt-24">
             <MemberProgressHistory userId={s.accountId} units={units} />
             <MemberCoreObservations userId={s.accountId} />
+            <MemberProgressPhotos userId={s.accountId} />
           </div>
           <div id="fitness-calendar" className="scroll-mt-24">
             <MemberFitnessCalendar userId={s.accountId} />
