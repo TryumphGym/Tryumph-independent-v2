@@ -1,0 +1,702 @@
+{
+  "Free account registration without requiring payment information": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release approval and final smoke test."
+  },
+  "Secure email verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release approval and final smoke test."
+  },
+  "Secure password recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release approval and final smoke test."
+  },
+  "Email confirmation and password recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release approval and final smoke test."
+  },
+  "Optional guided onboarding with a prominent Skip for Now option": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted onboarding skip and return journeys."
+  },
+  "Ability to complete or update onboarding preferences later": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted onboarding skip and return journeys."
+  },
+  "Support mutually accepted trainer-client relationships independent of purchases": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Core workflow complete",
+    "backend": "Goal and manual history only",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Real two-account browser consent journey and remaining scopes."
+  },
+  "Provide a client-management area within Creator Studio": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Core workflow complete",
+    "backend": "Goal and manual history only",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Real two-account browser consent journey and remaining scopes."
+  },
+  "Viewing explicitly authorized progress information": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Core workflow complete",
+    "backend": "Goal and manual history only",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Real two-account browser consent journey and remaining scopes."
+  },
+  "Managing active clients": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Core workflow complete",
+    "backend": "Goal and manual history only",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Real two-account browser consent journey and remaining scopes."
+  },
+  "Private Trybes with membership approval": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted owner and applicant UI journey."
+  },
+  "Membership approvals": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted owner and applicant UI journey."
+  },
+  "Appropriately restricted invitation-only Trybes": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Discovery restriction implemented",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Invitation issuance, redemption, denial and revocation."
+  },
+  "Invitation-only communities must retain appropriate discovery and invitation restrictions": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Discovery restriction implemented",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Invitation issuance, redemption, denial and revocation."
+  },
+  "Invitations": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Discovery restriction implemented",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Invitation issuance, redemption, denial and revocation."
+  },
+  "All ordinary community posts originate within Trybes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release gate and broaden audience matrix."
+  },
+  "Posts from joined Trybes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release gate and broaden audience matrix."
+  },
+  "Text posts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release gate and broaden audience matrix."
+  },
+  "Polls": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-account creator, audience and moderation journeys."
+  },
+  "Pinned posts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-account creator, audience and moderation journeys."
+  },
+  "Enforce visibility rules server-side": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Finish feed aggregation and invitation-only permissions."
+  },
+  "Subscriber-exclusive posts where the member has the necessary entitlement": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Finish feed aggregation and invitation-only permissions."
+  },
+  "Provide multi-Trybe publishing within Creator Studio": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Not started",
+    "backend": "Not started",
+    "local": "Not run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+  },
+  "Publish a post to multiple authorized Trybes simultaneously": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Not started",
+    "backend": "Not started",
+    "local": "Not run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+  },
+  "Maintain separate comments and reactions within each Trybe": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Not started",
+    "backend": "Not started",
+    "local": "Not run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+  },
+  "Mutually accepted accountability partnerships": {
+    "origin": "Existing, expanded",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Mutual friend partner flags exist",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Standalone partner requests and complete sharing lifecycle."
+  },
+  "Accountability partnerships": {
+    "origin": "Existing, expanded",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Mutual friend partner flags exist",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Standalone partner requests and complete sharing lifecycle."
+  },
+  "Manually scheduled fitness activities": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "In progress",
+    "backend": "In progress",
+    "local": "Pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete focused calendar planning, consent and revocation paths."
+  },
+  "Authorized accountability partner activities": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "In progress",
+    "backend": "In progress",
+    "local": "Pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete focused calendar planning, consent and revocation paths."
+  },
+  "Immediately revoke shared calendar access when a partnership ends or consent is withdrawn": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "In progress",
+    "backend": "In progress",
+    "local": "Pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete focused calendar planning, consent and revocation paths."
+  },
+  "Accepted-friend messaging": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Positive threaded send and denial through deployed UI."
+  },
+  "Trainer inquiries without requiring friendship": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Positive threaded send and denial through deployed UI."
+  },
+  "Appropriate participant-only message access": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Positive threaded send and denial through deployed UI."
+  },
+  "Conversation muting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted UI block/mute toggle, unread and same-browser draft behavior."
+  },
+  "Blocking": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted UI block/mute toggle, unread and same-browser draft behavior."
+  },
+  "Blocking and muting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted UI block/mute toggle, unread and same-browser draft behavior."
+  },
+  "Unread message indicators": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted backend verified",
+    "release": "Pending release",
+    "remaining": "Hosted UI block/mute toggle, unread and same-browser draft behavior."
+  },
+  "Rate limiting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Full hosted negative authorization and moderation workflow."
+  },
+  "Content reporting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Full hosted negative authorization and moderation workflow."
+  },
+  "Appeals": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Full hosted negative authorization and moderation workflow."
+  },
+  "Reservations must never deduct tokens": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Approved paired LiveKit and Stripe test with persistent ledger."
+  },
+  "Reserving a spot: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Approved paired LiveKit and Stripe test with persistent ledger."
+  },
+  "Successful paid admission: one token": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Approved paired LiveKit and Stripe test with persistent ledger."
+  },
+  "Maximum 31 included live attendances per member, per trainer, per America/Chicago calendar month": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Approved paired LiveKit and Stripe test with persistent ledger."
+  },
+  "Enrollment": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine variants end to end in hosted QA."
+  },
+  "Progress tracking": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine variants end to end in hosted QA."
+  },
+  "PDF-based activity completion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine variants end to end in hosted QA."
+  },
+  "Video-based activity completion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine variants end to end in hosted QA."
+  },
+  "Immutable purchased editions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine variants end to end in hosted QA."
+  },
+  "Private storage": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Recheck at final release."
+  },
+  "File type and size restrictions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Recheck at final release."
+  },
+  "Independent malware scanning": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+  },
+  "Exact-file review and scan attestations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+  },
+  "Provide authenticated in-platform PDF viewing and authorized downloading": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+  },
+  "Secure PDF delivery": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+  },
+  "Signed URL expiration": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+  },
+  "Protected video playback": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Protected-path checks implemented",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Unsigned fixture URLs denied. Entitled playback and full raw URL matrix remain open."
+  },
+  "Raw storage and CDN access denial": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Protected-path checks implemented",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Unsigned fixture URLs denied. Entitled playback and full raw URL matrix remain open."
+  },
+  "Unauthorized raw CDN access denial": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Protected-path checks implemented",
+    "local": "Locally verified in part",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Unsigned fixture URLs denied. Entitled playback and full raw URL matrix remain open."
+  },
+  "Up to three trainer-defined tiers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted checkout and renewals across all tiers."
+  },
+  "Configurable membership names and benefits": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted checkout and renewals across all tiers."
+  },
+  "Pricing safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted checkout and renewals across all tiers."
+  },
+  "Billing Portal": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Complete",
+    "backend": "Sandbox configuration bound",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted portal session and cancellation."
+  },
+  "Accounts v2 migration requirements": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Current flow remains v1",
+    "backend": "Offline contract only",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Resolve documented Account Link shape and prove approved sandbox parity."
+  },
+  "Existing connected account compatibility": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Current flow remains v1",
+    "backend": "Offline contract only",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Resolve documented Account Link shape and prove approved sandbox parity."
+  },
+  "Signed webhook delivery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Not applicable",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Provider-approved adverse and reconciliation scenarios."
+  },
+  "Duplicate-event handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Not applicable",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Provider-approved adverse and reconciliation scenarios."
+  },
+  "Recording import and recovery": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved hosted capacity and recovery evidence."
+  },
+  "LiveKit two-participant attendance": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved hosted capacity and recovery evidence."
+  },
+  "Backup and restore": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified in part",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved hosted capacity and recovery evidence."
+  }
+}

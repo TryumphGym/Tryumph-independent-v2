@@ -121,3 +121,5 @@ See the [sprint report](AUTONOMOUS_SPRINT_REPORT.md) for the current QA-only can
 ## Expanded product and community acceptance
 
 The [expanded founder specification](MASTER_PRODUCT_REQUIREMENTS.md), [founder decision record](FOUNDER_DECISIONS.md) and [expanded sprint status](EXPANDED_SPRINT_STATUS.md) supplement the existing registry and plans. The community workstream has separate local, hosted and open acceptance evidence. The full release remains NO-GO.
+
+The [founder feature tracker](FEATURE_COMPLETION_TRACKER.md) inventories original product requirements. Maintainers update `feature-evidence.json` and regenerate it with `python3 scripts/build-feature-tracker.py`. Its percentages count requirement evidence and remain lower bounds during the initial audit. [Exact QA rollout and hosted evidence](QA_INTEGRATED_CANDIDATE.md)

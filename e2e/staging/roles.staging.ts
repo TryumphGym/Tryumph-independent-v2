@@ -56,9 +56,14 @@ for (const account of accounts) {
 
     await context.route("**/*", async (route) => {
       const origin = new URL(route.request().url()).origin;
-      if (origin === app.origin || origin === supabase.origin)
-        return route.continue();
-      return route.abort();
+      if (origin !== app.origin && origin !== supabase.origin)
+        return route.abort();
+      if (!process.env["TRYUMPH_STAGING_PROXY"]) return route.continue();
+      try {
+        await route.fulfill({ response: await route.fetch({ maxRedirects: 0 }) });
+      } catch {
+        await route.abort().catch(() => {});
+      }
     });
     await page.goto(new URL("/account", app).href);
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
@@ -108,5 +113,6 @@ for (const account of accounts) {
         page.getByRole("heading", { name: "Admins only" }),
       ).toBeVisible();
     }
+    await context.unrouteAll({ behavior: "wait" });
   });
 }
