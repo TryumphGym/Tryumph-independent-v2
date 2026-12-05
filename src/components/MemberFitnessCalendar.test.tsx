@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
 
 const fixtures = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -16,7 +17,12 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { rpc: fixtures.rpc },
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+}));
 import { MemberFitnessCalendar } from "./MemberFitnessCalendar";
+import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
+import { asLocalCalendarInput } from "@/lib/member-calendar";
 
 afterEach(() => {
   cleanup();
@@ -101,4 +107,69 @@ it("uses a private planning RPC and requires an explicit separate share action",
     p_partner: "partner",
     p_enabled: true,
   });
+});
+
+it("requires explicit acceptance before adding an invited workout at a private time", async () => {
+  let state = "pending";
+  fixtures.rpc.mockImplementation((method: string) => {
+    if (method === "list_member_workout_invitations") {
+      return {
+        abortSignal: async () => ({
+          data: [
+            {
+              id: "invitation",
+              workout_id: "video",
+              workout_title: "Invited workout",
+              partner_name: "Partner",
+              incoming: true,
+              state,
+            },
+          ],
+          error: null,
+        }),
+      };
+    }
+    if (method === "respond_member_workout_invitation") state = "accepted";
+    return Promise.resolve({ error: null });
+  });
+  const onPlanned = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemberWorkoutInvitations
+        userId="member"
+        partners={[]}
+        onPlanned={onPlanned}
+      />
+    </QueryClientProvider>,
+  );
+  const choose = await screen.findByRole("button", {
+    name: "Choose my workout time",
+  });
+  fireEvent.click(choose);
+  expect(onPlanned).not.toHaveBeenCalled();
+  expect(fixtures.rpc).not.toHaveBeenCalledWith(
+    "respond_member_workout_invitation",
+    expect.anything(),
+  );
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  date.setHours(12, 30, 0, 0);
+  fireEvent.change(screen.getByLabelText("My private workout time"), {
+    target: { value: asLocalCalendarInput(date.toISOString()) },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Accept and add to calendar" }),
+  );
+  await waitFor(() => expect(onPlanned).toHaveBeenCalledWith(date));
+  expect(fixtures.rpc).toHaveBeenCalledWith(
+    "respond_member_workout_invitation",
+    {
+      p_invite: "invitation",
+      p_accept: true,
+      p_starts_at: date.toISOString(),
+    },
+  );
+  expect(
+    await screen.findByText("From Partner · accepted"),
+  ).toBeInTheDocument();
 });

@@ -1,6 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import {
+  asLocalCalendarInput,
+  readLocalCalendarDate,
+} from "@/lib/member-calendar";
+import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -11,13 +16,6 @@ const activityLabels: Record<string, string> = {
   partner_live: "Partner’s live reservation",
   private: "Private appointment",
 };
-function localInputTime(value: string) {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 16);
-}
-
 export function MemberFitnessCalendar({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const [month, setMonth] = useState(() => {
@@ -28,6 +26,7 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
   const [time, setTime] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showInvitations, setShowInvitations] = useState(false);
   const pendingId = useRef<string | null>(null);
   const monthStart = month.toISOString();
   const monthEnd = new Date(
@@ -90,11 +89,8 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
   }
   function save() {
     if (!time || !title.trim() || busy) return;
-    const date = new Date(time);
-    if (
-      !Number.isFinite(date.getTime()) ||
-      localInputTime(date.toISOString()) !== time
-    ) {
+    const date = readLocalCalendarDate(time);
+    if (!date) {
       toast.error("Choose a valid local date and time.");
       return;
     }
@@ -121,6 +117,23 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
         Dates use your device’s time zone. Plans start private. Adding a plan
         doesn’t reserve a class or log a workout.
       </p>
+      <details
+        className="rounded border border-border p-3"
+        onToggle={(event) => setShowInvitations(event.currentTarget.open)}
+      >
+        <summary className="cursor-pointer font-medium">
+          Workout invitations
+        </summary>
+        {showInvitations && (
+          <MemberWorkoutInvitations
+            userId={userId}
+            partners={partners.isSuccess ? partners.data : []}
+            onPlanned={(date) =>
+              setMonth(new Date(date.getFullYear(), date.getMonth(), 1))
+            }
+          />
+        )}
+      </details>
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
@@ -226,6 +239,15 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
                   ? " · On hold"
                   : ""}
             </p>
+            {entry.workout_id && (
+              <Link
+                to="/on-demand"
+                search={{ v: entry.workout_id }}
+                className="btn btn-outline"
+              >
+                Open workout
+              </Link>
+            )}
             {entry.kind === "partner_live" && (
               <Link to="/live" className="btn btn-outline">
                 Browse live classes
@@ -241,7 +263,7 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
                     onClick={() => {
                       setEditing(entry.id);
                       setTitle(entry.title);
-                      setTime(localInputTime(entry.starts_at));
+                      setTime(asLocalCalendarInput(entry.starts_at));
                     }}
                   >
                     Edit plan

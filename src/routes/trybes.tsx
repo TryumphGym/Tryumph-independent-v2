@@ -7,6 +7,7 @@ import {
 } from "@/components/CreatorMembership";
 import { publishCreatorPost } from "@/lib/creator.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Heart,
   MessageCircle,
@@ -50,6 +51,7 @@ import {
   useMyTrybeGroups,
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
+import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/trybes")({
@@ -81,6 +83,7 @@ export const Route = createFileRoute("/trybes")({
 function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
   const { s, setExtra } = useStore();
   const me = useUserId();
   const memberGroups = useMyTrybeGroups(me);
@@ -237,7 +240,10 @@ function Trybes() {
   };
   const { msgs, refresh: refreshChat } = useChat(me, chatWith);
   const e = s.extra;
-  const isMod = s.signedIn && s.role === "trainer";
+  const ownsModeration = (id: string) => Boolean(me && s.signedIn && (
+    (s.role === "trainer" && id === `coach-${me}`) ||
+    accessibleGroups.some((group) => group.id === id && group.is_owner)
+  ));
   const partners = friends.filter((f) => f.partner);
   const partnerIds = partners
     .map((p) => p.friend_id)
@@ -441,13 +447,18 @@ function Trybes() {
     action: "pin" | "hide",
     value: boolean,
   ) => {
+    if (!me) return;
     const { error } = await supabase.rpc("moderate_trybe_post", {
       p_post_id: id,
       p_action: action,
       p_value: value,
     });
+    if (currentFriendAccount.current !== me) return;
     if (error) toast.error(error.message);
-    else reload();
+    else {
+      reload();
+      void queryClient.invalidateQueries({ queryKey: hiddenTrybePostsKey(me) });
+    }
   };
   const addFriend = async (id: string, name: string) => {
     if (needAuth("send friend requests") || id === me || isFriend(id)) return;
@@ -750,6 +761,12 @@ function Trybes() {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0 space-y-5" aria-label="Trybe feed">
+          {me && ownsModeration(trybe) && (
+            <TrybeModeration trybe={trybe} viewer={me} key={`${me}:${trybe}`}
+              onRestored={() => {
+                if (currentFriendAccount.current === me) reload();
+              }} />
+          )}
           {ownedGroups.some((g) => g.id === target) && (
             <div>
               <button
@@ -1009,8 +1026,7 @@ function Trybes() {
                           Delete
                         </button>
                       )}
-                      {isMod &&
-                        p.trybe === `coach-${me}` &&
+                      {ownsModeration(p.trybe) &&
                         p.author_id !== me && (
                           <>
                             <button

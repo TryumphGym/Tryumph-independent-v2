@@ -4511,11 +4511,36 @@ export type Database = {
           status: string;
           owner_name: string | null;
           shared_with: string[];
+          workout_id: string | null;
         }[];
       };
       member_calendar_partners: {
         Args: Record<never, never>;
         Returns: { partner_id: string; partner_name: string }[];
+      };
+      list_member_workout_invitations: {
+        Args: Record<never, never>;
+        Returns: {
+          id: string;
+          workout_id: string;
+          workout_title: string;
+          partner_name: string;
+          incoming: boolean;
+          state: string;
+          created_at: string;
+        }[];
+      };
+      send_member_workout_invitation: {
+        Args: { p_partner: string; p_workout: string };
+        Returns: undefined;
+      };
+      respond_member_workout_invitation: {
+        Args: { p_invite: string; p_accept: boolean; p_starts_at?: string };
+        Returns: undefined;
+      };
+      withdraw_member_workout_invitation: {
+        Args: { p_invite: string };
+        Returns: undefined;
       };
       save_member_calendar_plan: {
         Args: { p_id: string; p_title: string; p_starts_at: string };
@@ -4589,6 +4614,10 @@ export type Database = {
       moderate_trybe_post: {
         Args: { p_post_id: string; p_action: string; p_value: boolean };
         Returns: undefined;
+      };
+      list_my_hidden_trybe_posts: {
+        Args: { p_trybe: string };
+        Returns: { id: string; author_name: string; hidden_at: string }[];
       };
       moderate_workout_comment: {
         Args: { p_id: string; p_hidden: boolean; p_reason: string };

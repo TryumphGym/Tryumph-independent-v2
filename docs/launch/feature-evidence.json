@@ -197,7 +197,7 @@
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted multi-account creator, audience and moderation journeys."
+    "remaining": "Hosted owner pinning and unpinning, member feed order and outsider denial."
   },
   "Enforce visibility rules server-side": {
     "origin": "Existing",
@@ -748,5 +748,35 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify that Account shows correct totals for a synthetic fixture across time zones and reload."
+  },
+  "Allow asynchronous on-demand workout invitations, where participants can complete the same workout independently": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted partner and outsider journeys, consent revocation and acceptance retry."
+  },
+  "Workout invitations": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Asynchronous invitations are implemented for mutually sharing accountability partners. Broader shared workout coordination and hosted acceptance remain open."
+  },
+  "Moderation": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Trybe owner post pinning, hiding and owner-held restoration have local coverage. Delegated moderator permissions, member removal and hosted cross-role acceptance remain open."
   }
 }

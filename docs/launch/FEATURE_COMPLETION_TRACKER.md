@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 75/799. Documented implementation: 46/799 (5.8%). Hosted acceptance: 9/799 (1.1%). Release-ready: 0/799.**
+**Reviewed rows: 78/799. Documented implementation: 47/799 (5.9%). Hosted acceptance: 9/799 (1.1%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 46/75 (61.3%) and hosted acceptance is 9/75 (12.0%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 47/78 (60.3%) and hosted acceptance is 9/78 (11.5%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -22,9 +22,9 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Fitness Goals And Progress Tracking | 0/43 | 0/43 | 0/43 |
 | Trainer-Client Coaching Relationships | 4/24 | 0/24 | 0/24 |
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
-| Trybes And Community Feed | 17/58 | 10/58 | 3/58 |
-| Friends And Accountability Partners | 1/26 | 0/26 | 0/26 |
-| Personal And Shared Fitness Calendars | 3/27 | 1/27 | 0/27 |
+| Trybes And Community Feed | 18/58 | 10/58 | 3/58 |
+| Friends And Accountability Partners | 2/26 | 0/26 | 0/26 |
+| Personal And Shared Fitness Calendars | 4/27 | 2/27 | 0/27 |
 | Messaging, Notifications And Community Safety | 10/32 | 10/32 | 0/32 |
 | Discovery, Search And Filtering | 0/43 | 0/43 | 0/43 |
 | On-Demand Workouts And Playback | 0/20 | 0/20 | 0/20 |
@@ -247,12 +247,12 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F09-1a943240e5 | Support appropriate — Membership approvals | Existing, expanded | Fully implemented | Complete | Complete | Locally verified | Hosted backend verified | Pending release | Hosted owner and applicant UI journey. |
 | F09-33cd5e40bb | Support appropriate — Invitations | Newly requested | Partially implemented | Owner invite/revoke and recipient inbox | Scoped issuance and redemption for accepted friends | Locally verified in part | Pending hosted acceptance | Pending release | Hosted positive and negative invitation journeys and broader sharing paths. |
 | F09-8584c2170b | Support appropriate — Membership removal | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-f18d7daea1 | Support appropriate — Pinned posts | Existing | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted multi-account creator, audience and moderation journeys. |
+| F09-f18d7daea1 | Support appropriate — Pinned posts | Existing | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted owner pinning and unpinning, member feed order and outsider denial. |
 | F09-ac3b4e3b23 | Support appropriate — Announcements | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-77f48a0505 | Support appropriate — Polls | Existing | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted multi-account creator, audience and moderation journeys. |
 | F09-6a58008448 | Support appropriate — Challenges | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-637d7becb9 | Support appropriate — Reporting | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-a17ba2e01f | Support appropriate — Moderation | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F09-a17ba2e01f | Support appropriate — Moderation | Newly requested | Partially implemented | Partial | Partial | Locally verified | Pending hosted acceptance | Pending release | Trybe owner post pinning, hiding and owner-held restoration have local coverage. Delegated moderator permissions, member removal and hosted cross-role acceptance remain open. |
 | F09-092532d409 | Allow in-platform sharing of Trybes through messaging | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-71358b9ec4 | Sharing a private Trybe must not bypass membership approval | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-c00a65bc74 | Invitation-only communities must retain appropriate discovery and invitation restrictions | Newly requested | Partially implemented | Partial | Discovery restriction implemented | Locally verified in part | Pending hosted acceptance | Pending release | Invitation issuance, redemption, denial and revocation. |
@@ -291,7 +291,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F10-4da6c8317e | Require mutual acceptance | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F10-6a285d4637 | Allow either participant to end the partnership without requiring approval from the other | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F10-d73a8dd7c2 | Shared fitness goals | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F10-437672c595 | Workout invitations | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F10-437672c595 | Workout invitations | Newly requested | Partially implemented | Partial | Partial | Locally verified | Pending hosted acceptance | Pending release | Asynchronous invitations are implemented for mutually sharing accountability partners. Broader shared workout coordination and hosted acceptance remain open. |
 | F10-7c1bb8fbea | Shared calendars | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F10-4ea811e8f9 | Check-ins | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F10-b58a0d7c4b | Recurring check-in reminders, disabled until enabled | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
@@ -323,7 +323,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F11-005e197a25 | Rescheduling | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-978bf5f153 | Cancellation updates | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-440c21ce79 | Appropriate shared workout coordination | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F11-09b1dfaf1d | Allow asynchronous on-demand workout invitations, where participants can complete the same workout independently | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F11-09b1dfaf1d | Allow asynchronous on-demand workout invitations, where participants can complete the same workout independently | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted partner and outsider journeys, consent revocation and acceptance retry. |
 | F11-f73d4ee40b | Visually distinguish personal activities, partner activities and shared activities | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-d0b9bf0b57 | Provide convenient access to partner messaging from shared calendars | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-fa0e520c46 | Accountability partners must be able to see authorized upcoming live class reservations and independently reserve spots in the same class, subject to availability, pricing and entitlements | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |

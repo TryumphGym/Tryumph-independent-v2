@@ -26,7 +26,7 @@ async function as(user: string | null, sql: string, args: unknown[] = []) {
       user ?? "",
     ]);
     await db.exec(user ? "SET ROLE authenticated" : "SET ROLE anon");
-    const result = await db.query(sql, args);
+    const result = await db.query<Record<string, unknown>>(sql, args);
     await db.exec("RESET ROLE; RELEASE SAVEPOINT actor");
     return result.rows;
   } catch (error) {
@@ -250,5 +250,151 @@ describe("member calendar privacy boundary", () => {
       [member],
     );
     expect(await calendar(partner)).toEqual([]);
+  });
+});
+
+describe("asynchronous partner workout invitations", () => {
+  const workout = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const protectedWorkout = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+  beforeEach(async () => {
+    await db.query(
+      `INSERT INTO video_uploads(guid,user_id,library_id,access_scope) VALUES($1,$2,'999','program')`,
+      [protectedWorkout, trainer],
+    );
+    await db.query(
+      `INSERT INTO trainer_videos(id,user_id,title,category,path,access_scope,review_status,minutes)
+       VALUES($1,$3,'Public strength','Strength','bunny:123:'||$1::uuid::text,'public','approved',20),
+             ($2,$3,'Premium workout','Strength','bunny:999:'||$2::uuid::text,'program','approved',20)`,
+      [workout, protectedWorkout, trainer],
+    );
+  });
+  function inbox(user: string) {
+    return as(user, "SELECT * FROM list_member_workout_invitations()");
+  }
+  function send(target = partner, video = workout) {
+    return as(member, "SELECT send_member_workout_invitation($1,$2)", [
+      target,
+      video,
+    ]);
+  }
+  async function accept(user: string, invite: unknown, days = 2) {
+    return as(
+      user,
+      "SELECT respond_member_workout_invitation($1,true,now()+$2::int*interval '1 day')",
+      [invite, days],
+    );
+  }
+
+  it("requires a mutual partner and public content, then schedules only for the accepting member", async () => {
+    await pair(partner, false);
+    await expect(send()).rejects.toThrow("mutual accountability partner");
+    await as(
+      partner,
+      "UPDATE friendships SET partner=true WHERE friend_id=$1",
+      [member],
+    );
+    await expect(send(partner, protectedWorkout)).rejects.toThrow(
+      "public workout",
+    );
+    await expect(send(outsider)).rejects.toThrow(
+      "mutual accountability partner",
+    );
+    await send();
+    await send();
+    expect(await inbox(member)).toMatchObject([
+      { incoming: false, state: "pending" },
+    ]);
+    const received = await inbox(partner);
+    expect(received).toMatchObject([
+      { incoming: true, state: "pending", workout_id: workout },
+    ]);
+    expect(await inbox(outsider)).toEqual([]);
+    expect(await inbox(admin)).toEqual([]);
+    expect(await calendar(partner)).toEqual([]);
+    const id = received[0]?.["id"];
+    await expect(accept(member, id)).rejects.toThrow("unavailable");
+    await expect(accept(outsider, id)).rejects.toThrow("unavailable");
+    await accept(partner, id);
+    const scheduled = await calendar(partner);
+    await accept(partner, id, 4);
+    expect(await calendar(partner)).toEqual(scheduled);
+    expect(scheduled).toMatchObject([
+      {
+        kind: "plan",
+        title: "Public strength",
+        workout_id: workout,
+        shared_with: [],
+      },
+    ]);
+    expect(await inbox(member)).toMatchObject([
+      { incoming: false, state: "accepted" },
+    ]);
+    expect(await calendar(member)).toEqual([]);
+    expect(JSON.stringify(await inbox(member))).not.toContain("starts_at");
+    expect(
+      (
+        await db.query(`SELECT
+      (SELECT count(*)::int FROM checkout_payment_state) payments,
+      (SELECT count(*)::int FROM member_workout_log) workouts,
+      (SELECT count(*)::int FROM creator_playbacks) playbacks`)
+      ).rows,
+    ).toEqual([{ payments: 0, workouts: 0, playbacks: 0 }]);
+    await db.query(
+      "UPDATE trainer_videos SET review_status='rejected' WHERE id=$1",
+      [workout],
+    );
+    expect(await inbox(partner)).toEqual([]);
+    expect(await calendar(partner)).toMatchObject([{ workout_id: null }]);
+  });
+
+  it("keeps declines, withdrawal, and block revocation separate from private planning", async () => {
+    await pair();
+    await send();
+    const first = (await inbox(partner))[0]?.["id"];
+    await as(partner, "SELECT respond_member_workout_invitation($1,false)", [
+      first,
+    ]);
+    await as(partner, "SELECT respond_member_workout_invitation($1,false)", [
+      first,
+    ]);
+    expect(await inbox(member)).toMatchObject([{ state: "declined" }]);
+    await expect(accept(partner, first)).rejects.toThrow("already answered");
+    expect(await calendar(partner)).toEqual([]);
+
+    await send();
+    const second = (await inbox(member)).find(
+      (entry) => entry["state"] === "pending",
+    )?.["id"];
+    await as(outsider, "SELECT withdraw_member_workout_invitation($1)", [
+      second,
+    ]);
+    expect(await inbox(partner)).toHaveLength(2);
+    await as(member, "SELECT withdraw_member_workout_invitation($1)", [second]);
+    await expect(accept(partner, second)).rejects.toThrow("unavailable");
+
+    await send();
+    const third = (await inbox(member)).find(
+      (entry) => entry["state"] === "pending",
+    )?.["id"];
+    await as(
+      partner,
+      "INSERT INTO message_controls(user_id,other_id,blocked) VALUES($1,$2,true)",
+      [partner, member],
+    );
+    expect(await inbox(partner)).toEqual([]);
+    await as(
+      partner,
+      "UPDATE message_controls SET blocked=false WHERE other_id=$1",
+      [member],
+    );
+    expect(await inbox(partner)).toEqual([]);
+    await expect(accept(partner, third)).rejects.toThrow("unavailable");
+    await send();
+    const fresh = (await inbox(partner))[0]?.["id"];
+    expect(fresh).not.toEqual(third);
+    await as(member, "SELECT unfriend_user($1)", [partner]);
+    expect(await inbox(partner)).toEqual([]);
+    await expect(accept(partner, fresh)).rejects.toThrow("unavailable");
   });
 });
