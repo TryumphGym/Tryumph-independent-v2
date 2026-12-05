@@ -515,9 +515,9 @@
     "frontend": "Admin queue shows current scan and hold states",
     "backend": "Private acquisition, version-bound scanning and attestation tools",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Provision or verify trusted scanner availability, scan exact private QA object bytes, verify independent review and protected delivery with separately approved gates."
+    "remaining": "Hosted admin held queue and member denial passed. Trusted scanner activation, exact-byte scan and authorized delivery still need separate approval and acceptance."
   },
   "Exact-file review and scan attestations": {
     "origin": "Existing",
@@ -785,9 +785,9 @@
     "frontend": "Complete",
     "backend": "Existing authorized friend messaging",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted calendar-to-messaging navigation with a mutual partner."
+    "remaining": "Release approval and final smoke test. A synthetic member navigated from the calendar to the existing partner conversation composer."
   },
   "Membership removal": {
     "origin": "Newly requested",
@@ -795,9 +795,9 @@
     "frontend": "Standalone Trybe owner roster and removal",
     "backend": "Standalone group admission and removal guards",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted public, approval and invitation removal and readmission. Official trainer and broader moderator workflows require separate acceptance."
+    "remaining": "Hosted authenticated invitation-only owner removal, stale invite denial and fresh readmission passed. Full roster browser acceptance and broader moderator workflows remain open."
   },
   "Webhook implications": {
     "origin": "Newly requested",

@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 81/799. Documented implementation: 48/799 (6.0%). Hosted acceptance: 13/799 (1.6%). Release-ready: 0/799.**
+**Reviewed rows: 81/799. Documented implementation: 48/799 (6.0%). Hosted acceptance: 14/799 (1.8%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 48/81 (59.3%) and hosted acceptance is 13/81 (16.0%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 48/81 (59.3%) and hosted acceptance is 14/81 (17.3%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -24,7 +24,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
 | Trybes And Community Feed | 19/58 | 10/58 | 5/58 |
 | Friends And Accountability Partners | 2/26 | 0/26 | 0/26 |
-| Personal And Shared Fitness Calendars | 5/27 | 3/27 | 2/27 |
+| Personal And Shared Fitness Calendars | 5/27 | 3/27 | 3/27 |
 | Messaging, Notifications And Community Safety | 10/32 | 10/32 | 0/32 |
 | Discovery, Search And Filtering | 0/43 | 0/43 | 0/43 |
 | On-Demand Workouts And Playback | 0/20 | 0/20 | 0/20 |
@@ -246,7 +246,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F09-2a8b2b5a4b | Support appropriate — Owner and moderator roles | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-1a943240e5 | Support appropriate — Membership approvals | Existing, expanded | Fully implemented | Complete | Complete | Locally verified | Hosted backend verified | Pending release | Hosted owner and applicant UI journey. |
 | F09-33cd5e40bb | Support appropriate — Invitations | Newly requested | Partially implemented | Owner invite/revoke and recipient inbox | Scoped issuance and redemption for accepted friends | Locally verified in part | Hosted verified in part | Pending release | Hosted owner issue and recipient accept passed. Revoke, expiry and broader sharing paths still need browser verification. |
-| F09-8584c2170b | Support appropriate — Membership removal | Newly requested | Partially implemented | Standalone Trybe owner roster and removal | Standalone group admission and removal guards | Locally verified | Pending hosted acceptance | Pending release | Hosted public, approval and invitation removal and readmission. Official trainer and broader moderator workflows require separate acceptance. |
+| F09-8584c2170b | Support appropriate — Membership removal | Newly requested | Partially implemented | Standalone Trybe owner roster and removal | Standalone group admission and removal guards | Locally verified | Hosted verified in part | Pending release | Hosted authenticated invitation-only owner removal, stale invite denial and fresh readmission passed. Full roster browser acceptance and broader moderator workflows remain open. |
 | F09-f18d7daea1 | Support appropriate — Pinned posts | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Release approval and final smoke test. Hosted owner pin, hide and restore passed in Chromium. |
 | F09-ac3b4e3b23 | Support appropriate — Announcements | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-77f48a0505 | Support appropriate — Polls | Existing | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted multi-account creator, audience and moderation journeys. |
@@ -325,7 +325,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F11-440c21ce79 | Appropriate shared workout coordination | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-09b1dfaf1d | Allow asynchronous on-demand workout invitations, where participants can complete the same workout independently | Newly requested | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Release approval and final smoke test. Both synthetic member browser sessions verified send, accept and private timing, with hosted database retry and revocation checks. |
 | F11-f73d4ee40b | Visually distinguish personal activities, partner activities and shared activities | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F11-d0b9bf0b57 | Provide convenient access to partner messaging from shared calendars | Newly requested | Fully implemented | Complete | Existing authorized friend messaging | Locally verified | Pending hosted acceptance | Pending release | Hosted calendar-to-messaging navigation with a mutual partner. |
+| F11-d0b9bf0b57 | Provide convenient access to partner messaging from shared calendars | Newly requested | Fully implemented | Complete | Existing authorized friend messaging | Locally verified | Hosted verified | Pending release | Release approval and final smoke test. A synthetic member navigated from the calendar to the existing partner conversation composer. |
 | F11-fa0e520c46 | Accountability partners must be able to see authorized upcoming live class reservations and independently reserve spots in the same class, subject to availability, pricing and entitlements | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-fe08e7e568 | Upcoming live reservations may be shared with — Accountability partners | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F11-2e4b9cc242 | Upcoming live reservations may be shared with — Friends | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
@@ -577,7 +577,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F19-84d927a9a4 | Support printable worksheets and workout logs where appropriate | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F19-456e4d3aac | Private storage | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Recheck at final release. |
 | F19-ca9753f764 | File type and size restrictions | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Recheck at final release. |
-| F19-3c23afcad0 | Independent malware scanning | Newly requested | Partially implemented | Admin queue shows current scan and hold states | Private acquisition, version-bound scanning and attestation tools | Locally verified | Pending hosted acceptance | Pending release | Provision or verify trusted scanner availability, scan exact private QA object bytes, verify independent review and protected delivery with separately approved gates. |
+| F19-3c23afcad0 | Independent malware scanning | Newly requested | Partially implemented | Admin queue shows current scan and hold states | Private acquisition, version-bound scanning and attestation tools | Locally verified | Hosted verified in part | Pending release | Hosted admin held queue and member denial passed. Trusted scanner activation, exact-byte scan and authorized delivery still need separate approval and acceptance. |
 | F19-159aa88ce2 | Exact-file review and scan attestations | Existing | Partially implemented | Complete | Complete | Locally verified in part | Hosted verified in part | Pending release | Operator workflow and authorized short-link delivery with gates approved. |
 | F19-d5bd2d5831 | Appropriate content review | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F19-800ab52f29 | Signed access | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
