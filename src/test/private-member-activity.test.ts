@@ -204,3 +204,39 @@ it("keeps metric assignments owner-scoped and rejects unrecognized metrics", asy
     (await asUser(db, owner, "SELECT metrics FROM member_fitness_goals")).rows,
   ).toEqual([{ metrics: ["strength", "energy"] }]);
 });
+
+it("keeps dated core observations owner-only, bounds measurements and supports deletion", async () => {
+  const insert =
+    "INSERT INTO member_core_observations(user_id,id,observed_on,method,above_cm,notes) VALUES ($1,$2,current_date,'Self-reported', $3,'Private observation')";
+  await asUser(db, owner, insert, [owner, entry, 1.25]);
+  await expect(
+    asUser(db, partner, insert, [owner, otherEntry, 2]),
+  ).rejects.toThrow(/row-level security/);
+  await expect(
+    asUser(db, owner, insert, [owner, otherEntry, -1]),
+  ).rejects.toThrow(/above_cm_check/);
+  for (const user of [partner, admin]) {
+    expect(
+      (await asUser(db, user, "SELECT * FROM member_core_observations")).rows,
+    ).toEqual([]);
+    expect(
+      (
+        await asUser(
+          db,
+          user,
+          "DELETE FROM member_core_observations RETURNING id",
+        )
+      ).rows,
+    ).toEqual([]);
+  }
+  expect(
+    (await asUser(db, owner, "SELECT notes FROM member_core_observations"))
+      .rows,
+  ).toEqual([{ notes: "Private observation" }]);
+  await asUser(db, owner, "DELETE FROM member_core_observations WHERE id=$1", [
+    entry,
+  ]);
+  expect(
+    (await asUser(db, owner, "SELECT * FROM member_core_observations")).rows,
+  ).toEqual([]);
+});

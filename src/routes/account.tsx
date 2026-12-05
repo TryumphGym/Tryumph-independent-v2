@@ -1,3 +1,4 @@
+import { MemberCoreObservations } from "@/components/MemberCoreObservations";
 import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
 import { MemberProgressHistory } from "@/components/MemberProgressHistory";
 import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
@@ -576,6 +577,7 @@ function SignedInAccount() {
           <MemberAccountability userId={s.accountId} />
           <div id="private-progress-history" className="scroll-mt-24">
             <MemberProgressHistory userId={s.accountId} units={units} />
+            <MemberCoreObservations userId={s.accountId} />
           </div>
           <div id="fitness-calendar" className="scroll-mt-24">
             <MemberFitnessCalendar userId={s.accountId} />

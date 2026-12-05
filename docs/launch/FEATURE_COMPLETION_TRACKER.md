@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 110/799. Documented implementation: 74/799 (9.3%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
+**Reviewed rows: 111/799. Documented implementation: 75/799 (9.4%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 74/110 (67.3%) and hosted acceptance is 17/110 (15.5%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 75/111 (67.6%) and hosted acceptance is 17/111 (15.3%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -19,7 +19,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Member Registration, Onboarding And Access | 6/28 | 5/28 | 3/28 |
 | Member Profiles And Privacy | 0/13 | 0/13 | 0/13 |
 | Member Dashboard | 13/15 | 13/15 | 0/15 |
-| Fitness Goals And Progress Tracking | 10/43 | 7/43 | 2/43 |
+| Fitness Goals And Progress Tracking | 11/43 | 8/43 | 2/43 |
 | Trainer-Client Coaching Relationships | 10/24 | 6/24 | 1/24 |
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
 | Trybes And Community Feed | 19/58 | 10/58 | 5/58 |
@@ -137,7 +137,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F06-a010bb78da | Trainers should be able to tag content with relevant fitness goals | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-d72a016fea | Support relevant measurements and indicators for different goals | Newly requested | Partially implemented | Partial | Partial | Locally verified | Pending hosted acceptance | Pending release | Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance. |
 | F06-bc8193069a | Educational tips should explain concepts such as normal weight fluctuations, muscle density, recovery, consistency and non-scale progress without making unsupported health claims | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F06-82dfc9a9c3 | Include optional private diastasis recti tracking | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F06-82dfc9a9c3 | Include optional private diastasis recti tracking | Newly requested | Fully implemented | Private dated observations with optional measurements and notes | Owner-only journal and deletion | Locally verified | Pending hosted acceptance | Pending release | Hosted member isolation and review of non-diagnostic wording. Clinical education remains separately gated. |
 | F06-cef6dc085f | Measurement date | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-6b02fc3b85 | Measurement method | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-2a368d4665 | Measurements above, at and below the belly button | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |

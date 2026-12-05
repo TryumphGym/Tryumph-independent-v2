@@ -1098,5 +1098,15 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted granting, scoped trainer access, revocation and relationship termination."
+  },
+  "Include optional private diastasis recti tracking": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Private dated observations with optional measurements and notes",
+    "backend": "Owner-only journal and deletion",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member isolation and review of non-diagnostic wording. Clinical education remains separately gated."
   }
 }

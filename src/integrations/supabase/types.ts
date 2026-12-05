@@ -1528,6 +1528,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      member_core_observations: {
+        Row: { user_id: string; id: string; observed_on: string; method: string; above_cm: number | null; at_cm: number | null; below_cm: number | null; notes: string };
+        Insert: { user_id: string; id: string; observed_on: string; method: string; above_cm?: number | null; at_cm?: number | null; below_cm?: number | null; notes?: string };
+        Update: Record<never, never>;
+        Relationships: [];
+      };
       member_fitness_goals: {
         Row: { user_id: string; id: string; title: string; completed: boolean; created_at: string; metrics: string[] };
         Insert: { user_id?: string; id: string; title: string; completed?: boolean; created_at?: string; metrics?: string[] };
