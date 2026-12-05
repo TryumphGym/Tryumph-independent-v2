@@ -1077,7 +1077,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Member grant, Studio read, explicit revoke and access audit passed. Release approval remains."
+    "remaining": "Member grant, Studio read and explicit revoke passed on desktop and mobile. Hosted access audit previously passed. Release approval remains."
   },
   "Body measurements": {
     "origin": "Newly requested",
@@ -1117,7 +1117,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted authenticated delegation, pin and hide, revoke, outsider and protected access denial passed. Full delegate browser journey and broader protected-group roles remain open."
+    "remaining": "Desktop and mobile verified delegation, pinning, outsider denial and delegate removal on ownership transfer. Prior authenticated SQL covered hide and explicit revoke. Broader protected-group roles remain open."
   },
   "Private progress photos": {
     "origin": "Newly requested",
@@ -1127,7 +1127,7 @@
     "local": "Locally verified in part",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted gate-off denial passed. Side-by-side comparison is implemented and locally tested. Photo upload/view, photo notes and explicit sharing remain open."
+    "remaining": "Hosted gate-off denial passed on desktop and mobile. Side-by-side comparison is implemented and locally tested. Photo upload/view, photo notes and explicit sharing remain open."
   },
   "Personal data access": {
     "origin": "Newly requested",
@@ -1135,9 +1135,9 @@
     "frontend": "Account fitness data download",
     "backend": "Caller-bound RLS export of private fitness records",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted export and identity-switch acceptance. Broader personal data access and account deletion remain open."
+    "remaining": "Desktop and mobile owner fitness download and same-browser isolation passed. A delayed response did not download after switching accounts. Trainer and admin denial passed. Broader personal data access and account deletion remain open."
   },
   "Account deletion": {
     "origin": "Newly requested",
@@ -1345,10 +1345,10 @@
     "implementation": "Fully implemented",
     "frontend": "Owner offer and recipient confirmation for standalone Trybes",
     "backend": "Recipient-scoped atomic transfer and moderator authority cleanup",
-    "local": "Focused database regression",
-    "hosted": "Pending hosted acceptance",
+    "local": "Focused database regressions including the capped recipient",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted owner, recipient and outsider journey."
+    "remaining": "Desktop and mobile verified the recipient transfer and outsider denial. Hosted SQL rejected a third owned Trybe and left the offer pending. The success message disappeared on desktop navigation. A local fix awaits hosted verification."
   },
   "Included live access where applicable": {
     "origin": "Existing",

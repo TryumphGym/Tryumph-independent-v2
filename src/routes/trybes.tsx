@@ -663,6 +663,7 @@ function Trybes() {
             <TrybeOwnershipInbox key={me} viewer={me} onAccepted={(id) => {
               if (currentFriendAccount.current !== me) return;
               void memberGroups.refetch();
+              toast.success("You now own this Trybe.");
               void navigate({ to: "/trybes", search: { t: id } });
             }} />
           )}

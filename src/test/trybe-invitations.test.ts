@@ -342,3 +342,40 @@ it("requires recipient consent and revokes the old owner's and delegates' author
     ]),
   ).rejects.toThrow(/unavailable/);
 });
+
+it("keeps an ownership offer pending when the recipient is at the group limit", async () => {
+  const owner = "66666666-6666-4666-8666-666666666666";
+  const recipient = "77777777-7777-4777-8777-777777777777";
+  for (const [id, name] of [[owner, "cap-owner"], [recipient, "cap-recipient"]]) {
+    await db.query(
+      "INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES ($1,$2,$3)",
+      [id, `${name}@fixture.invalid`, { name }],
+    );
+  }
+  await db.query(
+    `INSERT INTO trybes(id,name,owner_id,admission_mode) VALUES
+      ('qa-cap-source','Source',$1,'invitation'),
+      ('qa-cap-one','First',$2,'invitation'),
+      ('qa-cap-two','Second',$2,'invitation')`,
+    [owner, recipient],
+  );
+  await db.query(
+    "INSERT INTO trybe_memberships(trybe_id,user_id) VALUES ('qa-cap-source',$1)",
+    [recipient],
+  );
+  const [offer] = await as<{ id: string }>(
+    owner,
+    "SELECT offer_trybe_ownership('qa-cap-source',$1) id",
+    [recipient],
+  );
+
+  await expect(
+    as(recipient, "SELECT decide_trybe_ownership_offer($1,true)", [offer!.id]),
+  ).rejects.toThrow("Members may own up to two Trybes");
+  expect(
+    (await db.query("SELECT status FROM trybe_ownership_offers WHERE id=$1", [offer!.id])).rows,
+  ).toEqual([{ status: "pending" }]);
+  expect(
+    (await db.query("SELECT owner_id FROM trybes WHERE id='qa-cap-source'")).rows,
+  ).toEqual([{ owner_id: owner }]);
+});
