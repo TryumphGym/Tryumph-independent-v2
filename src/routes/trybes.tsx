@@ -38,7 +38,7 @@ import {
   useUserId,
 } from "@/lib/community";
 import { ProgramCatalog } from "@/components/ProgramCatalog";
-import { inTrybeFeed } from "@/lib/trybe-feed";
+import { distinctTrybePlacements, inTrybeFeed } from "@/lib/trybe-feed";
 import { Button } from "@/components/ui/button";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
@@ -300,9 +300,10 @@ function Trybes() {
         );
   const [adSlot, setAdSlot] =
     useState<Awaited<ReturnType<typeof getCommunityAdSlot>>>(null);
-  const posts = [...audienceFiltered].sort(
+  const sortedPosts = [...audienceFiltered].sort(
     (a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned),
   );
+  const posts = trybe === "all" || trybe === "discover" ? distinctTrybePlacements(sortedPosts) : sortedPosts;
   const adPostIds = JSON.stringify(posts.slice(-20).map((p) => p.id));
   useEffect(() => {
     let active = true;

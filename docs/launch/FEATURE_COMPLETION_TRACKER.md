@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 341/799. Documented implementation: 224/799 (28.0%). Hosted acceptance: 20/799 (2.5%). Release-ready: 0/799.**
+**Reviewed rows: 347/799. Documented implementation: 234/799 (29.3%). Hosted acceptance: 20/799 (2.5%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 224/341 (65.7%) and hosted acceptance is 20/341 (5.9%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 234/347 (67.4%) and hosted acceptance is 20/347 (5.8%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 224 | 113 | 4 | 458 | 0 |
-| Testing | 20 | 321 | 0 | 458 | 0 |
-| Production | 0 | 336 | 5 | 458 | 0 |
+| Implementation | 234 | 111 | 2 | 452 | 0 |
+| Testing | 20 | 327 | 0 | 452 | 0 |
+| Production | 0 | 344 | 3 | 452 | 0 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -30,12 +30,12 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Fitness Goals And Progress Tracking | 12/43 | 8/43 | 3/43 |
 | Trainer-Client Coaching Relationships | 10/24 | 6/24 | 2/24 |
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
-| Trybes And Community Feed | 21/58 | 11/58 | 6/58 |
+| Trybes And Community Feed | 27/58 | 19/58 | 6/58 |
 | Friends And Accountability Partners | 2/26 | 0/26 | 0/26 |
 | Personal And Shared Fitness Calendars | 5/27 | 3/27 | 3/27 |
 | Messaging, Notifications And Community Safety | 10/32 | 10/32 | 0/32 |
 | Discovery, Search And Filtering | 28/43 | 14/43 | 0/43 |
-| On-Demand Workouts And Playback | 8/20 | 7/20 | 0/20 |
+| On-Demand Workouts And Playback | 8/20 | 8/20 | 0/20 |
 | Advertising And Sponsorships | 12/17 | 11/17 | 0/17 |
 | Live Class Discovery, Reservations And Attendance | 5/34 | 4/34 | 0/34 |
 | Live Classroom And Recordings | 16/19 | 8/19 | 0/19 |
@@ -44,7 +44,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Trainer Memberships | 9/23 | 8/23 | 0/23 |
 | Trainer Onboarding And Verification | 7/18 | 7/18 | 0/18 |
 | Creator Studio | 31/38 | 21/38 | 0/38 |
-| Trainer Storefronts And Affiliate Links | 9/13 | 5/13 | 0/13 |
+| Trainer Storefronts And Affiliate Links | 9/13 | 6/13 | 0/13 |
 | Spotlight Promotions | 11/14 | 1/14 | 0/14 |
 | Analytics And Demand Intelligence | 26/59 | 21/59 | 0/59 |
 | Founder Hq And Business Intelligence | 11/40 | 4/40 | 0/40 |
@@ -276,15 +276,15 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F09-87415c52a2 | Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-057ff43435 | Use encouraging reactions rather than negative reaction systems | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-28c8926777 | Implement appropriate photo moderation, reporting and abuse safeguards | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-82ff485f94 | Provide multi-Trybe publishing within Creator Studio | RED | YELLOW | RED | Newly requested | Not started | Not started | Not started | Not run | Pending hosted acceptance | Pending release | Implement multi-placement authoring and audience-safe feed deduplication. |
-| F09-0c5cedfd49 | Trainers should be able to — Publish a post to multiple authorized Trybes simultaneously | RED | YELLOW | RED | Newly requested | Not started | Not started | Not started | Not run | Pending hosted acceptance | Pending release | Implement multi-placement authoring and audience-safe feed deduplication. |
-| F09-b8e4d4e993 | Trainers should be able to — Save drafts | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-cf0299404f | Trainers should be able to — Schedule posts | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-c92b802e55 | Trainers should be able to — Edit individual placements | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-6d52e51df6 | Trainers should be able to — Edit all authorized placements when appropriate | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-41fa5d3748 | Trainers should be able to — Maintain separate comments and reactions within each Trybe | RED | YELLOW | RED | Newly requested | Not started | Not started | Not started | Not run | Pending hosted acceptance | Pending release | Implement multi-placement authoring and audience-safe feed deduplication. |
-| F09-056e65c78f | Suppress duplicate feed appearances when members belong to multiple selected Trybes without weakening audience restrictions | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-ca13a294de | Warn trainers before publishing potentially exclusive content into public communities | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F09-82ff485f94 | Provide multi-Trybe publishing within Creator Studio | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Studio publication composer, draft and per-placement controls | Creator-owned draft and atomic publication RPCs | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-0c5cedfd49 | Trainers should be able to — Publish a post to multiple authorized Trybes simultaneously | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Studio target and audience selection | One transaction checks each authorized target and creates one post per target | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-b8e4d4e993 | Trainers should be able to — Save drafts | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Studio keeps a draft separate from published placements | Private creator draft rows with no feed posts until published | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-cf0299404f | Trainers should be able to — Schedule posts | RED | YELLOW | RED | Newly requested | Not started | Studio supports publish now and draft | No scheduled multi-Trybe execution | Source reviewed | Pending hosted acceptance | Pending release | Add scheduled publication with authorization recheck and cancellation. |
+| F09-c92b802e55 | Trainers should be able to — Edit individual placements | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Studio edit control scoped to one placement | Authorization rechecked against the selected post under a row lock | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-6d52e51df6 | Trainers should be able to — Edit all authorized placements when appropriate | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Studio edit all control | Only current authorized placements are edited in the transaction | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-41fa5d3748 | Trainers should be able to — Maintain separate comments and reactions within each Trybe | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Each placement has its own post and thread | Placement IDs are separate; replies and reactions remain keyed by post ID | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-056e65c78f | Suppress duplicate feed appearances when members belong to multiple selected Trybes without weakening audience restrictions | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Aggregate feed collapses matching accessible placement copies | Placement records stay separate and feed dedup follows audience filtering | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
+| F09-ca13a294de | Warn trainers before publishing potentially exclusive content into public communities | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Public target warning and acknowledgement | Public placement creation and edits reject missing confirmation | Multi-Trybe authorization and placement regressions | Pending hosted acceptance | Pending release | Synthetic creator, joined member and outsider browser acceptance. |
 ## 10. Friends And Accountability Partners
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
@@ -447,7 +447,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F14-31c48eca22 | Fullscreen playback | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F14-50977e3622 | Workout descriptions | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer Studio and catalog display | Stored on trainer_videos and exposed through approved public catalog | Source reviewed | Pending hosted acceptance | Pending release | Hosted publish/edit and member catalog rendering. |
 | F14-8a417f8e21 | Equipment requirements | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Required and optional selections, member display and filters | Persisted fields and approved catalog projection | Workout preference and launch-rules tests | Pending hosted acceptance | Pending release | Hosted edit and filtered member catalog acceptance. |
-| F14-705bac3429 | Exercise modifications | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Studio upload and on-demand display | Persisted bounded field and approved catalog projection | Source reviewed | Pending hosted acceptance | Pending release | Existing workout editor does not update modifications. Hosted upload and catalog rendering remain unverified. |
+| F14-705bac3429 | Exercise modifications | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio owner edits, admin review and playback guidance | Owner-scoped edit and independent approval restore public projection | Editor, player, workout authorization and publication regressions | Pending hosted acceptance | Pending release | Hosted owner edit, reviewer preview and approved playback. |
 | F14-6c98748675 | Relevant workout recommendations | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F14-e200eb3ac4 | Appropriate completion tracking | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F14-36e6074034 | Preserve Spotify playlist links rather than unauthorized copyrighted music embedded in workout recordings | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio playlist link and member external link | Persisted playlist URL in approved catalog | Source reviewed | Pending hosted acceptance | Pending release | Hosted link display. Content rights review remains a release dependency. |
@@ -695,7 +695,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F23-22ab938cc1 | Support appropriate — Product images | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio accepts image URL and storefront renders optional image | Image URL stored on trainer-owned listing | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted listing and image rendering |
 | F23-7226ced2b0 | Support appropriate — Product descriptions | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio description and public storefront display | Description stored on trainer-owned listing | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted creation and public display |
 | F23-0ac6a78d90 | Support appropriate — External purchase links | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Public trainer and Trybe storefront link opens external seller | HTTPS-only seller URL and trainer-owned listing RLS | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted listing ownership and outbound navigation |
-| F23-e7654b95ad | Support appropriate — Affiliate disclosures | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | General external-purchase notice and sponsored link metadata | Affiliate listing type exists | Source reviewed | Pending hosted acceptance | Pending release | Visible affiliate compensation disclosure on applicable listings remains unverified. |
+| F23-e7654b95ad | Support appropriate — Affiliate disclosures | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Visible disclosure adjacent to each applicable outbound listing | Existing affiliate listing type drives the disclosure | Storefront component regression | Pending hosted acceptance | Pending release | Hosted authoring, publish and public link acceptance. |
 | F23-4d6abf8625 | Support appropriate — Recommended workout equipment | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Storefront listing and external links exist with owner controls and disclosure | Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent | Storefront ownership tests and listing source reviewed | Pending hosted acceptance | Pending release | Complete listing review, privacy-conscious analytics and equipment linkage. |
 | F23-b6a1f863f4 | Support appropriate — Outbound click analytics | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Storefront listing and external links exist with owner controls and disclosure | Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent | Storefront ownership tests and listing source reviewed | Pending hosted acceptance | Pending release | Complete listing review, privacy-conscious analytics and equipment linkage. |
 | F23-3198a44abd | Support appropriate — Product moderation and safety safeguards | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Storefront listing and external links exist with owner controls and disclosure | Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent | Storefront ownership tests and listing source reviewed | Pending hosted acceptance | Pending release | Complete listing review, privacy-conscious analytics and equipment linkage. |

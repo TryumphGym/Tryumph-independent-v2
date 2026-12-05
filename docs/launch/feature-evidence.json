@@ -221,33 +221,33 @@
   },
   "Provide multi-Trybe publishing within Creator Studio": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Not started",
-    "backend": "Not started",
-    "local": "Not run",
+    "implementation": "Fully implemented",
+    "frontend": "Studio publication composer, draft and per-placement controls",
+    "backend": "Creator-owned draft and atomic publication RPCs",
+    "local": "Multi-Trybe authorization and placement regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
   },
   "Publish a post to multiple authorized Trybes simultaneously": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Not started",
-    "backend": "Not started",
-    "local": "Not run",
+    "implementation": "Fully implemented",
+    "frontend": "Studio target and audience selection",
+    "backend": "One transaction checks each authorized target and creates one post per target",
+    "local": "Multi-Trybe authorization and placement regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
   },
   "Maintain separate comments and reactions within each Trybe": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Not started",
-    "backend": "Not started",
-    "local": "Not run",
+    "implementation": "Fully implemented",
+    "frontend": "Each placement has its own post and thread",
+    "backend": "Placement IDs are separate; replies and reactions remain keyed by post ID",
+    "local": "Multi-Trybe authorization and placement regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement multi-placement authoring and audience-safe feed deduplication."
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
   },
   "Mutually accepted accountability partnerships": {
     "origin": "Existing, expanded",
@@ -1181,13 +1181,13 @@
   },
   "Exercise modifications": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio upload and on-demand display",
-    "backend": "Persisted bounded field and approved catalog projection",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio owner edits, admin review and playback guidance",
+    "backend": "Owner-scoped edit and independent approval restore public projection",
+    "local": "Editor, player, workout authorization and publication regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Existing workout editor does not update modifications. Hosted upload and catalog rendering remain unverified."
+    "remaining": "Hosted owner edit, reviewer preview and approved playback."
   },
   "Preserve Spotify playlist links rather than unauthorized copyrighted music embedded in workout recordings": {
     "origin": "Existing",
@@ -1522,13 +1522,13 @@
   },
   "Affiliate disclosures": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "General external-purchase notice and sponsored link metadata",
-    "backend": "Affiliate listing type exists",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Visible disclosure adjacent to each applicable outbound listing",
+    "backend": "Existing affiliate listing type drives the disclosure",
+    "local": "Storefront component regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Visible affiliate compensation disclosure on applicable listings remains unverified."
+    "remaining": "Hosted authoring, publish and public link acceptance."
   },
   "Display name": {
     "origin": "Existing",
@@ -3409,5 +3409,65 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+  },
+  "Save drafts": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Studio keeps a draft separate from published placements",
+    "backend": "Private creator draft rows with no feed posts until published",
+    "local": "Multi-Trybe authorization and placement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+  },
+  "Edit individual placements": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Studio edit control scoped to one placement",
+    "backend": "Authorization rechecked against the selected post under a row lock",
+    "local": "Multi-Trybe authorization and placement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+  },
+  "Edit all authorized placements when appropriate": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Studio edit all control",
+    "backend": "Only current authorized placements are edited in the transaction",
+    "local": "Multi-Trybe authorization and placement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+  },
+  "Suppress duplicate feed appearances when members belong to multiple selected Trybes without weakening audience restrictions": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Aggregate feed collapses matching accessible placement copies",
+    "backend": "Placement records stay separate and feed dedup follows audience filtering",
+    "local": "Multi-Trybe authorization and placement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+  },
+  "Warn trainers before publishing potentially exclusive content into public communities": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Public target warning and acknowledgement",
+    "backend": "Public placement creation and edits reject missing confirmation",
+    "local": "Multi-Trybe authorization and placement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+  },
+  "Schedule posts": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Studio supports publish now and draft",
+    "backend": "No scheduled multi-Trybe execution",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add scheduled publication with authorization recheck and cancellation."
   }
 }

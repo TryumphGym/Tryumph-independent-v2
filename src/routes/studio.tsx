@@ -1,4 +1,5 @@
 import { WorkoutComments } from "@/components/WorkoutComments";
+import { CreatorTrybePublisher } from "@/components/CreatorTrybePublisher";
 import { StudioNavigation, StudioSubnav, STUDIO_SECTIONS } from "@/components/StudioNavigation";
 import {
   CreatorComments,
@@ -278,7 +279,10 @@ function StudioForIdentity({ me }: { me: string | null }) {
         <>
           {subnav([{id:"posts",label:"Trybe posts"},{id:"comments",label:"Community discussions"},{id:"store",label:"Your store"}], "posts")}
           {activeView(["posts","comments","store"],"posts")==="posts" && me && (
-            <div className="card p-6"><p className="mb-3 text-sm text-muted-foreground">Manage posts, photos, polls and announcements in your Trybe.</p><Link className="btn btn-primary" to="/trybes" search={{ t: `coach-${me}` }}>Open my Trybe</Link></div>
+            <div className="space-y-4">
+              <CreatorTrybePublisher key={me} viewer={me} />
+              <Link className="btn btn-outline" to="/trybes" search={{ t: `coach-${me}` }}>Open my Trybe</Link>
+            </div>
           )}
           {activeView(["posts","comments","store"],"posts")==="comments" && <CreatorComments />}
           {activeView(["posts","comments","store"],"posts")==="store" && <StoreTab />}

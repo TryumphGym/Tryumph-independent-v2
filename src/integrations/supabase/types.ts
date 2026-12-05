@@ -1891,6 +1891,7 @@ export type Database = {
       };
       posts: {
         Row: {
+          creator_publication_id: string | null;
           id: string;
           author_id: string | null;
           author_name: string;
@@ -1907,6 +1908,7 @@ export type Database = {
           ad_safe: boolean;
         };
         Insert: {
+          creator_publication_id?: string | null;
           id?: string;
           author_id?: string | null;
           author_name: string;
@@ -1923,6 +1925,7 @@ export type Database = {
           ad_safe?: boolean;
         };
         Update: {
+          creator_publication_id?: string | null;
           id?: string;
           author_id?: string | null;
           author_name?: string;
@@ -4735,6 +4738,22 @@ export type Database = {
       my_moderated_trybes: {
         Args: Record<never, never>;
         Returns: { id: string }[];
+      };
+      my_creator_trybe_targets: {
+        Args: Record<never, never>;
+        Returns: { trybe_id: string; name: string | null; public_allowed: boolean; subscribers_allowed: boolean }[];
+      };
+      save_creator_trybe_publication: {
+        Args: { p_id: string; p_body: string; p_targets: Json; p_publish: boolean; p_confirm_public: boolean };
+        Returns: string;
+      };
+      list_creator_trybe_publications: {
+        Args: Record<never, never>;
+        Returns: { id: string; body: string; targets: Json; published_at: string | null; placements: Json }[];
+      };
+      edit_creator_trybe_placements: {
+        Args: { p_id: string; p_post: string | null; p_body: string; p_confirm_public: boolean };
+        Returns: number;
       };
       offer_trybe_ownership: {
         Args: { p_trybe: string; p_recipient: string };
