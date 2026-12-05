@@ -67,3 +67,16 @@ The complete local suite passed 497 tests across 80 files in 121 seconds. The QA
 - The PDF bucket stayed private and unrelated synthetic members received no reviewer paths. Checkout, private payments, earnings and recordings remained at zero. One pre-existing, nonfinancial Stripe account-state row remained. The rollback-only fixtures left no rows in the new feature tables.
 - A later browser run covered private Trybe creation, invite delivery and acceptance across both synthetic accounts. The recipient could not see the group name before acceptance. After a member posted, the owner pinned, hid and restored the post. The temporary group and posts were removed. Two hosted social API scenarios and ten browser role smoke checks also passed. The test runner used installed Chromium for mobile because its bundled browser was unavailable.
 - The hosted workout invitation browser run used two synthetic accounts and one synthetic catalog row. The sender issued an invite, the recipient accepted and received one plan, and the sender saw the accepted response without the private plan or time. The temporary plan, catalog row, invitation and friendship were removed.
+
+### Next gate-off candidate for review
+
+Application `d84b97afe5202692a0f16b8e32d8e9a04c3e9d2f` built and passed the Wrangler dry run. The Worker entrypoint SHA-256 is `bef28856ecf4a237766a8d80e6158023768e8f9e545f6a8ed2d049d40b4e1f65`. The reviewed gate-off configuration SHA-256 remains `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`.
+
+| Ordered QA migration | SHA-256 |
+| --- | --- |
+| `0091_trybe_member_removal.sql` | `45496fa775096fde0e84eaa45cadfbf330ce105ad45390dfb2a9a06681b26c56` |
+| `0092_program_pdf_review_queue.sql` | `87078b44c0770bab540ecb535bd331c1110f8d5b78a1a66d02fcef4af5ce53f2` |
+
+After separate approval, repeat identity, ledger, fixture, storage, binding and rollback preflight against the currently deployed `d5482ba8-041c-4ae0-84bd-e1f7c36ec9e8` and QA database through `0090`. Apply `0091` then `0092`, then deploy the exact Worker. The previous Worker retains its protected reviewer function and can operate without the new roster and review queue. Test removal, stale invite denial, fresh readmission, calendar messaging navigation, and the held and unauthorized PDF reviewer states. Keep the same QA targets, disabled gates and five-minute cron. Stripe v2 code is isolated from application routing. Hosted scanner recording, media gates, recording and payment scenarios require their own authorization.
+
+The follow-on local suite passed 507 tests across 84 files in about 128 seconds. TypeScript, ordered isolated migration replay and seven scanner transport tests also passed.
