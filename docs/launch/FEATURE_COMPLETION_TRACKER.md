@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 147/799. Documented implementation: 99/799 (12.4%). Hosted acceptance: 19/799 (2.4%). Release-ready: 0/799.**
+**Reviewed rows: 153/799. Documented implementation: 104/799 (13.0%). Hosted acceptance: 19/799 (2.4%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 99/147 (67.3%) and hosted acceptance is 19/147 (12.9%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 104/153 (68.0%) and hosted acceptance is 19/153 (12.4%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 99 | 44 | 4 | 652 | 0 |
-| Testing | 19 | 128 | 0 | 652 | 0 |
-| Production | 0 | 142 | 5 | 652 | 0 |
+| Implementation | 104 | 45 | 4 | 646 | 0 |
+| Testing | 19 | 134 | 0 | 646 | 0 |
+| Production | 0 | 148 | 5 | 646 | 0 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -44,7 +44,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Trainer Memberships | 9/23 | 8/23 | 0/23 |
 | Trainer Onboarding And Verification | 7/18 | 7/18 | 0/18 |
 | Creator Studio | 0/38 | 0/38 | 0/38 |
-| Trainer Storefronts And Affiliate Links | 0/13 | 0/13 | 0/13 |
+| Trainer Storefronts And Affiliate Links | 6/13 | 5/13 | 0/13 |
 | Spotlight Promotions | 0/14 | 0/14 | 0/14 |
 | Analytics And Demand Intelligence | 0/59 | 0/59 | 0/59 |
 | Founder Hq And Business Intelligence | 0/40 | 0/40 | 0/40 |
@@ -691,17 +691,17 @@ Unassessed origin means the existing versus new distinction is still being recon
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F23-0bbbb68ef4 | Preserve independent trainer storefronts and affiliate links | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F23-22ab938cc1 | Support appropriate — Product images | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F23-7226ced2b0 | Support appropriate — Product descriptions | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F23-0ac6a78d90 | Support appropriate — External purchase links | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F23-e7654b95ad | Support appropriate — Affiliate disclosures | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F23-0bbbb68ef4 | Preserve independent trainer storefronts and affiliate links | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio listing management and public trainer and Trybe storefronts | Independent trainer-owned published listings with external seller URLs | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted publish, unpublish and owner isolation |
+| F23-22ab938cc1 | Support appropriate — Product images | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio accepts image URL and storefront renders optional image | Image URL stored on trainer-owned listing | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted listing and image rendering |
+| F23-7226ced2b0 | Support appropriate — Product descriptions | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio description and public storefront display | Description stored on trainer-owned listing | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted creation and public display |
+| F23-0ac6a78d90 | Support appropriate — External purchase links | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Public trainer and Trybe storefront link opens external seller | HTTPS-only seller URL and trainer-owned listing RLS | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted listing ownership and outbound navigation |
+| F23-e7654b95ad | Support appropriate — Affiliate disclosures | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | General external-purchase notice and sponsored link metadata | Affiliate listing type exists | Source reviewed | Pending hosted acceptance | Pending release | Visible affiliate compensation disclosure on applicable listings remains unverified. |
 | F23-4d6abf8625 | Support appropriate — Recommended workout equipment | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F23-b6a1f863f4 | Support appropriate — Outbound click analytics | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F23-3198a44abd | Support appropriate — Product moderation and safety safeguards | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F23-f19364bb01 | Independent trainer storefront revenue remains 100% trainer | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F23-1ad39e40a3 | Trainer affiliate income remains 100% trainer | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F23-b7e0d34847 | Tryumph must not automatically collect a commission from independent external purchases | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F23-b7e0d34847 | Tryumph must not automatically collect a commission from independent external purchases | GREEN | YELLOW | YELLOW | Existing | Fully implemented | External seller link and buyer disclosure | Storefront serves listing data with no Tryumph checkout or settlement | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted outbound navigation confirming independent seller handoff |
 | F23-625672b287 | Centralized Tryumph merchandise remains deferred | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F23-e2fbe08b47 | Preserve previously established merchandise compensation rules for future implementation without exposing unfinished functionality | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 ## 24. Spotlight Promotions

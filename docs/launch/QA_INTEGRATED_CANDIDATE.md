@@ -167,4 +167,4 @@ After approval of this exact packet, repeat all identities, digests, object and 
 
 Run one synthetic roster batch across desktop and mobile. Verify member-only export contents and dismissal after account switching, private Trybe ownership invite and acceptance, old-owner and outsider denial, delegated moderator revocation, coaching consent and revocation, and the disabled photo gallery. Recheck attendee isolation, migration ledger, protected PDF authorization, cron, gates, cleanup and unchanged financial/provider counters. Photo comparisons and signed Stripe Accounts v2 deliveries require separate test authorization.
 
-Focused local regression testing passed 54 cases across 10 files. TypeScript, tracker regeneration and isolated migration replay passed. Hosted acceptance of this candidate is pending. [Acceptance batches](FOUNDER_SETUP_CHECKLIST.md#acceptance-batches)
+The full local suite passed 540 cases across 97 files, including 54 focused cases across 10 files. TypeScript, tracker regeneration and isolated migration replay passed. Hosted acceptance of this candidate is pending. [Acceptance batches](FOUNDER_SETUP_CHECKLIST.md#acceptance-batches)

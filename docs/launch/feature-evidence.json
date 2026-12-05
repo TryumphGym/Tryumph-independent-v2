@@ -1469,5 +1469,65 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Product images": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio accepts image URL and storefront renders optional image",
+    "backend": "Image URL stored on trainer-owned listing",
+    "local": "Source reviewed and storefront ownership SQL regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted listing and image rendering"
+  },
+  "Product descriptions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio description and public storefront display",
+    "backend": "Description stored on trainer-owned listing",
+    "local": "Source reviewed and storefront ownership SQL regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation and public display"
+  },
+  "External purchase links": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public trainer and Trybe storefront link opens external seller",
+    "backend": "HTTPS-only seller URL and trainer-owned listing RLS",
+    "local": "Source reviewed and storefront ownership SQL regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted listing ownership and outbound navigation"
+  },
+  "Preserve independent trainer storefronts and affiliate links": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio listing management and public trainer and Trybe storefronts",
+    "backend": "Independent trainer-owned published listings with external seller URLs",
+    "local": "Source reviewed and storefront ownership SQL regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted publish, unpublish and owner isolation"
+  },
+  "Tryumph must not automatically collect a commission from independent external purchases": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "External seller link and buyer disclosure",
+    "backend": "Storefront serves listing data with no Tryumph checkout or settlement",
+    "local": "Source reviewed and storefront ownership SQL regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted outbound navigation confirming independent seller handoff"
+  },
+  "Affiliate disclosures": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "General external-purchase notice and sponsored link metadata",
+    "backend": "Affiliate listing type exists",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Visible affiliate compensation disclosure on applicable listings remains unverified."
   }
 }
