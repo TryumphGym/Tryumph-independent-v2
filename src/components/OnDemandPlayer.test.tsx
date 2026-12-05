@@ -226,3 +226,22 @@ describe("workout playback source", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+it("keeps trainer modification guidance available in the public workout player", async () => {
+  render(
+    <OnDemandPlayer
+      video={{
+        id: "modifications",
+        title: "Approved chair workout",
+        minutes: 15,
+        breaks: [],
+        break_seconds: 0,
+        modification_notes: "Use a stable chair for the seated option.",
+      }}
+      onClose={() => {}}
+    />,
+  );
+  expect(screen.getByText("Trainer’s workout modifications")).toBeInTheDocument();
+  expect(screen.getByText("Use a stable chair for the seated option.")).toBeInTheDocument();
+  expect(await screen.findByTitle("Approved chair workout")).toBeInTheDocument();
+});

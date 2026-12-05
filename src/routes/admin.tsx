@@ -88,6 +88,8 @@ function Admin() {
       path: string;
       review_status: string;
       created_at: string;
+      intensity: string;
+      modification_notes: string;
     }[]
   >([]);
   const [wl, setWl] = useState<WaitlistEntry[]>([]);
@@ -106,7 +108,9 @@ function Admin() {
   const load = useCallback(async () => {
     const videoResult = await supabase
       .from("trainer_videos")
-      .select("id,user_id,title,path,review_status,created_at")
+      .select(
+        "id,user_id,title,path,review_status,created_at,intensity,modification_notes",
+      )
       .order("created_at", { ascending: false })
       .limit(100);
     setReviewVideos((videoResult.data ?? []) as typeof reviewVideos);
@@ -388,6 +392,17 @@ function Admin() {
                 <p className="text-xs text-muted-foreground">
                   Trainer {v.user_id} · {v.path}
                 </p>
+                {v.intensity && (
+                  <p className="text-sm">
+                    Trainer-reported intensity: {v.intensity}
+                  </p>
+                )}
+                {v.modification_notes && (
+                  <p className="whitespace-pre-wrap text-sm">
+                    <strong>Workout modifications</strong>{" "}
+                    {v.modification_notes}
+                  </p>
+                )}
               </div>
               <PrivateVideoPreview id={v.id} />
               <textarea

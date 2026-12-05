@@ -125,6 +125,12 @@ export function TrainerStoreManager() {
         <option value="affiliate">Affiliate link</option>
         <option value="external_store">Independent store / Shopify</option>
       </select>
+      {kind === "affiliate" && (
+        <p className="text-sm text-muted-foreground">
+          Store visitors will see that you may earn a commission on purchases
+          through this link.
+        </p>
+      )}
       <input
         className="field"
         placeholder="Name"

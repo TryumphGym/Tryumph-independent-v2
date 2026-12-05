@@ -22,7 +22,7 @@ export type DashboardWorkoutSource = Pick<
   | "discovery_tags"
   | "breaks"
   | "break_seconds"
->;
+> & Partial<Pick<Tables<"public_workout_catalog">, "modification_notes">>;
 export type DashboardWorkout = {
   id: string;
   title: string;
@@ -30,6 +30,7 @@ export type DashboardWorkout = {
   minutes: number;
   breaks: number[];
   break_seconds: number;
+  modification_notes: string | null;
 };
 
 const encouragement = [
@@ -105,6 +106,7 @@ export function rankDashboardWorkouts(
           minutes: row.minutes,
           breaks: row.breaks ?? [],
           break_seconds: row.break_seconds ?? 0,
+          modification_notes: row.modification_notes ?? null,
           score,
         },
       ];

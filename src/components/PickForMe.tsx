@@ -285,13 +285,14 @@ function PickedPlayer({ id, onClose }: { id: string; onClose: () => void }) {
     minutes: number;
     breaks: number[];
     break_seconds: number;
+    modification_notes: string | null;
   } | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
     void supabase
       .from("public_workout_catalog")
-      .select("id,title,minutes,breaks,break_seconds")
+      .select("id,title,minutes,breaks,break_seconds,modification_notes")
       .eq("id", id)
       .single()
       .then((r) => {
@@ -302,7 +303,7 @@ function PickedPlayer({ id, onClose }: { id: string; onClose: () => void }) {
           !r.data.title ||
           !r.data.minutes ||
           !r.data.breaks ||
-          !r.data.break_seconds
+          r.data.break_seconds === null
         )
           setError(true);
         else setState(r.data as NonNullable<typeof state>);

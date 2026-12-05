@@ -193,7 +193,7 @@ function DashboardWorkouts({
       let request = supabase
         .from("public_workout_catalog")
         .select(
-          "id,title,category,level,minutes,equipment,required_equipment,pregnancy_safe,discovery_tags,breaks,break_seconds",
+          "id,title,category,level,minutes,equipment,required_equipment,pregnancy_safe,discovery_tags,breaks,break_seconds,modification_notes",
         )
         .eq("review_status", "approved")
         .order("created_at", { ascending: false })

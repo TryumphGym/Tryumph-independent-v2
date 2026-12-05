@@ -1,98 +1,222 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { DiscoveryFilters } from "./DiscoveryFilters";
+
+const focusColumns =
+  "discovery_tags,intensity,modification_notes,review_status";
+type WorkoutFocus = {
+  discovery_tags: string[];
+  intensity: string;
+  modification_notes: string;
+  review_status: string;
+};
+
 export function WorkoutFocusEditor({ id }: { id: string }) {
-  const me = useUserId(),
-    [tags, setTags] = useState<string[]>([]),
-    [intensity, setIntensity] = useState(""),
-    [notes, setNotes] = useState(""),
-    [status, setStatus] = useState(""),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    if (me)
-      void supabase
+  const me = useUserId();
+  const [open, setOpen] = useState(false);
+  const query = useQuery({
+    queryKey: ["workout-focus-editor", me, id],
+    enabled: open && !!me,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
         .from("trainer_videos")
-        .select("discovery_tags,intensity,modification_notes")
+        .select(focusColumns)
         .eq("id", id)
-        .eq("user_id", me)
-        .single()
-        .then((r) => {
-          if (!active) return;
-          if (r.error) setStatus("Metadata unavailable");
-          else {
-            setTags(r.data.discovery_tags);
-            setIntensity(r.data.intensity);
-            setNotes(r.data.modification_notes);
-          }
-        });
-    return () => {
-      active = false;
-    };
-  }, [id, me]);
+        .eq("user_id", me!)
+        .abortSignal(signal)
+        .single();
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+
   return (
-    <details className="basis-full text-sm font-normal">
+    <details
+      className="basis-full text-sm font-normal"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
       <summary className="cursor-pointer text-primary">
         Edit workout focus and modifications
       </summary>
-      <p className="my-2 text-xs">
-        Labels describe the workout, not medical qualifications. Published
-        program media remains immutable to preserve purchased editions; upload a
-        new version when required.
-      </p>
-      <DiscoveryFilters value={tags} onChange={setTags} editor />
-      <label className="block">
-        Intensity
-        <select
-          className="field"
-          value={intensity}
-          onChange={(e) => setIntensity(e.target.value)}
+      {open && me && query.isPending && (
+        <p role="status">Loading workout details…</p>
+      )}
+      {open && query.isError && (
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={() => void query.refetch()}
         >
-          <option value="">Not assessed</option>
-          {["gentle", "moderate", "challenging"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-      </label>
-      <label className="block">
-        Modifications and experience guidance
-        <textarea
-          className="field"
-          value={notes}
-          maxLength={2000}
-          onChange={(e) => setNotes(e.target.value)}
+          Retry loading workout details
+        </button>
+      )}
+      {open && me && query.isSuccess && (
+        <WorkoutFocusFields
+          key={`${me}:${id}`}
+          id={id}
+          owner={me}
+          initial={query.data}
+          reload={async () => {
+            const latest = await query.refetch();
+            if (latest.isError || !latest.data)
+              throw new Error("Workout details unavailable");
+            return latest.data;
+          }}
         />
-      </label>
-      <button
-        type="button"
-        className="btn btn-outline"
-        disabled={busy || !me}
-        onClick={async () => {
-          setBusy(true);
-          const r = await supabase
-            .from("trainer_videos")
-            .update({
-              discovery_tags: tags,
-              intensity,
-              modification_notes: notes,
-            })
-            .eq("id", id)
-            .eq("user_id", me!)
-            .select("id");
-          setStatus(
-            r.error
-              ? r.error.message
-              : r.data?.length
-                ? "Workout labels saved"
-                : "No authorized workout was updated",
-          );
-          setBusy(false);
-        }}
-      >
-        Save workout labels
-      </button>
-      {status && <p role="status">{status}</p>}
+      )}
     </details>
+  );
+}
+
+function sameTags(a: string[], b: string[]) {
+  return a.length === b.length && a.every((tag) => b.includes(tag));
+}
+
+function WorkoutFocusFields({
+  id,
+  owner,
+  initial,
+  reload,
+}: {
+  id: string;
+  owner: string;
+  initial: WorkoutFocus;
+  reload: () => Promise<WorkoutFocus>;
+}) {
+  const client = useQueryClient();
+  const [baseline, setBaseline] = useState(initial);
+  const [tags, setTags] = useState(initial.discovery_tags);
+  const [intensity, setIntensity] = useState(initial.intensity);
+  const [notes, setNotes] = useState(initial.modification_notes);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const dirty =
+    notes.trim() !== baseline.modification_notes.trim() ||
+    intensity !== baseline.intensity ||
+    !sameTags(tags, baseline.discovery_tags);
+
+  function loadFields(row: WorkoutFocus) {
+    setBaseline(row);
+    setTags(row.discovery_tags);
+    setIntensity(row.intensity);
+    setNotes(row.modification_notes);
+  }
+
+  async function save() {
+    if (!dirty || busy || conflict) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const result = await supabase
+        .from("trainer_videos")
+        .update({
+          discovery_tags: tags,
+          intensity,
+          modification_notes: notes.trim(),
+        })
+        .eq("id", id)
+        .eq("user_id", owner)
+        .eq("modification_notes", baseline.modification_notes)
+        .eq("intensity", baseline.intensity)
+        .contains("discovery_tags", baseline.discovery_tags)
+        .containedBy("discovery_tags", baseline.discovery_tags)
+        .select(focusColumns)
+        .maybeSingle();
+      if (result.error) throw result.error;
+      if (!result.data) {
+        setConflict(true);
+        setStatus(
+          "The workout changed or access was withdrawn. Reload its details before saving.",
+        );
+        return;
+      }
+      loadFields(result.data);
+      client.setQueryData(["workout-focus-editor", owner, id], result.data);
+      setStatus(
+        result.data.review_status === "pending"
+          ? "Workout updates saved and pending review."
+          : "Workout updates saved.",
+      );
+    } catch (error) {
+      setStatus(
+        error &&
+          typeof error === "object" &&
+          "message" in error &&
+          typeof error.message === "string"
+          ? error.message
+          : "Could not save workout updates.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <p className="my-2 text-xs">
+        Changes to a public workout return it to review. For immutable program
+        media, upload a new version.
+      </p>
+      <fieldset className="space-y-2" disabled={busy || conflict}>
+        <DiscoveryFilters value={tags} onChange={setTags} editor />
+        <label className="block">
+          Intensity
+          <select
+            className="field"
+            value={intensity}
+            onChange={(event) => setIntensity(event.target.value)}
+          >
+            <option value="">Not assessed</option>
+            {["gentle", "moderate", "challenging"].map((label) => (
+              <option key={label}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          Modifications and experience guidance
+          <textarea
+            className="field"
+            value={notes}
+            maxLength={2000}
+            onChange={(event) => setNotes(event.target.value)}
+          />
+        </label>
+        <button type="submit" className="btn btn-outline" disabled={!dirty}>
+          Save workout labels
+        </button>
+      </fieldset>
+      {conflict && (
+        <button
+          type="button"
+          className="btn btn-outline"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              loadFields(await reload());
+              setStatus("Loaded the latest workout details.");
+              setConflict(false);
+            } catch {
+              setStatus("Could not reload the workout details.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Reload workout details
+        </button>
+      )}
+      {status && <p role="status">{status}</p>}
+    </form>
   );
 }

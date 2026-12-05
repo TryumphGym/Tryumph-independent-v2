@@ -20,6 +20,7 @@ type OnDemandPlayerProps = {
     minutes: number;
     breaks: number[];
     break_seconds: number;
+    modification_notes?: string | null;
   };
   initialUrl?: string;
   synchronization?: {
@@ -366,6 +367,14 @@ function WorkoutPlayback({
         </button>
       </div>
       <p className="p-4 font-semibold">{video.title}</p>
+      {video.modification_notes?.trim() && (
+        <details className="px-4 text-sm">
+          <summary className="cursor-pointer font-medium">
+            Trainer’s workout modifications
+          </summary>
+          <p className="mt-2 whitespace-pre-wrap">{video.modification_notes}</p>
+        </details>
+      )}
       <p className="px-4 pt-3 text-xs text-muted-foreground">
         Trainer focus labels are not medical clearance. Pregnancy, postpartum
         recovery and individual health needs vary. Seek appropriate professional

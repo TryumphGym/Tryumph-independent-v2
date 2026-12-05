@@ -177,6 +177,47 @@ afterEach(async () => {
   await db.exec("ROLLBACK");
 });
 describe("workout program creation, moderation, enrollment and immutable purchases", () => {
+  it("resubmits trainer modifications for independent review before public visibility", async () => {
+    const modification = "Use a chair for the seated variation.";
+    expect(
+      await actor(
+        other,
+        "UPDATE trainer_videos SET modification_notes=$2 WHERE id=$1 RETURNING id",
+        [publicVideo, "Unauthorized edit"],
+      ),
+    ).toEqual([]);
+    expect(
+      await actor(
+        trainer,
+        "UPDATE trainer_videos SET modification_notes=$2 WHERE id=$1 RETURNING review_status",
+        [publicVideo, modification],
+      ),
+    ).toEqual([{ review_status: "pending" }]);
+    expect(
+      await actor(member, "SELECT id FROM public_workout_catalog WHERE id=$1", [
+        publicVideo,
+      ]),
+    ).toEqual([]);
+    await expect(
+      actor(
+        trainer,
+        "SELECT review_trainer_video($1,'approved','Own review')",
+        [publicVideo],
+      ),
+    ).rejects.toThrow("Admins only");
+    await actor(
+      admin,
+      "SELECT review_trainer_video($1,'approved','Verified modifications')",
+      [publicVideo],
+    );
+    expect(
+      await actor(
+        member,
+        "SELECT modification_notes FROM public_workout_catalog WHERE id=$1",
+        [publicVideo],
+      ),
+    ).toEqual([{ modification_notes: modification }]);
+  });
   it("allows both verified program creators and live hosts without an upload quota", async () => {
     expect(
       await owner("SELECT trainer_is_eligible($1,true) AS ok", [trainer]),
