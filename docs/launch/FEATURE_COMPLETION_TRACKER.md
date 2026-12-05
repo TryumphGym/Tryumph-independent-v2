@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 140/799. Documented implementation: 92/799 (11.5%). Hosted acceptance: 19/799 (2.4%). Release-ready: 0/799.**
+**Reviewed rows: 147/799. Documented implementation: 99/799 (12.4%). Hosted acceptance: 19/799 (2.4%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 92/140 (65.7%) and hosted acceptance is 19/140 (13.6%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 99/147 (67.3%) and hosted acceptance is 19/147 (12.9%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 92 | 44 | 4 | 659 | 0 |
-| Testing | 19 | 121 | 0 | 659 | 0 |
-| Production | 0 | 135 | 5 | 659 | 0 |
+| Implementation | 99 | 44 | 4 | 652 | 0 |
+| Testing | 19 | 128 | 0 | 652 | 0 |
+| Production | 0 | 142 | 5 | 652 | 0 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -42,7 +42,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Private 1-On-1 Training | 0/13 | 0/13 | 0/13 |
 | Programs Marketplace | 12/40 | 7/40 | 2/40 |
 | Trainer Memberships | 9/23 | 8/23 | 0/23 |
-| Trainer Onboarding And Verification | 0/18 | 0/18 | 0/18 |
+| Trainer Onboarding And Verification | 7/18 | 7/18 | 0/18 |
 | Creator Studio | 0/38 | 0/38 | 0/38 |
 | Trainer Storefronts And Affiliate Links | 0/13 | 0/13 | 0/13 |
 | Spotlight Promotions | 0/14 | 0/14 | 0/14 |
@@ -628,19 +628,19 @@ Unassessed origin means the existing versus new distinction is still being recon
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F21-34dec70af7 | Preserve and complete — Trainer onboarding | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-c95d240dc3 | Preserve and complete — Credential submission | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-20b3cb496f | Preserve and complete — Certification verification | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-e65bb8731d | Preserve and complete — CPR/AED verification | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-58b49b93db | Preserve and complete — Manual administrative approval | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F21-c95d240dc3 | Preserve and complete — Credential submission | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer Studio private document and renewal form | Private owner folder and immutable evidence after submission | Immutable evidence and private object tests | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
+| F21-20b3cb496f | Preserve and complete — Certification verification | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Admin credential queue and issuer verification links | Admin-only recorded credential review, separate from public metadata | Admin audit history and forbidden evidence replacement tests | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
+| F21-e65bb8731d | Preserve and complete — CPR/AED verification | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio surfaces current CPR/AED requirement and review status | Eligibility checks current CPR and AED coverage | Missing and expired CPR/AED denial tests | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
+| F21-58b49b93db | Preserve and complete — Manual administrative approval | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Admin queue with explicit review decision and notes | Server-authoritative verification and audit trail | Non-admin and trainer self-approval denial tests | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
 | F21-2cdc717fd6 | Preserve and complete — Verified trainer badges | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-d573ec82ab | Preserve and complete — Credential expiration tracking | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F21-d573ec82ab | Preserve and complete — Credential expiration tracking | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio expiry dates and 30-day warning | Persisted expiry and current-credential eligibility checks | Expired credential denial test | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
 | F21-69060983e9 | Preserve and complete — Renewal reminders | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-7c5bbfc527 | Preserve and complete — Appropriate restrictions when credentials expire | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F21-7c5bbfc527 | Preserve and complete — Appropriate restrictions when credentials expire | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio and public trainer directory reflect eligibility | Server eligibility rejects expired requirements | Expired credential and zero-video live-hosting tests | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
 | F21-6ab217b2c6 | Preserve and complete — Trainer payout onboarding | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F21-b5f91bbd47 | Preserve and complete — Independent payout readiness verification | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F21-fc4dde2d99 | Preserve and complete — Orientation and educational guidance | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F21-cdbbd9bb75 | Remove the five-video prerequisite for verified trainer live hosting wherever it remains | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F21-d467d1689a | Do not require verified trainers to upload five on-demand videos before hosting live classes | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F21-d467d1689a | Do not require verified trainers to upload five on-demand videos before hosting live classes | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio live controls follow trainer eligibility | Live eligibility requires credentials and payout readiness without upload threshold | Zero on-demand uploads with remaining eligibility checks | Pending hosted acceptance | Pending release | Synthetic credential lifecycle and denied-role browser acceptance |
 | F21-b25dec601d | Preserve all other applicable safety, credential, account and payout eligibility requirements | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F21-49e4deceee | Professional liability insurance is an approved product direction | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F21-e0edfd8bea | Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |

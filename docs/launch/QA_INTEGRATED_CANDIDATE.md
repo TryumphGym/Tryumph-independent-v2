@@ -150,3 +150,21 @@ The pinned application's full suite passed 530 tests across 94 files. TypeScript
 - Hosted authenticated rollback-only SQL passed scoped coaching read and audit, ungranted and revoked read denial, delegated pin and hide, owner restore, role revocation, outsider concealment and member-removal denial. The photo bucket rejected direct reads by anonymous, owner, unrelated member and ordinary admin roles. No photo bytes were uploaded. Full delegated moderation browser coverage and other coaching metric browser journeys remain open.
 - Synthetic goal, journal, coaching relationship and audit fixtures were cleaned up. Postflight found zero goals, core observations, journal entries, coaching fixtures, post-moderator fixtures, photo objects, checkout, private payments, earnings, recordings or scans. The photo bucket is private. Production was untouched.
 - Follow-on local regressions verify the disabled photo gallery stays closed across account changes and makes no upload, view or delete calls. All five focused gallery and photo server tests passed. [Independent provider approval packets](PROVIDER_ACCEPTANCE_APPROVALS.md)
+
+#### Gate-off reconciliation candidate
+
+Application commit `30d59321a19b09dd1e4e33238df2cf6425b00250`. The clean build and Wrangler dry run passed. Worker entrypoint SHA-256 is `962de98c9eb820b15f104ecaeeea9828a118b4fea076aca7aa8aae1d52fcc10e`. Rendered QA configuration SHA-256 is `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16`.
+
+| Ordered migration | SHA-256 |
+| --- | --- |
+| `0101_member_fitness_data_export.sql` | `4e2baa739dd99335efbd7a28d36ec81959b3e49f0f0dfc7802fdd14df3c7b673` |
+| `0102_trybe_ownership_transfer.sql` | `e044674510223247def4b70e2e7fda926e669a80c982ac6a9cc80899d26c5829` |
+| `0103_stripe_v2_account_observations.sql` | `723aa54eb55b233e2a4db31f490892d2e7838f47dacbec00ea29e5004f91aff7` |
+
+Read-only preflight matched Worker `tryumph-qa`, active version `ba2e39c7-4d4d-4e21-b5e3-7e0b8d3282a7` at `7021b06`, and QA Supabase `nrnivekaxbmkkpvyuwyp` through `0100`. Two distinct signed attendance joins were recorded. Financial, recording and scan counts remained zero. The rendered configuration preserves the five-minute cron and disabled financial, media, PDF delivery, scan, recording and photo gates. The Stripe Accounts v2 journal is service-only and has no public endpoint or scheduled caller.
+
+After approval of this exact packet, repeat all identities, digests, object and fixture checks, compatibility checks, existing private Storage and PDF reviewer protections, and locked configuration. Stop on drift. Apply `0101`–`0103` in order, then deploy the pinned Worker. These migrations add owner-scoped export, ownership transfer, and service-only observation objects. The current Worker does not depend on any of them. Preserve new database access protections and obtain approval for consequential recovery.
+
+Run one synthetic roster batch across desktop and mobile. Verify member-only export contents and dismissal after account switching, private Trybe ownership invite and acceptance, old-owner and outsider denial, delegated moderator revocation, coaching consent and revocation, and the disabled photo gallery. Recheck attendee isolation, migration ledger, protected PDF authorization, cron, gates, cleanup and unchanged financial/provider counters. Photo comparisons and signed Stripe Accounts v2 deliveries require separate test authorization.
+
+Focused local regression testing passed 54 cases across 10 files. TypeScript, tracker regeneration and isolated migration replay passed. Hosted acceptance of this candidate is pending. [Acceptance batches](FOUNDER_SETUP_CHECKLIST.md#acceptance-batches)

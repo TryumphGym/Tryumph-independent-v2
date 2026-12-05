@@ -1399,5 +1399,75 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Controlled sandbox settlement evidence"
+  },
+  "Credential submission": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio private document and renewal form",
+    "backend": "Private owner folder and immutable evidence after submission",
+    "local": "Immutable evidence and private object tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Certification verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin credential queue and issuer verification links",
+    "backend": "Admin-only recorded credential review, separate from public metadata",
+    "local": "Admin audit history and forbidden evidence replacement tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "CPR/AED verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio surfaces current CPR/AED requirement and review status",
+    "backend": "Eligibility checks current CPR and AED coverage",
+    "local": "Missing and expired CPR/AED denial tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Manual administrative approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin queue with explicit review decision and notes",
+    "backend": "Server-authoritative verification and audit trail",
+    "local": "Non-admin and trainer self-approval denial tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Credential expiration tracking": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio expiry dates and 30-day warning",
+    "backend": "Persisted expiry and current-credential eligibility checks",
+    "local": "Expired credential denial test",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Appropriate restrictions when credentials expire": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and public trainer directory reflect eligibility",
+    "backend": "Server eligibility rejects expired requirements",
+    "local": "Expired credential and zero-video live-hosting tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+  },
+  "Do not require verified trainers to upload five on-demand videos before hosting live classes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio live controls follow trainer eligibility",
+    "backend": "Live eligibility requires credentials and payout readiness without upload threshold",
+    "local": "Zero on-demand uploads with remaining eligibility checks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
   }
 }
