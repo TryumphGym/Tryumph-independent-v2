@@ -118,6 +118,13 @@ export function TrybeAdmission({
       )}
       {loading ? (
         <p role="status">Checking Trybe membership…</p>
+      ) : state?.status === "removed" ? (
+        <>
+          <p role="status">Your membership in this Trybe was removed.</p>
+          <button type="button" className="btn btn-outline" onClick={refresh}>
+            Check membership status
+          </button>
+        </>
       ) : joined && invitationOwner ? (
         <p>You own this Trybe.</p>
       ) : joined ? (

@@ -52,6 +52,7 @@ import {
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
+import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
 import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/trybes")({
@@ -761,6 +762,9 @@ function Trybes() {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0 space-y-5" aria-label="Trybe feed">
+          {me && s.signedIn && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
+            <TrybeMemberRoster trybe={trybe} viewer={me} key={`${me}:${trybe}:members`} />
+          )}
           {me && ownsModeration(trybe) && (
             <TrybeModeration trybe={trybe} viewer={me} key={`${me}:${trybe}`}
               onRestored={() => {

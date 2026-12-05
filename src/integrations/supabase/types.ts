@@ -4619,6 +4619,14 @@ export type Database = {
         Args: { p_trybe: string };
         Returns: { id: string; author_name: string; hidden_at: string }[];
       };
+      list_my_trybe_member_roster: {
+        Args: { p_trybe: string; p_after?: string };
+        Returns: { user_id: string; display_name: string; changed_at: string; removed: boolean }[];
+      };
+      set_trybe_member_removal: {
+        Args: { p_trybe: string; p_member: string; p_remove: boolean };
+        Returns: boolean;
+      };
       moderate_workout_comment: {
         Args: { p_id: string; p_hidden: boolean; p_reason: string };
         Returns: undefined;
