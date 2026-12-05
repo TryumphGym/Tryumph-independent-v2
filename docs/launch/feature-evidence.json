@@ -803,11 +803,11 @@
     "origin": "Newly requested",
     "implementation": "Partially implemented",
     "frontend": "Provider and server only",
-    "backend": "Isolated sandbox thin account-event adapter",
+    "backend": "Isolated thin-event adapter and durable observation journal",
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Durable event journal and trainer mapping, endpoint and secret review, provider-hosted signed event parity."
+    "remaining": "Trainer mapping, endpoint and secret review, and provider-hosted signed event parity remain open."
   },
   "Rotating encouraging quotes about showing up": {
     "origin": "Newly requested",
@@ -1127,7 +1127,7 @@
     "local": "Locally verified in part",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Disabled gallery and private raw bucket denial passed. Hosted upload, view and delete require separate gate approval. Side-by-side comparison, notes and explicit photo sharing remain open."
+    "remaining": "Hosted gate-off denial passed. Side-by-side comparison is implemented and locally tested. Photo upload/view, photo notes and explicit sharing remain open."
   },
   "Personal data access": {
     "origin": "Newly requested",
@@ -1158,5 +1158,246 @@
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Two distinct signed QA joins recorded. Simultaneous presence, reconnect and financial acceptance remain open."
+  },
+  "Workout descriptions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio and catalog display",
+    "backend": "Stored on trainer_videos and exposed through approved public catalog",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted publish/edit and member catalog rendering."
+  },
+  "Equipment requirements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Required and optional selections, member display and filters",
+    "backend": "Persisted fields and approved catalog projection",
+    "local": "Workout preference and launch-rules tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted edit and filtered member catalog acceptance."
+  },
+  "Exercise modifications": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio upload and on-demand display",
+    "backend": "Persisted bounded field and approved catalog projection",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Existing workout editor does not update modifications. Hosted upload and catalog rendering remain unverified."
+  },
+  "Preserve Spotify playlist links rather than unauthorized copyrighted music embedded in workout recordings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio playlist link and member external link",
+    "backend": "Persisted playlist URL in approved catalog",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted link display. Content rights review remains a release dependency."
+  },
+  "Secure video uploads": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio authenticated uploader",
+    "backend": "Owner-scoped upload registration and review",
+    "local": "Local video and launch security tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted upload, processing and role denials."
+  },
+  "Encoding and processing states": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio upload status and processing feedback",
+    "backend": "Provider metadata controls readiness",
+    "local": "Local implementation reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted processing success and failure."
+  },
+  "Protected playback where required": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Authorized player and denied access state",
+    "backend": "Checks entitlement and expiry before signing",
+    "local": "Program media server tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Signed hosted Bunny playback and expiry require scoped approval.",
+    "blocked": true
+  },
+  "Preserve the existing water-break-only advertising model": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Player pauses only on eligible marked crossings",
+    "backend": "Sponsor impression and settlement path respects marked break eligibility",
+    "local": "adBreaks, launch-rules and OnDemandPlayer tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted playback and approved sponsor scenario."
+  },
+  "Ads must never interrupt an active exercise set": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Natural marked crossings and seek protections",
+    "backend": "Canonical timestamp checks",
+    "local": "adBreaks and OnDemandPlayer tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted playback and sponsor scenario."
+  },
+  "Trainers designate eligible water-break timestamps": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer upload and editor timestamp controls",
+    "backend": "Persists eligible workout breaks",
+    "local": "adBreaks and OnDemandPlayer tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted trainer authoring and playback."
+  },
+  "Videos without eligible water breaks must be labeled ad-free and must not generate workout ad revenue sharing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Catalog labels unmarked videos ad-free",
+    "backend": "Water-break eligibility gates recording",
+    "local": "adBreaks and OnDemandPlayer tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify invalid legacy timestamps are labeled consistently and run approved attribution acceptance."
+  },
+  "Clearly identified advertising": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsor label in water-break placement",
+    "backend": "Existing sponsor metadata",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted approved sponsor appearance."
+  },
+  "Secure account and session management": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Sign-in, recovery and authenticated account boundaries",
+    "backend": "Supabase Auth and identity-bound account reads",
+    "local": "Hosted role and account-switch evidence for core flows",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Privileged hardening and full session lifecycle acceptance."
+  },
+  "Support workflows": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Contact Us and topic selection",
+    "backend": "Validated server email bridge and persisted delivery state",
+    "local": "contact.test.ts including retry/duplicate handling",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled inbox delivery and urgent prioritization remain open."
+  },
+  "Safety": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Report safety or abuse topic in Contact Us",
+    "backend": "Shared topic validation and support delivery",
+    "local": "Contact workflow tests cover delivery path",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted controlled support delivery."
+  },
+  "Technical problems": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "General support intake available",
+    "backend": "Validated contact topic set",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Explicit technical category and controlled delivery."
+  },
+  "Account access": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "General support intake and password recovery",
+    "backend": "Supabase recovery plus Contact Us",
+    "local": "Hosted reset; contact delivery still pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Explicit access issue intake and hosted support acceptance."
+  },
+  "Billing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Refund request and general support intake",
+    "backend": "Authenticated refund inquiry handling",
+    "local": "Contact workflow tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Dedicated billing topic and hosted delivery."
+  },
+  "Ownership transfers must respect applicable limits": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Owner offer and recipient confirmation for standalone Trybes",
+    "backend": "Recipient-scoped atomic transfer and moderator authority cleanup",
+    "local": "Focused database regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted owner, recipient and outsider journey."
+  },
+  "Included live access where applicable": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership offers and scheduled class join",
+    "backend": "Tier entitlement, paid-period expiry and trainer ownership enforced on join",
+    "local": "Creator Studio SQL verifies included access, no wallet debit, expiry and cross-trainer denial",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted membership and LiveKit acceptance"
+  },
+  "Included programs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio configures inclusion and marketplace presents program access",
+    "backend": "Explicit trainer-specific inclusion and purchase-duplication protection",
+    "local": "Creator Studio SQL verifies inclusion and one-off purchase denial",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted program entitlement acceptance"
+  },
+  "Monthly attendance limits": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio tier allowance and member class access",
+    "backend": "Atomic 31-class shared cap, tier-specific limits and idempotent reconnect",
+    "local": "Creator Studio SQL verifies final slot, reconnect and lower tier limit",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted cap and reconnect acceptance"
+  },
+  "Without live access: 90% trainer, 10% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer membership tier and earnings views",
+    "backend": "Confirmed tier settlement snapshots the fee-adjusted 90/10 split",
+    "local": "Creator Studio SQL verifies publication, checkout safeguards and frozen allocation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled sandbox settlement evidence"
+  },
+  "With live access: 80% trainer, 20% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer membership tier and earnings views",
+    "backend": "Confirmed live-inclusive tier settlement snapshots the fee-adjusted 80/20 split",
+    "local": "Creator Studio SQL verifies publication, checkout safeguards and frozen allocation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled sandbox settlement evidence"
   }
 }

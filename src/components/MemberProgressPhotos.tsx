@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { asLocalCalendarInput } from "@/lib/member-calendar";
 import {
   progressPhotoAngles,
   progressPhotoIdentity,
+  progressPhotoKey,
   progressPhotoMaxDimension,
   progressPhotoOriginalLimit,
   type ProgressPhotoIdentity,
@@ -14,6 +15,21 @@ import {
   readProgressPhoto,
   saveProgressPhoto,
 } from "@/lib/member-progress-photos.functions";
+
+type LoadedPhoto = {
+  photo: ProgressPhotoIdentity;
+  base64: string;
+};
+
+function PrivatePhotoImage({ photo, base64 }: LoadedPhoto) {
+  return (
+    <img
+      className="max-h-96 max-w-full rounded"
+      src={`data:image/webp;base64,${base64}`}
+      alt={`Private ${photo.angle} progress photo from ${photo.takenOn}`}
+    />
+  );
+}
 
 async function webpFor(file: File) {
   if (
@@ -48,7 +64,21 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
-  const [preview, setPreview] = useState<{ id: string; base64: string }>();
+  const [preview, setPreview] = useState<LoadedPhoto & { owner: string }>();
+  const [first, setFirst] = useState("");
+  const [second, setSecond] = useState("");
+  const [comparison, setComparison] = useState<{
+    owner: string;
+    images: [LoadedPhoto, LoadedPhoto];
+  }>();
+  const imageRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setFirst("");
+    setSecond("");
+    setPreview(undefined);
+    setComparison(undefined);
+    return () => imageRequest.current?.abort();
+  }, [userId]);
   const gallery = useQuery({
     queryKey: ["member-progress-photo-list", userId],
     gcTime: 0,
@@ -71,10 +101,58 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
     }
   }
   const today = asLocalCalendarInput(new Date().toISOString()).slice(0, 10);
+  const listedPhotos = gallery.isSuccess ? gallery.data.photos : [];
+  const findPhoto = (key: string) =>
+    listedPhotos.find((photo) => progressPhotoKey(photo) === key);
+  const left = findPhoto(first);
+  const right = findPhoto(second);
+  const visibleComparison =
+    comparison?.owner === userId &&
+    comparison.images.every(({ photo }) => !!findPhoto(progressPhotoKey(photo)))
+      ? comparison
+      : undefined;
+
+  function clearImages() {
+    imageRequest.current?.abort();
+    setPreview(undefined);
+    setComparison(undefined);
+  }
+
+  function loadImages<Result>(
+    load: (signal: AbortSignal) => Promise<Result>,
+    commit: (result: Result) => void,
+  ) {
+    if (busy) return;
+    const controller = new AbortController();
+    imageRequest.current?.abort();
+    imageRequest.current = controller;
+    void change(async () => {
+      try {
+        const result = await load(controller.signal);
+        if (!controller.signal.aborted) commit(result);
+      } catch (error) {
+        if (!controller.signal.aborted) throw error;
+      } finally {
+        if (imageRequest.current === controller) imageRequest.current = null;
+      }
+    });
+  }
+
+  async function read(photo: ProgressPhotoIdentity, signal: AbortSignal) {
+    const base64 = await readProgressPhoto({
+      data: { ...photo, owner: userId },
+      signal,
+    });
+    return { photo, base64 };
+  }
+
   function remove(photo: ProgressPhotoIdentity) {
     if (!window.confirm("Permanently delete this private photo?")) return;
     void change(async () => {
-      setPreview(undefined);
+      const key = progressPhotoKey(photo);
+      clearImages();
+      if (first === key) setFirst("");
+      if (second === key) setSecond("");
       await deleteProgressPhoto({ data: { ...photo, owner: userId } });
       await gallery.refetch();
       setNotice("Photo deleted.");
@@ -85,7 +163,11 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
       className="card mb-6 space-y-4 p-5"
       onToggle={(event) => {
         setOpen(event.currentTarget.open);
-        if (!event.currentTarget.open) setPreview(undefined);
+        if (!event.currentTarget.open) {
+          clearImages();
+          setFirst("");
+          setSecond("");
+        }
       }}
     >
       <summary className="cursor-pointer font-semibold">
@@ -103,10 +185,10 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
           Retry private photos
         </button>
       )}
-      {open && gallery.data?.enabled === false && (
+      {open && gallery.isSuccess && !gallery.data.enabled && (
         <p>Private photo uploads are currently unavailable.</p>
       )}
-      {open && gallery.data?.enabled && (
+      {open && gallery.isSuccess && gallery.data.enabled && (
         <>
           <p className="text-sm">Only your account can view these photos.</p>
           <form
@@ -170,53 +252,148 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
               Save private photo
             </button>
           </form>
-          {!gallery.data.photos.length && <p>No private photos yet.</p>}
-          {gallery.data.photos.map((photo) => (
-            <div
-              className="space-y-2 rounded border border-border p-3"
-              key={photo.id}
-            >
-              <p>
-                {photo.takenOn} · {photo.angle}
-              </p>
-              <div className="flex flex-wrap gap-2">
+          {listedPhotos.length > 1 && (
+            <section className="space-y-3" aria-label="Compare private photos">
+              <h3 className="font-semibold">Compare photos</h3>
+              <form
+                className="flex flex-wrap items-end gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!left || !right || first === second) return;
+                  setPreview(undefined);
+                  setComparison(undefined);
+                  loadImages(
+                    (signal) =>
+                      Promise.all([read(left, signal), read(right, signal)]),
+                    (images) => setComparison({ owner: userId, images }),
+                  );
+                }}
+              >
+                {(["First photo", "Second photo"] as const).map(
+                  (label, index) => (
+                    <label key={label} className="grid gap-1">
+                      {label}
+                      <select
+                        className="field"
+                        disabled={busy}
+                        value={index === 0 ? first : second}
+                        onChange={(event) => {
+                          setComparison(undefined);
+                          (index === 0 ? setFirst : setSecond)(
+                            event.target.value,
+                          );
+                        }}
+                      >
+                        <option value="">Choose a photo</option>
+                        {listedPhotos.map((photo, position) => {
+                          const key = progressPhotoKey(photo);
+                          const sameDateAndAngle = listedPhotos.filter(
+                            (item) =>
+                              item.takenOn === photo.takenOn &&
+                              item.angle === photo.angle,
+                          );
+                          return (
+                            <option
+                              key={key}
+                              value={key}
+                              disabled={
+                                index === 0 ? key === second : key === first
+                              }
+                            >
+                              {photo.takenOn} · {photo.angle}
+                              {sameDateAndAngle.length > 1
+                                ? ` · Photo ${position + 1}`
+                                : ""}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </label>
+                  ),
+                )}
                 <button
-                  className="btn btn-outline"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    if (preview?.id === photo.id) {
-                      setPreview(undefined);
-                      return;
-                    }
-                    void change(async () => {
-                      const base64 = await readProgressPhoto({
-                        data: { ...photo, owner: userId },
-                      });
-                      setPreview({ id: photo.id, base64 });
-                    });
-                  }}
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={busy || !left || !right || first === second}
                 >
-                  {preview?.id === photo.id ? "Close photo" : "View photo"}
+                  Compare selected photos
                 </button>
-                <button
-                  className="btn btn-outline"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => remove(photo)}
-                >
-                  Delete photo
-                </button>
-              </div>
-              {preview?.id === photo.id && (
-                <img
-                  className="max-h-96 max-w-full rounded"
-                  src={`data:image/webp;base64,${preview.base64}`}
-                  alt={`Private ${photo.angle} progress photo from ${photo.takenOn}`}
-                />
+              </form>
+              {visibleComparison && (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {visibleComparison.images.map((image) => (
+                      <figure
+                        key={progressPhotoKey(image.photo)}
+                        className="space-y-1"
+                      >
+                        <figcaption className="text-sm">
+                          {image.photo.takenOn} · {image.photo.angle}
+                        </figcaption>
+                        <PrivatePhotoImage {...image} />
+                      </figure>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setComparison(undefined)}
+                  >
+                    Close comparison
+                  </button>
+                </>
               )}
-            </div>
-          ))}
+            </section>
+          )}
+          {!listedPhotos.length && <p>No private photos yet.</p>}
+          {listedPhotos.map((photo) => {
+            const key = progressPhotoKey(photo);
+            const visiblePreview =
+              preview?.owner === userId &&
+              progressPhotoKey(preview.photo) === key
+                ? preview
+                : undefined;
+            return (
+              <div
+                className="space-y-2 rounded border border-border p-3"
+                key={key}
+              >
+                <p>
+                  {photo.takenOn} · {photo.angle}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="btn btn-outline"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      if (visiblePreview) {
+                        setPreview(undefined);
+                        return;
+                      }
+                      setComparison(undefined);
+                      setPreview(undefined);
+                      loadImages(
+                        (signal) => read(photo, signal),
+                        (image) => setPreview({ ...image, owner: userId }),
+                      );
+                    }}
+                  >
+                    {visiblePreview ? "Close photo" : "View photo"}
+                  </button>
+                  <button
+                    className="btn btn-outline"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => remove(photo)}
+                  >
+                    Delete photo
+                  </button>
+                </div>
+                {visiblePreview && <PrivatePhotoImage {...visiblePreview} />}
+              </div>
+            );
+          })}
         </>
       )}
       {open && notice && <p role="status">{notice}</p>}

@@ -54,6 +54,7 @@ import {
 import { TrybeReply } from "@/components/TrybeReply";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
+import { TrybeOwnershipInbox } from "@/components/TrybeOwnershipTransfers";
 import { ReportContent } from "@/components/ReportContent";
 
 export const Route = createFileRoute("/trybes")({
@@ -657,6 +658,13 @@ function Trybes() {
                 void memberGroups.refetch();
               }}
             />
+          )}
+          {me && s.signedIn && (
+            <TrybeOwnershipInbox key={me} viewer={me} onAccepted={(id) => {
+              if (currentFriendAccount.current !== me) return;
+              void memberGroups.refetch();
+              void navigate({ to: "/trybes", search: { t: id } });
+            }} />
           )}
           <details className="card mb-6 p-4">
             <summary className="cursor-pointer font-semibold">Find more Trybes to join <span className="text-sm font-normal text-muted-foreground">· Browse trainers and goals</span></summary>

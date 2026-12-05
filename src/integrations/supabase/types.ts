@@ -4726,6 +4726,23 @@ export type Database = {
         Args: Record<never, never>;
         Returns: { id: string }[];
       };
+      offer_trybe_ownership: {
+        Args: { p_trybe: string; p_recipient: string };
+        Returns: string;
+      };
+      list_my_trybe_ownership_offers: {
+        Args: Record<never, never>;
+        Returns: { id: string; trybe_id: string; trybe_name: string; owner_name: string; expires_at: string }[];
+      };
+      my_outgoing_trybe_ownership_offer: {
+        Args: { p_trybe: string };
+        Returns: { id: string; recipient_name: string; expires_at: string }[];
+      };
+      withdraw_trybe_ownership_offer: { Args: { p_offer: string }; Returns: string };
+      decide_trybe_ownership_offer: {
+        Args: { p_offer: string; p_accept: boolean };
+        Returns: string;
+      };
       set_trybe_post_moderator: {
         Args: { p_trybe: string; p_member: string; p_enabled: boolean };
         Returns: boolean;
@@ -4772,6 +4789,15 @@ export type Database = {
           p_currency?: string;
           p_parent_id?: string;
           p_trainer_id?: string;
+        };
+        Returns: boolean;
+      };
+      observe_stripe_v2_account: {
+        Args: {
+          p_account_id: string;
+          p_trainer_id: string;
+          p_status: string;
+          p_observed_at: string;
         };
         Returns: boolean;
       };

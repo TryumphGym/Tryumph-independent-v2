@@ -275,3 +275,70 @@ it("allows verified trainers more than two owned groups, with a creation rate li
   );
   await expect(create("Abuse restriction")).rejects.toThrow("unavailable");
 });
+
+it("requires recipient consent and revokes the old owner's and delegates' authority after transfer", async () => {
+  const group = "qa-ownership-transfer";
+  await db.query(
+    "INSERT INTO trybes(id,name,owner_id,admission_mode) VALUES ($1,'Transfer fixture',$2,'invitation')",
+    [group, users.invitee],
+  );
+  await db.query(
+    "INSERT INTO trybe_memberships(trybe_id,user_id) VALUES($1,$2),($1,$3)",
+    [group, users.recipient, users.owner],
+  );
+  await as(users.invitee, "SELECT set_trybe_post_moderator($1,$2,true)", [
+    group,
+    users.owner,
+  ]);
+  const [offer] = await as<{ id: string }>(
+    users.invitee,
+    "SELECT offer_trybe_ownership($1,$2) id",
+    [group, users.recipient],
+  );
+  const id = offer!.id;
+  expect(
+    await as(users.other, "SELECT id FROM list_my_trybe_ownership_offers()"),
+  ).toEqual([]);
+  await expect(
+    as(users.other, "SELECT decide_trybe_ownership_offer($1,true)", [id]),
+  ).rejects.toThrow(/unavailable/);
+  expect(
+    await as(
+      users.recipient,
+      "SELECT is_owner FROM my_trybe_groups() WHERE id=$1",
+      [group],
+    ),
+  ).toEqual([{ is_owner: false }]);
+  expect(
+    await as(
+      users.recipient,
+      "SELECT decide_trybe_ownership_offer($1,true) status",
+      [id],
+    ),
+  ).toEqual([{ status: "accepted" }]);
+  expect(
+    await as(
+      users.recipient,
+      "SELECT decide_trybe_ownership_offer($1,true) status",
+      [id],
+    ),
+  ).toEqual([{ status: "accepted" }]);
+  expect(
+    await as(
+      users.recipient,
+      "SELECT is_owner FROM my_trybe_groups() WHERE id=$1",
+      [group],
+    ),
+  ).toEqual([{ is_owner: true }]);
+  expect(
+    await as(users.owner, "SELECT id FROM my_moderated_trybes() WHERE id=$1", [
+      group,
+    ]),
+  ).toEqual([]);
+  await expect(
+    as(users.invitee, "SELECT offer_trybe_ownership($1,$2)", [
+      group,
+      users.owner,
+    ]),
+  ).rejects.toThrow(/unavailable/);
+});

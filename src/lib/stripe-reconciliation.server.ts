@@ -59,7 +59,7 @@ async function checked<T>(result: PromiseLike<{ data: T; error: unknown }>) {
 }
 
 export async function processStripeEvent(
-  event: Stripe.Event,
+  event: Pick<Stripe.Event, "id">,
   dispatch: () => Promise<void>,
 ) {
   const lease = await checked(db.rpc("claim_stripe_event", { p_id: event.id }));

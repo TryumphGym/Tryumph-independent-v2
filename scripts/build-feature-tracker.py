@@ -61,14 +61,18 @@ def requirements():
             yield key, section, group, name, label
 
 
-def completion_color(facts, section):
+def readiness_colors(facts, section):
     if section == 33 or facts.get("release") == "Deferred":
-        return "GRAY"
-    if facts.get("implementation") == "Fully implemented" and facts.get("hosted") == "Hosted verified":
-        return "GREEN"
-    if facts.get("implementation") == "Not started" or facts.get("blocked"):
-        return "RED"
-    return "YELLOW"
+        return ("GRAY",) * 3
+    implementation = facts.get("implementation")
+    if not implementation or implementation == "Unassessed":
+        return ("UNASSESSED",) * 3
+    building = {"Fully implemented": "GREEN", "Not started": "RED"}.get(implementation, "YELLOW")
+    testing = ("RED" if facts.get("testing_blocked") else
+               "GREEN" if facts.get("hosted") == "Hosted verified" else "YELLOW")
+    production = ("RED" if facts.get("blocked") or building == "RED" else
+                  "GREEN" if facts.get("release") == "Release-ready" else "YELLOW")
+    return building, testing, production
 
 
 def render():
@@ -85,7 +89,14 @@ def render():
     accepted = sum(evidence.get(name, {}).get("hosted") == "Hosted verified" for _, _, _, name in scoped)
     sample = (f"Among reviewed rows only, implementation is {implemented}/{assessed} ({implemented/assessed:.1%}) and hosted acceptance is {accepted}/{assessed} ({accepted/assessed:.1%}). This non-random review sample does not estimate the rest of the product." if assessed else "No requirements have been reviewed.")
     ready = sum(evidence.get(name, {}).get("release") == "Release-ready" for _, _, _, name in scoped)
-    colors = Counter(completion_color(evidence.get(name, {}), section) for _, section, _, name in scoped)
+    colors = [Counter() for _ in range(3)]
+    for _, section, _, name in scoped:
+        for counts, color in zip(colors, readiness_colors(evidence.get(name, {}), section)):
+            counts[color] += 1
+    summaries = [
+        f"| {dimension} | " + " | ".join(str(counts[state]) for state in ("GREEN", "YELLOW", "RED", "UNASSESSED", "GRAY")) + " |"
+        for dimension, counts in zip(("Implementation", "Testing", "Production"), colors)
+    ]
     lines = [
         "# Founder feature completion tracker",
         "",
@@ -93,9 +104,11 @@ def render():
         "",
         sample,
         "",
-        f"**Launch requirements: {colors['GREEN']} GREEN · {colors['YELLOW']} YELLOW · {colors['RED']} RED.** Deferred requirements are GRAY and excluded from the launch count.",
+        "| Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        *summaries,
         "",
-        "GREEN requires full implementation and relevant hosted acceptance. YELLOW includes open verification and unassessed rows. RED identifies a confirmed implementation gap or recorded blocker.",
+        "Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.",
         "",
         "These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.",
         "",
@@ -125,11 +138,11 @@ def render():
     previous = None
     for key, section, group, name, label in inventory:
         if section != previous:
-            lines += [f"## {section}. {group}", "", "| ID | Feature / acceptance requirement | Status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+            lines += [f"## {section}. {group}", "", "| ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
             previous = section
         facts = evidence.get(name, {})
         default = "Deferred" if section == 33 else "Unassessed"
-        fields = [key, facts.get("label", label), completion_color(facts, section)]
+        fields = [key, facts.get("label", label), *readiness_colors(facts, section)]
         fields += [facts.get(k, default) for k in ("origin", "implementation", "frontend", "backend", "local", "hosted")]
         fields.append(facts.get("release", "Deferred" if section == 33 else "Pending release"))
         fields += [facts.get("remaining", "Future feature bank" if section == 33 else "Audit existing path and capture requirement-level evidence.")]

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { createTestDatabase } from "./database";
+import { asUser, createTestDatabase } from "./database";
 
 let db: PGlite;
 const trainer = "10000000-0000-4000-8000-000000000081";
@@ -20,6 +20,69 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db?.close();
+});
+
+it("journals candidate v2 account observations without projecting into trainer payout readiness", async () => {
+  const sql =
+    "SELECT observe_stripe_v2_account('acct_qa', $1, $2, $3) AS applied";
+  const observe = async (status: string, observed: string, user = trainer) => {
+    await db.exec("SET ROLE service_role");
+    try {
+      return (
+        await db.query<{ applied: boolean }>(sql, [user, status, observed])
+      ).rows[0]?.applied;
+    } finally {
+      await db.exec("RESET ROLE");
+    }
+  };
+  const initial = (
+    await db.query(
+      "SELECT payouts_enabled FROM trainer_accounts WHERE user_id=$1",
+      [trainer],
+    )
+  ).rows;
+  const earlier = "2026-12-04T12:00:00Z";
+  const latest = "2026-12-04T12:01:00Z";
+  expect(await observe("ready", latest)).toBe(true);
+  expect(await observe("restricted", earlier)).toBe(false);
+  expect(await observe("restricted", latest)).toBe(true);
+  expect(await observe("ready", latest)).toBe(false);
+  expect(await observe("deleted", latest)).toBe(true);
+  expect(await observe("ready", "2026-12-04T12:02:00Z")).toBe(false);
+  await expect(
+    observe("ready", latest, "99999999-0000-4000-8000-000000000001"),
+  ).rejects.toThrow("mapping changed");
+  await expect(observe("ready", "infinity")).rejects.toThrow(
+    "Invalid Stripe v2 observation timestamp",
+  );
+  expect(
+    (await db.query("SELECT status FROM stripe_v2_account_observations")).rows,
+  ).toEqual([{ status: "deleted" }]);
+  expect(
+    (
+      await db.query(
+        "SELECT payouts_enabled FROM trainer_accounts WHERE user_id=$1",
+        [trainer],
+      )
+    ).rows,
+  ).toEqual(initial);
+  expect(
+    (
+      await db.query(
+        "SELECT count(*)::int AS rows FROM stripe_provider_state WHERE kind='account' AND id='acct_qa'",
+      )
+    ).rows,
+  ).toEqual([{ rows: 0 }]);
+  await expect(
+    asUser(db, trainer, "SELECT * FROM stripe_v2_account_observations"),
+  ).rejects.toThrow("permission denied");
+  await expect(
+    asUser(
+      db,
+      trainer,
+      `SELECT observe_stripe_v2_account('acct_qa','${trainer}','ready',now())`,
+    ),
+  ).rejects.toThrow("permission denied");
 });
 
 it("leases a duplicate event, recovers interrupted processing, and skips completed deliveries", async () => {

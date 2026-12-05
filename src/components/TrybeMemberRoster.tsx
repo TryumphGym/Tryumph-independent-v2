@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { TrybeOwnershipOfferControls } from "./TrybeOwnershipTransfers";
 
 const PAGE_SIZE = 50;
 
@@ -12,6 +13,7 @@ export function TrybeMemberRoster({
   viewer: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [manageOwnership, setManageOwnership] = useState(false);
   const [confirmation, setConfirmation] = useState<{
     id: string;
     name: string;
@@ -215,6 +217,14 @@ export function TrybeMemberRoster({
         >
           {roster.isFetchingNextPage ? "Loading…" : "More members"}
         </button>
+      )}
+      <button type="button" className="btn btn-outline" aria-expanded={manageOwnership}
+        onClick={() => setManageOwnership((wasOpen) => !wasOpen)}>
+        Manage ownership transfer
+      </button>
+      {manageOwnership && (
+        <TrybeOwnershipOfferControls viewer={viewer} trybe={trybe}
+          candidates={members.filter((member) => !member.removed)} />
       )}
     </details>
   );
