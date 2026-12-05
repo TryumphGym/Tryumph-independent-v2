@@ -176,7 +176,7 @@ describe("Creator Studio authorization, commercial terms and benefits", () => {
       )[0],
     ).toEqual({ ok: true, credentials: true });
     await q(
-      "UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",
+      "UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",
       [trainer],
     );
     expect(

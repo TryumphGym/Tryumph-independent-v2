@@ -419,7 +419,7 @@ describe("workout program creation, moderation, enrollment and immutable purchas
     const p = await published(document("free", premiumVideo));
     await actor(member, "SELECT enroll_fitness_program($1)", [p.id]);
     await owner(
-      "UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",
+      "UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",
       [trainer],
     );
     await expect(draft(document())).rejects.toThrow("verified trainer");

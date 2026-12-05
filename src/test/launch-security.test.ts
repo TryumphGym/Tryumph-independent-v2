@@ -85,7 +85,7 @@ describe("launch database authorization and lifecycle", () => {
   });
   it("requires CPR and AED, and rejects expired credentials", async () => {
     await db.exec(
-      `UPDATE certifications SET expires=(current_date-1)::text WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id='${trainer}'`,
     );
     expect(
       (await scalar(`SELECT trainer_is_eligible('${trainer}',false) AS ok`))?.[
@@ -93,7 +93,7 @@ describe("launch database authorization and lifecycle", () => {
       ],
     ).toBe(false);
     await db.exec(
-      `UPDATE certifications SET expires=(current_date+365)::text,name='CPR' WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date+365)::text,name='CPR' WHERE user_id='${trainer}'`,
     );
     expect(
       (await scalar(`SELECT trainer_is_eligible('${trainer}',false) AS ok`))?.[

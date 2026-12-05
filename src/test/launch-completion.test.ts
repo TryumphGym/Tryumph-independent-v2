@@ -288,7 +288,7 @@ describe("launch completion: safety, messaging and activity at the real SQL boun
   });
   it("deduplicates credential alerts and allows a current replacement to unlock new activity", async () => {
     await db.exec(
-      `UPDATE certifications SET expires=(current_date+7)::text; SELECT generate_credential_alerts(); SELECT generate_credential_alerts()`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date+7)::text; SELECT generate_credential_alerts(); SELECT generate_credential_alerts()`,
     );
     expect(
       (
@@ -298,13 +298,13 @@ describe("launch completion: safety, messaging and activity at the real SQL boun
       )["n"],
     ).toBe(1);
     await db.exec(
-      `UPDATE certifications SET expires=(current_date-1)::text; INSERT INTO certifications(user_id,name,expires,status,verified_at,verified_by) VALUES('${trainer}','CPR/AED',(current_date+365)::text,'verified',now(),'${admin}')`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text; INSERT INTO certifications(user_id,name,expires,status,verified_at,verified_by) VALUES('${trainer}','CPR/AED',(current_date+365)::text,'verified',now(),'${admin}')`,
     );
     expect(
       (await row(`SELECT trainer_is_eligible('${trainer}',false) ok`))["ok"],
     ).toBe(true);
     await db.exec(
-      `DELETE FROM certifications WHERE expires>(current_date+30)::text`,
+      `DELETE FROM certifications WHERE expires>((now() AT TIME ZONE 'America/Chicago')::date+30)::text`,
     );
     await expect(
       acting(
@@ -463,7 +463,7 @@ describe("launch completion: deposit, attendance, refunds and transfer state mac
   it("holds future bookings on expiry, notifies both parties, and refunds instead of resurrecting the session", async () => {
     await deposit();
     await db.exec(
-      "UPDATE certifications SET expires=(current_date-1)::text; SELECT maintain_private_bookings(); SELECT maintain_private_bookings()",
+      "UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text; SELECT maintain_private_bookings(); SELECT maintain_private_bookings()",
     );
     expect(
       (await row("SELECT status FROM private_session_access"))["status"],

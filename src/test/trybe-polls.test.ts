@@ -148,7 +148,7 @@ describe("Trybe poll authority, privacy and transactional ballots", () => {
       create({ user: trainer, trybe: `coach-${other}` }),
     ).rejects.toThrow("Only");
     await root(
-      "UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",
+      "UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",
       [trainer],
     );
     await expect(create()).rejects.toThrow("Only");

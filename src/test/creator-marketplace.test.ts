@@ -192,7 +192,7 @@ describe("creator membership SQL authority and independent paid periods", () => 
       [o],
     );
     await q(
-      `UPDATE certifications SET expires=(current_date-1)::text WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id='${trainer}'`,
     );
     expect(await access()).toBe(true);
     await receipt(o, "in_unfulfillable", "pi_unfulfillable");
@@ -765,17 +765,17 @@ describe("creator membership SQL authority and independent paid periods", () => 
       [v],
     );
     await q(
-      `UPDATE certifications SET expires=(current_date-1)::text WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id='${trainer}'`,
     );
     expect(
       await as(null, "SELECT id FROM public_workout_catalog WHERE id=$1", [v]),
     ).toEqual([]);
     await q(
-      `UPDATE certifications SET expires=(current_date+365)::text WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date+365)::text WHERE user_id='${trainer}'`,
     );
     await q("SELECT * FROM creator_video_token($1,$2)", [member, v]);
     await q(
-      `UPDATE certifications SET expires=(current_date-1)::text WHERE user_id='${trainer}'`,
+      `UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id='${trainer}'`,
     );
     expect(
       await as(null, "SELECT id FROM public_workout_catalog WHERE id=$1", [v]),
