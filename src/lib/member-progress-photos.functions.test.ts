@@ -7,6 +7,7 @@ const f = vi.hoisted(() => ({
   bucket: vi.fn(),
   download: vi.fn(),
   remove: vi.fn(),
+  upload: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
@@ -39,6 +40,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 import {
   deleteProgressPhoto,
   readProgressPhoto,
+  saveProgressPhoto,
 } from "./member-progress-photos.functions";
 import {
   cleanProgressPhoto,
@@ -60,7 +62,11 @@ beforeEach(() => {
   f.role = "member";
   f.bucket
     .mockClear()
-    .mockReturnValue({ download: f.download, remove: f.remove });
+    .mockReturnValue({
+      download: f.download,
+      remove: f.remove,
+      upload: f.upload,
+    });
   f.download
     .mockReset()
     .mockResolvedValue({ data: new Blob(["test"]), error: null });
@@ -96,4 +102,22 @@ it("accepts only well-formed photo keys and rejects unsupported input before sto
   ).toMatchObject({ takenOn: photo.takenOn, angle: photo.angle });
   expect(parseProgressPhotoKey("../photo.webp")).toBeNull();
   expect(() => cleanProgressPhoto(new Uint8Array([1, 2, 3]))).toThrow();
+});
+
+it("accepts a still synthetic WebP and writes it only under the verified owner", async () => {
+  const save = saveProgressPhoto as unknown as (input: {
+    data: typeof photo & { webp: string };
+    context: typeof request.context;
+  }) => Promise<unknown>;
+  f.upload.mockReset().mockResolvedValue({ error: null });
+  const webp =
+    "UklGRjgAAABXRUJQVlA4ICwAAACQAQCdASoCAAIAAgA0JaACdLoAA5gA/vmTb/+QH/+QH/+QH/8gP+IXeyAwAA==";
+  await expect(save({ ...request, data: { ...photo, webp } })).resolves.toBe(
+    true,
+  );
+  expect(f.upload).toHaveBeenCalledWith(
+    `member/${photo.takenOn}_front_${photo.id}.webp`,
+    expect.any(Uint8Array),
+    { contentType: "image/webp", upsert: false, cacheControl: "0" },
+  );
 });

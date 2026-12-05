@@ -120,3 +120,21 @@ Desktop and mobile Chromium passed the final signed-in journey with the syntheti
 - Worker version `42a9c9d6-9c86-40c7-a9df-835f0b683d6b` serves 100% with tag `ff8a20db55c28411ed4c1a75c9643d1026ebe737`. The five-minute schedule and locked configuration matched after deployment.
 - Desktop and mobile Chromium verified the member dashboard, goal create/complete/reopen/delete, private non-scale progress create/delete and cross-account feedback isolation. Trainer Studio sent a synthetic coaching note that appeared in the intended member's Account inbox. Test harness retries corrected a history selector that had matched the full text including the date and a redundant account navigation before mobile sign-out. Populated dashboard recommendation acceptance and other metric types still need hosted evidence.
 - Cleaned up the synthetic coaching relationship, note, notice and test goal and journal rows. The post-check recorded zero coaching feedback, journal entries, goals, checkout and private payments, earnings, recordings and scans. Production and provider settings were untouched.
+
+#### Next private progress and moderation candidate
+
+Application commit `355f398774143f6d4b5be9d0163d884141ead451`. Clean build and Wrangler dry run passed. Worker entrypoint SHA-256 is `b1d1a76835e4dcfd182546b464318a68fe314dcb3c8139a39d38fde02baeacb0`. The QA configuration SHA-256 is `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`. The new private photo flag is absent and evaluates to disabled. The existing configuration and five-minute schedule are preserved.
+
+| Ordered migration | SHA-256 |
+| --- | --- |
+| `0096_private_progress_photos.sql` | `6928f3d0c468f8e49f8bb6496e7a05e8767603053f9350c88d63a525c0fa2754` |
+| `0097_coaching_journal_consent.sql` | `ebe025e36d6687f03170424b7d57856a7f69025ef61ac43d48779aa5cca64902` |
+| `0098_goal_metric_assignments.sql` | `a42a291d6379fe239f87c56afb0d3ed8207478fcdc2648bf48ef59482da297d4` |
+| `0099_trybe_post_moderator_roles.sql` | `272478cdc92581b0b119c1a30b8464fad21a9455924a921d4fb0eaf06e01cf0e` |
+| `0100_private_core_observations.sql` | `8ef789d8d38af5ab841728de8ef0814cf020fc84b9fd2f63f9927c6434d29962` |
+
+After separate approval, repeat target, artifact, schema, private Storage, fixture and gate checks against Worker `tryumph-qa`, current version `42a9c9d6-9c86-40c7-a9df-835f0b683d6b`, and Supabase QA `nrnivekaxbmkkpvyuwyp` through `0095`. Read-only checks found the new bucket, relations, goal metric column and consent RPC absent from hosted QA. Apply `0096`–`0100` in order, then deploy the exact artifact. The previous Worker can read the existing roster fields with the extra response field and needs no new UI RPC. The earlier and candidate Workers retain the existing guarded PDF reviewer path. Preserve new database protections if recovery is needed, and seek approval for consequential recovery.
+
+Run synthetic gate-off desktop and mobile tests for goal metric selection, private dated core observations and deletion, member consent and trainer read/revoke, and owner/delegate moderation with cross-group and protected admission denials. Verify the new private bucket's direct access denial and disabled gallery state. Any upload or viewing window requires separate approval for `MEMBER_PROGRESS_PHOTOS_ENABLED` with synthetic images only. Keep all existing financial, media, PDF, scanner and recording gates disabled. Recheck deployment, ledger, fixture cleanup and unchanged financial counters.
+
+Protected Bunny unsigned playlist denial was rechecked at HTTP 403. Authorized Bunny playback and PDF delivery, Stripe Accounts v2 sandbox parity, and the second LiveKit attendance participant still require their controlled steps. [Founder checklist](FOUNDER_SETUP_CHECKLIST.md#current-remaining-approvals-and-controlled-tests)
