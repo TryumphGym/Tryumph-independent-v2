@@ -39,6 +39,7 @@ import { Route as ApiPublicWebhooksAdsRouteImport } from './routes/api/public/we
 import { Route as ApiPublicWebhooksLivekitRouteImport } from './routes/api/public/webhooks/livekit'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as ApiPublicWebhooksStripeConnectRouteImport } from './routes/api/public/webhooks/stripe.connect'
+import { Route as ApiPublicWebhooksStripeConnectV2RouteImport } from './routes/api/public/webhooks/stripe.connect-v2'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -193,6 +194,12 @@ const ApiPublicWebhooksStripeConnectRoute =
     path: '/connect',
     getParentRoute: () => ApiPublicWebhooksStripeRoute,
   } as any)
+const ApiPublicWebhooksStripeConnectV2Route =
+  ApiPublicWebhooksStripeConnectV2RouteImport.update({
+    id: '/connect-v2',
+    path: '/connect-v2',
+    getParentRoute: () => ApiPublicWebhooksStripeRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
+  '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -257,6 +265,7 @@ export interface FileRoutesByTo {
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
+  '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -290,6 +299,7 @@ export interface FileRoutesById {
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
+  '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/stripe/connect'
+    | '/api/public/webhooks/stripe/connect-v2'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/stripe/connect'
+    | '/api/public/webhooks/stripe/connect-v2'
   id:
     | '__root__'
     | '/'
@@ -388,6 +400,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/stripe/connect'
+    | '/api/public/webhooks/stripe/connect-v2'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -634,16 +647,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeConnectRouteImport
       parentRoute: typeof ApiPublicWebhooksStripeRoute
     }
+    '/api/public/webhooks/stripe/connect-v2': {
+      id: '/api/public/webhooks/stripe/connect-v2'
+      path: '/connect-v2'
+      fullPath: '/api/public/webhooks/stripe/connect-v2'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeConnectV2RouteImport
+      parentRoute: typeof ApiPublicWebhooksStripeRoute
+    }
   }
 }
 
 interface ApiPublicWebhooksStripeRouteChildren {
   ApiPublicWebhooksStripeConnectRoute: typeof ApiPublicWebhooksStripeConnectRoute
+  ApiPublicWebhooksStripeConnectV2Route: typeof ApiPublicWebhooksStripeConnectV2Route
 }
 
 const ApiPublicWebhooksStripeRouteChildren: ApiPublicWebhooksStripeRouteChildren =
   {
     ApiPublicWebhooksStripeConnectRoute: ApiPublicWebhooksStripeConnectRoute,
+    ApiPublicWebhooksStripeConnectV2Route:
+      ApiPublicWebhooksStripeConnectV2Route,
   }
 
 const ApiPublicWebhooksStripeRouteWithChildren =
@@ -687,11 +710,15 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
+
 import type { startInstance } from './start.ts'
+
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
+
     router: Awaited<ReturnType<typeof getRouter>>
+
     config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

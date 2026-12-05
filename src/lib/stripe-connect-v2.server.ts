@@ -23,6 +23,15 @@ type AccountNoticeStore = {
   observeAccount(observation: AccountObservation): Promise<void>;
 };
 
+export class StripeV2NoticeError extends Error {
+  constructor(
+    public readonly status: 400 | 401,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 function recipientState(account: Stripe.V2.Core.Account): AccountState {
   if (account.closed === true) return "deleted";
   const recipient = account.configuration?.recipient;
@@ -35,7 +44,7 @@ function recipientState(account: Stripe.V2.Core.Account): AccountState {
     : "restricted";
 }
 
-/** Offline QA candidate. No route, environment bindings, or settlement. */
+/** Sandbox candidate. The supplied store records account state only. */
 export async function processStripeV2AccountNotice(
   stripe: Stripe,
   delivery: { body: string; signature: string },
@@ -43,17 +52,22 @@ export async function processStripeV2AccountNotice(
   store: AccountNoticeStore,
 ) {
   if (!config.signingSecret) throw new Error("Thin event secret is missing");
-  const event = await stripe.parseEventNotificationAsync(
-    delivery.body,
-    delivery.signature,
-    config.signingSecret,
-  );
+  let event: Stripe.V2.Core.EventNotification;
+  try {
+    event = await stripe.parseEventNotificationAsync(
+      delivery.body,
+      delivery.signature,
+      config.signingSecret,
+    );
+  } catch {
+    throw new StripeV2NoticeError(401, "Invalid thin event signature");
+  }
   if (
     event.object !== "v2.core.event" ||
     event.livemode !== false ||
     (event.context?.toString() ?? null) !== config.expectedContext
   ) {
-    throw new Error("Unexpected thin event mode or context");
+    throw new StripeV2NoticeError(400, "Unexpected thin event mode or context");
   }
   if (!(stripeV2AccountEvents as readonly string[]).includes(event.type))
     return "ignored";
@@ -66,7 +80,7 @@ export async function processStripeV2AccountNotice(
     !/^acct_[A-Za-z0-9]+$/.test(related.id) ||
     !/^evt_[A-Za-z0-9_]+$/.test(event.id)
   )
-    throw new Error("Unexpected thin event identity");
+    throw new StripeV2NoticeError(400, "Unexpected thin event identity");
   const accountId = related.id;
   const trainerId = await store.trainerForAccount(accountId);
   if (!trainerId) return "unmapped";

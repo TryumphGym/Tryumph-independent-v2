@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { processStripeV2AccountNotice } from "./stripe-connect-v2.server";
 import { processStripeEvent } from "./stripe-reconciliation.server";
 
-/** Deliberately has no route or runtime binding. Records candidate state only. */
+/** Records candidate state only, with no projection into active settlement. */
 export async function journalStripeV2AccountNotice(
   stripe: Stripe,
   delivery: { body: string; signature: string },
