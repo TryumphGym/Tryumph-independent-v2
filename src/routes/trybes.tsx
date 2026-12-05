@@ -43,6 +43,12 @@ import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
 import { PollEditor, TrybePollCard } from "@/components/TrybePoll";
 import { TrybeAdmission } from "@/components/TrybeAdmission";
+import { TrybeInvitationInbox } from "@/components/TrybeInvitations";
+import {
+  CreateTrybe,
+  TrybeDirectory,
+  useMyTrybeGroups,
+} from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
 import { ReportContent } from "@/components/ReportContent";
 
@@ -74,8 +80,15 @@ export const Route = createFileRoute("/trybes")({
 
 function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { s, setExtra } = useStore();
   const me = useUserId();
+  const memberGroups = useMyTrybeGroups(me);
+  const accessibleGroups = memberGroups.isError
+    ? []
+    : (memberGroups.data ?? []);
+  const groupName = (id: string) =>
+    accessibleGroups.find((group) => group.id === id)?.name ?? trybeName(id);
   const currentFriendAccount = useRef(me);
   useEffect(() => {
     currentFriendAccount.current = me;
@@ -87,6 +100,9 @@ function Trybes() {
   const { friends, reload: reloadFriends } = useFriends(me);
   const { incoming, outgoing, reload: reloadRequests } = useFriendRequests(me);
   const [trybe, setTrybe] = useState(t ?? "all");
+  const currentGroup = accessibleGroups.find((group) => group.id === trybe);
+  const groupDescription =
+    currentGroup?.description || goalTrybes.find((group) => group.id === trybe)?.desc;
   const [audienceTab, setAudienceTab] = useState<
     "community" | "public" | "subscribers"
   >("community");
@@ -195,6 +211,7 @@ function Trybes() {
       join ? [...new Set([...old, id])] : old.filter((x) => x !== id),
     );
     reload();
+    void memberGroups.refetch();
   };
   const [text, setText] = useState("");
   const [kind, setKind] = useState("Goal");
@@ -562,13 +579,12 @@ function Trybes() {
             ? "Your Trybe feed"
             : trybe === `coach-${me}` && s.role === "trainer"
               ? "My Trybe"
-              : trybeName(trybe)
+              : groupName(trybe)
         }
         sub={
           trybe === "all"
             ? "Updates from the Trybes you've joined."
-            : (goalTrybes.find((g) => g.id === trybe)?.desc ??
-              "Classes, tips and encouragement with your coach.")
+            : (groupDescription ?? "Classes, tips and encouragement with your coach.")
         }
       />
       {ownedGroups.length > 0 && (
@@ -587,9 +603,50 @@ function Trybes() {
       )}
       {trybe === "all" ? (
         <>
+          {me && s.signedIn && (
+            <CreateTrybe
+              key={me}
+              onCreated={(id) => {
+                if (currentFriendAccount.current !== me) return;
+                setMembershipsVersion((n) => n + 1);
+                void memberGroups.refetch();
+                void navigate({ to: "/trybes", search: { t: id } });
+              }}
+            />
+          )}
+          {accessibleGroups.length > 0 && (
+            <nav
+              className="mb-4 flex flex-wrap gap-2"
+              aria-label="Your member Trybes"
+            >
+              {accessibleGroups.map((group) => (
+                <Link
+                  className="btn btn-outline"
+                  key={group.id}
+                  to="/trybes"
+                  search={{ t: group.id }}
+                >
+                  {group.name}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {me && s.signedIn && (
+            <TrybeInvitationInbox
+              key={me}
+              accountId={me}
+              onJoined={() => {
+                if (currentFriendAccount.current !== me) return;
+                setMembershipsVersion((n) => n + 1);
+                reload();
+                void memberGroups.refetch();
+              }}
+            />
+          )}
           <details className="card mb-6 p-4">
             <summary className="cursor-pointer font-semibold">Find more Trybes to join <span className="text-sm font-normal text-muted-foreground">· Browse trainers and goals</span></summary>
             <div className="mt-4 flex flex-wrap gap-2">
+            <TrybeDirectory />
             {coaches.map((c) => (
               <Button key={c.id} asChild variant="outline">
                 <Link to="/trybes" search={{ t: c.id }}>
@@ -638,9 +695,9 @@ function Trybes() {
       {trybe !== "all" && trybe !== "discover" && (
         <div className="card mb-6 flex flex-wrap items-center gap-3 p-4">
           <div className="flex-1">
-            <p className="font-semibold">{trybeName(trybe)}</p>
+            <p className="font-semibold">{groupName(trybe)}</p>
             <p className="text-sm text-muted-foreground">
-              {goalTrybes.find((g) => g.id === trybe)?.desc ??
+              {groupDescription ??
                 "Trainer-led group for classes, tips and encouragement."}
             </p>
           </div>
@@ -650,11 +707,15 @@ function Trybes() {
             signedIn={Boolean(me && s.signedIn)}
             joined={joined}
             membershipsReady={membershipsReady}
+            {...(me && currentGroup?.is_owner
+              ? { invitationOwner: { accountId: me, friends } }
+              : {})}
             onOpenJoin={joinTrybe}
             onLeave={() => void changeMembership(trybe, false)}
             onMembershipChanged={() => {
               setMembershipsVersion((n) => n + 1);
               reload();
+              void memberGroups.refetch();
             }}
           />
         </div>
@@ -886,7 +947,7 @@ function Trybes() {
                         <span className="chip chip-active">📌 Pinned</span>
                       )}
                       <span className="ml-auto text-xs text-muted-foreground">
-                        {trybeName(p.trybe)}
+                        {groupName(p.trybe)}
                       </span>
                     </div>
                     {!p.official && me && p.author_id && p.author_id !== me && (

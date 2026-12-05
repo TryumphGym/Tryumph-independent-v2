@@ -17,6 +17,7 @@ def requirements():
     section = None
     group = None
     examples = False
+    context = ""
     seen = set()
     for paragraph in re.split(r"\n\s*\n", spec.read_text()):
         lines = paragraph.splitlines()
@@ -26,10 +27,12 @@ def requirements():
         if header:
             section, group = int(header[1]), header[2].title()
             examples = False
+            context = ""
             continue
         if section not in {*range(3, 32), 33}:
             continue
         if lines[0].startswith("### "):
+            context = lines[0][4:]
             examples = False
             continue
         if all(re.match(r"(?:- |\d+\. )", line) for line in lines):
@@ -39,7 +42,10 @@ def requirements():
         else:
             statement = " ".join(line.strip() for line in lines).strip()
             examples = bool(re.search(r"examples include|for example", statement, re.I))
-            if statement.endswith(":") or examples or statement.startswith(("The following", "The current")):
+            if statement.endswith(":"):
+                context = statement[:-1]
+                continue
+            if examples or statement.startswith(("The following", "The current")):
                 continue
             statements = [statement]
         for statement in statements:
@@ -49,16 +55,19 @@ def requirements():
                 continue
             seen.add(identity)
             key = f"F{section:02}-{sha256(identity.encode()).hexdigest()[:10]}"
-            yield key, section, group, name
+            scope = context if all(re.match(r"(?:- |\d+\. )", line) for line in lines) else ""
+            meaningful = scope and len(scope) > 18
+            label = f"{scope} — {name}" if meaningful else name
+            yield key, section, group, name, label
 
 
 def render():
     evidence = json.loads(evidence_file.read_text())
     inventory = list(requirements())
-    keys = {name for _, _, _, name in inventory}
+    keys = {name for _, _, _, name, _ in inventory}
     if missing := evidence.keys() - keys:
         raise ValueError(f"Evidence references unknown requirements: {sorted(missing)}")
-    scoped = [(k, s, g, n) for k, s, g, n in inventory if s != 33]
+    scoped = [(k, s, g, n) for k, s, g, n, _ in inventory if s != 33]
     count = len(scoped)
     totals = Counter(evidence.get(name, {}).get("implementation", "Unassessed") for _, _, _, name in scoped)
     implemented = totals["Fully implemented"]
@@ -82,14 +91,30 @@ def render():
         "[Master specification](MASTER_PRODUCT_REQUIREMENTS.md) · [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md)",
         "",
     ]
+    lines += [
+        "## Progress by product area",
+        "",
+        "| Product area | Reviewed | Implemented | Hosted verified |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for section in range(3, 32):
+        area = [(group, name) for _, number, group, name in scoped if number == section]
+        if not area:
+            continue
+        states = [evidence.get(name, {}) for _, name in area]
+        assigned = sum("implementation" in item for item in states)
+        complete = sum(item.get("implementation") == "Fully implemented" for item in states)
+        hosted = sum(item.get("hosted") == "Hosted verified" for item in states)
+        lines.append(f"| {area[0][0]} | {assigned}/{len(area)} | {complete}/{len(area)} | {hosted}/{len(area)} |")
+    lines.append("")
     previous = None
-    for key, section, group, name in inventory:
+    for key, section, group, name, label in inventory:
         if section != previous:
             lines += [f"## {section}. {group}", "", "| ID | Feature / acceptance requirement | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
             previous = section
         facts = evidence.get(name, {})
         default = "Deferred" if section == 33 else "Unassessed"
-        fields = [key, facts.get("label", name)]
+        fields = [key, facts.get("label", label)]
         fields += [facts.get(k, default) for k in ("origin", "implementation", "frontend", "backend", "local", "hosted")]
         fields.append(facts.get("release", "Deferred" if section == 33 else "Pending release"))
         fields += [facts.get("remaining", "Future feature bank" if section == 33 else "Audit existing path and capture requirement-level evidence.")]

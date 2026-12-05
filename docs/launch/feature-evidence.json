@@ -121,13 +121,13 @@
   },
   "Appropriately restricted invitation-only Trybes": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Discovery restriction implemented",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Invitation issuance, redemption, denial and revocation."
+    "remaining": "Exercise actual group creation and member access on QA after approval of migration 0088."
   },
   "Invitation-only communities must retain appropriate discovery and invitation restrictions": {
     "origin": "Newly requested",
@@ -142,12 +142,12 @@
   "Invitations": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Discovery restriction implemented",
+    "frontend": "Owner invite/revoke and recipient inbox",
+    "backend": "Scoped issuance and redemption for accepted friends",
     "local": "Locally verified in part",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Invitation issuance, redemption, denial and revocation."
+    "remaining": "Hosted positive and negative invitation journeys and broader sharing paths."
   },
   "All ordinary community posts originate within Trybes": {
     "origin": "Existing",
@@ -271,33 +271,33 @@
   },
   "Manually scheduled fitness activities": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "In progress",
-    "backend": "In progress",
-    "local": "Pending",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete focused calendar planning, consent and revocation paths."
+    "remaining": "Hosted planning, editing and deletion after separate rollout approval."
   },
   "Authorized accountability partner activities": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "In progress",
-    "backend": "In progress",
-    "local": "Pending",
+    "frontend": "Manual plans and shared live reservations",
+    "backend": "Per-plan consent and existing live consent",
+    "local": "Locally verified in part",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete focused calendar planning, consent and revocation paths."
+    "remaining": "Hosted consent and revoke, plus additional activity categories."
   },
   "Immediately revoke shared calendar access when a partnership ends or consent is withdrawn": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "In progress",
-    "backend": "In progress",
-    "local": "Pending",
+    "frontend": "Manual-plan scope implemented",
+    "backend": "Manual plans revoke on consent, block or relationship end",
+    "local": "Locally verified in part",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete focused calendar planning, consent and revocation paths."
+    "remaining": "Hosted privacy tests and other sharing surfaces."
   },
   "Accepted-friend messaging": {
     "origin": "Existing",
@@ -698,5 +698,25 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approved hosted capacity and recovery evidence."
+  },
+  "Public Trybes": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Exercise actual group creation and member access on QA after approval of migration 0088."
+  },
+  "Ordinary members may own a maximum of two Trybes but join unlimited Trybes": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Exercise actual group creation and member access on QA after approval of migration 0088."
   }
 }

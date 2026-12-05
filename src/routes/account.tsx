@@ -1,4 +1,5 @@
 import { MemberAccountability } from "@/components/MemberAccountability";
+import { MemberFitnessCalendar } from "@/components/MemberFitnessCalendar";
 import { authenticatedExperience } from "@/lib/experience";
 import { MemberSubscriptions } from "@/components/CreatorMembership";
 import { Link as ProgramLink } from "@tanstack/react-router";
@@ -562,6 +563,7 @@ function SignedInAccount() {
       {s.role === "member" && s.accountId && (
         <>
           <MemberAccountability key={s.accountId} userId={s.accountId} />
+          <MemberFitnessCalendar key={s.accountId} userId={s.accountId} />
           <CoachingRelationships key={s.accountId} userId={s.accountId} />
         </>
       )}

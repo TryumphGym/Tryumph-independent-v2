@@ -3559,6 +3559,7 @@ export type Database = {
       };
       trybes: {
         Row: {
+          description: string;
           admission_mode: string;
           id: string;
           name: string;
@@ -3567,6 +3568,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          description?: string;
           admission_mode?: string;
           id: string;
           name: string;
@@ -3575,6 +3577,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          description?: string;
           admission_mode?: string;
           id?: string;
           name?: string;
@@ -4432,6 +4435,34 @@ export type Database = {
       };
       is_creator_subscriber: { Args: { p_trainer: string }; Returns: boolean };
       joinable_trybe: { Args: { p_id: string }; Returns: boolean };
+      create_member_trybe: {
+        Args: { p_name: string; p_description: string; p_admission_mode: string; p_request: string };
+        Returns: string;
+      };
+      my_trybe_groups: {
+        Args: Record<never, never>;
+        Returns: { id: string; name: string; description: string; is_owner: boolean }[];
+      };
+      issue_trybe_invitation: {
+        Args: { p_trybe: string; p_recipient: string };
+        Returns: string;
+      };
+      list_my_trybe_invitations: {
+        Args: Record<never, never>;
+        Returns: { id: string; trybe_id: string; trybe_name: string; issuer_name: string; expires_at: string }[];
+      };
+      list_outgoing_trybe_invitations: {
+        Args: { p_trybe: string };
+        Returns: { id: string; recipient_name: string; expires_at: string }[];
+      };
+      decide_trybe_invitation: {
+        Args: { p_invitation: string; p_accept: boolean };
+        Returns: string;
+      };
+      revoke_trybe_invitation: {
+        Args: { p_invitation: string };
+        Returns: string;
+      };
       list_trybe_join_requests: {
         Args: { p_trybe: string };
         Returns: { applicant_id: string; applicant_name: string; requested_at: string }[];
@@ -4445,6 +4476,34 @@ export type Database = {
           share_goal: boolean;
           share_workout_history: boolean;
         }[];
+      };
+      list_member_calendar: {
+        Args: { p_from: string; p_until: string };
+        Returns: {
+          id: string;
+          kind: string;
+          title: string;
+          starts_at: string;
+          status: string;
+          owner_name: string | null;
+          shared_with: string[];
+        }[];
+      };
+      member_calendar_partners: {
+        Args: Record<never, never>;
+        Returns: { partner_id: string; partner_name: string }[];
+      };
+      save_member_calendar_plan: {
+        Args: { p_id: string; p_title: string; p_starts_at: string };
+        Returns: undefined;
+      };
+      delete_member_calendar_plan: {
+        Args: { p_id: string };
+        Returns: undefined;
+      };
+      share_member_calendar_plan: {
+        Args: { p_plan: string; p_partner: string; p_enabled: boolean };
+        Returns: undefined;
       };
       accept_coaching_relationship: {
         Args: { p_member: string };

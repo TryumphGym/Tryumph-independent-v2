@@ -1,0 +1,311 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+const activityLabels: Record<string, string> = {
+  plan: "Personal plan",
+  partner_plan: "Shared partner plan",
+  live: "Live reservation",
+  partner_live: "Partner’s live reservation",
+  private: "Private appointment",
+};
+function localInputTime(value: string) {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+export function MemberFitnessCalendar({ userId }: { userId: string }) {
+  const queryClient = useQueryClient();
+  const [month, setMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [title, setTitle] = useState("");
+  const [time, setTime] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pendingId = useRef<string | null>(null);
+  const monthStart = month.toISOString();
+  const monthEnd = new Date(
+    month.getFullYear(),
+    month.getMonth() + 1,
+    1,
+  ).toISOString();
+  const calendar = useQuery({
+    queryKey: ["member-calendar", userId, monthStart, monthEnd],
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 5000,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .rpc("list_member_calendar", {
+          p_from: monthStart,
+          p_until: monthEnd,
+        })
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  const partners = useQuery({
+    queryKey: ["member-calendar-partners", userId],
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 5000,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .rpc("member_calendar_partners")
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  function clearEditor() {
+    pendingId.current = null;
+    setEditing(null);
+    setTitle("");
+    setTime("");
+  }
+  async function update(
+    action: () => PromiseLike<{ error: unknown }>,
+    success?: () => void,
+  ) {
+    setBusy(true);
+    try {
+      const { error } = await action();
+      if (error) throw error;
+      const selection = { queryKey: ["member-calendar", userId] };
+      await queryClient.cancelQueries(selection);
+      success?.();
+      await queryClient.invalidateQueries(selection);
+    } catch {
+      toast.error("Could not update this calendar activity.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  function save() {
+    if (!time || !title.trim() || busy) return;
+    const date = new Date(time);
+    if (
+      !Number.isFinite(date.getTime()) ||
+      localInputTime(date.toISOString()) !== time
+    ) {
+      toast.error("Choose a valid local date and time.");
+      return;
+    }
+    const id = editing ?? pendingId.current ?? crypto.randomUUID();
+    pendingId.current = id;
+    void update(
+      () =>
+        supabase.rpc("save_member_calendar_plan", {
+          p_id: id,
+          p_title: title.trim(),
+          p_starts_at: date.toISOString(),
+        }),
+      () => {
+        clearEditor();
+        setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+      },
+    );
+  }
+
+  return (
+    <section className="card mb-6 space-y-4 p-5" aria-label="Fitness calendar">
+      <h2 className="text-lg font-semibold">Fitness calendar</h2>
+      <p className="text-sm text-muted-foreground">
+        Dates use your device’s time zone. Plans start private. Adding a plan
+        doesn’t reserve a class or log a workout.
+      </p>
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <label className="flex flex-col gap-1">
+          Activity
+          <input
+            className="field"
+            maxLength={120}
+            required
+            value={title}
+            disabled={busy}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          Local date and time
+          <input
+            className="field"
+            type="datetime-local"
+            required
+            value={time}
+            disabled={busy}
+            onChange={(event) => setTime(event.target.value)}
+          />
+        </label>
+        <button className="btn btn-primary" disabled={busy}>
+          {editing ? "Save changes" : "Add private plan"}
+        </button>
+        {editing && (
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={busy}
+            onClick={clearEditor}
+          >
+            Cancel edit
+          </button>
+        )}
+      </form>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          className="btn btn-outline"
+          aria-label="Previous month"
+          onClick={() =>
+            setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
+          }
+        >
+          Previous
+        </button>
+        <h3 className="font-medium">
+          {month.toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric",
+          })}
+        </h3>
+        <button
+          type="button"
+          className="btn btn-outline"
+          aria-label="Next month"
+          onClick={() =>
+            setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
+          }
+        >
+          Next
+        </button>
+      </div>
+      {calendar.isPending && <p role="status">Loading calendar…</p>}
+      {calendar.isError && (
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={() => void calendar.refetch()}
+        >
+          Retry loading calendar
+        </button>
+      )}
+      {calendar.isSuccess && !calendar.data.length && (
+        <p>No activities this month.</p>
+      )}
+      {calendar.isSuccess &&
+        calendar.data.map((entry) => (
+          <div
+            key={`${entry.kind}:${entry.id}`}
+            className="space-y-2 rounded-lg border border-border p-3"
+          >
+            <p className="text-sm">
+              {activityLabels[entry.kind]}
+              {entry.owner_name ? ` · ${entry.owner_name}` : ""}
+            </p>
+            <p className="font-medium">{entry.title}</p>
+            <p>
+              <time dateTime={entry.starts_at}>
+                {new Date(entry.starts_at).toLocaleString()}
+              </time>
+              {entry.status === "cancelled"
+                ? " · Cancelled"
+                : entry.status === "on_hold"
+                  ? " · On hold"
+                  : ""}
+            </p>
+            {entry.kind === "partner_live" && (
+              <Link to="/live" className="btn btn-outline">
+                Browse live classes
+              </Link>
+            )}
+            {entry.kind === "plan" && (
+              <>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    disabled={busy}
+                    onClick={() => {
+                      setEditing(entry.id);
+                      setTitle(entry.title);
+                      setTime(localInputTime(entry.starts_at));
+                    }}
+                  >
+                    Edit plan
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          "Remove this plan from your calendar and your partners’ calendars?",
+                        )
+                      )
+                        return;
+                      void update(
+                        () =>
+                          supabase.rpc("delete_member_calendar_plan", {
+                            p_id: entry.id,
+                          }),
+                        () => {
+                          if (editing === entry.id) clearEditor();
+                        },
+                      );
+                    }}
+                  >
+                    Delete plan
+                  </button>
+                </div>
+                {partners.isSuccess && partners.data.length > 0 && (
+                  <fieldset className="space-y-1" disabled={busy}>
+                    <legend className="text-sm font-medium">
+                      Share this plan with mutual partners
+                    </legend>
+                    {partners.data.map((partner) => (
+                      <label
+                        key={partner.partner_id}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={entry.shared_with.includes(
+                            partner.partner_id,
+                          )}
+                          onChange={(event) => {
+                            const enabled = event.target.checked;
+                            void update(() =>
+                              supabase.rpc("share_member_calendar_plan", {
+                                p_plan: entry.id,
+                                p_partner: partner.partner_id,
+                                p_enabled: enabled,
+                              }),
+                            );
+                          }}
+                        />
+                        {partner.partner_name}
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+              </>
+            )}
+          </div>
+        ))}
+    </section>
+  );
+}

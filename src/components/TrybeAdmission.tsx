@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Friend } from "@/lib/community";
+import { TrybeInviteFriends } from "./TrybeInvitations";
 
 type Admission = { mode: string; status: string | null; can_review: boolean };
 type Request = { applicant_id: string; applicant_name: string };
@@ -8,6 +10,7 @@ type Props = {
   signedIn: boolean;
   joined: boolean;
   membershipsReady: boolean;
+  invitationOwner?: { accountId: string; friends: Friend[] };
   onOpenJoin: () => void;
   onLeave: () => void;
   onMembershipChanged: () => void;
@@ -18,6 +21,7 @@ export function TrybeAdmission({
   signedIn,
   joined,
   membershipsReady,
+  invitationOwner,
   onOpenJoin,
   onLeave,
   onMembershipChanged,
@@ -114,6 +118,8 @@ export function TrybeAdmission({
       )}
       {loading ? (
         <p role="status">Checking Trybe membership…</p>
+      ) : joined && invitationOwner ? (
+        <p>You own this Trybe.</p>
       ) : joined ? (
         <button type="button" className="btn btn-ghost" onClick={onLeave}>
           Leave Trybe
@@ -163,8 +169,17 @@ export function TrybeAdmission({
             </button>
           )}
         </>
+      ) : state?.mode === "invitation" ? (
+        <p>Invitation-only Trybe</p>
       ) : (
         !error && <p>This Trybe is unavailable.</p>
+      )}
+      {state?.mode === "invitation" && invitationOwner && (
+        <TrybeInviteFriends
+          accountId={invitationOwner.accountId}
+          trybe={trybe}
+          friends={invitationOwner.friends}
+        />
       )}
       {state?.can_review && (
         <section aria-label="Membership requests" className="space-y-2">
