@@ -571,21 +571,17 @@ function SignedInAccount() {
       {s.role === "member" && s.accountId && (
         <>
           <div id="fitness-goals" className="scroll-mt-24">
-            <MemberFitnessGoals key={s.accountId} userId={s.accountId} />
+            <MemberFitnessGoals userId={s.accountId} />
           </div>
-          <MemberAccountability key={s.accountId} userId={s.accountId} />
+          <MemberAccountability userId={s.accountId} />
           <div id="private-progress-history" className="scroll-mt-24">
-            <MemberProgressHistory
-              key={s.accountId}
-              userId={s.accountId}
-              units={units}
-            />
+            <MemberProgressHistory userId={s.accountId} units={units} />
           </div>
           <div id="fitness-calendar" className="scroll-mt-24">
-            <MemberFitnessCalendar key={s.accountId} userId={s.accountId} />
+            <MemberFitnessCalendar userId={s.accountId} />
           </div>
-          <CoachingRelationships key={s.accountId} userId={s.accountId} />
-          <CoachingFeedbackInbox key={s.accountId} userId={s.accountId} />
+          <CoachingRelationships userId={s.accountId} />
+          <CoachingFeedbackInbox userId={s.accountId} />
         </>
       )}
       {s.signedIn && s.role === "member" && (

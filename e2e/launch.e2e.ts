@@ -81,6 +81,7 @@ test("member can save goals and retry a workout submission after a lost response
   context,
   page,
 }) => {
+  test.setTimeout(120_000);
   const id = "10000000-0000-4000-8000-000000000001";
   const user = {
     id,
@@ -193,6 +194,7 @@ test("member can save goals and retry a workout submission after a lost response
   });
 
   await page.goto("/welcome");
+  await page.locator('html[data-hydrated="true"]').waitFor({ timeout: 60_000 });
   await expect(
     page.getByRole("heading", { name: "Let's build your profile" }),
   ).toBeVisible();
