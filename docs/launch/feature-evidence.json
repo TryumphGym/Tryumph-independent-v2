@@ -797,7 +797,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted authenticated invitation-only owner removal, stale invite denial and fresh readmission passed. Full roster browser acceptance and broader moderator workflows remain open."
+    "remaining": "Hosted owner/member browser and authenticated SQL verified standalone invitation-only removal and fresh readmission. Broader moderator and protected group workflows remain open."
   },
   "Webhook implications": {
     "origin": "Newly requested",
@@ -808,5 +808,265 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Durable event journal and trainer mapping, endpoint and secret review, provider-hosted signed event parity."
+  },
+  "Rotating encouraging quotes about showing up": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Personalized workout suggestions": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Pick For Me functionality with the ability to request another suggestion": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Available-time workout suggestions for 5, 10, 15, 20 and 30+ minutes": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Goal reminders": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Quick progress logging": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Show-up streaks": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Upcoming live reservations": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Planned workouts": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Authorized shared accountability activities": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Relevant Trybe updates": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "New workouts, programs and live classes from followed trainers": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Useful empty states for new members": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Support multiple simultaneous fitness goals": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Include family-centered and everyday goals, not just traditional athletic or weight-loss goals": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Optional weight tracking": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Optional body measurements": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Strength tracking": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Endurance tracking": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Non-scale victories": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Recommending workouts and programs": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Suggesting fitness goals": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Providing progress feedback": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted member acceptance and final release review."
+  },
+  "Provide goal-specific tracking rather than treating every goal as weight loss": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+  },
+  "Support relevant measurements and indicators for different goals": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+  },
+  "Progress charts": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
   }
 }

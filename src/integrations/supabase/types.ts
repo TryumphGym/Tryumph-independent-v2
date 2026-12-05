@@ -1528,10 +1528,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      member_fitness_goals: {
+        Row: { user_id: string; id: string; title: string; completed: boolean; created_at: string };
+        Insert: { user_id?: string; id: string; title: string; completed?: boolean; created_at?: string };
+        Update: { title?: string; completed?: boolean };
+        Relationships: [];
+      };
       member_personal_goals: {
         Row: { user_id: string; goal: string };
         Insert: { user_id?: string; goal: string };
         Update: { user_id?: string; goal?: string };
+        Relationships: [];
+      };
+      member_progress_entries: {
+        Row: {
+          user_id: string;
+          id: string;
+          metric: string;
+          measured_on: string;
+          label: string;
+          value: number | null;
+          repetitions: number | null;
+          minutes: number | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          id: string;
+          metric: string;
+          measured_on: string;
+          label?: string;
+          value?: number | null;
+          repetitions?: number | null;
+          minutes?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          id?: string;
+          metric?: string;
+          measured_on?: string;
+          label?: string;
+          value?: number | null;
+          repetitions?: number | null;
+          minutes?: number | null;
+          created_at?: string;
+        };
         Relationships: [];
       };
       member_workout_log: {
@@ -4501,6 +4543,28 @@ export type Database = {
           share_workout_history: boolean;
         }[];
       };
+      coaching_feedback_inbox: {
+        Args: Record<never, never>;
+        Returns: {
+          id: string;
+          trainer_name: string;
+          kind: string;
+          body: string;
+          created_at: string;
+          target_id: string | null;
+          target_title: string | null;
+        }[];
+      };
+      send_coaching_feedback: {
+        Args: {
+          p_id: string;
+          p_member: string;
+          p_kind: string;
+          p_body: string;
+          p_target?: string;
+        };
+        Returns: string;
+      };
       list_member_calendar: {
         Args: { p_from: string; p_until: string };
         Returns: {
@@ -4513,6 +4577,22 @@ export type Database = {
           shared_with: string[];
           workout_id: string | null;
         }[];
+      };
+      save_member_progress_entry: {
+        Args: {
+          p_id: string;
+          p_metric: string;
+          p_measured_on: string;
+          p_label?: string;
+          p_value?: number;
+          p_repetitions?: number;
+          p_minutes?: number;
+        };
+        Returns: undefined;
+      };
+      delete_member_progress_entry: {
+        Args: { p_id: string };
+        Returns: undefined;
       };
       member_calendar_partners: {
         Args: Record<never, never>;

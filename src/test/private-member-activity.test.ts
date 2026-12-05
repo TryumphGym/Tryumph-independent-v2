@@ -109,3 +109,71 @@ it("denies unauthenticated reads, cross-account writes and client-managed timest
     ),
   ).rejects.toThrow("permission denied");
 });
+
+it("lets a member manage multiple goals and enforces owner-only writes and reads", async () => {
+  await asUser(
+    db,
+    owner,
+    "INSERT INTO member_fitness_goals(id,title) VALUES ($1,'Walk with family'),($2,'Build strength')",
+    [entry, otherEntry],
+  );
+  await asUser(
+    db,
+    owner,
+    "INSERT INTO member_fitness_goals(id,title) VALUES ($1,'Retry') ON CONFLICT (user_id,id) DO NOTHING",
+    [entry],
+  );
+  await asUser(
+    db,
+    owner,
+    "UPDATE member_fitness_goals SET title='Daily walk',completed=true WHERE id=$1",
+    [entry],
+  );
+  for (const user of [partner, admin]) {
+    expect(
+      (await asUser(db, user, "SELECT * FROM member_fitness_goals")).rows,
+    ).toEqual([]);
+    expect(
+      (await asUser(db, user, "DELETE FROM member_fitness_goals RETURNING id"))
+        .rows,
+    ).toEqual([]);
+    await expect(
+      asUser(
+        db,
+        user,
+        "INSERT INTO member_fitness_goals(user_id,id,title) VALUES ($1,$2,'Other account')",
+        [owner, entry],
+      ),
+    ).rejects.toThrow(/row-level security/);
+  }
+  expect(
+    (
+      await asUser(
+        db,
+        owner,
+        "SELECT title,completed FROM member_fitness_goals ORDER BY id",
+      )
+    ).rows,
+  ).toEqual([
+    { title: "Daily walk", completed: true },
+    { title: "Build strength", completed: false },
+  ]);
+  await asUser(
+    db,
+    owner,
+    "UPDATE member_fitness_goals SET completed=false WHERE id=$1",
+    [entry],
+  );
+  await asUser(db, owner, "DELETE FROM member_fitness_goals WHERE id=$1", [
+    otherEntry,
+  ]);
+  expect(
+    (
+      await asUser(
+        db,
+        owner,
+        "SELECT title,completed FROM member_fitness_goals",
+      )
+    ).rows,
+  ).toEqual([{ title: "Daily walk", completed: false }]);
+});

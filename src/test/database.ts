@@ -45,11 +45,16 @@ export async function createTestDatabase(through?: string) {
   return db;
 }
 
-export async function asUser(db: PGlite, id: string, sql: string) {
+export async function asUser(
+  db: PGlite,
+  id: string,
+  sql: string,
+  params?: unknown[],
+) {
   await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [id]);
   await db.exec("SET ROLE authenticated");
   try {
-    return await db.query(sql);
+    return await db.query(sql, params);
   } finally {
     await db.exec("RESET ROLE");
   }

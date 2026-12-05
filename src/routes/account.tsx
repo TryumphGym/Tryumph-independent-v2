@@ -1,6 +1,10 @@
+import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
+import { MemberProgressHistory } from "@/components/MemberProgressHistory";
+import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
 import { MemberAccountability } from "@/components/MemberAccountability";
 import { MemberFitnessCalendar } from "@/components/MemberFitnessCalendar";
 import { authenticatedExperience } from "@/lib/experience";
+import { useUserId } from "@/lib/community";
 import { MemberSubscriptions } from "@/components/CreatorMembership";
 import { Link as ProgramLink } from "@tanstack/react-router";
 import { MemberSessions } from "@/components/MemberSessions";
@@ -58,6 +62,7 @@ export const Route = createFileRoute("/account")({
 
 function Account() {
   const { s, set, signIn, signOut } = useStore();
+  const authenticatedId = useUserId();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -386,7 +391,10 @@ function Account() {
     );
   }
 
-  return <SignedInAccount />;
+  if (s.accountId && authenticatedId !== s.accountId) {
+    return <p role="status">Loading your account…</p>;
+  }
+  return <SignedInAccount key={s.accountId} />;
 }
 
 const NEED_OPTS = [
@@ -562,9 +570,22 @@ function SignedInAccount() {
       )}
       {s.role === "member" && s.accountId && (
         <>
+          <div id="fitness-goals" className="scroll-mt-24">
+            <MemberFitnessGoals key={s.accountId} userId={s.accountId} />
+          </div>
           <MemberAccountability key={s.accountId} userId={s.accountId} />
-          <MemberFitnessCalendar key={s.accountId} userId={s.accountId} />
+          <div id="private-progress-history" className="scroll-mt-24">
+            <MemberProgressHistory
+              key={s.accountId}
+              userId={s.accountId}
+              units={units}
+            />
+          </div>
+          <div id="fitness-calendar" className="scroll-mt-24">
+            <MemberFitnessCalendar key={s.accountId} userId={s.accountId} />
+          </div>
           <CoachingRelationships key={s.accountId} userId={s.accountId} />
+          <CoachingFeedbackInbox key={s.accountId} userId={s.accountId} />
         </>
       )}
       {s.signedIn && s.role === "member" && (

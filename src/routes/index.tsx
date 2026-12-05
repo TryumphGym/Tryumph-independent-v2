@@ -21,6 +21,8 @@ import { matchesWorkout } from "@/lib/workout-preferences";
 import { thumbFor, workoutThumbFor } from "@/lib/thumbs";
 import { useStore, streak } from "@/lib/store";
 import { Waitlist } from "@/components/Waitlist";
+import { MemberDashboard } from "@/components/MemberDashboard";
+import { useUserId } from "@/lib/community";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,6 +50,18 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { s } = useStore();
+  const viewer = useUserId();
+  if (viewer !== s.accountId) {
+    return <p role="status" className="card p-5">Loading your home…</p>;
+  }
+  if (s.signedIn && s.role === "member" && s.accountId) {
+    return <MemberDashboard key={s.accountId} accountId={s.accountId} member={s} />;
+  }
+  return <PublicHome />;
+}
+
+function PublicHome() {
   const { s } = useStore();
   const [featured, setFeatured] = useState<
     {

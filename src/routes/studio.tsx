@@ -289,7 +289,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
           {subnav([{id:"messages",label:"Member messages"},{id:"partnerships",label:"Work With Me inquiries"},{id:"coaching",label:"Coaching clients"}], "messages")}
           {activeView(["messages","partnerships","coaching"],"messages")==="messages" && <TrainerMessages />}
           {activeView(["messages","partnerships","coaching"],"messages")==="partnerships" && <PartnershipInbox />}
-          {activeView(["messages","partnerships","coaching"],"messages")==="coaching" && me && <CoachingRelationships userId={me} trainer />}
+          {activeView(["messages","partnerships","coaching"],"messages")==="coaching" && me && <CoachingRelationships key={me} userId={me} trainer />}
         </>
       )}
       {tab === "Analytics" && (

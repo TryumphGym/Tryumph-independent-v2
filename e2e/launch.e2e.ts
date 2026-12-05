@@ -118,6 +118,10 @@ test("member can save goals and retry a workout submission after a lost response
     { id: string; title: string; logged_at: string }
   >();
   const attemptedIds: string[] = [];
+  const fitnessGoals = new Map<
+    string,
+    { id: string; title: string; completed: boolean }
+  >();
   await context.route("http://127.0.0.1:43179/**", async (route) => {
     const headers = { "access-control-allow-origin": "*" };
     const { pathname } = new URL(route.request().url());
@@ -136,6 +140,31 @@ test("member can save goals and retry a workout submission after a lost response
           return route.fulfill({ headers, status: 201 });
         }
         return route.fulfill({ headers, json: goal ? [{ goal }] : [] });
+      case "/rest/v1/member_progress_entries":
+      case "/rest/v1/rpc/coaching_feedback_inbox":
+        return route.fulfill({ headers, json: [] });
+      case "/rest/v1/member_fitness_goals": {
+        if (posting) {
+          const entry = route.request().postDataJSON();
+          fitnessGoals.set(entry.id, {
+            id: entry.id,
+            title: entry.title,
+            completed: false,
+          });
+          return route.fulfill({ headers, status: 201 });
+        }
+        if (route.request().method() === "PATCH") {
+          const goalId = new URL(route.request().url()).searchParams
+            .get("id")
+            ?.slice(3);
+          const row = goalId && fitnessGoals.get(goalId);
+          if (!row) return route.fulfill({ headers, status: 404 });
+          Object.assign(row, route.request().postDataJSON());
+          return route.fulfill({ headers, json: { id: row.id } });
+        }
+        const rows = [...fitnessGoals.values()];
+        return route.fulfill({ headers, json: rows });
+      }
       case "/rest/v1/member_workout_log":
         if (posting) {
           const entry = route.request().postDataJSON() as {
@@ -164,15 +193,45 @@ test("member can save goals and retry a workout submission after a lost response
   });
 
   await page.goto("/welcome");
-  await expect(page.getByRole("heading", { name: "Let's build your profile" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save profile" })).toBeEnabled();
+  await expect(
+    page.getByRole("heading", { name: "Let's build your profile" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save profile" }),
+  ).toBeEnabled();
   await page.getByRole("link", { name: "Skip for now" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/account");
   await page.getByRole("link", { name: "Edit workout preferences" }).click();
-  await expect(page.getByRole("heading", { name: "Let's build your profile" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Let's build your profile" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Skip for now" }).click();
   await page.goto("/account");
+  await expect(
+    page.getByRole("heading", {
+      name: "Private progress history",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Coaching feedback", exact: true }),
+  ).toBeVisible();
+  const fitnessGoal = page.getByRole("textbox", {
+    name: "New goal",
+    exact: true,
+  });
+  for (const title of ["Walk with family", "Build endurance"]) {
+    await fitnessGoal.fill(title);
+    await page.getByRole("button", { name: "Add goal", exact: true }).click();
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Complete Walk with family" }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "Fitness goals", exact: true })
+      .getByText("Completed", { exact: true }),
+  ).toBeVisible();
   const goalInput = page.getByRole("textbox", { name: "My current goal" });
   await goalInput.fill("Build strength");
   await page.getByRole("button", { name: "Save goal" }).click();

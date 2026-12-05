@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { CoachingFeedbackComposer } from "./CoachingFeedback";
 
 type Scope = "goal" | "workout_history";
 const labels: Record<Scope, string> = {
@@ -319,6 +320,12 @@ export function CoachingRelationships({
                 : "End relationship"}
             </button>
           </div>
+          {trainer && row.state === "active" && (
+            <CoachingFeedbackComposer
+              key={`${userId}:${row.other_id}`}
+              memberId={row.other_id}
+            />
+          )}
           {visible?.memberId === row.other_id && (
             <div className="mt-3 space-y-2">
               <h3 className="font-medium">{labels[visible.scope]}</h3>
