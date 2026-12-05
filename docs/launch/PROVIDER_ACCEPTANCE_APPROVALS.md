@@ -25,3 +25,7 @@ Authorize a separate fixed QA-only scenario list, test amounts, synthetic actors
 ## Recording and private playback
 
 Approval covers one short synthetic QA recording only after the QA-only private bucket and restricted Egress credentials are identified and a free allowance is confirmed. Pin the room, accepted identities, exact recording switch, queue and destination before activation. Confirm inability to record the private coaching path, signed Egress lifecycle, authorized QA import, unauthorized playback denial and fixture cleanup. Pause if any resource or cost remains unverified. [Recording bindings](CONFIGURATION.md)
+
+## Private progress photos
+
+Approve one synthetic QA owner, one unrelated member, one ordinary admin, two benign images and a short `MEMBER_PROGRESS_PHOTOS_ENABLED=true` window on the existing private `member-progress-photos` bucket. Verify owner upload and viewing, side-by-side comparison, anonymous and other-role denial, account-switch isolation and owner deletion. Remove both synthetic objects and their metadata. Restore the flag to false and verify the bucket remains private. Keep direct Storage policies intact and keep any photo-sharing approval separate until access and revocation are ready.

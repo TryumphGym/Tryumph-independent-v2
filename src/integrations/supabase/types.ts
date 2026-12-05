@@ -34,6 +34,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      account_deletion_requests: {
+        Row: { account_id: string; requested_at: string }
+        Insert: { account_id: string; requested_at?: string }
+        Update: { account_id?: string; requested_at?: string }
+        Relationships: []
+      }
       account_activity_days: {
         Row: {
           user_id: string;
@@ -4665,6 +4671,10 @@ export type Database = {
         Args: { p_member: string; p_scope: string };
         Returns: Json;
       };
+      request_account_deletion: {
+        Args: { p_account: string; p_confirmation: string }
+        Returns: string
+      }
       request_coaching_relationship: {
         Args: { p_trainer: string };
         Returns: undefined;

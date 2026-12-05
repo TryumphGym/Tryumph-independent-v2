@@ -1141,13 +1141,13 @@
   },
   "Account deletion": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Not started",
-    "backend": "Not started",
-    "local": "Not run",
+    "implementation": "Partially implemented",
+    "frontend": "Account Settings request form with explicit typed confirmation",
+    "backend": "Actor-bound deduplicated request receipt and owner-only RLS",
+    "local": "Account deletion SQL regression covers retries, foreign callers, confirmation and direct deletion denial",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement confirmed deletion, retention controls, Storage cleanup and verified privacy handling."
+    "remaining": "Finish operator disposition, confirm record retention policy, process private storage, revoke sessions and preserve reconciliable financial records."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -1529,5 +1529,1265 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Visible affiliate compensation disclosure on applicable listings remains unverified."
+  },
+  "Display name": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account edit profile and avatar upload",
+    "backend": "Owned profile updates and account-scoped avatar object path",
+    "local": "Source reviewed in account and profile sync",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile round trip and avatar visibility review."
+  },
+  "Profile photo": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account edit profile and avatar upload",
+    "backend": "Owned profile updates and account-scoped avatar object path",
+    "local": "Source reviewed in account and profile sync",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile round trip and avatar visibility review."
+  },
+  "Friend connections": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes friend interactions and Account accountability panels",
+    "backend": "Consensual relationship RPCs and row-scoped view",
+    "local": "Existing friendship and private fitness calendar regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted end-to-end role matrix."
+  },
+  "Accountability connections": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes friend interactions and Account accountability panels",
+    "backend": "Consensual relationship RPCs and row-scoped view",
+    "local": "Existing friendship and private fitness calendar regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted end-to-end role matrix."
+  },
+  "Member profiles should facilitate fitness-related connections rather than operate as personal social media timelines": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account hosts settings and private fitness information; Trybes hosts community feed",
+    "backend": "Posts are keyed to Trybe audiences and membership",
+    "local": "Source reviewed and existing community admission tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-account navigation and mixed audience acceptance."
+  },
+  "Do not create personal posting timelines": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account hosts settings and private fitness information; Trybes hosts community feed",
+    "backend": "Posts are keyed to Trybe audiences and membership",
+    "local": "Source reviewed and existing community admission tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-account navigation and mixed audience acceptance."
+  },
+  "Ordinary community conversations and posts originate within Trybes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account hosts settings and private fitness information; Trybes hosts community feed",
+    "backend": "Posts are keyed to Trybe audiences and membership",
+    "local": "Source reviewed and existing community admission tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-account navigation and mixed audience acceptance."
+  },
+  "Allow appropriate visibility settings and revocable sharing permissions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account, coach consent controls and private gallery",
+    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
+    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete photo sharing and broader privacy inventory."
+  },
+  "Never expose sensitive information simply because another person is a friend, follower, accountability partner, trainer or fellow Trybe member": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account, coach consent controls and private gallery",
+    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
+    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete photo sharing and broader privacy inventory."
+  },
+  "Keep fitness goals, workout history, weight, measurements, progress photos, health-related information, private notes, email addresses and payment information private by default": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account, coach consent controls and private gallery",
+    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
+    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete photo sharing and broader privacy inventory."
+  },
+  "Prominent search": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "A limited number of frequently used quick-filter chips": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Collapsible advanced filters": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Visible active filters": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Individual filter removal": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Clear-all functionality": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Useful empty states": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Appropriate sorting": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Use a consistent, clean, responsive, mobile-friendly filtering design": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
+    "backend": "Filtering is applied on approved datasets with workout-specific selection",
+    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+  },
+  "Difficulty": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "Equipment": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "No-equipment options": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "Workout type": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "Standing, seated and floor-based workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "Postpartum suitability": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout browse filters and shared discovery controls",
+    "backend": "Approved discovery projection and metadata matching",
+    "local": "everyday-discovery and DiscoveryFilters regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted filter combinations, catalog and older metadata behavior."
+  },
+  "Use search and filtering behavior to support privacy-conscious demand intelligence": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Discovery records allowed demand signals for creator insights",
+    "backend": "Normalized categories, daily deduplication and aggregate privacy thresholds",
+    "local": "Creator Studio demand normalization and small-cohort suppression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted dashboard and search-to-workout coverage."
+  },
+  "Preserve public trainer discovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Biography": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Verified credentials": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Upcoming live classes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Memberships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Storefront and affiliate links": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
+    "backend": "Public trainer endpoint and verified listing projections",
+    "local": "Source reviewed plus launch security verification and storefront ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted profile links, availability, and member-only offer checks."
+  },
+  "Member cameras optional": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Live room starts with camera off for non-host participants and exposes authorized controls",
+    "backend": "Public classes allow only host publication; private sessions can grant member publication",
+    "local": "Live token regression and source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm whether optional member cameras are required for community classes and how consent would work without broadening recording scope."
+  },
+  "Member microphones muted initially": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live room initial local camera and microphone off for non-host; controls request permission",
+    "backend": "Room grants distinguish official host from participant",
+    "local": "Live token regression and source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted classroom media using authorized scope."
+  },
+  "Provide clear recording notices and appropriate privacy controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Live room identifies when classes may be recorded and private sessions are excluded from automatic recording",
+    "backend": "Separate recording function, provider and entitlement gates",
+    "local": "Recording control and import source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted notice timing and privacy settings under approved recording scope."
+  },
+  "Record only the trainer by default": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Recording notices and trainer Studio controls",
+    "backend": "Live room composite captures only current participant publications. Ordinary class room grants permit only the host to publish.",
+    "local": "Recording control source and provider isolation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted composite and provider role isolation before recording acceptance."
+  },
+  "Require explicit consent before recording member audio or video": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Recording notices and trainer Studio controls",
+    "backend": "Recorded community classes are host-publish only. Private sessions are excluded from automatic Egress.",
+    "local": "Recording control source and provider isolation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "No user opt-in and withdrawal workflow exists for member capture. Keep member capture disabled."
+  },
+  "Live recording workflows": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Recording import": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Trainer review": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Content approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Recording recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Failed-import handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Prevent late or duplicate provider events from incorrectly reverting recording state": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Recording Manager and admin approval queue",
+    "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
+    "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider recording, import and recovery approval."
+  },
+  "Live text chat": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "No text chat controls in LiveRoom",
+    "backend": "No room chat flow in current LiveRoom connection path",
+    "local": "LiveRoom and token path reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add authorized participant text chat and moderation tests."
+  },
+  "Trainer-controlled participant interactions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "LiveRoom participant presence and camera/mic controls",
+    "backend": "Server derives host identity and participant grants",
+    "local": "Live room and live token source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+  },
+  "Appropriate participant management": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "LiveRoom participant presence and camera/mic controls",
+    "backend": "Server derives host identity and participant grants",
+    "local": "Live room and live token source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+  },
+  "Safety and moderation controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "LiveRoom participant presence and camera/mic controls",
+    "backend": "Server derives host identity and participant grants",
+    "local": "Live room and live token source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+  },
+  "Preserve trainer-defined pricing and private booking functionality": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "25% booking deposit": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Remaining 75% charged only after both eligible participants attend": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Appropriate attendance verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "No duplicate charges": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Failed-payment recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Replacement-card and authentication recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Existing rescheduling safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Cancellation and no-show policies": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Access restrictions where payment settlement is required": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
+    "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
+  },
+  "Support appropriate trainer availability, appointment management and member communication": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer booking availability, member sessions and Studio coaching messages",
+    "backend": "Owner and participant-scoped booking management and messaging",
+    "local": "Booking and launch completion regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted end-to-end scheduling and messaging acceptance."
+  },
+  "Studio overview": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Live class management": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Client management": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Calendar": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Earnings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Payouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Storefront": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Program building": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Membership creation guidance": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio sections provide each workflow under trainer navigation",
+    "backend": "Verified eligibility, owner-scoped configuration and earnings projections",
+    "local": "Studio, coaching, program and launch security regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio role matrix and separate payment and media scenarios."
+  },
+  "Content management": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Content editing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Approval feedback": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Content drafts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Subscriber-exclusive releases": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Spotlight": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio content, approval statuses, protected release and promotion controls",
+    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
+    "local": "Creator Studio regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+  },
+  "Replacing approved media must trigger appropriate renewed approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio media changes route through pending review",
+    "backend": "Publishing guard separates creator edits and admin approval",
+    "local": "Launch security confirms trainers cannot self-approve",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted replace and review."
+  },
+  "Campaign management": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Eligibility controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Promotion reporting": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Impression and click tracking": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Conversion reporting where measurable": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Placement frequency safeguards": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Privacy-conscious audience categories": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Support appropriate promotion of eligible trainer content, profiles, programs or live classes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Promoted placements must be clearly identified": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Preserve Spotlight as part of the approved launch scope": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Spotlight draft and admin test configuration",
+    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
+    "local": "Creator Studio draft tests and Spotlight source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+  },
+  "Do not enable paid Spotlight transactions until applicable terms, pricing, financial safeguards and required approvals are satisfied": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio explicitly limits campaigns to drafts",
+    "backend": "Draft status validated in database and paid activation is absent",
+    "local": "Creator Studio verifies drafts cannot activate or charge",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted draft boundary and commercial review remain."
+  },
+  "Preserve founder-only access and administrative authorization": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ overview accessible under Admin application",
+    "backend": "Server requires both verified caller role and exact configured owner identity",
+    "local": "Source reviewed in founder-hq.functions.ts",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted negative-role journey for direct founder RPC."
+  },
+  "Unresolved reports": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ reports, appeals, credential and video review cards",
+    "backend": "Server counts unresolved and pending artifacts from persisted tables",
+    "local": "Source reviewed in FounderHQ and server snapshot",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted queue totals and navigation."
+  },
+  "Pending approvals": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ reports, appeals, credential and video review cards",
+    "backend": "Server counts unresolved and pending artifacts from persisted tables",
+    "local": "Source reviewed in FounderHQ and server snapshot",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted queue totals and navigation."
+  },
+  "Preserve and complete Founder HQ": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Registered members": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Marketplace supply and demand": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Search and content gaps": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Operational alerts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Launch readiness": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
+    "backend": "Owner-only counts plus independent creator demand reporting",
+    "local": "Source reviewed in FounderHQ and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+  },
+  "Do not fabricate financial or operating metrics": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ labels operational data as real database activity",
+    "backend": "Owner snapshot returns real count queries",
+    "local": "Source reviewed in FounderHQ and founder-hq.functions.ts",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader financial dashboards still require evidence."
+  },
+  "Search categories and terms": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Selected filters": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Preferred workout durations": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Equipment preferences": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Workout type preferences": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Popular fitness interests and goals where appropriately aggregated": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Program discovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and program discovery submit allowed selections to demand reporting",
+    "backend": "Normalized allowlisted discovery dimensions enter aggregated demand reporting",
+    "local": "demand.test and Creator Studio demand regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted reporting with threshold-qualified synthetic use."
+  },
+  "Searches producing no results": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
+    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
+    "local": "Studio content gaps and aggregation threshold regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+  },
+  "Repeated unmet searches": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
+    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
+    "local": "Studio content gaps and aggregation threshold regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+  },
+  "Content supply gaps": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
+    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
+    "local": "Studio content gaps and aggregation threshold regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+  },
+  "Identify opportunities where demand exceeds available content": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
+    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
+    "local": "Studio content gaps and aggregation threshold regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+  },
+  "Privacy thresholds": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Sensitive-term filtering": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Appropriate categorization": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Deduplication": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Aggregated reporting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Access restrictions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Never expose individual search histories to trainers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Suppress small audience groups where reporting could identify individuals": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio displays grouped, thresholded topics only",
+    "backend": "Client and protected RPC normalize accepted dimensions; server deduplicates and suppresses small cohorts",
+    "local": "Demand adapter and Studio privacy, deduplication and suppression regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted role and low-cohort checks across analytics surfaces."
+  },
+  "Appropriate retention controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio reporting shows recent activity",
+    "backend": "Demand-event cleanup exists; recording and wider analytics retention require separate verification",
+    "local": "Demand retention regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Unified record-class retention and provider evidence."
+  },
+  "Workout views": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Business Analytics shows playback starts, follows and new Trybe memberships",
+    "backend": "Trainer-scoped reporting periods on real event and membership data",
+    "local": "Studio business metrics ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted verified trainer analytics with synthetic playback and follows."
+  },
+  "Trainer follows": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Business Analytics shows playback starts, follows and new Trybe memberships",
+    "backend": "Trainer-scoped reporting periods on real event and membership data",
+    "local": "Studio business metrics ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted verified trainer analytics with synthetic playback and follows."
+  },
+  "Trybe membership growth": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Business Analytics shows playback starts, follows and new Trybe memberships",
+    "backend": "Trainer-scoped reporting periods on real event and membership data",
+    "local": "Studio business metrics ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted verified trainer analytics with synthetic playback and follows."
+  },
+  "Program enrollment": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Program Analytics shows enrollments and checkpoint-based completion",
+    "backend": "Owner-scoped aggregate metrics include historical editions",
+    "local": "Creator program analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted per-edition reporting, zero counts and isolation."
+  },
+  "Program completion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Program Analytics shows enrollments and checkpoint-based completion",
+    "backend": "Owner-scoped aggregate metrics include historical editions",
+    "local": "Creator program analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted per-edition reporting, zero counts and isolation."
+  },
+  "Analytics": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio includes business metrics, program engagement and Audience Demand panels",
+    "backend": "Owned business metrics and thresholded demand RPCs with no analytics checkout",
+    "local": "Studio analytics and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted analytics role and paid-entitlement independence."
+  },
+  "Business performance insights": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio includes business metrics, program engagement and Audience Demand panels",
+    "backend": "Owned business metrics and thresholded demand RPCs with no analytics checkout",
+    "local": "Studio analytics and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted analytics role and paid-entitlement independence."
+  },
+  "Standard trainer analytics must be free for verified trainers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio includes business metrics, program engagement and Audience Demand panels",
+    "backend": "Owned business metrics and thresholded demand RPCs with no analytics checkout",
+    "local": "Studio analytics and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted analytics role and paid-entitlement independence."
+  },
+  "Content opportunity suggestions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio includes business metrics, program engagement and Audience Demand panels",
+    "backend": "Owned business metrics and thresholded demand RPCs with no analytics checkout",
+    "local": "Studio analytics and demand tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted analytics role and paid-entitlement independence."
+  },
+  "Support appropriate time-period comparisons and understandable reports": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Business Analytics has pre-set and custom reporting windows",
+    "backend": "Current-window aggregate events are queried by date",
+    "local": "Creator Business Analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add or verify explicit period-over-period comparison."
   }
 }

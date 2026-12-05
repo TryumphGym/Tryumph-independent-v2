@@ -1,3 +1,4 @@
+import { AccountDeletionRequest } from "@/components/AccountDeletionRequest";
 import { MemberFitnessDataExport } from "@/components/MemberFitnessDataExport";
 import { MemberProgressPhotos } from "@/components/MemberProgressPhotos";
 import { MemberCoreObservations } from "@/components/MemberCoreObservations";
@@ -604,6 +605,9 @@ function SignedInAccount() {
           </div>
           <MemberSessions />
         </>
+      )}
+      {s.signedIn && s.accountId && (
+        <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />
       )}
       <div className="card mb-6 flex flex-wrap items-center gap-4 p-6">
         <Avatar
