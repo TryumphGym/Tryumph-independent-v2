@@ -1259,7 +1259,7 @@ function Trybes() {
             </div>
           )}
           {friends.length > 0 && (
-            <div className="card p-5">
+            <div id="trybe-messages" className="card scroll-mt-24 p-5">
               <p className="eyebrow">Messages</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Private conversations with accepted friends. Accountability

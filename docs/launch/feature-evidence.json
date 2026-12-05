@@ -125,9 +125,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Exercise actual group creation and member access on QA after approval of migration 0088."
+    "remaining": "Hosted outsider concealment and invite acceptance replay passed. Multi-account browser invitation acceptance remains open."
   },
   "Invitation-only communities must retain appropriate discovery and invitation restrictions": {
     "origin": "Newly requested",
@@ -195,9 +195,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner pinning and unpinning, member feed order and outsider denial."
+    "remaining": "Hosted authenticated pin, hide, restore and author/admin holds passed. Browser moderation actions and feed ordering remain open."
   },
   "Enforce visibility rules server-side": {
     "origin": "Existing",
@@ -275,9 +275,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted planning, editing and deletion after separate rollout approval."
+    "remaining": "Release approval and final smoke test. Mobile QA verified private plan creation, editing and deletion. Hosted SQL verified sharing and withdrawal."
   },
   "Authorized accountability partner activities": {
     "origin": "Newly requested",
@@ -295,9 +295,9 @@
     "frontend": "Manual-plan scope implemented",
     "backend": "Manual plans revoke on consent, block or relationship end",
     "local": "Locally verified in part",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted privacy tests and other sharing surfaces."
+    "remaining": "Hosted withdrawal and partner and block revocation passed for manual plans and invitations. Other sharing surfaces remain open."
   },
   "Accepted-friend messaging": {
     "origin": "Existing",
@@ -755,9 +755,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted partner and outsider journeys, consent revocation and acceptance retry."
+    "remaining": "Hosted authenticated send, acceptance retry, private timing and revocation passed. Browser send and acceptance remain open."
   },
   "Workout invitations": {
     "origin": "Newly requested",
@@ -765,9 +765,9 @@
     "frontend": "Partial",
     "backend": "Partial",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Asynchronous invitations are implemented for mutually sharing accountability partners. Broader shared workout coordination and hosted acceptance remain open."
+    "remaining": "Hosted authenticated async invitations, retry and revocation plus mobile empty state passed. Browser send and acceptance and broader coordination remain open."
   },
   "Moderation": {
     "origin": "Newly requested",
@@ -775,8 +775,18 @@
     "frontend": "Partial",
     "backend": "Partial",
     "local": "Locally verified",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted owner and admin post checks passed. Delegated moderator roles, member removal and complete browser moderation remain open."
+  },
+  "Provide convenient access to partner messaging from shared calendars": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Existing authorized friend messaging",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Trybe owner post pinning, hiding and owner-held restoration have local coverage. Delegated moderator permissions, member removal and hosted cross-role acceptance remain open."
+    "remaining": "Hosted calendar-to-messaging navigation with a mutual partner."
   }
 }

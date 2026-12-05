@@ -39,7 +39,7 @@ Application candidate `0581adb22892d742ca2b2006e02815c283c53fa2`. The isolated t
 - Three hosted community checks and ten role journeys passed after routing the test runner through its trusted HTTP client. The first standard role run hit a runner certificate error and was rerun without weakening certificate checks. No app rollback was required.
 - The full corrected hosted Playwright suite finished 13/13 in 52.7 seconds. A supplementary two-account coaching UI request was inapplicable to the available public trainer fixtures because none offered coaching on its public profile. The run made no relationship row or offer change. The authenticated hosted SQL journey and account-switch smoke passed, and full browser coaching acceptance still needs a consenting synthetic trainer fixture with coaching enabled.
 
-## Follow-up product candidate awaiting separate approval
+## Follow-up product candidate and approved rollout
 
 Application candidate `3d68b52395fe46c76acef63892593aebb56668f7` targets only the existing `tryumph-qa` Worker and Supabase project `nrnivekaxbmkkpvyuwyp`. The read-only Cloudflare check confirmed active version `07a4bfb7-34ad-412d-a962-8d5d9ba19fac` at 100%, the existing test provider identifiers, locked switches and five-minute cron. The last verified hosted database ledger ends at `0086`. Approval for the earlier rollout does not authorize this candidate.
 
@@ -58,3 +58,10 @@ Application candidate `3d68b52395fe46c76acef63892593aebb56668f7` targets only th
 The clean application build and Wrangler dry run passed. Worker entrypoint SHA-256 is `a20babacd44f1d663d462d8b423506bfc8614f268c2b9ccd1ae03a3f560516e7`. The target-specific Wrangler configuration SHA-256 is `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`, identical to the prior reviewed config. Typecheck and ordered local migration replay passed.
 
 The complete local suite passed 497 tests across 80 files in 121 seconds. The QA homepage smoke check passed and the Bunny CDN rejected an unsigned request for the synthetic playlist. The new application remains pending hosted acceptance.
+
+### Follow-up rollout evidence
+
+- The read-only preflight matched the four migration hashes, built entrypoint, exact live-derived configuration, QA identities and migration ledger through `0086`. New relations were absent. The private PDF bucket held one versioned object with both select policies and a scan-guarded, service-only reviewer RPC. Both the baseline and the candidate call that guarded RPC. The preceding integrated version is the only reviewed fallback.
+- Applied `0087` at `20261205045955`, `0088` at `20261205050002`, `0089` at `20261205050008`, and `0090` at `20261205050015`, then deployed the reviewed application to `tryumph-qa`. Cloudflare reported version `d5482ba8-041c-4ae0-84bd-e1f7c36ec9e8` at 100% with tag `3d68b52395fe46c76acef63892593aebb56668f7`. The same locked flags and five-minute schedule were verified after deployment.
+- Hosted authenticated rollback-only tests passed group creation replay, trainer-group access, invitation-only concealment and membership acceptance replay, private plan sharing and withdrawal, workout invitation deduplication and private acceptance time, unpartner and block revocation, pin/hide/restore, administrator holds, and author-deletion protection. Regression tests passed private admissions, messaging controls and coaching grants, audit and revocation. Desktop and mobile synthetic sign-in and account-switch checks passed. Mobile passed private plan creation, editing and deletion, plus the empty workout invitation inbox, coaching access history and the group creation entry.
+- The PDF bucket stayed private and unrelated synthetic members received no reviewer paths. Checkout, private payments, earnings and recordings remained at zero. One pre-existing, nonfinancial Stripe account-state row remained. The rollback-only fixtures left no rows in the new feature tables.

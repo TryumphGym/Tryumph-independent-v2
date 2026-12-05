@@ -18,7 +18,9 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+  Link: ({ children, to, hash }: { children: ReactNode; to: string; hash?: string }) => (
+    <a href={hash ? `${to}#${hash}` : to}>{children}</a>
+  ),
 }));
 import { MemberFitnessCalendar } from "./MemberFitnessCalendar";
 import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
@@ -89,6 +91,8 @@ it("uses a private planning RPC and requires an explicit separate share action",
   });
   fireEvent.click(screen.getByRole("button", { name: "Add private plan" }));
   expect(await screen.findByText("Plan a walk")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Message your accountability partners" }))
+    .toHaveAttribute("href", "/trybes#trybe-messages");
   expect(fixtures.rpc).toHaveBeenCalledWith("save_member_calendar_plan", {
     p_id: expect.any(String),
     p_title: "Plan a walk",

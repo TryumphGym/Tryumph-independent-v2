@@ -117,6 +117,11 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
         Dates use your device’s time zone. Plans start private. Adding a plan
         doesn’t reserve a class or log a workout.
       </p>
+      {partners.isSuccess && partners.data.length > 0 && (
+        <Link to="/trybes" hash="trybe-messages" className="btn btn-outline">
+          Message your accountability partners
+        </Link>
+      )}
       <details
         className="rounded border border-border p-3"
         onToggle={(event) => setShowInvitations(event.currentTarget.open)}
