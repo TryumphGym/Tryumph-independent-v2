@@ -1045,9 +1045,9 @@
     "frontend": "Partial",
     "backend": "Partial",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Locally verified optional per-goal metric selection. Hosted acceptance and goal-specific series beyond the general journal remain open."
+    "remaining": "Desktop and mobile verified per-goal metric assignment and reload into the editor. Goal-specific series beyond the general journal remain open."
   },
   "Support relevant measurements and indicators for different goals": {
     "origin": "Newly requested",
@@ -1075,9 +1075,9 @@
     "frontend": "Complete",
     "backend": "Member-controlled journal grants and audited reads",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted granting, scoped trainer access, revocation and relationship termination."
+    "remaining": "Member grant, Studio read, explicit revoke and access audit passed. Release approval remains."
   },
   "Body measurements": {
     "origin": "Newly requested",
@@ -1105,9 +1105,9 @@
     "frontend": "Private dated observations with optional measurements and notes",
     "backend": "Owner-only journal and deletion",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted member isolation and review of non-diagnostic wording. Clinical education remains separately gated."
+    "remaining": "Desktop and mobile synthetic add and delete passed. Hosted SQL verified cross-role denial. Qualified educational review remains separate."
   },
   "Owner and moderator roles": {
     "origin": "Newly requested",
@@ -1115,9 +1115,9 @@
     "frontend": "Standalone Trybe owner roster grants and revokes post moderators",
     "backend": "Delegated role tied to current membership and group ownership",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner and delegate role tests, and remaining protected group moderation workflows."
+    "remaining": "Hosted authenticated delegation, pin and hide, revoke, outsider and protected access denial passed. Full delegate browser journey and broader protected-group roles remain open."
   },
   "Private progress photos": {
     "origin": "Newly requested",
@@ -1125,8 +1125,8 @@
     "frontend": "Owner-only dated gallery, upload, inline view and deletion",
     "backend": "Private Storage and authenticated owner-scoped server access",
     "local": "Locally verified in part",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted upload, view and delete under a separately approved window. Side-by-side comparison, notes and explicit photo sharing remain open."
+    "remaining": "Disabled gallery and private raw bucket denial passed. Hosted upload, view and delete require separate gate approval. Side-by-side comparison, notes and explicit photo sharing remain open."
   }
 }

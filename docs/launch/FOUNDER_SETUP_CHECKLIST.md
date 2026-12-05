@@ -24,3 +24,5 @@ Keep production unchanged pending explicit release approval. The QA operator run
 The approved member rollout is now hosted through `0095`. Current engineering for expanded fitness data and Trybe permissions needs no founder configuration. Wait for a pinned next packet before approving deployment. The previously listed attendance-only browser check and separately authorized provider acceptance windows remain open.
 
 The next gate-off packet pins application `355f398774143f6d4b5be9d0163d884141ead451` and migrations `0096`–`0100`. Approve only that packet when ready for synthetic hosted acceptance. For the attendance-only check, the QA ledger still has one signed participant, so the Member A step above remains the next provider action that needs a normal browser. There is no provider setup change needed for that check.
+
+The privacy and moderation rollout is hosted through `0100`. Current provider work is organized into [independent approval packets](PROVIDER_ACCEPTANCE_APPROVALS.md). LiveKit attendance still needs a brief synthetic Member A browser join. No new provider switch was authorized or enabled by this rollout.
