@@ -95,3 +95,21 @@ The follow-on local suite passed 507 tests across 84 files in about 128 seconds.
 - The next local candidate adds a signed-in member dashboard with time- and preference-based picks, a fresh suggestion action, goal reminders, quick logging, streaks, scheduled and shared plans, Trybe updates, and followed trainer activity. Account adds multiple goal management and an owner-only dated progress journal. Studio adds an active-client coaching composer for feedback, suggested goals, and workout and program recommendations. Recipients receive notes in a private Account inbox.
 - The private journal covers weight, body measurements, strength, endurance, energy and non-scale notes. Coaching grants do not expose these records. The existing limited goal and workout-history coaching scopes are preserved. Per-goal metric assignments, progress photos, diastasis recti tracking, and new granular trainer consent scopes remain open.
 - Read-only hosted preflight confirmed the existing Worker at 100%, isolated database through `0092`, absent `0093`–`0095` relations, scheduled job configuration, locked safety gates, and zero checkouts, private payments, earnings, recordings and PDF scans. No deployment or migration was performed in this checkpoint.
+
+#### Pinned gate-off member candidate
+
+Application commit `ff8a20db55c28411ed4c1a75c9643d1026ebe737`. Clean build and Wrangler dry run passed. Worker entrypoint SHA-256 is `7c458fe618ecf7684645cd1f6c8cc9353a5922052a53a091f03aa21dab9b5195`. The exact QA config SHA-256 remains `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`.
+
+| Ordered QA migration | SHA-256 |
+| --- | --- |
+| `0093_private_member_progress.sql` | `b16d51611c495e12a183d85945b47aab57c9eaf281cd49b95876e106dbb641e0` |
+| `0094_coaching_feedback.sql` | `9f734a44ba3431c07dbffcd51eaa40c4d8da2afc2833c23ba00a7937eea8bf23` |
+| `0095_private_fitness_goals.sql` | `c4a2ed92e6f87cea7e217962fd99a52a6069fd800ce87efe82613d03d0246d49` |
+
+After distinct approval, repeat target, digest, schema, fixture, restricted gates and private-storage preflight against `tryumph-qa`, version `99167c8f-957e-400a-9fac-7990b7ae3b5f`, and Supabase project `nrnivekaxbmkkpvyuwyp` through `0092`. Apply `0093`–`0095` in order, then deploy this pinned application. These migrations add owner-scoped relations and functions. The prior Worker operates without them, and both revisions retain the protected PDF reviewer path and restricted gate configuration. If the candidate regresses, preserve the new privacy boundaries and seek approval for consequential recovery.
+
+Run synthetic hosted dashboard, goal lifecycle, journal and Studio-to-member coaching journeys. Verify unrelated members, trainers without consent, admin direct access, blocked/ended coaching, and same-browser identity switches. Recheck the hosted migration ledger, version, cron, gated features, fixture cleanup, and unchanged financial, recording and scan counts. The approval excludes scanner activation, provider changes and paid testing.
+
+Local verification passed 521 Vitest cases across 92 files, TypeScript, and isolated ordered PostgreSQL migration replay. [Remaining founder approvals and tests](FOUNDER_SETUP_CHECKLIST.md#current-remaining-approvals-and-controlled-tests)
+
+Desktop and mobile Chromium passed the final signed-in journey with the synthetic local API fixture. Existing smoke cases passed on both viewports in the broader browser run. The initial signed-in run timed out while loading the synthetic session. Waiting for hydration stabilized the fixture, and the rerun exposed duplicate sibling keys in Account. The pinned application keeps one key at the signed-in Account boundary. Final desktop and mobile reruns passed without the duplicate-key warning.
