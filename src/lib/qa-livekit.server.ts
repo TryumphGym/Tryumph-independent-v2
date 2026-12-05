@@ -10,6 +10,16 @@ const qaIdentities = new Set([
   "aef066d4-3bd6-4c22-905d-64dd13fbe162",
 ]);
 
+function isQaAttendanceIdentity(userId: string) {
+  if (qaIdentities.has(userId)) return true;
+  const member = runtimeEnv("LIVEKIT_QA_ATTENDANCE_MEMBER_ID");
+  return (
+    !!member &&
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(member) &&
+    userId === member
+  );
+}
+
 export function usesQaLiveKitIsolation() {
   return (
     runtimeEnv("LIVEKIT_QA_ATTENDANCE_ONLY") === "true" ||
@@ -93,7 +103,7 @@ export async function issueQaLiveKitToken(userId: string, room: string) {
   if (
     !qaAttendanceEnabled() ||
     room !== QA_LIVEKIT_ROOM ||
-    !qaIdentities.has(userId)
+    !isQaAttendanceIdentity(userId)
   )
     throw new Error("QA attendance room access denied");
 
@@ -125,7 +135,7 @@ export async function recordQaLiveKitAttendance(
   if (
     !qaAttendanceEnabled() ||
     room !== QA_LIVEKIT_ROOM ||
-    !qaIdentities.has(identity)
+    !isQaAttendanceIdentity(identity)
   )
     return;
 

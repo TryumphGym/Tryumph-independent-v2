@@ -309,3 +309,32 @@ it("keeps the approved test token in the QA provider namespace and uses normal e
   });
   expect(claims.exp).toBeLessThanOrEqual(Math.floor(deadline / 1000));
 });
+
+it("allows a configured QA member only in the fixed attendance room", async () => {
+  const member = "00000000-0000-4000-8000-000000000001";
+  f.env["LIVEKIT_QA_ATTENDANCE_MEMBER_ID"] = member;
+  const result = await issueLiveRoomToken(member, QA_LIVEKIT_ROOM, "QA");
+  const claims = await new TokenVerifier(key, secret).verify(result.token);
+  expect(claims.video).toMatchObject({
+    room: QA_LIVEKIT_ROOM,
+    roomJoin: true,
+    canPublish: false,
+    roomRecord: false,
+  });
+  f.listParticipants.mockResolvedValue([{ identity: member }]);
+  expect(
+    (await deliver(QA_LIVEKIT_ROOM, "participant_joined", member)).status,
+  ).toBe(200);
+  expect(f.upsert).toHaveBeenCalledWith(
+    expect.objectContaining({ user_id: member }),
+    expect.anything(),
+  );
+  await expect(
+    issueLiveRoomToken(
+      member,
+      "live-11111111-1111-4111-8111-111111111111",
+      "QA",
+    ),
+  ).rejects.toThrow();
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+});
