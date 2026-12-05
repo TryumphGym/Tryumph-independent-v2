@@ -803,11 +803,11 @@
     "origin": "Newly requested",
     "implementation": "Partially implemented",
     "frontend": "Provider and server only",
-    "backend": "Isolated thin-event adapter and durable observation journal",
-    "local": "Locally verified",
+    "backend": "QA-only signed thin endpoint with a durable candidate observation journal, default disabled",
+    "local": "Signed request, isolation, retry, and reconciliation regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Trainer mapping, endpoint and secret review, and provider-hosted signed event parity remain open."
+    "remaining": "Separate end-to-end Stripe sandbox approval. Existing enrollment path and snapshot destinations remain in use."
   },
   "Rotating encouraging quotes about showing up": {
     "origin": "Newly requested",
@@ -2789,5 +2789,625 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Add or verify explicit period-over-period comparison."
+  },
+  "Direct sponsorship functionality where previously approved": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin sponsor campaign controls and sponsor disclosure in the water-break player",
+    "backend": "Reviewed campaign metadata and eligible break enforcement",
+    "local": "Water-break, launch security and player regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized commercial campaign, review and playback acceptance."
+  },
+  "Sponsor approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin sponsor campaign controls and sponsor disclosure in the water-break player",
+    "backend": "Reviewed campaign metadata and eligible break enforcement",
+    "local": "Water-break, launch security and player regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized commercial campaign, review and playback acceptance."
+  },
+  "Duplicate revenue attribution prevention": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsor and creator reporting distinguish measured activity and payable totals",
+    "backend": "Server-verified playback identities deduplicate impressions and block synthetic payable earnings",
+    "local": "Launch security signed measurement and replay tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted signed measurement and settlement authorization."
+  },
+  "Do not fabricate advertising revenue from impressions, unverified events or hypothetical sponsorships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsor and creator reporting distinguish measured activity and payable totals",
+    "backend": "Server-verified playback identities deduplicate impressions and block synthetic payable earnings",
+    "local": "Launch security signed measurement and replay tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted signed measurement and settlement authorization."
+  },
+  "Existing community advertising rules": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Community feed inserts disclosed sponsored cards only when eligible",
+    "backend": "No ads in sparse feeds, first after six organic posts, global and community limits; no trainer earning writes",
+    "local": "Community media and ads regression suite",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled gated hosted community ads acceptance."
+  },
+  "Appropriate advertising frequency safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Community feed inserts disclosed sponsored cards only when eligible",
+    "backend": "No ads in sparse feeds, first after six organic posts, global and community limits; no trainer earning writes",
+    "local": "Community media and ads regression suite",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled gated hosted community ads acceptance."
+  },
+  "Community advertising revenue remains 100% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Community feed inserts disclosed sponsored cards only when eligible",
+    "backend": "No ads in sparse feeds, first after six organic posts, global and community limits; no trainer earning writes",
+    "local": "Community media and ads regression suite",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled gated hosted community ads acceptance."
+  },
+  "Installable progressive web app functionality": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Install prompt and root manifest link",
+    "backend": "Standalone manifest, icons and service worker",
+    "local": "Manifest and installation handlers reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Android and iOS installation, launch and update behavior."
+  },
+  "Mobile-first responsive design": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Responsive layout and mobile navigation across member and public discovery screens",
+    "backend": "Shared responsive components with route-specific layout",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the remaining authenticated and provider-dependent screens."
+  },
+  "Consistent desktop and mobile behavior": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Responsive layout and mobile navigation across member and public discovery screens",
+    "backend": "Shared responsive components with route-specific layout",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the remaining authenticated and provider-dependent screens."
+  },
+  "Horizontal overflow": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Responsive layout and mobile navigation across member and public discovery screens",
+    "backend": "Shared responsive components with route-specific layout",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the remaining authenticated and provider-dependent screens."
+  },
+  "Accessible interface controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "backend": "Approved catalog projects accessibility-related metadata",
+    "local": "Discovery filters accessibility regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+  },
+  "Appropriate keyboard navigation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "backend": "Approved catalog projects accessibility-related metadata",
+    "local": "Discovery filters accessibility regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+  },
+  "Readable text and contrast": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "backend": "Approved catalog projects accessibility-related metadata",
+    "local": "Discovery filters accessibility regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+  },
+  "Appropriate accessible workout information": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "backend": "Approved catalog projects accessibility-related metadata",
+    "local": "Discovery filters accessibility regression and source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+  },
+  "Preserve Tryumph's branding and encouraging product philosophy": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Shared brand layouts, welcome and workout suggestions",
+    "backend": "First-party product routes use common brand configuration",
+    "local": "App shell and member dashboard evidence reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Final release UX acceptance."
+  },
+  "Paid live drop-ins: 50% trainer, 50% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Private training: 90% trainer, 10% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Paid programs: 90% trainer, 10% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Memberships without live access: 90% trainer, 10% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Memberships with live access: 80% trainer, 20% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Applicable revenue splits occur after transaction fees and before hosting expenses": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member booking and checkout disclosures and Studio earnings",
+    "backend": "Actual processor fees feed transaction-specific ledger allocation and frozen contracts",
+    "local": "Launch completion and Creator Studio SQL verifies current allocations and frozen legacy rules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Independent trainer storefronts: 100% trainer": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Published listings link to external merchant",
+    "backend": "Owner-scoped listing has no Tryumph payment or settlement path",
+    "local": "Storefront RLS tests and link source reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted external handoff and affiliate disclosures."
+  },
+  "Trainer affiliate earnings: 100% trainer": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Published listings link to external merchant",
+    "backend": "Owner-scoped listing has no Tryumph payment or settlement path",
+    "local": "Storefront RLS tests and link source reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted external handoff and affiliate disclosures."
+  },
+  "Community advertising: 100% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin reporting and sponsored feed disclosures",
+    "backend": "Community placement measurements cannot create trainer earnings",
+    "local": "Community media and ads tests verify no trainer earnings.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Eligible workout advertising: 50% trainer, 50% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Player tags eligible water breaks and Studio lists earnings",
+    "backend": "Ad measurement protects impressions but a recognized payable sponsor receipt still needs acceptance",
+    "local": "AdBreak and launch security regressions for adverse cases.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify recognized and reconciled ad receipts under authorized financial scope."
+  },
+  "Preserve existing agreements, contractual pricing and transaction-specific compensation rules": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator UI exposes tier pricing, booking and program totals",
+    "backend": "Frozen membership and order terms plus additive migration logic preserve legacy agreements",
+    "local": "Creator Studio and launch completion test legacy order, booking and tier snapshots.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Financial ledgers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Attendance-based charges": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Refunds": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Disputes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Transfer reversals": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Payout reconciliation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Duplicate-event protection": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Missed-webhook recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Preserve existing transaction safeguards and reconciliation logic": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and admin payment or reconciliation surfaces",
+    "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
+    "local": "Finance, reconciliation, creator and private payments focused suites.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Pending trainer earnings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Earnings & Payouts separates pending, available, transferred and paid to bank",
+    "backend": "Independent transfer, available balances and payout receipt state",
+    "local": "Stripe reconciliation and Studio earnings tests.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Available trainer earnings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Earnings & Payouts separates pending, available, transferred and paid to bank",
+    "backend": "Independent transfer, available balances and payout receipt state",
+    "local": "Stripe reconciliation and Studio earnings tests.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Funds transferred to Stripe": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Earnings & Payouts separates pending, available, transferred and paid to bank",
+    "backend": "Independent transfer, available balances and payout receipt state",
+    "local": "Stripe reconciliation and Studio earnings tests.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Confirmed bank payouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Earnings & Payouts separates pending, available, transferred and paid to bank",
+    "backend": "Independent transfer, available balances and payout receipt state",
+    "local": "Stripe reconciliation and Studio earnings tests.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "Do not represent a Stripe transfer as a confirmed bank payout": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Earnings & Payouts separates pending, available, transferred and paid to bank",
+    "backend": "Independent transfer, available balances and payout receipt state",
+    "local": "Stripe reconciliation and Studio earnings tests.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+  },
+  "On-demand workouts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing public discovery entry point",
+    "backend": "Approved or audience-scoped listings",
+    "local": "Source reviewed",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+  },
+  "Live classes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing public discovery entry point",
+    "backend": "Approved or audience-scoped listings",
+    "local": "Source reviewed",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+  },
+  "Programs": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing public discovery entry point",
+    "backend": "Approved or audience-scoped listings",
+    "local": "Source reviewed",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+  },
+  "Trainer discovery": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing public discovery entry point",
+    "backend": "Approved or audience-scoped listings",
+    "local": "Source reviewed",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+  },
+  "Trybes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing public discovery entry point",
+    "backend": "Approved or audience-scoped listings",
+    "local": "Source reviewed",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+  },
+  "Specialties": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Profile separates self-described areas of focus and independently verified qualifications",
+    "backend": "Public trainer endpoint only projects approved profile fields and verified qualifications",
+    "local": "Public trainer profile and eligibility source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted static and verified-expiry acceptance."
+  },
+  "Trainer Academy": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Trainer Academy and standard trainer analytics must be free for verified trainers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Preserve existing educational functionality and resources": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Effective use of Creator Studio": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Audience growth": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Compensation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Platform rules": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio welcome guides and Tryumph School provide practical first-run workflow, audience and payments guidance",
+    "backend": "Resource administration separates drafts from published learner material",
+    "local": "TrainerWelcomeGuides and Studio education resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Studio-to-resource links and audience entitlement."
+  },
+  "Content creation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
+    "backend": "Published School resource catalog supports reviewed training materials",
+    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review the full Academy curriculum and specific educational depth."
+  },
+  "Marketing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
+    "backend": "Published School resource catalog supports reviewed training materials",
+    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review the full Academy curriculum and specific educational depth."
+  },
+  "Pricing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
+    "backend": "Published School resource catalog supports reviewed training materials",
+    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review the full Academy curriculum and specific educational depth."
+  },
+  "Business management": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
+    "backend": "Published School resource catalog supports reviewed training materials",
+    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review the full Academy curriculum and specific educational depth."
+  },
+  "Trainer achievements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Verified trainer public profile renders achievement badges separately from certifications",
+    "backend": "Public directory projects derived achievement identifiers",
+    "local": "Trainer profile and badge rendering source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted badge awarding and expiry distinctions."
+  },
+  "Outbound click analytics": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
+    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
+    "local": "Storefront ownership tests and listing source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+  },
+  "Product moderation and safety safeguards": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
+    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
+    "local": "Storefront ownership tests and listing source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+  },
+  "Recommended workout equipment": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
+    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
+    "local": "Storefront ownership tests and listing source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
   }
 }
