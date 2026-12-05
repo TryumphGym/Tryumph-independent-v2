@@ -1,3 +1,4 @@
+import { memberProgressMetrics as tracks } from "@/lib/member-progress-metrics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -14,14 +15,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { fromDisplayWeight, type Units } from "./Units";
 import { asLocalCalendarInput } from "@/lib/member-calendar";
 
-const tracks = {
-  energy: "Everyday energy",
-  strength: "Strength",
-  endurance: "Endurance",
-  body_measurement: "Body measurements",
-  weight: "Weight",
-  victory: "Non-scale victories",
-};
 type Metric = keyof typeof tracks;
 const bodyLocations = {
   waist: "Waist",

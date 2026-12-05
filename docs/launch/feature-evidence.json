@@ -825,9 +825,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted member acceptance and final release review."
+    "remaining": "Hosted member dashboard rendered on desktop and mobile. Populated hosted ranking and pick rotation still need acceptance."
   },
   "Pick For Me functionality with the ability to request another suggestion": {
     "origin": "Newly requested",
@@ -945,9 +945,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted member acceptance and final release review."
+    "remaining": "Hosted synthetic browser journey passed on the pinned 0093–0095 candidate. Release approval and final smoke test remain."
   },
   "Include family-centered and everyday goals, not just traditional athletic or weight-loss goals": {
     "origin": "Newly requested",
@@ -1005,9 +1005,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted member acceptance and final release review."
+    "remaining": "Hosted synthetic browser journey passed on the pinned 0093–0095 candidate. Release approval and final smoke test remain."
   },
   "Recommending workouts and programs": {
     "origin": "Newly requested",
@@ -1035,9 +1035,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted member acceptance and final release review."
+    "remaining": "Hosted synthetic browser journey passed on the pinned 0093–0095 candidate. Release approval and final smoke test remain."
   },
   "Provide goal-specific tracking rather than treating every goal as weight loss": {
     "origin": "Newly requested",
@@ -1047,7 +1047,7 @@
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+    "remaining": "Locally verified optional per-goal metric selection. Hosted acceptance and goal-specific series beyond the general journal remain open."
   },
   "Support relevant measurements and indicators for different goals": {
     "origin": "Newly requested",
@@ -1068,5 +1068,35 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+  },
+  "Weight": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Member-controlled journal grants and audited reads",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted granting, scoped trainer access, revocation and relationship termination."
+  },
+  "Body measurements": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Member-controlled journal grants and audited reads",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted granting, scoped trainer access, revocation and relationship termination."
+  },
+  "Strength and endurance metrics": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Member-controlled journal grants and audited reads",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted granting, scoped trainer access, revocation and relationship termination."
   }
 }

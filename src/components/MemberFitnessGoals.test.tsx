@@ -8,7 +8,12 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: mock }));
 import { MemberFitnessGoals } from "./MemberFitnessGoals";
 
 it("handles the goal lifecycle and isolates the next account", async () => {
-  type Goal = { id: string; title: string; completed: boolean };
+  type Goal = {
+    id: string;
+    title: string;
+    completed: boolean;
+    metrics: string[];
+  };
   const accounts: Record<string, Goal[]> = { owner: [], other: [] };
   let rejectNextInsert = true;
   const ids: string[] = [];
@@ -35,7 +40,12 @@ it("handles the goal lifecycle and isolates the next account", async () => {
         data: accounts[account]!.map((goal) => ({ ...goal })),
         error: null,
       }),
-      upsert: async (entry: { id: string; title: string; user_id: string }) => {
+      upsert: async (entry: {
+        id: string;
+        title: string;
+        user_id: string;
+        metrics: string[];
+      }) => {
         ids.push(entry.id);
         if (rejectNextInsert) {
           rejectNextInsert = false;
@@ -45,6 +55,7 @@ it("handles the goal lifecycle and isolates the next account", async () => {
           id: entry.id,
           title: entry.title,
           completed: false,
+          metrics: entry.metrics,
         });
         return { error: null };
       },
@@ -76,11 +87,13 @@ it("handles the goal lifecycle and isolates the next account", async () => {
   fireEvent.change(screen.getByLabelText("New goal"), {
     target: { value: "Walk with family" },
   });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Strength" }));
   fireEvent.click(screen.getByRole("button", { name: "Add goal" }));
   await screen.findByRole("alert");
   fireEvent.click(screen.getByRole("button", { name: "Add goal" }));
   await screen.findByText("Walk with family");
   expect(ids[0]).toBe(ids[1]);
+  expect(screen.getByText(/Tracking Strength/)).toBeInTheDocument();
   fireEvent.click(
     screen.getByRole("button", { name: "Edit Walk with family" }),
   );

@@ -115,3 +115,81 @@ it("requires mutual acceptance and separate grants, audits successful reads, and
       .rows,
   ).toEqual([]);
 });
+
+it("shares one journal scope at a time and clears it on revoke or relationship end", async () => {
+  const entry = "10000000-0000-4000-8000-000000000009";
+  await asUser(
+    db,
+    member,
+    "SELECT save_member_progress_entry($1,'weight',current_date,'',65)",
+    [entry],
+  );
+  await asUser(db, member, "SELECT request_coaching_relationship($1)", [
+    trainer,
+  ]);
+  await asUser(db, trainer, "SELECT accept_coaching_relationship($1)", [
+    member,
+  ]);
+  const read = (viewer: string, scope: string) =>
+    asUser(db, viewer, "SELECT read_coaching_progress($1,$2) AS progress", [
+      member,
+      scope,
+    ]);
+  const grant = (enabled: boolean) =>
+    asUser(
+      db,
+      member,
+      "SELECT set_coaching_progress_permission($1,'weight',$2)",
+      [trainer, enabled],
+    );
+  await expect(read(trainer, "weight")).rejects.toThrow("access denied");
+  await grant(true);
+  expect(
+    (
+      await asUser(
+        db,
+        trainer,
+        "SELECT shared_scopes FROM list_coaching_permissions()",
+      )
+    ).rows,
+  ).toEqual([{ shared_scopes: ["weight"] }]);
+  expect((await read(trainer, "weight")).rows).toEqual([
+    {
+      progress: {
+        entries: [
+          {
+            measured_on: expect.any(String),
+            label: "",
+            value: 65,
+            repetitions: null,
+            minutes: null,
+          },
+        ],
+      },
+    },
+  ]);
+  await expect(read(trainer, "body_measurement")).rejects.toThrow(
+    "access denied",
+  );
+  await expect(read(admin, "weight")).rejects.toThrow("access denied");
+  expect(
+    (await asUser(db, trainer, "SELECT * FROM member_progress_entries")).rows,
+  ).toEqual([]);
+  expect(
+    (
+      await asUser(
+        db,
+        member,
+        "SELECT scope FROM coaching_progress_access_log WHERE scope='weight'",
+      )
+    ).rows,
+  ).toEqual([{ scope: "weight" }]);
+  await grant(false);
+  await expect(read(trainer, "weight")).rejects.toThrow("access denied");
+  await grant(true);
+  await asUser(db, member, "SELECT end_coaching_relationship($1)", [trainer]);
+  await expect(read(trainer, "weight")).rejects.toThrow("access denied");
+  expect(
+    (await db.query("SELECT journal_scopes FROM coaching_relationships")).rows,
+  ).toEqual([{ journal_scopes: [] }]);
+});

@@ -177,3 +177,30 @@ it("lets a member manage multiple goals and enforces owner-only writes and reads
     ).rows,
   ).toEqual([{ title: "Daily walk", completed: false }]);
 });
+
+it("keeps metric assignments owner-scoped and rejects unrecognized metrics", async () => {
+  await asUser(
+    db,
+    owner,
+    "UPDATE member_fitness_goals SET metrics=ARRAY['strength','energy']",
+  );
+  expect(
+    (
+      await asUser(
+        db,
+        partner,
+        "UPDATE member_fitness_goals SET metrics=ARRAY['weight'] RETURNING id",
+      )
+    ).rows,
+  ).toEqual([]);
+  await expect(
+    asUser(
+      db,
+      owner,
+      "UPDATE member_fitness_goals SET metrics=ARRAY['unrecognized']",
+    ),
+  ).rejects.toThrow(/member_fitness_goal_metrics_valid/);
+  expect(
+    (await asUser(db, owner, "SELECT metrics FROM member_fitness_goals")).rows,
+  ).toEqual([{ metrics: ["strength", "energy"] }]);
+});

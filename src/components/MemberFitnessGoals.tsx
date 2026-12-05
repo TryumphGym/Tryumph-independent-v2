@@ -1,3 +1,4 @@
+import { memberProgressMetrics } from "@/lib/member-progress-metrics";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,11 +7,16 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
   const heading = useId();
   const field = useId();
   const [title, setTitle] = useState("");
+  const [metrics, setMetrics] = useState<string[]>([]);
   const [editing, setEditing] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const pending = useRef<{ id: string; title: string } | null>(null);
+  const pending = useRef<{
+    id: string;
+    title: string;
+    metrics: string[];
+  } | null>(null);
   const goals = useQuery({
     queryKey: ["member-fitness-goals", userId],
     gcTime: 0,
@@ -18,7 +24,7 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
     queryFn: async ({ signal }) => {
       const result = await supabase
         .from("member_fitness_goals")
-        .select("id,title,completed")
+        .select("id,title,completed,metrics")
         .eq("user_id", userId)
         .order("completed")
         .order("created_at", { ascending: false })
@@ -33,6 +39,7 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
     pending.current = null;
     setEditing(undefined);
     setTitle("");
+    setMetrics([]);
   }
 
   async function change(
@@ -65,7 +72,7 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
         () =>
           supabase
             .from("member_fitness_goals")
-            .update({ title: trimmed })
+            .update({ title: trimmed, metrics })
             .eq("user_id", userId)
             .eq("id", editing)
             .select("id")
@@ -76,9 +83,10 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
       return;
     }
     const entry =
-      pending.current?.title === trimmed
+      pending.current?.title === trimmed &&
+      pending.current.metrics.join() === metrics.join()
         ? pending.current
-        : { title: trimmed, id: crypto.randomUUID() };
+        : { title: trimmed, metrics, id: crypto.randomUUID() };
     pending.current = entry;
     void change(
       () =>
@@ -150,6 +158,29 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
                 </button>
               )}
             </div>
+            <fieldset
+              disabled={busy}
+              className="flex flex-wrap gap-x-4 gap-y-2"
+            >
+              <legend>Progress to track for this goal (optional)</legend>
+              {Object.entries(memberProgressMetrics).map(([metric, label]) => (
+                <label key={metric} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={metrics.includes(metric)}
+                    onChange={(event) => {
+                      const checked = event.currentTarget.checked;
+                      setMetrics((previous) =>
+                        checked
+                          ? [...previous, metric]
+                          : previous.filter((value) => value !== metric),
+                      );
+                    }}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
           </form>
           {goals.data.length === 0 && <p>No fitness goals yet.</p>}
           <ul className="space-y-2">
@@ -162,6 +193,24 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
                 <p className="text-sm">
                   {goal.completed ? "Completed" : "In progress"}
                 </p>
+                {(goal.metrics ?? []).length > 0 && (
+                  <p className="text-sm">
+                    Tracking{" "}
+                    {goal.metrics
+                      .map(
+                        (metric) =>
+                          memberProgressMetrics[
+                            metric as keyof typeof memberProgressMetrics
+                          ],
+                      )
+                      .filter(Boolean)
+                      .join(", ")}
+                    {" · "}
+                    <a href="#private-progress-history" className="underline">
+                      Open progress history
+                    </a>
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -192,6 +241,7 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
                     onClick={() => {
                       setEditing(goal.id);
                       setTitle(goal.title);
+                      setMetrics(goal.metrics ?? []);
                       document.getElementById(field)?.focus();
                     }}
                   >

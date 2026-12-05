@@ -1529,9 +1529,9 @@ export type Database = {
         Relationships: [];
       };
       member_fitness_goals: {
-        Row: { user_id: string; id: string; title: string; completed: boolean; created_at: string };
-        Insert: { user_id?: string; id: string; title: string; completed?: boolean; created_at?: string };
-        Update: { title?: string; completed?: boolean };
+        Row: { user_id: string; id: string; title: string; completed: boolean; created_at: string; metrics: string[] };
+        Insert: { user_id?: string; id: string; title: string; completed?: boolean; created_at?: string; metrics?: string[] };
+        Update: { title?: string; completed?: boolean; metrics?: string[] };
         Relationships: [];
       };
       member_personal_goals: {
@@ -4541,6 +4541,15 @@ export type Database = {
           state: string;
           share_goal: boolean;
           share_workout_history: boolean;
+        }[];
+      };
+      list_coaching_permissions: {
+        Args: Record<never, never>;
+        Returns: {
+          other_id: string;
+          other_name: string;
+          state: string;
+          shared_scopes: string[];
         }[];
       };
       coaching_feedback_inbox: {

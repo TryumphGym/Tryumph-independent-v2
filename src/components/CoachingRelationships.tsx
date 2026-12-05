@@ -6,18 +6,70 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { CoachingFeedbackComposer } from "./CoachingFeedback";
 
-type Scope = "goal" | "workout_history";
+const journalScopes = [
+  "weight",
+  "body_measurement",
+  "strength",
+  "endurance",
+] as const;
+type JournalScope = (typeof journalScopes)[number];
+const scopes = ["goal", "workout_history", ...journalScopes] as const;
+type Scope = (typeof scopes)[number];
 const labels: Record<Scope, string> = {
   goal: "Current fitness goal",
   workout_history: "Manually logged workouts",
+  weight: "Weight history",
+  body_measurement: "Body measurements",
+  strength: "Strength history",
+  endurance: "Endurance history",
 };
-const scopes = ["goal", "workout_history"] as const;
+const journalEntry = z.object({
+  measured_on: z.iso.date(),
+  label: z.string(),
+  value: z.number(),
+  repetitions: z.number().nullable(),
+  minutes: z.number().nullable(),
+});
 const progressSchema = z.union([
   z.object({ goal: z.string().nullable() }),
   z.object({
     workouts: z.array(z.object({ title: z.string(), logged_at: z.string() })),
   }),
+  z.object({ entries: z.array(journalEntry) }),
 ]);
+
+const amount = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
+
+function JournalEntries({
+  scope,
+  entries,
+}: {
+  scope: JournalScope;
+  entries: z.infer<typeof journalEntry>[];
+}) {
+  if (!entries.length) return <p>No entries in this journal.</p>;
+  return (
+    <ul className="list-inside list-disc">
+      {entries.map((entry, index) => {
+        const value = amount.format(entry.value);
+        const detail = {
+          weight: `${value} kg`,
+          body_measurement: `${entry.label.replaceAll("_", " ")} · ${value} cm`,
+          strength: `${entry.label} · ${value} kg · ${entry.repetitions} repetitions`,
+          endurance: `${value} km · ${entry.minutes} min`,
+        }[scope];
+        return (
+          <li key={`${entry.measured_on}:${index}`}>
+            <time dateTime={entry.measured_on}>
+              {new Date(`${entry.measured_on}T00:00:00`).toLocaleDateString()}
+            </time>{" "}
+            · {detail}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function useRelationships(userId: string) {
   return useQuery({
@@ -27,7 +79,7 @@ function useRelationships(userId: string) {
     refetchInterval: 5000,
     queryFn: async ({ signal }) => {
       const result = await supabase
-        .rpc("list_coaching_relationships")
+        .rpc("list_coaching_permissions")
         .abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
@@ -172,9 +224,7 @@ export function CoachingRelationships({
   const canView =
     !!selection &&
     current?.state === "active" &&
-    (selection.scope === "goal"
-      ? current.share_goal
-      : current.share_workout_history);
+    current.shared_scopes.includes(selection.scope);
   const visible = canView ? selection : null;
 
   useEffect(() => {
@@ -204,8 +254,18 @@ export function CoachingRelationships({
       });
       if (error) throw error;
       const progress = progressSchema.parse(data);
+      const refreshed = await query.refetch();
+      const relationship = refreshed.data?.find(
+        (row) => row.other_id === memberId,
+      );
+      if (
+        refreshed.isError ||
+        relationship?.state !== "active" ||
+        !relationship.shared_scopes.includes(scope)
+      ) {
+        throw new Error("Coaching progress permission withdrawn");
+      }
       setSelection({ memberId, scope, progress });
-      void query.refetch();
     } catch {
       toast.error(
         "That member has not shared this progress or access was withdrawn.",
@@ -267,8 +327,7 @@ export function CoachingRelationships({
             )}
             {row.state === "active" &&
               scopes.map((scope) => {
-                const shared =
-                  scope === "goal" ? row.share_goal : row.share_workout_history;
+                const shared = row.shared_scopes.includes(scope);
                 return trainer ? (
                   <button
                     type="button"
@@ -331,7 +390,7 @@ export function CoachingRelationships({
               <h3 className="font-medium">{labels[visible.scope]}</h3>
               {"goal" in visible.progress ? (
                 <p>{visible.progress.goal || "No goal entered."}</p>
-              ) : (
+              ) : "workouts" in visible.progress ? (
                 <ul className="list-inside list-disc">
                   {visible.progress.workouts.map((entry, index) => (
                     <li key={index}>
@@ -340,6 +399,11 @@ export function CoachingRelationships({
                     </li>
                   ))}
                 </ul>
+              ) : (
+                <JournalEntries
+                  scope={visible.scope as JournalScope}
+                  entries={visible.progress.entries}
+                />
               )}
               <button
                 type="button"
