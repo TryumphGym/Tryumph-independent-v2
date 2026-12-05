@@ -17,6 +17,21 @@ export function useMyTrybeGroups(accountId: string | null) {
   });
 }
 
+export function useMyModeratedTrybes(accountId: string | null) {
+  const groups = useQuery({
+    queryKey: ["member-moderated-trybes", accountId],
+    enabled: Boolean(accountId),
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.rpc("my_moderated_trybes").abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  return groups.isSuccess ? groups.data : [];
+}
+
 export function TrybeDirectory() {
   const groups = useQuery({
     queryKey: ["trybe-directory"],

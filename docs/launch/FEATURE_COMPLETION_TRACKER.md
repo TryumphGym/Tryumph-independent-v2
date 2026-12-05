@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 111/799. Documented implementation: 75/799 (9.4%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
+**Reviewed rows: 112/799. Documented implementation: 75/799 (9.4%). Hosted acceptance: 17/799 (2.1%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 75/111 (67.6%) and hosted acceptance is 17/111 (15.3%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 75/112 (67.0%) and hosted acceptance is 17/112 (15.2%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -22,7 +22,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Fitness Goals And Progress Tracking | 11/43 | 8/43 | 2/43 |
 | Trainer-Client Coaching Relationships | 10/24 | 6/24 | 1/24 |
 | Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
-| Trybes And Community Feed | 19/58 | 10/58 | 5/58 |
+| Trybes And Community Feed | 20/58 | 10/58 | 5/58 |
 | Friends And Accountability Partners | 2/26 | 0/26 | 0/26 |
 | Personal And Shared Fitness Calendars | 5/27 | 3/27 | 3/27 |
 | Messaging, Notifications And Community Safety | 10/32 | 10/32 | 0/32 |
@@ -243,7 +243,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F09-c1a85c96c3 | Support appropriate — Trybe names and descriptions | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-bc53e39cc9 | Support appropriate — Cover images | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F09-92bc7a7f48 | Support appropriate — Community rules | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F09-2a8b2b5a4b | Support appropriate — Owner and moderator roles | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F09-2a8b2b5a4b | Support appropriate — Owner and moderator roles | Newly requested | Partially implemented | Standalone Trybe owner roster grants and revokes post moderators | Delegated role tied to current membership and group ownership | Locally verified | Pending hosted acceptance | Pending release | Hosted owner and delegate role tests, and remaining protected group moderation workflows. |
 | F09-1a943240e5 | Support appropriate — Membership approvals | Existing, expanded | Fully implemented | Complete | Complete | Locally verified | Hosted backend verified | Pending release | Hosted owner and applicant UI journey. |
 | F09-33cd5e40bb | Support appropriate — Invitations | Newly requested | Partially implemented | Owner invite/revoke and recipient inbox | Scoped issuance and redemption for accepted friends | Locally verified in part | Hosted verified in part | Pending release | Hosted owner issue and recipient accept passed. Revoke, expiry and broader sharing paths still need browser verification. |
 | F09-8584c2170b | Support appropriate — Membership removal | Newly requested | Partially implemented | Standalone Trybe owner roster and removal | Standalone group admission and removal guards | Locally verified | Hosted verified in part | Pending release | Hosted owner/member browser and authenticated SQL verified standalone invitation-only removal and fresh readmission. Broader moderator and protected group workflows remain open. |

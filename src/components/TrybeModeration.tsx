@@ -48,7 +48,7 @@ export function TrybeModeration({
     <details className="card space-y-3 p-4">
       <summary className="cursor-pointer font-semibold">Hidden posts</summary>
       <p className="text-sm text-muted-foreground">
-        Restore posts you hid from this Trybe.
+        Review posts you can restore in this Trybe.
       </p>
       {hidden.isPending && <p role="status">Loading hidden posts…</p>}
       {hidden.isError && (

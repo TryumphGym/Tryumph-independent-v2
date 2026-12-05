@@ -48,6 +48,7 @@ import { TrybeInvitationInbox } from "@/components/TrybeInvitations";
 import {
   CreateTrybe,
   TrybeDirectory,
+  useMyModeratedTrybes,
   useMyTrybeGroups,
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
@@ -88,6 +89,7 @@ function Trybes() {
   const { s, setExtra } = useStore();
   const me = useUserId();
   const memberGroups = useMyTrybeGroups(me);
+  const moderatedGroups = useMyModeratedTrybes(me);
   const accessibleGroups = memberGroups.isError
     ? []
     : (memberGroups.data ?? []);
@@ -241,9 +243,10 @@ function Trybes() {
   };
   const { msgs, refresh: refreshChat } = useChat(me, chatWith);
   const e = s.extra;
-  const ownsModeration = (id: string) => Boolean(me && s.signedIn && (
+  const canModeratePosts = (id: string) => Boolean(me && s.signedIn && (
     (s.role === "trainer" && id === `coach-${me}`) ||
-    accessibleGroups.some((group) => group.id === id && group.is_owner)
+    accessibleGroups.some((group) => group.id === id && group.is_owner) ||
+    moderatedGroups.some((group) => group.id === id)
   ));
   const partners = friends.filter((f) => f.partner);
   const partnerIds = partners
@@ -765,7 +768,7 @@ function Trybes() {
           {me && s.signedIn && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
             <TrybeMemberRoster trybe={trybe} viewer={me} key={`${me}:${trybe}:members`} />
           )}
-          {me && ownsModeration(trybe) && (
+          {me && canModeratePosts(trybe) && (
             <TrybeModeration trybe={trybe} viewer={me} key={`${me}:${trybe}`}
               onRestored={() => {
                 if (currentFriendAccount.current === me) reload();
@@ -1030,7 +1033,7 @@ function Trybes() {
                           Delete
                         </button>
                       )}
-                      {ownsModeration(p.trybe) &&
+                      {canModeratePosts(p.trybe) &&
                         p.author_id !== me && (
                           <>
                             <button

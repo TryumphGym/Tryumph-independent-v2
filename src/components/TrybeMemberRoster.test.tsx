@@ -16,8 +16,9 @@ afterEach(cleanup);
 it("confirms a scoped removal and separately allows future rejoining", async () => {
   let removed = false;
   let rosterAvailable = true;
+  let postModerator = false;
   backend.rpc.mockImplementation(
-    (name: string, params: { p_remove: boolean }) => {
+    (name: string, params: { p_remove: boolean; p_enabled: boolean }) => {
       if (name === "list_my_trybe_member_roster")
         return {
           abortSignal: async () => ({
@@ -27,12 +28,17 @@ it("confirms a scoped removal and separately allows future rejoining", async () 
                     user_id: "member-id",
                     display_name: "Synthetic member",
                     removed,
+                    post_moderator: postModerator,
                   },
                 ]
               : [],
             error: null,
           }),
         };
+      if (name === "set_trybe_post_moderator") {
+        postModerator = params.p_enabled;
+        return Promise.resolve({ data: postModerator, error: null });
+      }
       removed = params.p_remove;
       if (!removed) rosterAvailable = false;
       return Promise.resolve({ data: removed, error: null });
@@ -46,6 +52,17 @@ it("confirms a scoped removal and separately allows future rejoining", async () 
   fireEvent.click(
     screen.getByText("Manage Trybe members", { selector: "summary" }),
   );
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Grant post moderation for Synthetic member",
+    }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Revoke post moderation for Synthetic member",
+    }),
+  );
+  await screen.findByText("Post moderation revoked.");
   const remove = await screen.findByRole("button", {
     name: "Remove Synthetic member from this Trybe",
   });

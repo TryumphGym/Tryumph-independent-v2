@@ -159,3 +159,51 @@ it("denies removed-owner and restricted-account actions and preserves administra
   await moderate(admin, post, "hide", false);
   expect(await visible(member, post)).toEqual([{ id: post, is_pinned: false }]);
 });
+
+it("limits delegated moderation to the assigned group and revokes it promptly", async () => {
+  await db.query("UPDATE trybes SET owner_id=$1 WHERE id='qa-owner-posts'", [
+    owner,
+  ]);
+  const assign = (actor: string, target: string, enabled: boolean) =>
+    asUser(actor, "SELECT set_trybe_post_moderator('qa-owner-posts',$1,$2)", [
+      target,
+      enabled,
+    ]);
+  await expect(assign(otherOwner, member, true)).rejects.toThrow(
+    /Only this Trybe owner/,
+  );
+  await expect(assign(owner, otherOwner, true)).rejects.toThrow(
+    /current, eligible/,
+  );
+  const result = await db.query<{ id: string }>(
+    "INSERT INTO posts(trybe,author_id,author_name,kind,visibility,text) VALUES ('qa-owner-posts',$1,'Owner','Post','private','Delegated fixture') RETURNING id",
+    [owner],
+  );
+  const id = result.rows[0]!.id;
+  await assign(owner, member, true);
+  expect(await asUser(member, "SELECT * FROM my_moderated_trybes()")).toEqual([
+    { id: "qa-owner-posts" },
+  ]);
+  await moderate(member, id, "pin", true);
+  await moderate(member, id, "hide", true);
+  await expect(
+    asUser(
+      member,
+      "SELECT set_trybe_member_removal('qa-owner-posts',$1,true)",
+      [otherOwner],
+    ),
+  ).rejects.toThrow(/Only this Trybe owner/);
+  await moderate(owner, id, "hide", false);
+  await assign(owner, member, false);
+  await expect(moderate(member, id, "hide", true)).rejects.toThrow();
+  await assign(owner, member, true);
+  await asUser(
+    owner,
+    "SELECT set_trybe_member_removal('qa-owner-posts',$1,true)",
+    [member],
+  );
+  expect(await asUser(member, "SELECT * FROM my_moderated_trybes()")).toEqual(
+    [],
+  );
+  await expect(moderate(member, id, "hide", true)).rejects.toThrow();
+});

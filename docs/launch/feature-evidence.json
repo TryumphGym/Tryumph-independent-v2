@@ -1108,5 +1108,15 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted member isolation and review of non-diagnostic wording. Clinical education remains separately gated."
+  },
+  "Owner and moderator roles": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Standalone Trybe owner roster grants and revokes post moderators",
+    "backend": "Delegated role tied to current membership and group ownership",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted owner and delegate role tests, and remaining protected group moderation workflows."
   }
 }

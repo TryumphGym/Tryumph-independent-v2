@@ -56,6 +56,26 @@ export function TrybeMemberRoster({
       await roster.refetch();
     },
   });
+  const moderator = useMutation({
+    mutationFn: async ({
+      person,
+      enabled,
+    }: {
+      person: string;
+      enabled: boolean;
+    }) => {
+      const result = await supabase.rpc("set_trybe_post_moderator", {
+        p_trybe: trybe,
+        p_member: person,
+        p_enabled: enabled,
+      });
+      if (result.error) throw result.error;
+      return enabled;
+    },
+    onSuccess: async () => {
+      await roster.refetch();
+    },
+  });
   const members = roster.isError
     ? []
     : (roster.data?.pages.flatMap((page) => page.slice(0, PAGE_SIZE)) ?? []);
@@ -94,6 +114,16 @@ export function TrybeMemberRoster({
             : "Rejoining allowed. Membership will require a new join."}
         </p>
       )}
+      {moderator.isError && (
+        <p role="alert">Could not update post moderation access. Try again.</p>
+      )}
+      {moderator.isSuccess && (
+        <p role="status">
+          {moderator.data
+            ? "Post moderation granted."
+            : "Post moderation revoked."}
+        </p>
+      )}
       {roster.isSuccess && members.length === 0 && (
         <p>No members to manage yet.</p>
       )}
@@ -103,6 +133,24 @@ export function TrybeMemberRoster({
             {member.display_name}
             {member.removed ? " · Removed" : ""}
           </span>
+          {!member.removed && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              disabled={change.isPending || moderator.isPending}
+              aria-label={`${member.post_moderator ? "Revoke" : "Grant"} post moderation for ${member.display_name}`}
+              onClick={() =>
+                moderator.mutate({
+                  person: member.user_id,
+                  enabled: !member.post_moderator,
+                })
+              }
+            >
+              {member.post_moderator
+                ? "Revoke post moderation"
+                : "Grant post moderation"}
+            </button>
+          )}
           {member.removed ? (
             <button
               type="button"

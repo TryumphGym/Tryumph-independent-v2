@@ -4716,7 +4716,15 @@ export type Database = {
       };
       list_my_trybe_member_roster: {
         Args: { p_trybe: string; p_after?: string };
-        Returns: { user_id: string; display_name: string; changed_at: string; removed: boolean }[];
+        Returns: { user_id: string; display_name: string; changed_at: string; removed: boolean; post_moderator: boolean }[];
+      };
+      my_moderated_trybes: {
+        Args: Record<never, never>;
+        Returns: { id: string }[];
+      };
+      set_trybe_post_moderator: {
+        Args: { p_trybe: string; p_member: string; p_enabled: boolean };
+        Returns: boolean;
       };
       set_trybe_member_removal: {
         Args: { p_trybe: string; p_member: string; p_remove: boolean };
