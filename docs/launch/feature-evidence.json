@@ -125,9 +125,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted outsider concealment and invite acceptance replay passed. Multi-account browser invitation acceptance remains open."
+    "remaining": "Release approval and final smoke test. Browser creation, concealment, send and acceptance passed with synthetic accounts."
   },
   "Invitation-only communities must retain appropriate discovery and invitation restrictions": {
     "origin": "Newly requested",
@@ -135,9 +135,9 @@
     "frontend": "Partial",
     "backend": "Discovery restriction implemented",
     "local": "Locally verified in part",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Invitation issuance, redemption, denial and revocation."
+    "remaining": "Browser concealment and invite acceptance passed. Revocation and expiry need browser regression coverage."
   },
   "Invitations": {
     "origin": "Newly requested",
@@ -145,9 +145,9 @@
     "frontend": "Owner invite/revoke and recipient inbox",
     "backend": "Scoped issuance and redemption for accepted friends",
     "local": "Locally verified in part",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted positive and negative invitation journeys and broader sharing paths."
+    "remaining": "Hosted owner issue and recipient accept passed. Revoke, expiry and broader sharing paths still need browser verification."
   },
   "All ordinary community posts originate within Trybes": {
     "origin": "Existing",
@@ -195,9 +195,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted authenticated pin, hide, restore and author/admin holds passed. Browser moderation actions and feed ordering remain open."
+    "remaining": "Release approval and final smoke test. Hosted owner pin, hide and restore passed in Chromium."
   },
   "Enforce visibility rules server-side": {
     "origin": "Existing",
@@ -755,9 +755,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted authenticated send, acceptance retry, private timing and revocation passed. Browser send and acceptance remain open."
+    "remaining": "Release approval and final smoke test. Both synthetic member browser sessions verified send, accept and private timing, with hosted database retry and revocation checks."
   },
   "Workout invitations": {
     "origin": "Newly requested",
@@ -767,7 +767,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted authenticated async invitations, retry and revocation plus mobile empty state passed. Browser send and acceptance and broader coordination remain open."
+    "remaining": "Asynchronous invitations passed hosted browser and privacy tests. Broader shared workout coordination remains open."
   },
   "Moderation": {
     "origin": "Newly requested",
@@ -777,7 +777,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner and admin post checks passed. Delegated moderator roles, member removal and complete browser moderation remain open."
+    "remaining": "Hosted owner pin, hide, restore, author-deletion and administrator holds verified. Standalone member removal is locally implemented. Delegated moderator roles and broader moderation remain open."
   },
   "Provide convenient access to partner messaging from shared calendars": {
     "origin": "Newly requested",
@@ -788,5 +788,25 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted calendar-to-messaging navigation with a mutual partner."
+  },
+  "Membership removal": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Standalone Trybe owner roster and removal",
+    "backend": "Standalone group admission and removal guards",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted public, approval and invitation removal and readmission. Official trainer and broader moderator workflows require separate acceptance."
+  },
+  "Webhook implications": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "Provider and server only",
+    "backend": "Isolated sandbox thin account-event adapter",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Durable event journal and trainer mapping, endpoint and secret review, provider-hosted signed event parity."
   }
 }
