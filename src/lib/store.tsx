@@ -646,6 +646,25 @@ export function streak(days: string[], now = new Date()) {
   return n;
 }
 
+export function longestStreak(days: string[]) {
+  let longest = 0;
+  let run = 0;
+  let previous: number | undefined;
+
+  for (const day of [...new Set(days)].sort()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    const timestamp = Date.parse(`${day}T00:00:00Z`);
+    if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== day)
+      continue;
+    // Calendar dates become day numbers, independent of local DST changes.
+    const dayNumber = timestamp / 86_400_000;
+    run = previous !== undefined && dayNumber === previous + 1 ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = dayNumber;
+  }
+  return longest;
+}
+
 const HARSH = [
   "stupid",
   "idiot",

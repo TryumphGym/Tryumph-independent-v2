@@ -95,6 +95,17 @@ it("requires mutual acceptance and separate grants, audits successful reads, and
       )
     ).rows,
   ).toEqual([{ scope: "goal" }, { scope: "workout_history" }]);
+  for (const nonOwner of [trainer, admin]) {
+    expect(
+      (
+        await asUser(
+          db,
+          nonOwner,
+          "SELECT scope FROM coaching_progress_access_log",
+        )
+      ).rows,
+    ).toEqual([]);
+  }
   await asUser(db, member, grant("goal", false));
   await expect(asUser(db, trainer, goal)).rejects.toThrow("access denied");
   await asUser(db, trainer, `SELECT end_coaching_relationship('${member}')`);

@@ -73,7 +73,7 @@ import {
   usePartnerAlerts,
   useUserId,
 } from "./community";
-import { streak } from "./store";
+import { longestStreak, streak } from "./store";
 
 function createWrapper() {
   const client = new QueryClient({
@@ -246,4 +246,23 @@ it("computes the show-up streak by distinct local calendar days with one day to 
   expect(streak(dates, new Date(2028, 2, 2, 23, 59))).toBe(3);
   expect(streak(dates, new Date(2028, 2, 3))).toBe(0);
   expect(streak(["2028-03-04", "2028-03-01"], new Date(2028, 2, 4))).toBe(1);
+});
+
+it("keeps the longest show-up streak across inactive days, leap days and DST", () => {
+  expect(longestStreak([])).toBe(0);
+  expect(
+    longestStreak([
+      "2028-03-11",
+      "2028-02-29",
+      "2028-03-13",
+      "2028-02-28",
+      "2028-03-01",
+      "2028-03-12",
+      "2028-03-01",
+      "2028-03-04",
+      "2028-03-02",
+      "2028-02-30",
+      "invalid",
+    ]),
+  ).toBe(4);
 });

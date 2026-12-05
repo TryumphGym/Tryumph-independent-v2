@@ -718,5 +718,35 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Exercise actual group creation and member access on QA after approval of migration 0088."
+  },
+  "Current streak": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Recorded signed-in local dates",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify that Account shows correct totals for a synthetic fixture across time zones and reload."
+  },
+  "Longest streak": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Recorded signed-in local dates",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify that Account shows correct totals for a synthetic fixture across time zones and reload."
+  },
+  "Lifetime show-up days": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Recorded signed-in local dates",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify that Account shows correct totals for a synthetic fixture across time zones and reload."
   }
 }

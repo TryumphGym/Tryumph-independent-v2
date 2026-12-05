@@ -89,6 +89,67 @@ export function CoachingRequest({
   );
 }
 
+function CoachingAccessHistory({ userId }: { userId: string }) {
+  const [open, setOpen] = useState(false);
+  const history = useQuery({
+    queryKey: ["coaching-progress-access", userId],
+    enabled: open,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .from("coaching_progress_access_log")
+        .select("id,scope,accessed_at")
+        .eq("member_id", userId)
+        .order("accessed_at", { ascending: false })
+        .limit(20)
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer font-medium">
+        Coaching access history
+      </summary>
+      {open && (
+        <div className="mt-2 space-y-2 text-sm">
+          {history.isPending && <p role="status">Loading access history…</p>}
+          {history.isError && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => void history.refetch()}
+            >
+              Retry loading access history
+            </button>
+          )}
+          {history.isSuccess &&
+            (history.data.length ? (
+              <ul
+                aria-label="Recent coaching progress access"
+                className="space-y-1"
+              >
+                {history.data.map((row) => (
+                  <li key={row.id}>
+                    {labels[row.scope as Scope] ?? "Shared progress"} viewed on{" "}
+                    <time dateTime={row.accessed_at}>
+                      {new Date(row.accessed_at).toLocaleString()}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No coaching progress views yet.</p>
+            ))}
+        </div>
+      )}
+    </details>
+  );
+}
+
 export function CoachingRelationships({
   userId,
   trainer = false,
@@ -166,6 +227,7 @@ export function CoachingRelationships({
           ? "Members decide what you can view. Accepting a relationship does not promise coaching services."
           : "Your progress is private by default. Share each item separately after a trainer accepts. You can stop sharing or end a relationship any time."}
       </p>
+      {!trainer && <CoachingAccessHistory key={userId} userId={userId} />}
       {query.isPending && <p role="status">Loading relationships…</p>}
       {query.isError && (
         <button

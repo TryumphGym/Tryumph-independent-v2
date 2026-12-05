@@ -10,6 +10,30 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
     Tables: {
+      coaching_progress_access_log: {
+        Row: {
+          id: string;
+          member_id: string;
+          trainer_id: string;
+          scope: string;
+          accessed_at: string;
+        };
+        Insert: {
+          id?: string;
+          member_id: string;
+          trainer_id: string;
+          scope: string;
+          accessed_at?: string;
+        };
+        Update: {
+          id?: string;
+          member_id?: string;
+          trainer_id?: string;
+          scope?: string;
+          accessed_at?: string;
+        };
+        Relationships: [];
+      };
       account_activity_days: {
         Row: {
           user_id: string;

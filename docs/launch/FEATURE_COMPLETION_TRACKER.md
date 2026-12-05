@@ -1,8 +1,8 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 72/799. Documented implementation: 43/799 (5.4%). Hosted acceptance: 9/799 (1.1%). Release-ready: 0/799.**
+**Reviewed rows: 75/799. Documented implementation: 46/799 (5.8%). Hosted acceptance: 9/799 (1.1%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 43/72 (59.7%) and hosted acceptance is 9/72 (12.5%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 46/75 (61.3%) and hosted acceptance is 9/75 (12.0%). This non-random review sample does not estimate the rest of the product.
 
 These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.
 
@@ -21,7 +21,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Member Dashboard | 0/15 | 0/15 | 0/15 |
 | Fitness Goals And Progress Tracking | 0/43 | 0/43 | 0/43 |
 | Trainer-Client Coaching Relationships | 4/24 | 0/24 | 0/24 |
-| Workout History, Streaks And Achievements | 0/22 | 0/22 | 0/22 |
+| Workout History, Streaks And Achievements | 3/22 | 3/22 | 0/22 |
 | Trybes And Community Feed | 17/58 | 10/58 | 3/58 |
 | Friends And Accountability Partners | 1/26 | 0/26 | 0/26 |
 | Personal And Shared Fitness Calendars | 3/27 | 1/27 | 0/27 |
@@ -207,9 +207,9 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F08-689e8618d9 | Manual activity records must not improperly trigger financial transactions, paid entitlements or verified program completion | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F08-9f2c2a7e44 | Provide useful weekly, monthly and lifetime activity summaries | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F08-103f66fd2a | Count show-up streaks based on daily login, not mandatory exercise | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F08-67d31ddae0 | Current streak | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F08-53f641a369 | Longest streak | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F08-0c4b5a1ced | Lifetime show-up days | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F08-67d31ddae0 | Current streak | Existing | Fully implemented | Complete | Recorded signed-in local dates | Locally verified | Pending hosted acceptance | Pending release | Verify that Account shows correct totals for a synthetic fixture across time zones and reload. |
+| F08-53f641a369 | Longest streak | Newly requested | Fully implemented | Complete | Recorded signed-in local dates | Locally verified | Pending hosted acceptance | Pending release | Verify that Account shows correct totals for a synthetic fixture across time zones and reload. |
+| F08-0c4b5a1ced | Lifetime show-up days | Existing | Fully implemented | Complete | Recorded signed-in local dates | Locally verified | Pending hosted acceptance | Pending release | Verify that Account shows correct totals for a synthetic fixture across time zones and reload. |
 | F08-7caf1ea13b | Correct local-day handling | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F08-9c2804e66c | Create an encouraging achievement system called Your Tryumphs | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F08-ff6e152c4f | Preserve earned achievements after streak resets | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
