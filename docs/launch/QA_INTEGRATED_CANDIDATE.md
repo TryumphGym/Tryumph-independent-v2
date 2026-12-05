@@ -38,3 +38,23 @@ Application candidate `0581adb22892d742ca2b2006e02815c283c53fa2`. The isolated t
 - Unsigned Stripe platform, Connect and LiveKit requests each returned HTTP 401. The unscanned PDF was readable by its synthetic owner and denied to admin reviewer, unrelated member and anonymous readers. The protected Bunny fixture unsigned HLS playlist and direct 360p MP4 both returned HTTP 403. Signed playback and approved PDF delivery remain separately gated.
 - Three hosted community checks and ten role journeys passed after routing the test runner through its trusted HTTP client. The first standard role run hit a runner certificate error and was rerun without weakening certificate checks. No app rollback was required.
 - The full corrected hosted Playwright suite finished 13/13 in 52.7 seconds. A supplementary two-account coaching UI request was inapplicable to the available public trainer fixtures because none offered coaching on its public profile. The run made no relationship row or offer change. The authenticated hosted SQL journey and account-switch smoke passed, and full browser coaching acceptance still needs a consenting synthetic trainer fixture with coaching enabled.
+
+## Follow-up product candidate awaiting separate approval
+
+Application candidate `3d68b52395fe46c76acef63892593aebb56668f7` targets only the existing `tryumph-qa` Worker and Supabase project `nrnivekaxbmkkpvyuwyp`. The read-only Cloudflare check confirmed active version `07a4bfb7-34ad-412d-a962-8d5d9ba19fac` at 100%, the existing test provider identifiers, locked switches and five-minute cron. The last verified hosted database ledger ends at `0086`. Approval for the earlier rollout does not authorize this candidate.
+
+| Ordered QA migration | SHA-256 |
+| --- | --- |
+| `0087_member_fitness_calendar.sql` | `4825ecaae87579c778b7a22b944b614d432fda001ac0451e69680a6d0370a04f` |
+| `0088_trybe_invitations.sql` | `652556f2bde503278908ce2c1868aaba426aaf237bbb9c554e69afb036f82001` |
+| `0089_partner_workout_invitations.sql` | `06442323734cc6d110d5eac913b92d98f6a3cb0e654b4ad6faa0008c80b3134f` |
+| `0090_trybe_owner_post_moderation.sql` | `ae93cef86cef5d82c0337ab650207775abcd9cda31de32ec7239db62ac3ce6fc` |
+
+1. Repeat the earlier QA identity, isolation, storage, binding, security and data preflight. Confirm the ledger still ends at `0086`, capture the new-object baselines and verify the existing reviewer preview and PDF storage protections. Stop on drift.
+2. Apply `0087` through `0090` in order, then deploy the exact built Worker. The deployed baseline does not call these new calendar and moderation queue functions. `0090` preserves administrator post controls, and none of these migrations changes the reviewer authorization boundary.
+3. Preserve the earlier locked settings and QA resources listed above. Keep AWS, Stripe, LiveKit, Resend, and Bunny provider configuration untouched. No billing tests, spending, recording or gate activation are included.
+4. Verify active Worker version, unchanged gates and complete Supabase ledger. Repeat private admission, account-switch, communications, coaching and reviewer regressions. With synthetic accounts only, exercise manual plan sharing and withdrawal, standalone and trainer Trybe access, invite acceptance and retry, private workout timing, unpartner and block revocation, and owner pin, hide and restore. Check outsider denial, administrator holds, author deletion, and mobile access. Confirm financial and recording ledger counts are unchanged from the preflight baseline.
+
+The clean application build and Wrangler dry run passed. Worker entrypoint SHA-256 is `a20babacd44f1d663d462d8b423506bfc8614f268c2b9ccd1ae03a3f560516e7`. The target-specific Wrangler configuration SHA-256 is `c4be042bd6eef62cf659964f24933e62f730261dd8dcc642cddee58af36dc9ca`, identical to the prior reviewed config. Typecheck and ordered local migration replay passed.
+
+The complete local suite passed 497 tests across 80 files in 121 seconds. The QA homepage smoke check passed and the Bunny CDN rejected an unsigned request for the synthetic playlist. The new application remains pending hosted acceptance.
