@@ -555,10 +555,9 @@ function SignedInAccount() {
           </span>
         </summary>
         <div className="mt-5 space-y-6 border-t border-border pt-5">
-          {authenticatedId && (
+          {s.accountId && (
             <NotificationPreferences
-              key={authenticatedId}
-              userId={authenticatedId}
+              userId={s.accountId}
               trainer={s.role === "trainer"}
             />
           )}

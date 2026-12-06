@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesInsert } from "@/integrations/supabase/types";
 
 const labels = {
   session_updates: "Session reminders and booking updates",
@@ -61,9 +62,13 @@ export function NotificationPreferences({
     setBusy(true);
     setResult(null);
     try {
+      const update: TablesInsert<"notification_preferences"> = {
+        user_id: userId,
+      };
+      update[key] = checked;
       const response = await supabase
         .from("notification_preferences")
-        .upsert({ user_id: userId, [key]: checked }, { defaultToNull: false });
+        .upsert(update, { defaultToNull: false });
       if (response.error) throw response.error;
       setValue({ ...value, [key]: checked });
       setResult("saved");
