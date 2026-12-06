@@ -19,12 +19,12 @@ function readTarget(value: Json): Target | null {
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    typeof value.trybe !== "string" ||
-    typeof value.audience !== "string" ||
-    !Object.hasOwn(audienceLabels, value.audience)
+    typeof value["trybe"] !== "string" ||
+    typeof value["audience"] !== "string" ||
+    !Object.hasOwn(audienceLabels, value["audience"])
   )
     return null;
-  return { trybe: value.trybe, audience: value.audience as Audience };
+  return { trybe: value["trybe"], audience: value["audience"] as Audience };
 }
 
 function readTargets(value: Json) {
@@ -42,16 +42,16 @@ function readPlacements(value: Json): Placement[] {
       !entry ||
       typeof entry !== "object" ||
       Array.isArray(entry) ||
-      typeof entry.id !== "string" ||
-      typeof entry.text !== "string"
+      typeof entry["id"] !== "string" ||
+      typeof entry["text"] !== "string"
     )
       return [];
     return [
       {
         ...target,
-        id: entry.id,
-        text: entry.text,
-        editable: entry.editable === true,
+        id: entry["id"],
+        text: entry["text"],
+        editable: entry["editable"] === true,
       },
     ];
   });
@@ -83,7 +83,7 @@ function PublicContentConfirmation({
 }
 
 export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
-  const [id, setId] = useState(() => crypto.randomUUID());
+  const [id, setId] = useState<string>(() => crypto.randomUUID());
   const [body, setBody] = useState("");
   const [placements, setPlacements] = useState<Target[]>([]);
   const [activeDraft, setActiveDraft] = useState(false);
