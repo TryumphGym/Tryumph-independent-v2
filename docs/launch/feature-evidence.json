@@ -6769,5 +6769,135 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify across applicable public catalog types."
+  },
+  "Provide trainers with aggregated platform-wide demand insights and eligible My Audience insights": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio has Trending, Content Gaps and My Audience reports.",
+    "backend": "0068 aggregates allowlisted events and applies distinct-member thresholds.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify both audiences and confidentiality thresholds on hosted QA."
+  },
+  "Search-to-workout conversion": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio reports demand topics and playback starts in separate reports.",
+    "backend": "0068 stores allowlisted discovery events. 0069 counts authorized playback starts separately.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add privacy-preserving attribution and verify the complete conversion path."
+  },
+  "Content impressions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio reports authorized playback starts. Sponsor reports distinguish measured and recognized activity.",
+    "backend": "Content playback starts and ad impressions have different event contracts.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify which catalog impressions are needed and add missing eligible counts."
+  },
+  "Unique viewers": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Business analytics labels playback starts, with no separately displayed distinct viewers in that report.",
+    "backend": "0069 counts playback rows. Demand reports use distinct members only for aggregation.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement privacy-thresholded unique viewer metrics for eligible content."
+  },
+  "Audience retention": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program analytics reports aggregate progress and drop-off. Business analytics labels general watch time unavailable.",
+    "backend": "0071 uses edition progress; 0069 reserves watch time without inventing a value.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify reliable checkpoints before adding general workout retention."
+  },
+  "Workout completion": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program analytics shows lesson completions.",
+    "backend": "0071 aggregates program checkpoints. General workout completion is not included in 0069 business analytics.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add or verify general workout completion across approved player sources."
+  },
+  "Program sales": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program earnings and program progress are displayed in Studio.",
+    "backend": "0069 aggregates program earnings, and 0071 reports enrollments independently.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Distinguish individually purchased sales counts from free and membership enrollments."
+  },
+  "Membership growth": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio shows active paying subscribers.",
+    "backend": "0069 counts distinct entitled subscribers and reports no subscriber cohort series.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add verified growth over time with immutable receipt semantics."
+  },
+  "Transfers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio reports pending and completed net transfers.",
+    "backend": "0069 aggregates transfer values across earnings sources and incorporates reversals.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted synthetic transfers under separate financial approval."
+  },
+  "Spotlight performance": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio lists packages and campaigns and explicitly describes the absence of fulfilled-placement performance.",
+    "backend": "Existing draft and campaign constraints retain the payment activation boundary.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify authorized impressions, clicks and conversion attribution before reporting performance."
+  },
+  "External storefront clicks": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Storefront links are present and business analytics expressly excludes independent-store metrics.",
+    "backend": "No attributed outbound click metric appears in 0069.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add a privacy-preserving outbound count and avoid representing off-platform sales as observed."
+  },
+  "Exclude private health information, progress photos, personal notes and private messages from general analytics": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Demand surfaces display aggregate totals, and business analytics displays unread counts separately.",
+    "backend": "0068 discards sensitive search input and profile preferences. 0069 uses message counts, without message bodies.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Audit every analytics emitter and vendor payload before release."
+  },
+  "Analytics should help trainers understand what members want, identify content gaps and build successful businesses": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio combines demand, program checkpoints and business summaries.",
+    "backend": "0068, 0069 and 0071 provide verified foundations for aggregate analytics.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete remaining metrics and verify actionability and privacy in hosted acceptance."
   }
 }

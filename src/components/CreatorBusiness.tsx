@@ -221,18 +221,24 @@ type BusinessMetrics = {
   newPartnerships: number;
 };
 export function CreatorAnalytics() {
-  const me = useUserId(),
-    [period, setPeriod] = useState("30"),
+  const accountId = useUserId();
+  return accountId ? <CreatorAnalyticsReport key={accountId} /> : null;
+}
+
+function CreatorAnalyticsReport() {
+  const [period, setPeriod] = useState("30"),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [metrics, setMetrics] = useState<BusinessMetrics | null>(null),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     setMetrics(null);
     setError("");
     const until =
-      period === "custom" ? new Date(`${end}T23:59:59`) : new Date();
+      period === "custom" ? new Date(`${end}T00:00:00`) : new Date();
+    if (period === "custom") until.setDate(until.getDate() + 1);
     const since =
       period === "custom"
         ? new Date(`${start}T00:00:00`)
@@ -259,7 +265,7 @@ export function CreatorAnalytics() {
     return () => {
       active = false;
     };
-  }, [period, start, end, me]);
+  }, [period, start, end, attempt]);
   const items = metrics
     ? [
         ["Total followers", metrics.followers],
@@ -314,7 +320,14 @@ export function CreatorAnalytics() {
           </label>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error}{" "}
+          <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
+            Retry report
+          </button>
+        </p>
+      )}
       {!metrics && !error && <p role="status">Loading your business…</p>}
       {metrics && (
         <>
@@ -381,14 +394,19 @@ type DemandRow = {
   averageSupply: number;
 };
 export function AudienceDemandInsights() {
-  const me = useUserId(),
-    [days, setDays] = useState(30),
+  const accountId = useUserId();
+  return accountId ? <AudienceDemandInsightsReport key={accountId} /> : null;
+}
+
+function AudienceDemandInsightsReport() {
+  const [days, setDays] = useState(30),
     [tab, setTab] = useState("Trending"),
     [report, setReport] = useState<{
       sufficient: boolean;
       rows: DemandRow[];
     } | null>(null),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
     setReport(null);
@@ -410,7 +428,7 @@ export function AudienceDemandInsights() {
     return () => {
       active = false;
     };
-  }, [days, tab, me]);
+  }, [days, tab, attempt]);
   const rows =
     report?.rows.filter(
       (r) =>
@@ -458,7 +476,14 @@ export function AudienceDemandInsights() {
           ))}
         </select>
       </label>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error}{" "}
+          <button type="button" className="underline" onClick={() => setAttempt((n) => n + 1)}>
+            Retry report
+          </button>
+        </p>
+      )}
       {!error && !report && (
         <p role="status">Loading privacy-protected insights…</p>
       )}
