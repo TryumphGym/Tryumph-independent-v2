@@ -40,3 +40,5 @@ The next [quiet hours, workout and push reliability packet](QA_INTEGRATED_CANDID
 The [hosted workout and reminder rollout](QA_INTEGRATED_CANDIDATE.md#hosted-workout-and-reminder-rollout) passed the gate-off acceptance batch. Real push and provider activation remain separate.
 
 Review the [account deletion decision packet](EXTERNAL_REVIEW_PACKET.md#account-deletion-disposition) with a qualified reviewer. Record the identity-verification owner, retention and hold rules, shared-content and financial disposition, and revocation and completion-proof approach together. These decisions precede any fulfillment implementation or synthetic destructive rehearsal.
+
+Review the [trainer-only recording and discovery packet](QA_INTEGRATED_CANDIDATE.md#trainer-only-recording-and-discovery-candidate) for the next exact QA-only code approval. No migration or recording activation is included.

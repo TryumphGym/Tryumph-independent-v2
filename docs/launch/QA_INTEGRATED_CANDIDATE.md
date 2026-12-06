@@ -291,3 +291,26 @@ Preflight matched the pinned entrypoint, configuration, distribution manifest, m
 - Desktop and mobile verified that the weekly opt-ins survive quiet-hour save and clear, reload, and account switching. Both viewports verified private workout insertion under a simulated lost acknowledgment, retry using the original row ID, edit after reload, parsed JSON export, unrelated-account denial, and owner deletion. A separate hosted browser check verified pagination in both directions.
 - Rollback-only QA SQL verified scoped coaching access and revocation. Workout titles remained visible only through the granted scope and the private notes stayed outside that projection. Additional rollback-only SQL verified per-device reminder claim and finish, invalid result and stale lease rejection, retry cutoff, and preservation of a successful device. The first reminder fixture trainer lacked payout eligibility, and the existing class guard rejected the setup. Retested with an eligible existing synthetic trainer without changing credentials or payout state.
 - Owner UI removed the six exact pagination rows. The retried cleanup prompt removed the one synthetic notification preference row. Postflight showed no synthetic workout, preference or delivery rows, no unsent reminders, two existing attendance records and one existing benign PDF. Both buckets remained private. Financial, recording, photo and scan counts were zero. No provider received a test delivery.
+
+#### Trainer-only recording and discovery candidate
+
+Application commit `8962bbf9441485ac7d8cf22957baca97194548c6`. This candidate has no new migrations. The clean archive build and Wrangler dry run passed.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `dist/server/index.js` | `a3235ef92da356c9ed34d3e7eda66a67a399083853189f64b153287d6d59193b` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `8e9dd5f49351071010914913e760de06c1815b206d90afe092c187cdb35552c1` |
+
+Read-only preflight found `tryumph-qa` active at `a951ba65-5b76-4fb3-8bfa-7ae1f766eb5d`, with locked bindings and the five-minute schedule matching the prior packet. QA Supabase `nrnivekaxbmkkpvyuwyp` remains through `0111`. Recording, checkout, private payment, earnings and scan counts were zero. Two signed attendance records and both private buckets were present.
+
+After approval, repeat the target, baseline SHA, artifact digests, locked gates, schema ledger, private buckets, fixture counts and PDF reviewer checks. Stop on drift. Deploy only the exact pinned Worker, then verify version tag, active traffic, schedule and unchanged gates. No database migration is part of this candidate.
+
+- Verify Programs search, access, category and goal filters on desktop and mobile, including clear-all, focus reset, catalog failure/retry using a synthetic error, and continued private library isolation.
+- Verify reaction add/remove for a joined member and implicit owner, accessible pressed state, rapid-click handling, and outsider denial. Remove any synthetic reaction fixtures.
+- Verify the recording action fails closed on the attendance-only QA Worker before opening a provider connection. Mock tests verify authorized trainer identity and presence, exact participant capture, active reuse, output constraints, and denial of composite, foreign, stale and unconfirmed output. No recording, Egress, provider configuration, real push, email or financial transaction is authorized by this packet.
+- Recheck restricted gates and fixture counts. Actual trainer track inclusion and member track exclusion require the separate recording window, including a scoped synthetic classroom and private output. [Provider acceptance scope](PROVIDER_ACCEPTANCE_APPROVALS.md#trainer-only-recording-verification-after-a-gate-off-code-rollout)
+
+Before any rollout of this candidate, existing hosted QA passed all 14 public route/viewport checks. Additional desktop and mobile synthetic sign-in checks passed member denial of Studio and Admin, verified-trainer Studio access and Admin denial, and program discovery search, access and category filters. These results cover the active `240f222` Worker. Candidate-specific clear/reset and reaction checks remain pending.
+
+Exact-archive verification passed 595 tests across 116 files and TypeScript. Ordered migration replay passed with the same unchanged migration tree. Sixteen focused capture and import tests passed after adapting the start call to the SDK's participant output argument shape. No external recording provider was invoked.

@@ -5859,5 +5859,145 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete a safe share action and verify recipient admission stays unchanged."
+  },
+  "Allow trainer reviews from verified participants": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No consumer review workflow or class-attendance-bound trainer review submission was found.",
+    "backend": "Current reviews are credential, content or safety workflows. Verified trainer-review persistence and eligibility are not present.",
+    "local": "Trainer detail, creator UX and review migrations inspected",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement verified participant provenance and safe feedback moderation before hosted acceptance."
+  },
+  "Include trainer responses, reporting and moderation safeguards": {
+    "origin": "Newly requested",
+    "implementation": "Partially implemented",
+    "frontend": "General trainer reporting exists, and no trainer-review response and moderation journey was found.",
+    "backend": "Current reviews are credential, content or safety workflows. Verified trainer-review persistence and eligibility are not present.",
+    "local": "Trainer detail, creator UX and review migrations inspected",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement verified participant provenance and safe feedback moderation before hosted acceptance."
+  },
+  "Daily active members": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ shows registered profiles and operational counts",
+    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+  },
+  "Weekly active members": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ shows registered profiles and operational counts",
+    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+  },
+  "Monthly active members": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ shows registered profiles and operational counts",
+    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+  },
+  "Cohort retention": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ shows registered profiles and operational counts",
+    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+  },
+  "Hosting costs": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Operating expenses": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Profitability by revenue stream": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Profit and cash flow as separate measures": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Provider usage": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Startup-credit tracking where supported": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Use manual entry or clearly identified unavailable states where provider integrations cannot supply information": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
+    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+  },
+  "Ensure analytics collection is appropriately disclosed": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Privacy route discusses data handling and identifies further analytics review",
+    "backend": "Discovery telemetry uses constrained fields and protected aggregation",
+    "local": "Founder HQ, privacy and analytics source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm actual provider telemetry, member-facing notice, purpose and retention before release."
   }
 }

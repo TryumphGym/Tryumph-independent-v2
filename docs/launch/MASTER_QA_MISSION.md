@@ -137,3 +137,7 @@ Hosted QA serves `240f222` with migrations through `0111`. The approved acceptan
 The next pinned application includes the stored notification preference fix, scheduled Trybe publication, quiet hours, inactive classroom chat, and optional private inbox summaries and encouragement. Its successor work adds personal workout history details, owner-only edits and deletion, and export coverage under migration `0110`. The successor is outside the current rollout packet. Final deletion fulfillment and independently bounded provider testing remain open. [Consolidated candidate](QA_INTEGRATED_CANDIDATE.md#consolidated-classroom-and-member-notifications-candidate) · [Retention decisions](ACCOUNT_DELETION_FULFILLMENT.md)
 
 The [hosted workout and reminder rollout](QA_INTEGRATED_CANDIDATE.md#hosted-workout-and-reminder-rollout) passed the gate-off acceptance batch. Real push and provider activation remain separate.
+
+## Trainer capture privacy and discovery follow-up
+
+The local recording start path now uses authorized trainer-participant capture and rejects mismatched or composite recording reuse. Gate-off QA coverage remains separate from an approved hosted provider track-exclusion test. The same code candidate contains Programs filter reset and catalog retry, plus accessible and guarded Trybe reactions. The next ledger still ends at `0111`. [Pinned candidate](QA_INTEGRATED_CANDIDATE.md#trainer-only-recording-and-discovery-candidate) · [Deletion policy decisions](EXTERNAL_REVIEW_PACKET.md#account-deletion-disposition)
