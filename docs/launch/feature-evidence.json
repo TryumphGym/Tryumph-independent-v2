@@ -1142,12 +1142,12 @@
   "Account deletion": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Account Settings request form with explicit typed confirmation",
-    "backend": "Actor-bound deduplicated request receipt and owner-only RLS",
-    "local": "Account deletion SQL regression covers retries, foreign callers, confirmation and direct deletion denial",
-    "hosted": "Hosted verified in part",
+    "frontend": "Account request and receipt plus Founder HQ review and holds",
+    "backend": "Actor-bound intake and audited, revision-safe review actions",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Synthetic confirmation, stable receipt and outsider denial passed. Fulfillment, private storage deletion and retention require separate approval."
+    "remaining": "Hosted non-destructive acceptance, retention decision and session-revocation implementation remain open."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -1686,9 +1686,9 @@
     "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
     "backend": "Filtering is applied on approved datasets with workout-specific selection",
     "local": "DiscoveryFilters and everyday-discovery regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Programs adds a locally tested reset for search, access, category and focus. Verify hosted Programs behavior and remaining catalogs."
+    "remaining": "Programs reset search, access, category and focus on desktop and mobile. Verify remaining catalogs."
   },
   "Useful empty states": {
     "origin": "Existing",
@@ -1886,9 +1886,9 @@
     "frontend": "Recording notices and trainer Studio controls",
     "backend": "Trainer identity is resolved from the authorized class, verified present, then used for participant-scoped Egress. Start and reuse require the expected private MP4 path and reject composite, foreign or conflicting recordings.",
     "local": "Recording capture and existing import regressions passed with mocked provider; QA exits before DB or provider access.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "A separately approved hosted provider window must verify the returned metadata, trainer-only tracks and private output. Recording remains disabled."
+    "remaining": "Authenticated QA refused capture in attendance isolation on both viewports. Actual trainer-only tracks and private output need a separate provider window."
   },
   "Require explicit consent before recording member audio or video": {
     "origin": "Existing",
@@ -5776,9 +5776,9 @@
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
     "local": "ProgramCatalog tests cover failure, retry and active filter reset",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify error-state consistency across launch routes and real hosted denial cases."
+    "remaining": "Programs displayed synthetic error and recovered on retry on desktop and mobile. Verify remaining routes."
   },
   "Preserve automatic official trainer Trybes and subscriber-exclusive Trybes": {
     "origin": "Existing",
@@ -5816,69 +5816,69 @@
     "frontend": "Positive-only Like has pressed state and guarded retries",
     "backend": "Group and subscriber authorization remain enforced by post reaction policies",
     "local": "Trybe reaction component, polls, creator marketplace and publication regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted signed-in add/remove reaction and cross-group denial."
+    "remaining": "Desktop and mobile owner and joined-member add/remove and rapid-click handling passed. Outsider insert denied."
   },
   "Sharing a private Trybe must not bypass membership approval": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private Trybe routes remain concealed from outsiders",
-    "backend": "Admission and feed visibility enforced at the database layer",
-    "local": "Trybe admissions and multi-placement owner/outsider tests",
+    "implementation": "Fully implemented",
+    "frontend": "Shared link opens the ordinary admission route",
+    "backend": "Reference grants no membership. Invitation-only shares are refused.",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Share card or in-platform direct link workflow remains incomplete."
+    "remaining": "Verify hosted approval workflow with unaffiliated recipients."
   },
   "Cover images": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybe setup supports name, description and admission configuration",
-    "backend": "No Trybe cover image field or approved upload path",
-    "local": "Group configuration, messaging and related migrations reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Owner chooses from four bundled fitness covers",
+    "backend": "Owner-authorized setting and admission-scoped read",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish scoped cover image management and review authorization."
+    "remaining": "Verify owner, member and outsider on hosted QA. Bundled images only."
   },
   "Community rules": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybe setup has descriptions but no distinct rules entry or display",
-    "backend": "No structured group rules field in creation or update RPC",
-    "local": "Group configuration, messaging and related migrations reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Dedicated editor and public or member-visible rules",
+    "backend": "Owner update and admission-scoped read",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add owner-controlled group rules with public/private visibility preserved."
+    "remaining": "Verify owner, member and outsider on hosted QA."
   },
   "Allow in-platform sharing of Trybes through messaging": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Direct messages support text but do not offer a Trybe share action",
-    "backend": "Admission stays enforced for private routes but no typed share payload or permission check for the share action",
-    "local": "Group configuration, messaging and related migrations reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Share a standalone Trybe with an eligible friend",
+    "backend": "Same-origin reference through existing message limits and block checks",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete a safe share action and verify recipient admission stays unchanged."
+    "remaining": "Verify hosted sender, recipient and outsider."
   },
   "Allow trainer reviews from verified participants": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No consumer review workflow or class-attendance-bound trainer review submission was found.",
-    "backend": "Current reviews are credential, content or safety workflows. Verified trainer-review persistence and eligibility are not present.",
-    "local": "Trainer detail, creator UX and review migrations inspected",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer page displays reviews and eligible members can submit",
+    "backend": "Enrollment alone is insufficient. Server uses actual live or private session evidence and denies duplicate reviews.",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement verified participant provenance and safe feedback moderation before hosted acceptance."
+    "remaining": "Verify hosted attendance provenance and role changes."
   },
   "Include trainer responses, reporting and moderation safeguards": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "General trainer reporting exists, and no trainer-review response and moderation journey was found.",
-    "backend": "Current reviews are credential, content or safety workflows. Verified trainer-review persistence and eligibility are not present.",
-    "local": "Trainer detail, creator UX and review migrations inspected",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer reply, reader report and admin moderation",
+    "backend": "Owner-restricted reply and scoped evidence with review visibility controls",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement verified participant provenance and safe feedback moderation before hosted acceptance."
+    "remaining": "Verify hosted member, trainer and admin actions."
   },
   "Daily active members": {
     "origin": "Existing",
@@ -5999,5 +5999,75 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Confirm actual provider telemetry, member-facing notice, purpose and retention before release."
+  },
+  "Workout history": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private workout history with pagination, edit, delete and export",
+    "backend": "Owner-only workout rows and export",
+    "local": "Locally verified",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Release approval and smoke test."
+  },
+  "Milestones": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account displays activity-day milestone thresholds",
+    "backend": "Activity days sync through account store",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review goal-specific milestones and hosted persistence."
+  },
+  "Appropriate goal-based workout and program suggestions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Dashboard workout suggestions and manually selected program filters",
+    "backend": "Eligible workout matching and program focus labels",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Personalized program suggestions and hosted verification remain open."
+  },
+  "Trainers should be able to tag content with relevant fitness goals": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Workout focus editor and program goals/focus editor",
+    "backend": "Approved workout and program catalog focus tags",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify trainer save and discovery in both catalogs."
+  },
+  "Goal-relevant educational tips": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Existing dashboard shows goals and workout suggestions",
+    "backend": "No goal-specific educational library found",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement library and obtain qualified review before publication."
+  },
+  "Optional front, side and back views": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Photo editor offers front, side, back and other",
+    "backend": "Private object names store validated angle and date",
+    "local": "Locally verified",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted upload and view require separate gated approval."
+  },
+  "Optional notes and measurements": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Photos support angles and dates. Private measurements have their own UI.",
+    "backend": "Photo metadata lacks notes and measurement associations",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add private photo notes and associated measurements."
   }
 }

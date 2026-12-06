@@ -314,3 +314,29 @@ After approval, repeat the target, baseline SHA, artifact digests, locked gates,
 Before any rollout of this candidate, existing hosted QA passed all 14 public route/viewport checks. Additional desktop and mobile synthetic sign-in checks passed member denial of Studio and Admin, verified-trainer Studio access and Admin denial, and program discovery search, access and category filters. These results cover the active `240f222` Worker. Candidate-specific clear/reset and reaction checks remain pending.
 
 Exact-archive verification passed 595 tests across 116 files and TypeScript. Ordered migration replay passed with the same unchanged migration tree. Sixteen focused capture and import tests passed after adapting the start call to the SDK's participant output argument shape. No external recording provider was invoked.
+
+**Hosted acceptance completed December 6.** Cloudflare reports 100% QA traffic on Worker version `39888267-0a3e-4fea-9c53-c404fdde01d9`, tagged `8962bbf9441485ac7d8cf22957baca97194548c6`. Preflight matched all three pinned digests, the previous QA tag, locked bindings, schedule and Supabase target. The migration ledger stayed at `0111`. The rollout occurred once.
+
+- Desktop and mobile passed Programs search, access, category and focus filters, clear-all, focus reset, synthetic catalog failure and retry, and private enrollment isolation after account switching.
+- Desktop and mobile passed implicit-owner and joined-member reaction add/remove and accessible pressed state. Two immediate clicks issued one insert. A private Trybe outsider was denied the view and the direct insert returned HTTP 403.
+- The authenticated recording action returned “Recording disabled for QA attendance” on both viewports. Actual provider recording and track inspection still require the separate approval.
+- Exact synthetic fixture checks returned zero remaining posts, reactions, groups, memberships, programs, editions and enrollments after cleanup. Checkout, private payments, earnings, recordings, PDF scans and push deliveries were zero. Attendance stayed at two, one benign PDF remained, both private buckets were present, and the independent PDF reviewer authorization matched preflight. Worker gates and five-minute cron matched after rollout.
+
+#### Trybe profiles, verified reviews and deletion case review candidate
+
+Approval is required for this gate-off candidate. Application commit `1458e6c9357cc621ccaf756b5c5350ed1820f556`. The clean archive build, Wrangler dry run, TypeScript, isolated ordered migration replay and 603 tests across 119 files passed.
+
+| File or artifact | SHA-256 |
+| --- | --- |
+| `migrations/0112_trybe_profile_and_sharing.sql` | `cb9df42116e11144cd935f1ab03abee8f2be01305d8dc2bf4b74c857d64fadc5` |
+| `migrations/0113_verified_trainer_reviews.sql` | `c1b869fa8751ff3cc3cfe1e2489a280a67ee50459bbb054213a706e4c1f9b5b0` |
+| `migrations/0114_account_deletion_review_queue.sql` | `132aeacba658ec68d18b62a15989f022a4f4de9beb893b2f3852a972a683f62d` |
+| `dist/server/index.js` | `8daa96585f734023ae809de5cd3db70619dbce55582b57718aae86e558d6bfad` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `d079fccb25904d161cf3780f78309fa131baff098a1358c124f045b0b3b4161b` |
+
+1. Repeat the pinned target, configuration, gate, reviewer, fixture, artifact and migration checks. Expect Worker version `39888267-0a3e-4fea-9c53-c404fdde01d9` on `tryumph-qa` and database `nrnivekaxbmkkpvyuwyp` through `0111`. Check for conflicting objects and confirm a bounded deletion request backfill. Stop on drift.
+2. Apply only `0112` through `0114`, in order, and verify the ledger and existing reviewer boundaries. Deploy the pinned Worker with the matching gate-off configuration and exact commit tag. Verify active version, 100% traffic, five-minute cron and locked bindings.
+3. Test bundled cover and rules edit, member and outsider visibility, friend share and open, block denial, approval retention and invitation-only denial. Test verified trainer reviews with synthetic attendance only, nonparticipant denial, duplicate submission, authorized trainer replies, reporting and admin moderation on desktop and mobile.
+4. Verify member intake replay, own receipt, cross-account denial, founder-only queue, review/hold transitions and minimized output. Repeat the existing access checks and clean up only exact synthetic fixtures. No account deletion, session changes or provider activity is authorized.
+5. Recovery must retain reviewer protections, applied migrations and review privilege revocation. Stop on a regression and request approval for a compatible forward repair or rollback.

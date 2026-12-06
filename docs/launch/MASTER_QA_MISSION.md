@@ -141,3 +141,7 @@ The [hosted workout and reminder rollout](QA_INTEGRATED_CANDIDATE.md#hosted-work
 ## Trainer capture privacy and discovery follow-up
 
 The local recording start path now uses authorized trainer-participant capture and rejects mismatched or composite recording reuse. Gate-off QA coverage remains separate from an approved hosted provider track-exclusion test. The same code candidate contains Programs filter reset and catalog retry, plus accessible and guarded Trybe reactions. The next ledger still ends at `0111`. [Pinned candidate](QA_INTEGRATED_CANDIDATE.md#trainer-only-recording-and-discovery-candidate) · [Deletion policy decisions](EXTERNAL_REVIEW_PACKET.md#account-deletion-disposition)
+
+### December 6 recording and discovery QA evidence
+
+QA serves `8962bbf` on Worker version `39888267-0a3e-4fea-9c53-c404fdde01d9` through migration `0111`. Desktop and mobile passed Programs catalog and library isolation, Trybe reactions and outsider denial, and the recording action's gate-off refusal. Exact test fixtures were cleaned up. Actual provider recording remains unverified. [Hosted evidence](QA_INTEGRATED_CANDIDATE.md#trainer-only-recording-and-discovery-candidate)

@@ -42,3 +42,5 @@ The [hosted workout and reminder rollout](QA_INTEGRATED_CANDIDATE.md#hosted-work
 Review the [account deletion decision packet](EXTERNAL_REVIEW_PACKET.md#account-deletion-disposition) with a qualified reviewer. Record the identity-verification owner, retention and hold rules, shared-content and financial disposition, and revocation and completion-proof approach together. These decisions precede any fulfillment implementation or synthetic destructive rehearsal.
 
 Review the [trainer-only recording and discovery packet](QA_INTEGRATED_CANDIDATE.md#trainer-only-recording-and-discovery-candidate) for the next exact QA-only code approval. No migration or recording activation is included.
+
+Review the [next gate-off QA candidate](QA_INTEGRATED_CANDIDATE.md#trybe-profiles-verified-reviews-and-deletion-case-review-candidate). Separately approve retention and session-revocation policy using the [deletion disposition packet](ACCOUNT_DELETION_FULFILLMENT.md#disposition-to-approve-before-implementation).
