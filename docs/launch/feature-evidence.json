@@ -4629,5 +4629,285 @@
     "hosted": "Hosted verified",
     "release": "Pending release",
     "remaining": "Repeat for the next candidate and provider scopes."
+  },
+  "Measurement date": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted desktop/mobile and cross-role tests verified dated observations, stored measures, privacy and deletion. Qualified educational review remains separate."
+  },
+  "Measurement method": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted desktop/mobile and cross-role tests verified dated observations, stored measures, privacy and deletion. Qualified educational review remains separate."
+  },
+  "Measurements above, at and below the belly button": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted desktop and mobile covered an above-belly-button measurement. Complete the at and below entry cases."
+  },
+  "Personal notes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "The private journal was verified in hosted QA. Verify note creation, reporting boundaries and deletion with synthetic text."
+  },
+  "Self-reported measurements must be presented as approximate observations, not diagnoses": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted desktop/mobile and cross-role tests verified dated observations, stored measures, privacy and deletion. Qualified educational review remains separate."
+  },
+  "Do not imply that gap closure alone establishes recovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private Core Observations journal provides date, method, bounded optional measurements and personal notes, with non-diagnostic UI text",
+    "backend": "Owner-only RLS, typed date and measurement limits",
+    "local": "Private member activity owner and bounds regression",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted desktop/mobile and cross-role tests verified dated observations, stored measures, privacy and deletion. Qualified educational review remains separate."
+  },
+  "Optional symptoms and discomfort": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
+    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
+    "local": "Core journal RLS and browser save/delete evidence",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+  },
+  "Core strength and stability observations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
+    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
+    "local": "Core journal RLS and browser save/delete evidence",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+  },
+  "Optional doming or coning observations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
+    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
+    "local": "Core journal RLS and browser save/delete evidence",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+  },
+  "Breathing and core exercise progress": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
+    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
+    "local": "Core journal RLS and browser save/delete evidence",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+  },
+  "Notes from qualified healthcare professionals where voluntarily entered": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
+    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
+    "local": "Core journal RLS and browser save/delete evidence",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+  },
+  "Nutrition functionality remains disabled for launch": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Nutrition route redirects to On Demand when the launch setting is disabled",
+    "backend": "Shared launch setting blocks the route before rendering",
+    "local": "Nutrition route and launch configuration reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm public direct navigation on release artifact."
+  },
+  "Date-based organization": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private progress gallery provides dated rows, comparison and owned deletion",
+    "backend": "Private file storage with server-side owner authorization. No automatic public feed or ad path.",
+    "local": "Photo gallery, Storage denial and server ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete separately approved hosted private photo acceptance."
+  },
+  "Progress comparisons": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private progress gallery provides dated rows, comparison and owned deletion",
+    "backend": "Private file storage with server-side owner authorization. No automatic public feed or ad path.",
+    "local": "Photo gallery, Storage denial and server ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete separately approved hosted private photo acceptance."
+  },
+  "Member-controlled deletion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private progress gallery provides dated rows, comparison and owned deletion",
+    "backend": "Private file storage with server-side owner authorization. No automatic public feed or ad path.",
+    "local": "Photo gallery, Storage denial and server ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete separately approved hosted private photo acceptance."
+  },
+  "Progress photos must never automatically appear in community feeds, trainer profiles, advertisements or testimonials": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private progress gallery provides dated rows, comparison and owned deletion",
+    "backend": "Private file storage with server-side owner authorization. No automatic public feed or ad path.",
+    "local": "Photo gallery, Storage denial and server ownership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete separately approved hosted private photo acceptance."
+  },
+  "Explicit, granular sharing permissions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Progress photos remain private, with no promotion action",
+    "backend": "Private owner-only gallery and protected Storage access",
+    "local": "Progress photo route and private gallery tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Design and verify explicit, revocable sharing. Keep reuse and advertising closed."
+  },
+  "Do not use private progress photos for advertising, AI training or promotional purposes without separate explicit consent": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Progress photos remain private, with no promotion action",
+    "backend": "Private owner-only gallery and protected Storage access",
+    "local": "Progress photo route and private gallery tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Design and verify explicit, revocable sharing. Keep reuse and advertising closed."
+  },
+  "Fitness goals": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member and Studio coaching surfaces show separately granted scopes. Core observations stay private.",
+    "backend": "Owner, active approved relationship, explicit scope, audited read and revocation checks",
+    "local": "Coaching progress and private member activity test suites",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted exercise of additional scopes beyond weight, and policy review for any core sharing."
+  },
+  "Diastasis recti information": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member and Studio coaching surfaces show separately granted scopes. Core observations stay private.",
+    "backend": "Owner, active approved relationship, explicit scope, audited read and revocation checks",
+    "local": "Coaching progress and private member activity test suites",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted exercise of additional scopes beyond weight, and policy review for any core sharing."
+  },
+  "Enforce permissions server-side, log sensitive information access and revoke access promptly when permission is withdrawn or the relationship ends": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member and Studio coaching surfaces show separately granted scopes. Core observations stay private.",
+    "backend": "Owner, active approved relationship, explicit scope, audited read and revocation checks",
+    "local": "Coaching progress and private member activity test suites",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted exercise of additional scopes beyond weight, and policy review for any core sharing."
+  },
+  "Allow members to manually record activities they personally consider exercise": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account workout history can append a named personal activity",
+    "backend": "Owner-only rows, per-member retry identity and no settlement coupling",
+    "local": "Private member activity and progress regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation, deletion and account-switch replay."
+  },
+  "Custom activity name": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account workout history can append a named personal activity",
+    "backend": "Owner-only rows, per-member retry identity and no settlement coupling",
+    "local": "Private member activity and progress regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation, deletion and account-switch replay."
+  },
+  "Custom manual activity logging": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account workout history can append a named personal activity",
+    "backend": "Owner-only rows, per-member retry identity and no settlement coupling",
+    "local": "Private member activity and progress regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation, deletion and account-switch replay."
+  },
+  "Prevent duplicate activity records, including retries and repeated requests": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account workout history can append a named personal activity",
+    "backend": "Owner-only rows, per-member retry identity and no settlement coupling",
+    "local": "Private member activity and progress regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation, deletion and account-switch replay."
+  },
+  "Manual activity records must not improperly trigger financial transactions, paid entitlements or verified program completion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account workout history can append a named personal activity",
+    "backend": "Owner-only rows, per-member retry identity and no settlement coupling",
+    "local": "Private member activity and progress regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted creation, deletion and account-switch replay."
+  },
+  "Count show-up streaks based on daily login, not mandatory exercise": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account shows activity-day milestones",
+    "backend": "Server records the account-local day atomically and excludes forged activity",
+    "local": "Launch completion tests cover local-days, duplicates and historic data",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted timezone and device switch journeys."
+  },
+  "Correct local-day handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account shows activity-day milestones",
+    "backend": "Server records the account-local day atomically and excludes forged activity",
+    "local": "Launch completion tests cover local-days, duplicates and historic data",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted timezone and device switch journeys."
   }
 }

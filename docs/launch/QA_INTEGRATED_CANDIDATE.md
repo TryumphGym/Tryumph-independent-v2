@@ -227,3 +227,20 @@ Read-only checks found `tryumph-qa` serving Worker `11e37a1c-2b3f-43ff-a816-5cb1
 After a new exact approval, repeat identities, digests, migration and fixture checks, private bucket and PDF reviewer checks, and the locked configuration. Stop on unexpected drift. Apply `0106` then `0107`, deploy the pinned artifact and verify the active version and unchanged gates and schedule.
 
 Use existing synthetic accounts for desktop and mobile scheduling, date edits, cancel, member visibility and unauthorized-action regression. Run due execution through rollback-only QA SQL in a controlled fixture transaction. The attendance-only Worker bypasses routine maintenance. Verify notification preferences wait for loaded values, write only the chosen field and remain account-scoped. Exercise quiet-hour configuration and clearing, read-only inbox availability, DST and overnight boundaries without sending push or email. Verify the QA Contact sender flag stays absent and the sign-in and Contact routes stay available. Provider activation, paid scenarios and deletion fulfillment each require separate authorization. [Provider approval scopes](PROVIDER_ACCEPTANCE_APPROVALS.md)
+
+#### Consolidated classroom and member notifications candidate
+
+Application commit `08f6a9aa083b430b3706b7dddd933dd5d70bbff2` supersedes the scheduling-only review packet. The clean archive build and Wrangler dry run passed. Entrypoint SHA-256 is `f51ecb1c1a7933f156f0475e9363b55302d5f2e090bab90c66e0fc4d649925a6`. Rendered QA configuration SHA-256 is `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16`. Sorted distribution manifest SHA-256 is `09a11186363d9e57d5082ddfb916679f1aea8f6048066b862f5969be2323b4a8`.
+
+| Ordered migration | SHA-256 |
+| --- | --- |
+| `0106_scheduled_creator_trybe_publications.sql` | `11fb5efd6d89aa71cc90716c83c238db6a7866df225035c302bcae374e25f6dc` |
+| `0107_notification_quiet_hours.sql` | `e3d937bfaba1785604da70062632424803a9258749014d2492440328264526d2` |
+| `0108_live_classroom_text_chat.sql` | `918a046277207685513d2c76d974745e33e4395a76b275dc3acac0d44d7bf9c7` |
+| `0109_optional_member_encouragement.sql` | `39848638c05e69dfdcb6b4fead23ec4e578166827886c859a24fb572ca2b54f0` |
+
+The approved baseline remains Worker `11e37a1c-2b3f-43ff-a816-5cb116b8e4ff` serving `8927f9e`, the unchanged five-minute schedule and locked bindings, and isolated Supabase `nrnivekaxbmkkpvyuwyp` through `0105`. Read-only preflight found the scheduling and optional notice functions, classroom messages table and new preference columns absent. The prior Worker does not depend on the new fields or functions. The content report change extends its allowed target types while preserving existing reporting rules.
+
+After approval of this exact packet, repeat target, SHA, digest, ledger, fixture, privacy and configuration checks. Stop on drift. Apply the four named migrations in numeric order and deploy only the pinned QA Worker. Verify its version tag, active traffic, gates, and storage and financial baselines afterward.
+
+Run the prior packet’s gate-off acceptance batch. Add desktop and mobile tests for both independently default-off member inbox preferences, persisted settings and cross-account denial. Verify synthetic private inbox delivery and deduplication in rollback-only SQL using representative Monday and Thursday Chicago windows. Verify the chat option remains unavailable in the attendance-only room, ordinary chat table access is denied, and existing report and admission behavior is preserved. The full chat provider journey is a separate bounded scope. Keep all other provider and financial gates locked. [Provider approval scopes](PROVIDER_ACCEPTANCE_APPROVALS.md)

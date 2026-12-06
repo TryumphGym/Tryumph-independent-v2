@@ -53,3 +53,7 @@ Advertising acceptance requires a separately approved synthetic signed settlemen
 ## Private progress photos
 
 Approve one synthetic QA owner, one unrelated member, one ordinary admin, two benign images and a short `MEMBER_PROGRESS_PHOTOS_ENABLED=true` window on the existing private `member-progress-photos` bucket. Verify owner upload and viewing, side-by-side comparison, anonymous and other-role denial, account-switch isolation and owner deletion. Remove both synthetic objects and their metadata. Restore the flag to false and verify the bucket remains private. Keep direct Storage policies intact and keep any photo-sharing approval separate until access and revocation are ready.
+
+## Live classroom text chat
+
+The current candidate keeps `LIVE_CLASS_CHAT_ENABLED` absent and disables chat in the attendance-only QA path. Before seeking activation approval, prepare an isolated community classroom harness with exact member and verified host identities and a no-cost limit. Preserve private-room, recording and attendance-only exclusions. The hosted test must cover verified presence, admission, send or retry, mute or block boundary as applicable, host pause and hide, private safety report evidence, session end, and cleanup without video, recording, settlement or raw LiveKit data grants. Keep the chat gate off until an exact harness and window are separately approved.

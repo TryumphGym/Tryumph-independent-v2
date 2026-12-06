@@ -31,6 +31,6 @@ The current QA Worker serves `8927f9e` with migrations through `0105`. Two disti
 
 ### Consolidated completion sprint handoff
 
-1. The approved [completion rollout](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence) is verified. The next [scheduling and notification candidate](QA_INTEGRATED_CANDIDATE.md#scheduled-publishing-and-notification-candidate) requires a separate exact-SHA approval.
+1. The approved [completion rollout](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence) is verified. The next [consolidated classroom and notification candidate](QA_INTEGRATED_CANDIDATE.md#consolidated-classroom-and-member-notifications-candidate) requires a separate exact-SHA approval.
 2. Review the [provider acceptance scopes](PROVIDER_ACCEPTANCE_APPROVALS.md) together. Specify which independent windows are approved. Start with Bunny while the existing no-cost trial remains usable, then sequence scanner and private asset checks, Stripe Accounts v2 and sandbox finance, and LiveKit attendance and recording. Attendance-only reconnect requires no gate changes. Use the separate prerequisites and rollback procedure for each scope.
 3. Assign the qualified review of the [record-class retention and account deletion disposition](ACCOUNT_DELETION_FULFILLMENT.md#disposition-to-approve-before-implementation). The confirmed request intake can be tested in QA now. Final account deletion, provider cleanup, session revocation, and preservation of required financial and safety records remain release requirements.
