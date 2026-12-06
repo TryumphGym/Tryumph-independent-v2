@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 463/799. Documented implementation: 314/799 (39.3%). Hosted acceptance: 32/799 (4.0%). Release-ready: 0/799.**
+**Reviewed rows: 463/799. Documented implementation: 317/799 (39.7%). Hosted acceptance: 32/799 (4.0%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 314/463 (67.8%) and hosted acceptance is 32/463 (6.9%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 317/463 (68.5%) and hosted acceptance is 32/463 (6.9%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 314 | 146 | 3 | 336 | 0 |
+| Implementation | 317 | 146 | 0 | 336 | 0 |
 | Testing | 32 | 431 | 0 | 336 | 0 |
-| Production | 0 | 459 | 4 | 336 | 0 |
+| Production | 0 | 462 | 1 | 336 | 0 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -33,12 +33,12 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Trybes And Community Feed | 27/58 | 20/58 | 13/58 |
 | Friends And Accountability Partners | 10/26 | 8/26 | 0/26 |
 | Personal And Shared Fitness Calendars | 20/27 | 15/27 | 3/27 |
-| Messaging, Notifications And Community Safety | 27/32 | 15/32 | 0/32 |
+| Messaging, Notifications And Community Safety | 27/32 | 17/32 | 0/32 |
 | Discovery, Search And Filtering | 28/43 | 14/43 | 0/43 |
 | On-Demand Workouts And Playback | 8/20 | 8/20 | 1/20 |
 | Advertising And Sponsorships | 12/17 | 11/17 | 0/17 |
 | Live Class Discovery, Reservations And Attendance | 21/34 | 20/34 | 0/34 |
-| Live Classroom And Recordings | 16/19 | 8/19 | 0/19 |
+| Live Classroom And Recordings | 16/19 | 9/19 | 0/19 |
 | Private 1-On-1 Training | 11/13 | 11/13 | 0/13 |
 | Programs Marketplace | 37/40 | 32/40 | 2/40 |
 | Trainer Memberships | 12/23 | 11/23 | 0/23 |
@@ -368,8 +368,8 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F12-7afaaeef9b | Cancellation and rescheduling notices | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Account notification center displays private account and session notices | Session change trigger targets booked users; owner-only access and event deduplication | Launch completion and signed-in Account source review | Pending hosted acceptance | Pending release | Hosted cancellation and reschedule notification and visibility test. |
 | F12-06d5ef6e3e | Relevant trainer and Trybe updates | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Account and Studio surface in-app updates and notification controls | Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class | Launch notifications and trainer subscription announcement source reviewed | Pending hosted acceptance | Pending release | Verify full event and channel matrix against approved lead times and Resend settings. |
 | F12-4b54ce28ee | Accountability invitations | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F12-894fd90d3c | Optional progress summaries | RED | YELLOW | RED | Existing | Not started | Current preference form has no controls for these categories | Existing notification categories and delivery paths cover only other scheduled or account events | NotificationPreferences and notification migration source reviewed | Pending hosted acceptance | Pending release | Confirm the job and per-channel preferences before enabling traffic. |
-| F12-ef10e48945 | Optional motivational reminders | RED | YELLOW | RED | Existing | Not started | Current preference form has no controls for these categories | Existing notification categories and delivery paths cover only other scheduled or account events | NotificationPreferences and notification migration source reviewed | Pending hosted acceptance | Pending release | Confirm the job and per-channel preferences before enabling traffic. |
+| F12-894fd90d3c | Optional progress summaries | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Account opt-in control for weekly member workout count | Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler | Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content | Pending hosted acceptance | Pending release | Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed. |
+| F12-ef10e48945 | Optional motivational reminders | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Account opt-in control for weekly encouragement | Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler | Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content | Pending hosted acceptance | Pending release | Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed. |
 | F12-40398cdb5b | Quiet hours | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Account settings save or clear an optional quiet window | Owner-protected settings and timezone-aware optional class alert suppression | Overnight, DST, invalid timezone and preferences regression | Pending hosted acceptance | Pending release | Hosted optional alert and account boundary acceptance. No provider sends authorized. |
 | F12-3b6f70590a | Avoid unnecessary notification volume | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Account and Studio surface in-app updates and notification controls | Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class | Launch notifications and trainer subscription announcement source reviewed | Pending hosted acceptance | Pending release | Verify full event and channel matrix against approved lead times and Resend settings. |
 | F12-d2443300d7 | Support appropriate — Blocking and muting | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted backend verified | Pending release | Hosted UI block/mute toggle, unread and same-browser draft behavior. |
@@ -519,7 +519,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F17-c4b595bfa2 | Live classroom defaults — Member cameras optional | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Live room starts with camera off for non-host participants and exposes authorized controls | Public classes allow only host publication; private sessions can grant member publication | Live token regression and source reviewed | Pending hosted acceptance | Pending release | Confirm whether optional member cameras are required for community classes and how consent would work without broadening recording scope. |
 | F17-8444433467 | Live classroom defaults — Member microphones muted initially | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Live room initial local camera and microphone off for non-host; controls request permission | Room grants distinguish official host from participant | Live token regression and source reviewed | Pending hosted acceptance | Pending release | Hosted classroom media using authorized scope. |
 | F17-20ce89637e | Live classroom defaults — Trainer-controlled participant interactions | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | LiveRoom participant presence and camera/mic controls | Server derives host identity and participant grants | Live room and live token source reviewed | Pending hosted acceptance | Pending release | Verify complete trainer controls, moderation, and classroom role parity. |
-| F17-c9c6fcd54b | Live classroom defaults — Live text chat | RED | YELLOW | RED | Existing | Not started | No text chat controls in LiveRoom | No room chat flow in current LiveRoom connection path | LiveRoom and token path reviewed | Pending hosted acceptance | Pending release | Add authorized participant text chat and moderation tests. |
+| F17-c9c6fcd54b | Live classroom defaults — Live text chat | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Verified classroom displays separately authorized text chat with trainer pause and hide and safety reports | Default-off, scoped provider presence and paid or eligible attendance checks, rate limits, blocks, idempotency and bounded retention | Chat protocol mocks and isolated authorization, reporting and moderation regressions | Pending hosted acceptance | Pending release | Separate bounded hosted LiveKit transcript, privacy and moderation acceptance. Gate remains disabled. |
 | F17-004bd80b9a | Live classroom defaults — Appropriate participant management | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | LiveRoom participant presence and camera/mic controls | Server derives host identity and participant grants | Live room and live token source reviewed | Pending hosted acceptance | Pending release | Verify complete trainer controls, moderation, and classroom role parity. |
 | F17-ef76d182cc | Live classroom defaults — Safety and moderation controls | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | LiveRoom participant presence and camera/mic controls | Server derives host identity and participant grants | Live room and live token source reviewed | Pending hosted acceptance | Pending release | Verify complete trainer controls, moderation, and classroom role parity. |
 | F17-a58d69fe9e | Provide appropriate trainer hosting functionality and preserve existing classroom capabilities | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |

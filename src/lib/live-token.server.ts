@@ -6,6 +6,7 @@ import {
 } from "./qa-livekit.server";
 import { authorizeLiveRoom } from "./live-access.server";
 import { runtimeEnv } from "./runtime-env.server";
+import { classroomChatEnabled } from "./live-class-chat.server";
 export async function issueLiveRoomToken(
   userId: string,
   room: string,
@@ -13,7 +14,11 @@ export async function issueLiveRoomToken(
 ) {
   const qa = usesQaLiveKitIsolation();
   const scoped = qa ? qaSandboxPaymentRoom(room, userId) : null;
-  if (qa && !scoped) return issueQaLiveKitToken(userId, room);
+  if (qa && !scoped)
+    return {
+      ...(await issueQaLiveKitToken(userId, room)),
+      classroomChat: false,
+    };
   const { isHost, isPrivate, waiting, expiresAt } = await authorizeLiveRoom(
     userId,
     room,
@@ -48,5 +53,12 @@ export async function issueLiveRoomToken(
       ? { canPublishSources: [TrackSource.CAMERA, TrackSource.MICROPHONE] }
       : {}),
   });
-  return { token: await token.toJwt(), url, isHost, isPrivate, waiting };
+  return {
+    token: await token.toJwt(),
+    url,
+    isHost,
+    isPrivate,
+    waiting,
+    classroomChat: !qa && !isPrivate && classroomChatEnabled(),
+  };
 }

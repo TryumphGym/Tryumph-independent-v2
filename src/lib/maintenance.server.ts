@@ -34,6 +34,10 @@ export async function runMaintenance() {
             throw r.error;
         }),
       publishScheduledTrybePosts(),
+      supabaseAdmin.rpc("queue_optional_member_notices").then((r) => {
+        if (r.error && !["42883", "PGRST202"].includes(r.error.code))
+          throw r.error;
+      }),
       supabaseAdmin.rpc("generate_live_session_reminders", {}).then((r) => {
         if (r.error) throw r.error;
       }),
@@ -58,6 +62,10 @@ export async function runMaintenance() {
       ),
       supabaseAdmin.rpc("purge_discovery_demand").then((r) => {
         if (r.error) throw r.error;
+      }),
+      supabaseAdmin.rpc("purge_live_class_chat").then((r) => {
+        if (r.error && !["42883", "PGRST202"].includes(r.error.code))
+          throw r.error;
       }),
       closeRooms(),
       closePrivateRooms(),

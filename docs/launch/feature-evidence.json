@@ -1972,13 +1972,13 @@
   },
   "Live text chat": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "No text chat controls in LiveRoom",
-    "backend": "No room chat flow in current LiveRoom connection path",
-    "local": "LiveRoom and token path reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Verified classroom displays separately authorized text chat with trainer pause and hide and safety reports",
+    "backend": "Default-off, scoped provider presence and paid or eligible attendance checks, rate limits, blocks, idempotency and bounded retention",
+    "local": "Chat protocol mocks and isolated authorization, reporting and moderation regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add authorized participant text chat and moderation tests."
+    "remaining": "Separate bounded hosted LiveKit transcript, privacy and moderation acceptance. Gate remains disabled."
   },
   "Trainer-controlled participant interactions": {
     "origin": "Existing",
@@ -4292,23 +4292,23 @@
   },
   "Optional progress summaries": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Current preference form has no controls for these categories",
-    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
-    "local": "NotificationPreferences and notification migration source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account opt-in control for weekly member workout count",
+    "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
+    "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+    "remaining": "Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed."
   },
   "Optional motivational reminders": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Current preference form has no controls for these categories",
-    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
-    "local": "NotificationPreferences and notification migration source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account opt-in control for weekly encouragement",
+    "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
+    "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+    "remaining": "Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed."
   },
   "Recurring billing": {
     "origin": "Existing",

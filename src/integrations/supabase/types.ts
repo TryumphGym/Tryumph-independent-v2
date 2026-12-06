@@ -1735,6 +1735,8 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
+          weekly_progress_summary: boolean;
+          weekly_motivation: boolean;
           quiet_start: number | null;
           quiet_end: number | null;
           quiet_timezone: string | null;
@@ -1748,6 +1750,8 @@ export type Database = {
           subscriber_lives: boolean;
         };
         Insert: {
+          weekly_progress_summary?: boolean;
+          weekly_motivation?: boolean;
           quiet_start?: number | null;
           quiet_end?: number | null;
           quiet_timezone?: string | null;
@@ -1761,6 +1765,8 @@ export type Database = {
           subscriber_lives?: boolean;
         };
         Update: {
+          weekly_progress_summary?: boolean;
+          weekly_motivation?: boolean;
           quiet_start?: number | null;
           quiet_end?: number | null;
           quiet_timezone?: string | null;
@@ -4633,6 +4639,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      queue_optional_member_notices: { Args: { p_now?: string }; Returns: number };
       purge_live_class_chat: { Args: Record<never, never>; Returns: undefined };
       export_my_fitness_data: {
         Args: { p_account: string };

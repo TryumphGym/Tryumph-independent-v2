@@ -10,6 +10,7 @@ import { getLiveKitToken } from "@/lib/livekit.functions";
 import { startClassRecording } from "@/lib/recordings.functions";
 import { useStore } from "@/lib/store";
 import { PrivatePaymentGate } from "./PrivatePaymentGate";
+import { LiveClassChat } from "./LiveClassChat";
 import { Avatar } from "@/components/Avatar";
 
 // Real LiveKit video room. Loaded only on the client (dynamic import from the route).
@@ -33,6 +34,8 @@ export default function LiveRoom({
   const [participants, setParticipants] = useState<string[]>([]);
   const [authorizedHost, setAuthorizedHost] = useState(false),
     [canPublish, setCanPublish] = useState(false);
+  const [classroomChat, setClassroomChat] = useState(false);
+  const [canSubscribe, setCanSubscribe] = useState(false);
   const [cam, setCam] = useState(false);
   const [mic, setMic] = useState(false);
   const roomRef = useRef<LKRoom | null>(null);
@@ -42,6 +45,8 @@ export default function LiveRoom({
   useEffect(() => {
     let cancelled = false;
     let room: LKRoom | null = null;
+    setClassroomChat(false);
+    setCanSubscribe(false);
     (async () => {
       try {
         const {
@@ -50,10 +55,12 @@ export default function LiveRoom({
           isHost: serverHost,
           isPrivate,
           waiting,
+          classroomChat: chatGrant,
         } = await getLiveKitToken({ data: { room: roomId, name: s.name } });
         if (cancelled) return;
         setAuthorizedHost(serverHost);
         setCanPublish(!waiting && (serverHost || isPrivate));
+        setClassroomChat(chatGrant);
         const { Room, RoomEvent, Track } = await import("livekit-client");
         room = new Room();
         roomRef.current = room;
@@ -70,6 +77,12 @@ export default function LiveRoom({
           setCanPublish(
             Boolean(room?.localParticipant.permissions?.canPublish),
           );
+          setCanSubscribe(
+            room?.localParticipant.permissions?.canSubscribe === true,
+          );
+        });
+        room.on(RoomEvent.Disconnected, () => {
+          if (!cancelled) setCanSubscribe(false);
         });
         room.on(RoomEvent.ParticipantConnected, refreshNames);
         room.on(RoomEvent.ParticipantDisconnected, refreshNames);
@@ -115,6 +128,9 @@ export default function LiveRoom({
           return;
         }
         setStatus("live");
+        setCanSubscribe(
+          room.localParticipant.permissions?.canSubscribe === true,
+        );
         refreshNames();
         // Attach video already published before we joined.
         room.remoteParticipants.forEach((p) =>
@@ -159,7 +175,7 @@ export default function LiveRoom({
       roomRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId]);
+  }, [roomId, s.accountId]);
 
   const toggleCam = async () => {
     const room = roomRef.current;
@@ -188,6 +204,7 @@ export default function LiveRoom({
     }
   };
 
+  const chatSession = /^live-([0-9a-f-]{36})$/.exec(roomId)?.[1];
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
       <div className="card overflow-hidden">
@@ -274,6 +291,17 @@ export default function LiveRoom({
       </div>
       <div className="space-y-4">
         {roomId.startsWith("oneonone-") && <PrivatePaymentGate room={roomId} />}
+        {status === "live" &&
+          classroomChat &&
+          canSubscribe &&
+          chatSession &&
+          s.accountId && (
+            <LiveClassChat
+              key={`${s.accountId}:${chatSession}`}
+              session={chatSession}
+              userId={s.accountId}
+            />
+          )}
         <div className="card p-4">
           <p className="eyebrow">In the room</p>
           <ul className="mt-3 space-y-2">
