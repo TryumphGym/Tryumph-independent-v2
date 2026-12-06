@@ -212,3 +212,18 @@ The pinned application passed 558 local tests across 105 files, TypeScript and o
 - Desktop and mobile verified the owner’s program library and same-browser account isolation. A delayed private library fetch was discarded after switching. The synthetic deletion request accepted explicit confirmation and returned the same receipt on replay. Cross-account and anonymous authorization denied access. No synthetic or other account was deleted and no request fulfillment was attempted.
 - A synthetic trainer edited workout guidance. Public video remained hidden during independent review and the private raw URL was denied. A separate synthetic reviewer previewed the clip and approved it. Guest desktop and mobile playback showed the updated guidance. The affiliate disclosure appeared beside the applicable listing and was absent from the independent product listing. External merchants were not contacted.
 - Removed the exact synthetic groups, posts, program and enrollment, request, workout, storefront listings and the temporary workout fixture. Postflight found zero new publication or deletion requests and verified the synthetic requester account still exists. Two existing attendance rows and the known benign PDF remained. Financial, recording, photo and PDF scan counts remained at zero.
+
+#### Scheduled publishing and notification candidate
+
+Application commit `b86a55a0a7e809ce00a75e20da8b713f6fd3fef9`. Clean archive build and Wrangler dry run passed. Entrypoint SHA-256 is `d01bbeb68777c4e2c3b1a1cfe4fe96bb5be4047aa1949f2f61e941307a45e41b`. Rendered QA configuration SHA-256 is `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16`. Sorted distribution manifest SHA-256 is `1c2c99f36f6c13880e94e939fbb38a9f4f93ca9f15b283903bf55a7328cc2345`.
+
+| Ordered migration | SHA-256 |
+| --- | --- |
+| `0106_scheduled_creator_trybe_publications.sql` | `11fb5efd6d89aa71cc90716c83c238db6a7866df225035c302bcae374e25f6dc` |
+| `0107_notification_quiet_hours.sql` | `e3d937bfaba1785604da70062632424803a9258749014d2492440328264526d2` |
+
+Read-only checks found `tryumph-qa` serving Worker `11e37a1c-2b3f-43ff-a816-5cb116b8e4ff` with the original gate-off bindings and five-minute schedule. Isolated Supabase project `nrnivekaxbmkkpvyuwyp` remains through `0105`. The next scheduling RPC and quiet-hour columns are absent. The current Worker does not depend on the new objects.
+
+After a new exact approval, repeat identities, digests, migration and fixture checks, private bucket and PDF reviewer checks, and the locked configuration. Stop on unexpected drift. Apply `0106` then `0107`, deploy the pinned artifact and verify the active version and unchanged gates and schedule.
+
+Use existing synthetic accounts for desktop and mobile scheduling, date edits, cancel, member visibility and unauthorized-action regression. Run due execution through rollback-only QA SQL in a controlled fixture transaction. The attendance-only Worker bypasses routine maintenance. Verify notification preferences wait for loaded values, write only the chosen field and remain account-scoped. Exercise quiet-hour configuration and clearing, read-only inbox availability, DST and overnight boundaries without sending push or email. Verify the QA Contact sender flag stays absent and the sign-in and Contact routes stay available. Provider activation, paid scenarios and deletion fulfillment each require separate authorization. [Provider approval scopes](PROVIDER_ACCEPTANCE_APPROVALS.md)
