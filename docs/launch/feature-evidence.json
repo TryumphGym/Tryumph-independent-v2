@@ -1147,7 +1147,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop intake/replay, owner and outsider boundaries, founder hold and minimized status passed. Account remained intact after fixture cleanup. Policy approval and destructive fulfillment remain open."
+    "remaining": "Desktop intake/replay, founder hold, privacy and outsider checks passed. Mobile verified resume and updated owner status. Exact synthetic fixtures removed. Destructive fulfillment and policy approval remain open."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -5878,7 +5878,7 @@
     "local": "Locally verified",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted trainer reply and report persisted. Rollback-only admin moderation verified hide and restore. Admin browser and full role matrix remain open."
+    "remaining": "Verified owning trainer response, foreign response denial, anonymous privacy and mobile reporting. Hosted rollback-only admin hide/restore passed. Admin browser acceptance remains open."
   },
   "Daily active members": {
     "origin": "Existing",
@@ -6042,13 +6042,13 @@
   },
   "Goal-relevant educational tips": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Existing dashboard shows goals and workout suggestions",
-    "backend": "No goal-specific educational library found",
-    "local": "Source reviewed",
+    "implementation": "Partially implemented",
+    "frontend": "Account has a member-controlled education topic browser. Admin has draft, review and publication controls.",
+    "backend": "0117 requires independent qualification-scoped review and a separate publisher. No educational content seeded.",
+    "local": "Isolated education lifecycle and authorization regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement library and obtain qualified review before publication."
+    "remaining": "Qualified content review and approved publication remain open. Verify hosted role separation first."
   },
   "Optional front, side and back views": {
     "origin": "Existing",
@@ -6092,53 +6092,53 @@
   },
   "Shared Tryumph workouts": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe workout sharing action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe workout sharing reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized Trybe workout sharing path and verify visibility through the actual destination."
+    "implementation": "Partially implemented",
+    "frontend": "Trybes accepts public workout links in member-only posts, and the workout catalog provides a stable link.",
+    "backend": "0115 accepts approved public catalog workouts and denies program-private workouts.",
+    "remaining": "Hosted browser acceptance, plus typed share field in Studio multi-Trybe publication if required."
   },
   "Shared programs": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe program sharing action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe program sharing reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized Trybe program sharing path and verify visibility through the actual destination."
+    "implementation": "Partially implemented",
+    "frontend": "Trybes accepts the normal /programs/:id catalog page as a typed link in member-only posts.",
+    "backend": "0115 requires an approved published edition, leaves all enrollment, checkout and asset authorization intact.",
+    "remaining": "Hosted verify paid and members-only previews remain separate from actual access, plus allowlisted publishing surfaces."
   },
   "Shared live classes": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe live class sharing action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe live class sharing reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized Trybe live class sharing path and verify visibility through the actual destination."
+    "implementation": "Partially implemented",
+    "frontend": "Trybes links to the exact public class card; opening the link does not reserve or join.",
+    "backend": "0115 permits discoverable unexpired public sessions and rejects subscriber sessions; normal class permission code remains active.",
+    "remaining": "Hosted browser acceptance with eligible and ineligible sessions. Direct-message or Studio multi-placement links remain separate."
   },
   "Other authorized Tryumph content links": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated authorized Tryumph content links action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a authorized Tryumph content links reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized authorized Tryumph content links path and verify visibility through the actual destination."
+    "implementation": "Partially implemented",
+    "frontend": "Trybes supports workouts, programs and live classes, and existing messaging supports eligible Trybe links.",
+    "backend": "Typed references are deliberately limited to authorized same-app routes with no entitlement grants.",
+    "remaining": "Determine any further linkable content types and verify their access rules."
   },
   "Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated trainer workout reference sharing action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a trainer workout reference sharing reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized trainer workout reference sharing path and verify visibility through the actual destination."
+    "implementation": "Partially implemented",
+    "frontend": "Trainers can attach an existing approved public catalog URL in a members-only Trybe post.",
+    "backend": "0115 stores only kind and UUID on the post; no upload or asset copy occurs.",
+    "remaining": "Hosted trainer journey and add the typed attachment to Studio’s multi-Trybe publisher if needed."
   },
   "Support appropriate friend discovery through usernames, display names, eligible Trybe connections, mutual connections and shareable profiles": {
     "origin": "Existing",
@@ -6593,12 +6593,12 @@
   "Health-related educational content must be evidence-based and subject to appropriate qualified review before publication": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer publishing has moderation state and professional-claims controls.",
-    "backend": "Existing program and workout review workflow can deny publication.",
-    "local": "Source reviewed",
+    "frontend": "Admin education desk requires sources and distinct review/publication steps.",
+    "backend": "0117 checks trusted scope attestation, approved revision, reviewer independence and revocation.",
+    "local": "Isolated education lifecycle and authorization regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify qualified reviewer eligibility, content review policy and audit trail."
+    "remaining": "Real reviewer credentials, evidence and qualified content approval remain open."
   },
   "Optional biography": {
     "origin": "Existing",
@@ -6802,23 +6802,23 @@
   },
   "Unique viewers": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Business analytics labels playback starts, with no separately displayed distinct viewers in that report.",
-    "backend": "0069 counts playback rows. Demand reports use distinct members only for aggregation.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio reports a coarsened count of unique signed-in workout viewers.",
+    "backend": "0118 deduplicates authorized playback starts by trainer and reporting range and suppresses cohorts below 10.",
+    "local": "Trainer-scoped database regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement privacy-thresholded unique viewer metrics for eligible content."
+    "remaining": "Confirm hosted reporting, low counts and trainer isolation. Guest viewers are excluded."
   },
   "Audience retention": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Program analytics reports aggregate progress and drop-off. Business analytics labels general watch time unavailable.",
-    "backend": "0071 uses edition progress; 0069 reserves watch time without inventing a value.",
-    "local": "Source reviewed",
+    "frontend": "Studio reports average workout viewing in sampled sessions alongside program progress.",
+    "backend": "0118 aggregates authorized playback checkpoints, suppresses under 10 checkpoint viewers and rounds down to five percentage points.",
+    "local": "Player and database regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify reliable checkpoints before adding general workout retention."
+    "remaining": "Verify provider playback checkpoints and short-session sampling limits on hosted QA."
   },
   "Workout completion": {
     "origin": "Existing",
@@ -6872,13 +6872,13 @@
   },
   "External storefront clicks": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Storefront links are present and business analytics expressly excludes independent-store metrics.",
-    "backend": "No attributed outbound click metric appears in 0069.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio shows approximate signed-in non-owner outbound clicks without interrupting seller navigation.",
+    "backend": "0116 stores trainer and UTC day totals only. Reports are owner-scoped.",
+    "local": "Isolated database and storefront browser-component regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add a privacy-preserving outbound count and avoid representing off-platform sales as observed."
+    "remaining": "Verify hosted links, totals, range controls and cross-trainer denial. Counts exclude guests and are neither sales nor unique visitors."
   },
   "Exclude private health information, progress photos, personal notes and private messages from general analytics": {
     "origin": "Existing",
@@ -6899,5 +6899,175 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining metrics and verify actionability and privacy in hosted acceptance."
+  },
+  "Other personalized or transactional functionality": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account, community, programs and private coaching routes distinguish public and signed-in workflows.",
+    "backend": "User-specific records use account-scoped requests and RLS, while financial actions use explicit server authorization.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish the remaining per-surface public/authenticated matrix."
+  },
+  "Appropriate notifications": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account and Studio surface in-app preferences and coaching feedback.",
+    "backend": "Coaching notice, appointment calendar and push preference data are separate.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify enabled event/channel matrix, with delivery under separate approval."
+  },
+  "Provide useful weekly, monthly and lifetime activity summaries": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account shows activity days and private workouts.",
+    "backend": "Private activity history and day activity are separate.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add viewer-friendly period summaries across verified and manual sources."
+  },
+  "Create an encouraging achievement system called Your Tryumphs": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account has activity milestones, and Everyday Tryumphs provides movement suggestions.",
+    "backend": "Account activity days are tracked, but no complete persistent award catalog was verified.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement integrated persistent awards under the approved name."
+  },
+  "Preserve earned achievements after streak resets": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "The activity milestone panel uses historical activity days.",
+    "backend": "Current evidence covers retained days, with no separate persistent award lifecycle verified.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify earned achievement persistence after current streak resets."
+  },
+  "Allow optional sharing with friends, accountability partners and eligible Trybes": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Milestone display has no explicit audience sharing action.",
+    "backend": "Existing relationship and group visibility rules do not create an achievement share record.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement sanitized achievement references and separate per-audience checks."
+  },
+  "Avoid competitive leaderboards, body comparisons and unhealthy exercise incentives": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member dashboard and active milestones use private supportive feedback without comparison controls.",
+    "backend": "Private progress and public community records are separate.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all achievement category rules and future award content."
+  },
+  "One-way trainer follows": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer discovery and member dashboard offer following and followed-trainer updates.",
+    "backend": "Following uses independent member preferences and does not grant training, Trybe or subscriber access.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify full hosted role and audience matrix."
+  },
+  "Accountability invitations": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes supports accountability invitations, with explicit acceptance and removal.",
+    "backend": "Friendship/partner state requires actor authorization and block checks.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Expand hosted first-time invite, blocked recipient and duplicate cases."
+  },
+  "Verify that blocked users cannot bypass restrictions through alternative interaction paths": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Messaging and social controls display blocked-account boundaries.",
+    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish bypass regression matrix across each interaction and notification path."
+  },
+  "Trainer": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program catalog can be limited to a chosen trainer from their profile.",
+    "backend": "Program discovery supports a trainer_id filter. Other catalogs vary.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify trainer filter availability across workouts and live discovery."
+  },
+  "Body area": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Workout discovery has style and focus controls. A dedicated body-area filter was not found.",
+    "backend": "Current workout discovery metadata is geared to style, levels and access safety.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add validated body-area tags and a catalog filter without implying treatment."
+  },
+  "Accessibility modifications": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Discovery panel includes accessibility focus labels such as seated and low impact.",
+    "backend": "Published review-scoped tags drive recorded catalog filtering.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete hosted applicability and accessibility checks across catalogs."
+  },
+  "Free, paid and membership-included access": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program catalog offers access filters.",
+    "backend": "Approved catalog filters by published mode, with actual eligibility checked on destination.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify paid and member-exclusive behavior under the separate sandbox window."
+  },
+  "Programs may include structured fitness plans, printable guides, workout series and challenges": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio builder supports structured workouts, downloads and challenge product type.",
+    "backend": "Program editions reference protected approved assets and preserve published version.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete scanner and protected delivery hosted acceptance."
+  },
+  "Support printable worksheets and workout logs where appropriate": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program builder can add protected PDF assets.",
+    "backend": "PDF entitlements and independent review exist.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify worksheet delivery and printable access in the approved scan/download window."
+  },
+  "Trainer concerns": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Safety and contact surfaces can receive trainer issues.",
+    "backend": "Content reports support trainer targets.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify categorized support routing and escalation for operational trainer concerns."
   }
 }

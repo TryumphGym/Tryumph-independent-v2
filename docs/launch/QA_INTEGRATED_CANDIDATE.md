@@ -372,3 +372,25 @@ Application commit `fbe14d9fa43ac66c46b54ab0cb4d2732796d6dda`. No migrations. Th
 | Sorted `dist` file manifest | `f5881b0dfa79f887e04c38cf5ab208ec85616105b825d012df6fed9d1c6bdfcd` |
 
 Any rollout requires separate approval. Expected baseline is QA version `67480059-ba04-429f-a08b-d5e5ea3ff67c`, tag `3e2a63b`, and schema ledger `0114`. Repeat digests, target, disabled gates, cron and PDF reviewer checks. Deploy the exact retained distribution with no migrations. Verify desktop and mobile error recovery, temporary filter reset, stable saved member preferences, cancellation of replaced catalog queries and independent Programs navigation. Recheck existing private suggestion and provider gate boundaries.
+
+#### Consolidated community references, education and trainer analytics
+
+Approval applies only to commit `81c8674844dfe14a1df546af4f95e432b0881840` and the ordered migrations below. Includes the earlier undeployed workout discovery recovery and analytics account-switch fixes.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `migrations/0115_trybe_content_references.sql` | `8e8c286978b43d20506d85a0ab64f9e724b97281b0640a8f8cd75c4c5029cbd1` |
+| `migrations/0116_storefront_clicks.sql` | `df94387d5bcdb75a8adfea4806738f48d1fdb414a00b8906fb7695c89a245f65` |
+| `migrations/0117_member_education_workflow.sql` | `02ffc2e8ec39bc621cb42c3effb824d147d40d17e735b5c66b465f769e9a53d3` |
+| `migrations/0118_creator_unique_workout_viewers.sql` | `dfafac17e49562b3ccd599417f8ee0065a6b180e9d3590489ce1ab5b75e64192` |
+| `dist/server/index.js` | `12815301d59ecc5cb667cb3ad19c34eb2faacc7ac0aeb14c16ffe659f4fd4c1c` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `1c4cd4bcaec175135b947e6e219b93f4df6b86227d5a220f61e201dd39664251` |
+
+1. Repeat target and digest checks. Expect `tryumph-qa` version `67480059-ba04-429f-a08b-d5e5ea3ff67c` tagged `3e2a63b` and Supabase `nrnivekaxbmkkpvyuwyp` through `0114`, 100% QA traffic, a five-minute cron and byte-matching gate-off config. Check that the new post fields, click aggregate, education tables and metrics RPC are absent. Check both private buckets and independent PDF reviewer authorization. Expect existing QA attendance at two and no payment, earnings, recording or scan activity. Stop on drift.
+2. After explicit approval, apply the four migrations in order and verify each ledger entry, RLS and grants before deploying the retained pinned artifact. Preserve disabled gates, existing provider bindings and schedule. Verify active Worker tag and 100% traffic. On any rollout regression stop and obtain approval for a compatible application recovery. Preserve applied schema and security protections.
+3. On desktop and mobile, exercise workout catalog failure/retry and filter reset, program suggestions, date boundaries, and trainer analytics account-switch isolation. Verify Trybe attachment previews as author, member and outsider, with public workout, approved program and public class examples. Verify that opening a reference grants no entitlement, money movement, attendance or booking.
+4. Test storefront tracking through an intercepted benign synthetic outbound link, then verify owner scope and absence of visitor identities. Reported clicks exclude guests and are not sales. Use seeded synthetic local-equivalent playback records to verify repeated views, cohort suppression, sampled watch percentage and cross-trainer denial. Actual provider playback requires its separate window.
+5. Exercise the synthetic education review lifecycle with an exact qualification fixture only when included in the rollout approval. The packet includes no real educational publication. Verify editor, independent qualified reviewer, separate publisher, member-only read and revoked qualification. Clean exact synthetic records and recheck all safety counters.
+
+Read-only preflight matched the expected Worker, schema ledger, tables, private buckets, reviewer rule, cron and restricted gates. TypeScript, ordered migration replay, clean archive build, Wrangler dry run and eight local desktop/mobile browser cases passed. The browser checks covered workout discovery and anonymous Studio/Admin denial.
