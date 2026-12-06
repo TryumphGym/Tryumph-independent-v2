@@ -5199,5 +5199,275 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Contact outbound acceptance still requires its own approval."
+  },
+  "Do not create personal social-media timelines or a separate general-purpose posting system": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes feed cards display the source group; no personal post timeline in Account",
+    "backend": "Posts retain a group identity and group visibility checks",
+    "local": "Trybe feed routing and rendered source label reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Accept the source label in joined, public and multi-placement navigation."
+  },
+  "Clearly identify the originating Trybe on each feed post": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes feed cards display the source group; no personal post timeline in Account",
+    "backend": "Posts retain a group identity and group visibility checks",
+    "local": "Trybe feed routing and rendered source label reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Accept the source label in joined, public and multi-placement navigation."
+  },
+  "Public posts from public Trybes for discovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public discovery and joined feeds use separate filters and group context",
+    "backend": "Group membership, audience and subscriber access enforced independently of following",
+    "local": "Trybe audience, admission, publication and photo privacy regressions",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Earlier hosted checks verified joined and outsider roles; verify the full public, private and subscriber matrix."
+  },
+  "Private posts from public Trybes the member belongs to": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public discovery and joined feeds use separate filters and group context",
+    "backend": "Group membership, audience and subscriber access enforced independently of following",
+    "local": "Trybe audience, admission, publication and photo privacy regressions",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Earlier hosted checks verified joined and outsider roles; verify the full public, private and subscriber matrix."
+  },
+  "Posts from private Trybes the member belongs to": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public discovery and joined feeds use separate filters and group context",
+    "backend": "Group membership, audience and subscriber access enforced independently of following",
+    "local": "Trybe audience, admission, publication and photo privacy regressions",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Earlier hosted checks verified joined and outsider roles; verify the full public, private and subscriber matrix."
+  },
+  "Following a trainer must not bypass Trybe membership or subscriber restrictions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public discovery and joined feeds use separate filters and group context",
+    "backend": "Group membership, audience and subscriber access enforced independently of following",
+    "local": "Trybe audience, admission, publication and photo privacy regressions",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Earlier hosted checks verified joined and outsider roles; verify the full public, private and subscriber matrix."
+  },
+  "Eligible posts from followed trainers": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Joined feed and public discovery are available; the dashboard has followed-trainer updates",
+    "backend": "Privacy-filtered feed data and trainer following exist",
+    "local": "Trybes, dashboard and feed helpers reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify whether a dedicated followed-post view is required and cover it across audiences."
+  },
+  "Provide intuitive feed organization, such as For You, My Trybes, Following and Discover, where appropriate": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Joined feed and public discovery are available; the dashboard has followed-trainer updates",
+    "backend": "Privacy-filtered feed data and trainer following exist",
+    "local": "Trybes, dashboard and feed helpers reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify whether a dedicated followed-post view is required and cover it across audiences."
+  },
+  "Moderating another person's Trybe does not count toward the ownership limit": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybe creation and moderation are separate actions",
+    "backend": "Ownership guard counts owned rows and uses role-appropriate creation limits and restrictions",
+    "local": "Trybe invitations tests cover ownership, verified trainer anti-abuse rate limits, and restrictions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Test independently on hosted QA for verified trainer, member and delegate."
+  },
+  "Verified trainers may own unlimited Trybes, subject to anti-abuse safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybe creation and moderation are separate actions",
+    "backend": "Ownership guard counts owned rows and uses role-appropriate creation limits and restrictions",
+    "local": "Trybe invitations tests cover ownership, verified trainer anti-abuse rate limits, and restrictions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Test independently on hosted QA for verified trainer, member and delegate."
+  },
+  "Administrators must be able to restrict community creation privileges when abused": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybe creation and moderation are separate actions",
+    "backend": "Ownership guard counts owned rows and uses role-appropriate creation limits and restrictions",
+    "local": "Trybe invitations tests cover ownership, verified trainer anti-abuse rate limits, and restrictions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Test independently on hosted QA for verified trainer, member and delegate."
+  },
+  "Trybe names and descriptions": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybe creation and group headers show group name and description",
+    "backend": "Owner-managed group metadata and validated creation RPC",
+    "local": "Invitation-only creation and access regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted group creation and nested group navigation evidence exists; complete other configuration scopes."
+  },
+  "Do not allow original community video uploads": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Community composer accepts text and supported images/links; Studio is the workout upload surface",
+    "backend": "Approved workout catalog and trainer video review are separate from community posts",
+    "local": "Community media, workout approval and raw media denial tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "No media activation is authorized; repeat gate-off entitlement checks."
+  },
+  "Video uploads remain focused on approved trainer fitness content": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Community composer accepts text and supported images/links; Studio is the workout upload surface",
+    "backend": "Approved workout catalog and trainer video review are separate from community posts",
+    "local": "Community media, workout approval and raw media denial tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "No media activation is authorized; repeat gate-off entitlement checks."
+  },
+  "Photo uploads": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Community photo UI and safety workflow are gated",
+    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
+    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+  },
+  "Implement appropriate photo moderation, reporting and abuse safeguards": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Community photo UI and safety workflow are gated",
+    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
+    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+  },
+  "Community text and photos must have appropriate moderation and reporting safeguards": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Community photo UI and safety workflow are gated",
+    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
+    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+  },
+  "Trainer onboarding": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Welcome, public credential badges and Studio payout setup",
+    "backend": "Verified credential gating is separate from Stripe Express capability and payout status",
+    "local": "Trainer eligibility and Stripe reconciliation tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted sandbox Express onboarding and readiness previously verified; Accounts v2 parity remains open."
+  },
+  "Verified trainer badges": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Welcome, public credential badges and Studio payout setup",
+    "backend": "Verified credential gating is separate from Stripe Express capability and payout status",
+    "local": "Trainer eligibility and Stripe reconciliation tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted sandbox Express onboarding and readiness previously verified; Accounts v2 parity remains open."
+  },
+  "Trainer payout onboarding": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Welcome, public credential badges and Studio payout setup",
+    "backend": "Verified credential gating is separate from Stripe Express capability and payout status",
+    "local": "Trainer eligibility and Stripe reconciliation tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted sandbox Express onboarding and readiness previously verified; Accounts v2 parity remains open."
+  },
+  "Independent payout readiness verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Welcome, public credential badges and Studio payout setup",
+    "backend": "Verified credential gating is separate from Stripe Express capability and payout status",
+    "local": "Trainer eligibility and Stripe reconciliation tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted sandbox Express onboarding and readiness previously verified; Accounts v2 parity remains open."
+  },
+  "Renewal reminders": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer notification center receives credential alerts",
+    "backend": "Scheduled generation targets expiring credentials and deduplicates reminders",
+    "local": "Launch completion tests verify repeated calls and credential replacement behavior",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted rollback-only expiry and preference checks; attendance-only Worker bypasses maintenance."
+  },
+  "Orientation and educational guidance": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Tryumph School and Studio guide trainers through initial workflows",
+    "backend": "Published school resources and trainer access checks",
+    "local": "Welcome guides and Creator Studio educational resource regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted navigation, access and curriculum coverage."
+  },
+  "Remove the five-video prerequisite for verified trainer live hosting wherever it remains": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio permits eligible live hosting without requiring any published workout",
+    "backend": "Current credentials and payout eligibility checked at booking and admission",
+    "local": "Launch security verifies zero-workout trainer eligibility and independent payout and credential conditions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all hosted trainer variants without opening payment or media gates."
+  },
+  "Preserve all other applicable safety, credential, account and payout eligibility requirements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio permits eligible live hosting without requiring any published workout",
+    "backend": "Current credentials and payout eligibility checked at booking and admission",
+    "local": "Launch security verifies zero-workout trainer eligibility and independent payout and credential conditions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all hosted trainer variants without opening payment or media gates."
+  },
+  "Reuse existing workout videos in programs where authorized": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program designer can select existing eligible videos",
+    "backend": "Program editions reference video IDs and independently enforce owner, approval and entitlement",
+    "local": "Program builder and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted approved protected-video path remains under separate provider approval."
+  },
+  "Avoid unnecessary duplicate uploads and hosting expenses": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program designer can select existing eligible videos",
+    "backend": "Program editions reference video IDs and independently enforce owner, approval and entitlement",
+    "local": "Program builder and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted approved protected-video path remains under separate provider approval."
   }
 }

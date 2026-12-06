@@ -260,3 +260,26 @@ The renewed migration connection succeeded. QA applied only `0106` at `202612061
 - Desktop and mobile verified trainer scheduling, editing and cancellation, and verified separate member preference persistence and switching accounts. Rollback-only SQL verified due publication exactly once, concealment from outsiders, rejection of an outsider cancellation, Monday and Thursday private inbox notices, no duplicates, and chat table denial for authenticated users. Routine QA maintenance still bypasses these jobs. Chat is disabled by runtime configuration. No provider connection was opened to exercise classroom chat.
 - Mobile surfaced stale opt-in values being rewritten by the quiet-hours save when both actions occurred in one session. Independent browser workflows passed. A post-candidate source fix stores and writes only the three quiet-hour fields, with a regression for save and clear. The approved Worker still has the combined-workflow defect pending a separately pinned fix rollout.
 - Sign-in and Contact routes returned 200. Fourteen read-only desktop/mobile browser smoke checks passed. Removed the exact schedule and preference fixtures. Postflight found no test publications, preference rows, optional notices or chat rows. Two existing attendance records and the known benign PDF remained. Financial, recording, photo, and scan counts remained zero.
+
+#### Quiet hours, private workout and push reliability candidate
+
+Application commit `240f222d51b1adfc6b8ff4889b2cce60873e9120`. This pins the quiet-hours preference fix, the verified private workout follow-up, and per-device push delivery with the attendance-only QA hook closed.
+
+| Artifact or ordered migration | SHA-256 |
+| --- | --- |
+| `dist/server/index.js` | `561642258ded02cfe31936aeb19acbede3657f578170c647507425d9e5a97f6d` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `90f599a4bd7f92931cd15977c116b3d456dce6d36bf2b31fedf388926e2ffa89` |
+| `0110_manual_workout_details.sql` | `0f001721f4870b08d8e1e7ead8574474f5870d3b2526f8edf27c238466177f23` |
+| `0111_live_push_reminder_deliveries.sql` | `541d4db31df84fd44960bfd4d25af7381f469d03ce257b92699804fe25c68de9` |
+
+The clean archive build, Wrangler dry run, TypeScript, ordered migration replay, and full regression suite passed. The suite ran **582 tests across 114 files**. Prior local desktop and mobile browser checks verified workout entry, lost-acknowledgment retry, reload, edit, parsed JSON export, and deletion. Local mocked provider and isolated database tests verified reminder leases, per-device success preservation, retry and stale endpoint handling.
+
+Read-only preflight matched QA Worker `tryumph-qa` version `c78707a9-0867-419e-b311-adc6e89d2b06` at `08f6a9a`, the five-minute cron and unchanged locked bindings. Supabase QA `nrnivekaxbmkkpvyuwyp` remains through `0109`. New workout columns and delivery table were absent, no unsent push reminders were present, both private buckets remained private, two signed attendance rows remained, and checkout, earnings, recording and scan counts were zero.
+
+After explicit approval, repeat the target, version, ledger, artifact and configuration checks, confirm exact private Storage and PDF reviewer protections, and stop on unexpected drift. Apply `0110` then `0111` to isolated QA, then deploy only the pinned artifact and verify the active version and SHA tag. The preceding Worker needs neither new schema. Keep attendance isolation, existing restricted gates, the scheduler and provider settings unchanged. No real push, email, payment, recording or provider activation is part of this packet.
+
+- In desktop and mobile Chromium with existing synthetic accounts, toggle weekly opt-ins, save and clear quiet hours in the same session, reload, and confirm opt-ins are preserved. Check account switching and private inbox visibility.
+- Exercise private workout entry with optional details, editing, pagination, JSON export, owner deletion of the exact synthetic workout record, and outsider denial. Regress the earlier export and private coach-consent boundaries. Preserve synthetic accounts.
+- Verify the push compatibility hook rejects attendance-only QA requests before dispatch. Use isolated rollback-only SQL to check service-only claim and finish, retry cutoff, successful device preservation, invalid delivery denial and stale lease denial. Use synthetic endpoint placeholders and no network delivery. Keep VAPID and real provider acceptance separately scoped.
+- Remove the exact synthetic test records and recheck financial, photo, recording, attendance, scan, private storage and schedule baselines. If recovery is needed, preserve the ledger and access protections and obtain approval before consequential changes.
