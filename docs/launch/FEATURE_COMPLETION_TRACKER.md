@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 644/799. Documented implementation: 417/799 (52.2%). Hosted acceptance: 52/799 (6.5%). Release-ready: 0/799.**
+**Reviewed rows: 650/799. Documented implementation: 421/799 (52.7%). Hosted acceptance: 52/799 (6.5%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 417/644 (64.8%) and hosted acceptance is 52/644 (8.1%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 421/650 (64.8%) and hosted acceptance is 52/650 (8.0%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 417 | 209 | 18 | 155 | 0 |
-| Testing | 52 | 592 | 0 | 155 | 0 |
-| Production | 0 | 625 | 19 | 155 | 0 |
+| Implementation | 421 | 211 | 18 | 149 | 0 |
+| Testing | 52 | 598 | 0 | 149 | 0 |
+| Production | 0 | 631 | 19 | 149 | 0 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -24,7 +24,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 
 | Product area | Reviewed | Implemented | Hosted verified |
 | --- | ---: | ---: | ---: |
-| Member Registration, Onboarding And Access | 24/28 | 22/28 | 6/28 |
+| Member Registration, Onboarding And Access | 25/28 | 23/28 | 6/28 |
 | Member Profiles And Privacy | 10/13 | 7/13 | 0/13 |
 | Member Dashboard | 15/15 | 15/15 | 0/15 |
 | Fitness Goals And Progress Tracking | 38/43 | 24/43 | 8/43 |
@@ -37,8 +37,8 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Discovery, Search And Filtering | 32/43 | 16/43 | 0/43 |
 | On-Demand Workouts And Playback | 17/20 | 11/20 | 3/20 |
 | Advertising And Sponsorships | 12/17 | 11/17 | 0/17 |
-| Live Class Discovery, Reservations And Attendance | 28/34 | 27/34 | 0/34 |
-| Live Classroom And Recordings | 16/19 | 9/19 | 0/19 |
+| Live Class Discovery, Reservations And Attendance | 29/34 | 28/34 | 0/34 |
+| Live Classroom And Recordings | 17/19 | 10/19 | 0/19 |
 | Private 1-On-1 Training | 11/13 | 11/13 | 0/13 |
 | Programs Marketplace | 37/40 | 32/40 | 2/40 |
 | Trainer Memberships | 17/23 | 16/23 | 0/23 |
@@ -49,9 +49,9 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Analytics And Demand Intelligence | 29/59 | 21/59 | 0/59 |
 | Founder Hq And Business Intelligence | 34/40 | 4/40 | 0/40 |
 | Financial Rules And Compensation | 25/27 | 22/27 | 0/27 |
-| Stripe Connect Accounts V2 | 11/16 | 4/16 | 1/16 |
+| Stripe Connect Accounts V2 | 12/16 | 5/16 | 1/16 |
 | Provider Integrations And Infrastructure | 25/31 | 15/31 | 3/31 |
-| Security, Privacy, Moderation And Support | 18/26 | 4/26 | 0/26 |
+| Security, Privacy, Moderation And Support | 20/26 | 4/26 | 0/26 |
 | Accessibility, Design And Platform Experience | 10/20 | 2/20 | 0/20 |
 
 ## 3. Member Registration, Onboarding And Access
@@ -64,7 +64,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F03-a5fdf2c911 | Audit and implement — Session management | GREEN | GREEN | YELLOW | Existing | Fully implemented | Account sign in, recovery, verified identity boundary and sign-out | Supabase sessions; Account renders only after verified identity matches local state | Auth flows, profile isolation, account export and program isolation regressions | Hosted verified | Pending release | Hosted sign-in, recovery and same-browser identity switch verified. |
 | F03-ee9f0d062b | Audit and implement — Optional guided onboarding with a prominent Skip for Now option | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted onboarding skip and return journeys. |
 | F03-1f852ddc06 | Audit and implement — Ability to complete or update onboarding preferences later | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted onboarding skip and return journeys. |
-| F03-6e6fc98ee0 | Audit and implement — Private-by-default fitness information | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F03-6e6fc98ee0 | Audit and implement — Private-by-default fitness information | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private goals, progress, workout entries and observations are in Account. Coach access uses explicit scope controls. | Owner-only RLS and separate grant-checked coach reads. Photos remain gate-off and private. | Source reviewed | Pending hosted acceptance | Pending release | Confirm all legacy fitness fields and enabled photo access before release. |
 | F03-a733d3d3c3 | Audit and implement — Adult-only launch, with youth functionality remaining disabled | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Youth launch flag closed and catalog excludes youth categories | Signup reads Supabase identity and requested member or trainer role | Account and launch source reviewed | Pending hosted acceptance | Pending release | Confirm enrollment-level age and consent protections with the approved launch rules. |
 | F03-8665671c29 | Public on-demand workouts must be accessible without an account by default | GREEN | GREEN | YELLOW | Existing | Fully implemented | Guest workout catalog and player | Approved public view and separate protected-media route | On Demand, guest browser and launch security regressions | Hosted verified | Pending release | Guest QA workout catalog and synthetic approved playback observed. Broader protected Bunny provider acceptance is separate. |
 | F03-ab132be9a6 | Trainers may choose to require free registration for individual on-demand workouts | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
@@ -160,7 +160,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F06-ec52b33e97 | Health-related educational content must be evidence-based and subject to appropriate qualified review before publication | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-a37e2e8f55 | Do not provide medical diagnoses or unsupported treatment recommendations | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F06-b3e7a9db6d | Nutrition functionality remains disabled for launch | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Nutrition route redirects to On Demand when the launch setting is disabled | Shared launch setting blocks the route before rendering | Nutrition route and launch configuration reviewed | Pending hosted acceptance | Pending release | Confirm public direct navigation on release artifact. |
-| F06-81205b0e01 | Support private progress photos with — Optional front, side and back views | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Photo editor offers front, side, back and other | Private object names store validated angle and date | Locally verified | Pending hosted acceptance | Pending release | Hosted upload and view require separate gated approval. |
+| F06-81205b0e01 | Support private progress photos with — Optional front, side and back views | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Photo editor offers front, side, back and unspecified | Private object names store validated angle and date | Locally verified | Pending hosted acceptance | Pending release | Hosted upload and view require separate gated approval. |
 | F06-3d48265464 | Support private progress photos with — Date-based organization | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
 | F06-76dc2829c6 | Support private progress photos with — Progress comparisons | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
 | F06-813a031d26 | Support private progress photos with — Optional notes and measurements | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Photos support angles and dates. Private measurements have their own UI. | Photo metadata lacks notes and measurement associations | Source reviewed | Pending hosted acceptance | Pending release | Add private photo notes and associated measurements. |
@@ -484,7 +484,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F16-2f9193587f | Trainer-defined schedules | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F16-8c07f560a2 | Appropriate class capacity controls | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
 | F16-4e6017411e | Reservation and cancellation functionality | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F16-27db28a4e8 | Correct local-time display | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F16-27db28a4e8 | Correct local-time display | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Live catalog renders scheduled dates in browser local time. | Live sessions store starts_at as a timestamp. | Source reviewed | Pending hosted acceptance | Pending release | Verify differing timezones and daylight saving boundaries on hosted desktop and mobile. |
 | F16-6121d74ee8 | Attendance verification | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | QA attendance room with camera and microphone disabled | Verified signed events, current provider presence and idempotent journal | Locally verified | Hosted verified in part | Pending release | Two distinct signed QA joins recorded. Simultaneous presence, reconnect and financial acceptance remain open. |
 | F16-9867f00adf | Reconnection safeguards | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Membership offer live access and class room entry paths exist | Paid period and per-trainer attendance cap checked independently of wallet booking; reconnect reuses admission | Creator Studio and live-token regressions | Pending hosted acceptance | Pending release | Hosted LiveKit simultaneous join/reconnect and membership sandbox test remain separately approved. |
 | F16-59e39cfa36 | Reservations must never deduct tokens | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted verified in part | Pending release | Approved paired LiveKit and Stripe test with persistent ledger. |
@@ -534,7 +534,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F17-22b9d8936c | Appropriate retention controls | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Studio reporting shows recent activity | Demand-event cleanup exists; recording and wider analytics retention require separate verification | Demand retention regression | Pending hosted acceptance | Pending release | Unified record-class retention and provider evidence. |
 | F17-ae2daf2cdd | Failed-import handling | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio Recording Manager and admin approval queue | Recording start, import claim, retry and pending approval have separate server transitions | Recordings regression covers completed import, concurrent claims, and retry after review | Pending hosted acceptance | Pending release | Hosted provider recording, import and recovery approval. |
 | F17-e4c1fba925 | Prevent late or duplicate provider events from incorrectly reverting recording state | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio Recording Manager and admin approval queue | Recording start, import claim, retry and pending approval have separate server transitions | Recordings regression covers completed import, concurrent claims, and retry after review | Pending hosted acceptance | Pending release | Hosted provider recording, import and recovery approval. |
-| F17-6ffe55b1e0 | Preserve existing QA recording infrastructure and provider safeguards | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F17-6ffe55b1e0 | Preserve existing QA recording infrastructure and provider safeguards | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer-only capture action and existing recording review controls remain integrated. | Gate-off QA refuses capture before provider access. Recording output checks are covered by mocked Egress. | Source reviewed | Pending hosted acceptance | Pending release | Actual private provider output and track inspection require approval. |
 ## 18. Private 1-On-1 Training
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
@@ -864,7 +864,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F28-dfe1657e36 | Proceed under the planning assumption that Stripe Accounts v2 compatibility will be required rather than waiting for Stripe Support | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F28-dfe1657e36 | Proceed under the planning assumption that Stripe Accounts v2 compatibility will be required rather than waiting for Stripe Support | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Stripe Studio presents normalized connected account states. | Accounts v2 sandbox onboarding and webhook paths use separate isolation controls. | Source reviewed | Pending hosted acceptance | Pending release | Verify hosted sandbox onboarding and migration implications under separate approval. |
 | F28-730d333009 | Official provider requirements | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Founder provider acceptance scopes and Stripe plan | Default-off, isolated thin-event adapter and candidate observation journal | Focused Stripe SDK, authorization and reconciliation tests | Pending hosted acceptance | Pending release | Authorized signed sandbox delivery and production compatibility remain open. |
 | F28-c93c406c6f | Existing Accounts v1 implementation | GREEN | GREEN | YELLOW | Existing | Fully implemented | Studio onboarding and verified payout readiness display | Express Account Links and distinct connected account webhook | Local Stripe and earlier sandbox Connect evidence | Hosted verified | Pending release | Keep current account links and verify a proposed v2 cutover separately. |
 | F28-6741fabb03 | Accounts v2 migration requirements | YELLOW | YELLOW | YELLOW | Newly requested | Partially implemented | Current flow remains v1 | Offline contract only | Locally verified | Pending hosted acceptance | Pending release | Resolve documented Account Link shape and prove approved sandbox parity. |
@@ -920,8 +920,8 @@ Unassessed origin means the existing versus new distinction is still being recon
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F30-fd0d348010 | Complete and verify — Server-side authorization | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F30-a79bab4d33 | Complete and verify — Private media and file access | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
-| F30-13f3284cd3 | Complete and verify — Sensitive information sharing and revocation | UNASSESSED | UNASSESSED | UNASSESSED | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Unassessed | Pending release | Audit existing path and capture requirement-level evidence. |
+| F30-a79bab4d33 | Complete and verify — Private media and file access | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Private PDF review and owned progress galleries are present behind gates. | Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows. | Source reviewed | Pending hosted acceptance | Pending release | Finish authorized media provider, scanning and entitlement acceptance. |
+| F30-13f3284cd3 | Complete and verify — Sensitive information sharing and revocation | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Private coaching consent controls and shared-calendar affinity controls are user-accessible. | Separate scoped grants protect coach data and partner plans. | Source reviewed | Pending hosted acceptance | Pending release | Prior hosted coach revocation passed. Photo sharing and full calendar revocation matrix remain open. |
 | F30-f9e0eb8d12 | Complete and verify — Admin access restrictions | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Role-specific Founder and Safety interfaces | Founder identity and protected report surfaces enforce separate authorization | Launch completion role and RLS checks plus anonymous hosted route denial | Hosted verified in part | Pending release | Verify full ordinary-admin versus founder scope and qualified privileged authentication. |
 | F30-07d7c9bd0e | Complete and verify — Secure account and session management | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Sign-in, recovery and authenticated account boundaries | Supabase Auth and identity-bound account reads | Hosted role and account-switch evidence for core flows | Pending hosted acceptance | Pending release | Privileged hardening and full session lifecycle acceptance. |
 | F30-00b3f9b857 | Complete and verify — Appropriate stronger authentication for privileged accounts | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Founder-only and admin route checks exist | Exact founder identity and managed authentication; no universal privileged MFA enforcement verified | Founder HQ and Supabase authentication source reviewed | Pending hosted acceptance | Pending release | Verify privileged account MFA requirements and provider settings with founder. |

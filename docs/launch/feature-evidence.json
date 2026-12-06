@@ -6053,7 +6053,7 @@
   "Optional front, side and back views": {
     "origin": "Existing",
     "implementation": "Fully implemented",
-    "frontend": "Photo editor offers front, side, back and other",
+    "frontend": "Photo editor offers front, side, back and unspecified",
     "backend": "Private object names store validated angle and date",
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
@@ -6439,5 +6439,65 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify signed sandbox dispute lifecycle under separate approval."
+  },
+  "Private-by-default fitness information": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Private goals, progress, workout entries and observations are in Account. Coach access uses explicit scope controls.",
+    "backend": "Owner-only RLS and separate grant-checked coach reads. Photos remain gate-off and private.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm all legacy fitness fields and enabled photo access before release."
+  },
+  "Correct local-time display": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live catalog renders scheduled dates in browser local time.",
+    "backend": "Live sessions store starts_at as a timestamp.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify differing timezones and daylight saving boundaries on hosted desktop and mobile."
+  },
+  "Preserve existing QA recording infrastructure and provider safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer-only capture action and existing recording review controls remain integrated.",
+    "backend": "Gate-off QA refuses capture before provider access. Recording output checks are covered by mocked Egress.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Actual private provider output and track inspection require approval."
+  },
+  "Sensitive information sharing and revocation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Private coaching consent controls and shared-calendar affinity controls are user-accessible.",
+    "backend": "Separate scoped grants protect coach data and partner plans.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Prior hosted coach revocation passed. Photo sharing and full calendar revocation matrix remain open."
+  },
+  "Private media and file access": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Private PDF review and owned progress galleries are present behind gates.",
+    "backend": "Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish authorized media provider, scanning and entitlement acceptance."
+  },
+  "Proceed under the planning assumption that Stripe Accounts v2 compatibility will be required rather than waiting for Stripe Support": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Stripe Studio presents normalized connected account states.",
+    "backend": "Accounts v2 sandbox onboarding and webhook paths use separate isolation controls.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted sandbox onboarding and migration implications under separate approval."
   }
 }
