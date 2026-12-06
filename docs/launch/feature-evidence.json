@@ -3709,5 +3709,495 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Bounded financial sandbox settlement and refund approval."
+  },
+  "Browsing a class: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Adding a class to a calendar: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Canceling a reservation: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Not attending: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Failed connection: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Disconnecting and rejoining the same class: no additional deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live browse, calendar and reservation controls lead to authenticated waiting room admission",
+    "backend": "Wallet debit requires successful server-verified admission; reservations and failed connections do not settle and retries deduplicate",
+    "local": "Launch completion and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Controlled hosted paired admission and financial sandbox verification."
+  },
+  "Lower allowances for limited-access tiers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "Combined scheduled and subscriber live attendance allowances": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "Correct reconnect handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "Expiration of unused admission holds": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "Concurrent admission protection": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "No duplicate attendance consumption": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio manages tier allowances and Live presents included attendance",
+    "backend": "Central attendance hold and consumption apply to scheduled and subscriber rooms, including limited tiers; reconnect reuses the existing grant",
+    "local": "Creator Studio tests cover shared final slot, lower allowance and reconnect",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cap concurrency and gated membership QA."
+  },
+  "Attending a free class: no deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live class listing shows free or included access",
+    "backend": "Free and covered subscriptions bypass wallet debit",
+    "local": "Launch completion and Creator Studio attendance checks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted free and included attendance with distinct signed participants."
+  },
+  "Attending an eligible membership-included class: no token deduction": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live class listing shows free or included access",
+    "backend": "Free and covered subscriptions bypass wallet debit",
+    "local": "Launch completion and Creator Studio attendance checks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted free and included attendance with distinct signed participants."
+  },
+  "Use verified admission and appropriate reconciliation to prevent charges for unsuccessful connections": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live waiting room shows admission status",
+    "backend": "Server checks authenticated current provider presence and settlement state before completing admission",
+    "local": "Live-token and QA LiveKit regressions cover idempotent attendance, foreign rooms and denied grants",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted signed reconnect and independently approved sandbox payment settlement."
+  },
+  "Preserve failure recovery and prevent concurrent admission or reconnect exploits": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live waiting room shows admission status",
+    "backend": "Server checks authenticated current provider presence and settlement state before completing admission",
+    "local": "Live-token and QA LiveKit regressions cover idempotent attendance, foreign rooms and denied grants",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted signed reconnect and independently approved sandbox payment settlement."
+  },
+  "Mutually accepted friendships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member social tools send and accept in-platform friend requests",
+    "backend": "Authorized reciprocal relationship; no address-book import or permission",
+    "local": "Launch completion and friendship tests cover acceptance, reciprocal removal and unilateral denial",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted social graph, sharing and blocked-role regression."
+  },
+  "Do not require access to members' phone contacts or address books": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member social tools send and accept in-platform friend requests",
+    "backend": "Authorized reciprocal relationship; no address-book import or permission",
+    "local": "Launch completion and friendship tests cover acceptance, reciprocal removal and unilateral denial",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted social graph, sharing and blocked-role regression."
+  },
+  "Permission-based trainer-client coaching relationships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Studio coaching relationship and consent controls",
+    "backend": "Explicit trainer acceptance and independent member consent scopes",
+    "local": "Coaching progress and feedback tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Core scoped weight consent is hosted verified; expand the scope matrix."
+  },
+  "Allow multiple accountability partners": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
+    "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
+    "local": "Fitness calendar and accountability partnership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+  },
+  "Require mutual acceptance": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
+    "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
+    "local": "Fitness calendar and accountability partnership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+  },
+  "Allow either participant to end the partnership without requiring approval from the other": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
+    "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
+    "local": "Fitness calendar and accountability partnership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+  },
+  "Require mutual acceptance before establishing partnerships or sharing private activities": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
+    "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
+    "local": "Fitness calendar and accountability partnership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+  },
+  "Reserved live classes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Private training appointments": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Planned on-demand workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Workout scheduling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Rescheduling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Visually distinguish personal activities, partner activities and shared activities": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Allow individual activities to remain private": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Calendar planning must not trigger payment, token deduction or workout completion": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account calendar shows personal, shared and consented activity with planning/editing controls",
+    "backend": "Owner-scoped plans and audience-scoped projection; no calendar writes call settlement",
+    "local": "Member fitness calendar authorization and neutrality regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted multi-role calendar and no-charge check."
+  },
+  "Shared calendars": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Calendar shares selected plans and consented reservations; members accept and reserve independently",
+    "backend": "Authorizes mutual partners and rechecks eligible public workout/class references",
+    "local": "Member calendar tests cover plan sharing, consent withdrawal and partner reservation visibility",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted desktop/mobile schedule coordination using eligible ordinary reservations."
+  },
+  "Appropriate shared workout coordination": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Calendar shares selected plans and consented reservations; members accept and reserve independently",
+    "backend": "Authorizes mutual partners and rechecks eligible public workout/class references",
+    "local": "Member calendar tests cover plan sharing, consent withdrawal and partner reservation visibility",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted desktop/mobile schedule coordination using eligible ordinary reservations."
+  },
+  "Accountability partners must be able to see authorized upcoming live class reservations and independently reserve spots in the same class, subject to availability, pricing and entitlements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Calendar shares selected plans and consented reservations; members accept and reserve independently",
+    "backend": "Authorizes mutual partners and rechecks eligible public workout/class references",
+    "local": "Member calendar tests cover plan sharing, consent withdrawal and partner reservation visibility",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted desktop/mobile schedule coordination using eligible ordinary reservations."
+  },
+  "Friends": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member controls and feed sharing exist for eligible activities",
+    "backend": "Consent and audience grants restrict available shared content",
+    "local": "Launch completion and calendar relationship and privacy tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the complete live reservation audience matrix."
+  },
+  "Eligible Trybe feeds": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member controls and feed sharing exist for eligible activities",
+    "backend": "Consent and audience grants restrict available shared content",
+    "local": "Launch completion and calendar relationship and privacy tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the complete live reservation audience matrix."
+  },
+  "Any permitted combination of these audiences": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member controls and feed sharing exist for eligible activities",
+    "backend": "Consent and audience grants restrict available shared content",
+    "local": "Launch completion and calendar relationship and privacy tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the complete live reservation audience matrix."
+  },
+  "Never expose private bookings, health information or payment details without appropriate authorization": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Own appointments appear only in private Account calendar",
+    "backend": "Other accounts only see authorized public-class reservation summaries; private payment identifiers are not exposed",
+    "local": "Member calendar and launch completion tests deny private booking access",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted outsider verification for calendar and sessions."
+  },
+  "Private training appointments remain private unless appropriately authorized for sharing": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Own appointments appear only in private Account calendar",
+    "backend": "Other accounts only see authorized public-class reservation summaries; private payment identifiers are not exposed",
+    "local": "Member calendar and launch completion tests deny private booking access",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted outsider verification for calendar and sessions."
+  },
+  "User reporting": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Trybe moderator tools": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Participant removal": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Temporary restrictions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Administrative escalation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Audit trails": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
+    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
+    "local": "Launch completion, Trybe invitations and community media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Broader room and cross-group moderation acceptance."
+  },
+  "Provider webhook verification": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Provider webhook routes use separately scoped environments",
+    "backend": "Stripe and LiveKit handlers verify signatures before targeted reads or transitions; event type gating protects settlement",
+    "local": "Stripe route, reconciliation and QA LiveKit tests; legacy hosted signed deliveries recorded",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted Stripe Accounts v2 and recording delivery require separate approvals."
+  },
+  "Appropriate stronger authentication for privileged accounts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder-only and admin route checks exist",
+    "backend": "Exact founder identity and managed authentication; no universal privileged MFA enforcement verified",
+    "local": "Founder HQ and Supabase authentication source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify privileged account MFA requirements and provider settings with founder."
+  },
+  "Preserve content approval requirements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and independent Admin approval queues",
+    "backend": "Authorization keeps trainer uploads pending and PDF assets held until exact-byte scan and review",
+    "local": "Workout, program assets and creator security tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete gated hosted review and protected delivery journeys."
+  },
+  "Trainer workout content, paid programs and protected program assets must receive appropriate review before publication": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio and independent Admin approval queues",
+    "backend": "Authorization keeps trainer uploads pending and PDF assets held until exact-byte scan and review",
+    "local": "Workout, program assets and creator security tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete gated hosted review and protected delivery journeys."
   }
 }

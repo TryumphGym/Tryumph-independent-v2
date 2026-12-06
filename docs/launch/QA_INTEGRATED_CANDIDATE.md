@@ -177,3 +177,27 @@ The full local suite passed 540 cases across 97 files, including 54 focused case
 - Desktop and mobile Chromium verified explicit weight consent, scoped Studio read, revocation and subsequent denial. The private photo gallery stayed disabled on both viewports.
 - Synthetic ownership testing verified offer, delegated pin, recipient acceptance, new-owner controls and former-owner denial, with the full journey passing on mobile. Desktop verified the offer and transfer, but navigation removed the inline success message before the assertion. A follow-up browser check verified the resulting role boundary, and a local toast fix preserves feedback across navigation for the next candidate. An outsider was denied the private room, post visibility, offer acceptance and foreign fitness export. Hosted SQL confirmed delegate removal and rejected a transfer to a member with two existing Trybes, preserving both owner and pending offer. The six local Trybe invitation and ownership tests and TypeScript passed after adding a cap regression.
 - Cleanup verified zero synthetic groups, posts, offers, delegated roles, goals, journal entries, coaching relationships and access logs. Two signed attendance rows and the existing benign PDF fixture remained. Checkout, private payments, earnings, transfers, refunds, payouts, recordings, scan attestations, private photo objects and Stripe v2 observations remained at zero. Production and provider settings were unchanged.
+
+#### Completion sprint gate-off candidate
+
+Application commit `8927f9e1da05eabd8eceee13f50b9db8d4a4ebc2`. The clean archive build and Wrangler dry run passed. The Worker entrypoint SHA-256 is `70141e9f8b6593b1b7893c8bde6578ebf76cc1408db40a7f8b31b445dab58b90`. The rendered QA configuration SHA-256 is `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16`. The full `dist` file manifest digest is `38cdb0c321731523aa859747a20b9fefd6a734e7594b20215f91bb31e6b82ace`, calculated from the archive root with `find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`.
+
+| Ordered migration | SHA-256 |
+| --- | --- |
+| `0104_creator_multi_trybe_publishing.sql` | `d69af2e4671c9764499eabe3f89ecc6b7d98df144d7fe6f31dbd29f9437488c9` |
+| `0105_account_deletion_requests.sql` | `38a3f41101eac249bae8a5a3251dcd3887b5ad059483d9a56f5b3b41f0820f84` |
+
+Read-only checks matched Worker `tryumph-qa` active version `5767d0e0-f6f3-45ec-98af-ee852846d2dc`, the unchanged rendered bindings and five-minute schedule, and isolated Supabase project `nrnivekaxbmkkpvyuwyp` through `0103`. The two new relations and new post column were absent. Program downloads and progress photo buckets remained private, two attendance records were present, and checkout, private payments, earnings, recordings and scans remained at zero.
+
+After explicit approval, repeat identity, digest, ledger, storage, existing PDF reviewer guard, fixture, and locked-gate checks. Stop on drift. Apply `0104` then `0105` in the isolated QA database and deploy the pinned artifact with its exact SHA tag. Check deployment version, active traffic, cron and unchanged configuration. The current Worker does not rely on either migration. Migration `0104` preserves ordinary post creation and guards the new placement identity. Migration `0105` records requests only. Preserve the PDF and community authorization protections if recovery is needed and request approval before consequential recovery.
+
+Run the gate-off synthetic acceptance batch on desktop and mobile.
+
+- Publish a draft to multiple authorized Trybes in one action. Verify a foreign or revoked target is denied, public text requires confirmation, each placement has independent comments and reactions, and the aggregate feed never deduplicates across inaccessible audiences. Verify per-placement edits and clean up the exact fixtures.
+- Confirm the Trybe ownership transfer success message persists after navigation. Verify delegated moderation and cross-role denial still work.
+- Edit trainer workout guidance, verify the public workout remains held for independent review, and verify approved guidance renders. Check the affiliate disclosure appears beside applicable storefront links.
+- Switch accounts in the Programs library and verify old private enrollments and late responses are absent. Confirm an empty library remains usable.
+- Submit a synthetic account deletion request with explicit confirmation and verify the stable receipt, cross-account denial and fixture removal. Do not delete an account or private objects in this rollout.
+- Verify `POST /api/public/webhooks/stripe/connect-v2` returns 404 with its opt-in absent and the existing Stripe snapshot routes still reject unsigned requests. No provider signing secret, endpoint activation, or paid test is part of this rollout.
+
+Keep all previously disabled gates in place, including financial, automated transfers, scheduled Stripe recovery, public membership checkout, recording, protected media, private photos and scanning. Recheck fixture cleanup and baseline counts. [Separate provider scopes](PROVIDER_ACCEPTANCE_APPROVALS.md) · [Founder handoff](FOUNDER_SETUP_CHECKLIST.md#consolidated-completion-sprint-handoff)
