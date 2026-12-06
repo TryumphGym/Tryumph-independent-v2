@@ -326,3 +326,30 @@ test("member can save goals and manage private workout details after a lost resp
   await expect(page.getByText("No private workouts logged yet.")).toBeVisible();
   expect(workouts.size).toBe(0);
 });
+
+test("workout discovery retries catalog errors and clears search and focus together", async ({ page }) => {
+  let unavailable = true;
+  await page.route("http://127.0.0.1:43179/rest/v1/public_workout_catalog?*", async (route) => {
+    await route.fulfill({
+      status: unavailable ? 400 : 200,
+      json: unavailable ? { message: "Synthetic failure" } : [],
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+
+  await page.goto("/on-demand");
+  const catalogError = page.getByText("Approved workouts are unavailable right now.");
+  await expect(catalogError).toBeVisible();
+  unavailable = false;
+  await page.getByRole("button", { name: "Retry workouts" }).click();
+  await expect(catalogError).toBeHidden();
+
+  const search = page.getByRole("searchbox", { name: "Search workouts" });
+  await search.fill("synthetic search");
+  await page.getByText("Goals, life stages & accessibility", { exact: true }).first().click();
+  const strength = page.getByRole("checkbox", { name: "Strength training", exact: true }).first();
+  await strength.check();
+  await page.getByRole("button", { name: "Clear workout filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(strength).not.toBeChecked();
+});

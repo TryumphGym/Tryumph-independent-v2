@@ -99,7 +99,7 @@ export function MemberDashboard({
       <DashboardPrograms
         key={accountId}
         accountId={accountId}
-        goals={preferences.goals}
+        goals={preferences.goals ?? []}
       />
       <div className="grid gap-5 md:grid-cols-2">
         <DashboardGoals

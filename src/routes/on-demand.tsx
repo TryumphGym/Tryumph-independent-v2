@@ -11,7 +11,8 @@ import { goalScore } from "@/lib/fitness-goals";
 import { isLaunchWorkout } from "@/lib/launch";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Play } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -66,6 +67,7 @@ type Uploaded = {
   optional_equipment?: string[];
 };
 type Tab = "all" | "later" | "history" | "programs";
+const emptyWorkouts: Uploaded[] = [];
 function OnDemand() {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
@@ -78,9 +80,7 @@ function OnDemand() {
   const [dur, setDur] = useState("Any length"),
     [tab, setTab] = useState<Tab>("all");
   const [communityTags, setCommunityTags] = useState<CommunityTags>({});
-  const [rows, setRows] = useState<Uploaded[]>([]),
-    [open, setOpen] = useState<Uploaded | null>(null),
-    [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState<Uploaded | null>(null);
   const preferences: WorkoutPreferences = s.signedIn
     ? {
         goals: s.extra.goals,
@@ -101,28 +101,39 @@ function OnDemand() {
         quiet: false,
         equipmentChosen: eq.length > 0,
       };
-  const load = useCallback(() => {
-    setLoading(true);
-    let query = supabase
-      .from("public_workout_catalog")
-      .select(
-        "description,spotify_url,id,user_id,title,category,level,path,minutes,breaks,equipment,pregnancy_safe,playlist,break_seconds,required_equipment,optional_equipment,discovery_tags,intensity,modification_notes",
-      )
-      .eq("review_status", "approved")
-      .order("created_at", { ascending: false })
-      .limit(250);
-    if (focus.length) query = query.contains("discovery_focus_tags", focus);
-    void query.then(({ data, error }) => {
-      setLoading(false);
-      if (error) {
-        toast.error("Cannot load approved workouts");
-        setRows([]);
-      } else setRows((data ?? []) as Uploaded[]);
-    });
-  }, [focus]);
-  useEffect(() => {
-    load();
-  }, [load]);
+  const catalog = useQuery({
+    queryKey: ["on-demand-workout-catalog", focus],
+    retry: false,
+    queryFn: async ({ signal }) => {
+      let request = supabase
+        .from("public_workout_catalog")
+        .select(
+          "description,spotify_url,id,user_id,title,category,level,path,minutes,breaks,equipment,pregnancy_safe,playlist,break_seconds,required_equipment,optional_equipment,discovery_tags,intensity,modification_notes",
+        )
+        .eq("review_status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(250);
+      if (focus.length) request = request.contains("discovery_focus_tags", focus);
+      const { data, error } = await request.abortSignal(signal);
+      if (error) throw error;
+      return data as Uploaded[];
+    },
+  });
+  const rows = catalog.isError ? emptyWorkouts : (catalog.data ?? emptyWorkouts);
+  const filtersActive =
+    query || focus.length || cat.length || eq.length || needs.length ||
+    lvl !== "All levels" || dur !== "Any length";
+
+  function clearFilters() {
+    setQuery("");
+    setFocus([]);
+    setCat([]);
+    setEq([]);
+    setNeeds([]);
+    setLvl("All levels");
+    setDur("Any length");
+  }
+
   useEffect(() => {
     let active = true;
     setCommunityTags({});
@@ -186,7 +197,7 @@ function OnDemand() {
   );
   const demandKey = JSON.stringify({ focus, cat, lvl, eq, dur, tab });
   useEffect(() => {
-    if (loading || !s.signedIn || tab !== "all") return;
+    if (!catalog.isSuccess || !s.signedIn || tab !== "all") return;
     const timer = setTimeout(() => {
       trackDiscoveryDemand({
         source: "workouts",
@@ -203,7 +214,7 @@ function OnDemand() {
     }, 600);
     return () => clearTimeout(timer); // explicit controls only; private profile preferences are excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demandKey, loading, s.signedIn]);
+  }, [demandKey, catalog.isSuccess, s.signedIn, tab]);
   const openVideo = (x: Uploaded) => {
     watch(x.id);
     setOpen(x);
@@ -382,13 +393,25 @@ function OnDemand() {
           </Link>
         )}
       </div>
-      {loading ? (
-        <p className="card p-6">Loading approved workouts…</p>
-      ) : tab === "programs" ? (
+      {Boolean(filtersActive) && (
+        <Button variant="outline" onClick={clearFilters} className="mb-4">
+          Clear workout filters
+        </Button>
+      )}
+      {tab === "programs" ? (
         <>
           <ProgramCatalog />
           <PublicPrograms onPlay={openVideo} workouts={safe} />
         </>
+      ) : catalog.isPending ? (
+        <p role="status" className="card p-6">Loading approved workouts…</p>
+      ) : catalog.isError ? (
+        <div role="alert" className="card p-6">
+          <p>Approved workouts are unavailable right now.</p>
+          <Button variant="outline" onClick={() => void catalog.refetch()}>
+            Retry workouts
+          </Button>
+        </div>
       ) : (
         <>
           {renderGroup(
