@@ -1145,9 +1145,9 @@
     "frontend": "Account request and receipt plus Founder HQ review and holds",
     "backend": "Actor-bound intake and audited, revision-safe review actions",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted non-destructive acceptance, retention decision and session-revocation implementation remain open."
+    "remaining": "Desktop intake/replay, owner and outsider boundaries, founder hold and minimized status passed. Account remained intact after fixture cleanup. Policy approval and destructive fulfillment remain open."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -5826,9 +5826,9 @@
     "frontend": "Shared link opens the ordinary admission route",
     "backend": "Reference grants no membership. Invitation-only shares are refused.",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify hosted approval workflow with unaffiliated recipients."
+    "remaining": "Desktop and mobile recipient remained subject to approval after receiving the link. Release approval pending."
   },
   "Cover images": {
     "origin": "Newly requested",
@@ -5836,9 +5836,9 @@
     "frontend": "Owner chooses from four bundled fitness covers",
     "backend": "Owner-authorized setting and admission-scoped read",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify owner, member and outsider on hosted QA. Bundled images only."
+    "remaining": "Desktop and mobile verified bundled cover save and display. Hosted rollback test verified owner removal and joined-member read. Release approval pending."
   },
   "Community rules": {
     "origin": "Newly requested",
@@ -5846,9 +5846,9 @@
     "frontend": "Dedicated editor and public or member-visible rules",
     "backend": "Owner update and admission-scoped read",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify owner, member and outsider on hosted QA."
+    "remaining": "Desktop and mobile verified rules edit and outsider denial. Hosted rollback verified member read and owner removal. Release approval pending."
   },
   "Allow in-platform sharing of Trybes through messaging": {
     "origin": "Newly requested",
@@ -5856,9 +5856,9 @@
     "frontend": "Share a standalone Trybe with an eligible friend",
     "backend": "Same-origin reference through existing message limits and block checks",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify hosted sender, recipient and outsider."
+    "remaining": "Desktop and mobile verified sharing and recipient delivery. Hosted rollback verified block and invitation-only denial. Release approval pending."
   },
   "Allow trainer reviews from verified participants": {
     "origin": "Newly requested",
@@ -5866,9 +5866,9 @@
     "frontend": "Trainer page displays reviews and eligible members can submit",
     "backend": "Enrollment alone is insufficient. Server uses actual live or private session evidence and denies duplicate reviews.",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify hosted attendance provenance and role changes."
+    "remaining": "Hosted synthetic delivered-coaching participation produced a verified review. Hosted live and subscriber participation and full cross-role browser matrix remain open."
   },
   "Include trainer responses, reporting and moderation safeguards": {
     "origin": "Newly requested",
@@ -5876,9 +5876,9 @@
     "frontend": "Trainer reply, reader report and admin moderation",
     "backend": "Owner-restricted reply and scoped evidence with review visibility controls",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify hosted member, trainer and admin actions."
+    "remaining": "Hosted trainer reply and report persisted. Rollback-only admin moderation verified hide and restore. Admin browser and full role matrix remain open."
   },
   "Daily active members": {
     "origin": "Existing",
