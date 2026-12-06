@@ -1685,10 +1685,10 @@
     "implementation": "Partially implemented",
     "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
     "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "local": "Desktop and mobile workout browser regressions plus existing program catalog regression",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Programs reset search, access, category and focus on desktop and mobile. Verify remaining catalogs."
+    "remaining": "Programs reset search, access, category and focus on hosted desktop/mobile. On-demand workout reset passed local desktop and mobile. Hosted workout and remaining catalog reset checks are open."
   },
   "Useful empty states": {
     "origin": "Existing",
@@ -5775,10 +5775,10 @@
     "implementation": "Partially implemented",
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "ProgramCatalog tests cover failure, retry and active filter reset",
+    "local": "Desktop and mobile workout error/retry browser regressions plus existing program catalog regression",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Programs displayed synthetic error and recovered on retry on desktop and mobile. Verify remaining routes."
+    "remaining": "Programs recovered on hosted desktop/mobile. On-demand workout catalog failure and retry passed locally. Hosted workout and remaining route coverage is open."
   },
   "Preserve automatic official trainer Trybes and subscriber-exclusive Trybes": {
     "origin": "Existing",
@@ -6669,5 +6669,105 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Add per-workout access setting shared by editor and playback authorization."
+  },
+  "$5 paid live drop-ins": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live class exposes the paid drop-in flow.",
+    "backend": "Checkout sets 500 cents and settlement rejects conflicting gross amounts.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted paid sandbox confirmation and attendance settlement need bounded approval."
+  },
+  "Trainer-defined schedules": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio selects and manages class dates and times.",
+    "backend": "Class writes use timestamped sessions and trainer eligibility checks.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify desktop and mobile schedule management across time zones."
+  },
+  "Reservation and cancellation functionality": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live pages offer reservations and Studio exposes class cancellation.",
+    "backend": "Class, access and settlement handling preserve the cancellation/refund boundary.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete signed sandbox refund acceptance before release."
+  },
+  "Free live classes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Live discovery and attendance surfaces exist.",
+    "backend": "Hosted QA attendance is free and isolated. Paid drop-ins and subscriber seats have separate paths.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify production-facing free community-class creation and reservation policy before crediting the complete workflow."
+  },
+  "Automatically log qualifying completed platform workouts, live classes, private sessions and program activities": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member history and program progress appear in separate surfaces.",
+    "backend": "Playback/history, attendance and program completion use different records; full private workout journal integration was not established.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Unify eligible events without changing attendance or billing rules."
+  },
+  "Do not automatically classify ordinary activities as workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "General activity and the manual workout journal are separate.",
+    "backend": "Account activity days and private workout rows use distinct stores and owner operations.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify across manual and automatic activity sources."
+  },
+  "Distinguish manually reported activity from verified platform activity": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Private workout history supports manual entry and labels live/program progress separately.",
+    "backend": "Private manual rows and verified attendance have distinct origins but are not unified as workout log rows.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify presentation and provenance when integrated."
+  },
+  "Relevant workout recommendations": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Dashboard Pick For Me uses time, workout goals, experience, preferences and equipment.",
+    "backend": "Approved scoped catalog reads and relevance ranking run independently of payments.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted workout recommendation matrix."
+  },
+  "No-jumping options": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Generic safety and low-impact selections exist; no separate no-jumping choice documented in workout discovery.",
+    "backend": "No independent no-jumping token found in existing discovery categories.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add explicit safe-to-label metadata and filter with trainer input."
+  },
+  "Low-impact options": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Discovery includes low-impact among optional content focus filters.",
+    "backend": "Published content exposes review-scoped discovery tags; filtering uses existing catalog data.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify across applicable public catalog types."
   }
 }
