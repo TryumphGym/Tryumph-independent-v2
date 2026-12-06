@@ -109,7 +109,20 @@ vi.mock("@/integrations/supabase/client", () => {
             },
           ];
         if (table === "discoverable_programs")
-          data = [{ id: "new-program", title: "Followed program" }];
+          data = filters.some((filter) => filter[1] === "summary->>mode")
+            ? [
+                {
+                  id: "program-a",
+                  title: "Strength plan",
+                  discovery_focus_tags: ["strength"],
+                },
+                {
+                  id: "program-b",
+                  title: "Endurance plan",
+                  discovery_focus_tags: ["endurance"],
+                },
+              ]
+            : [{ id: "new-program", title: "Followed program" }];
         if (table === "discoverable_lives")
           data = [
             {
@@ -176,7 +189,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function dashboard(accountId: string, follows = true) {
+function dashboard(
+  accountId: string,
+  follows = true,
+  goals = ["Improve mobility"],
+) {
   return (
     <MemberDashboard
       key={accountId}
@@ -198,7 +215,7 @@ function dashboard(accountId: string, follows = true) {
         extra: {
           ...emptyExtra,
           styles: ["Mobility"],
-          goals: ["Improve mobility"],
+          goals,
           followed: follows ? [trainer, "not-an-id"] : [],
         },
       }}
@@ -286,4 +303,31 @@ it("shows authorized upcoming activity and trainer updates, then clears the priv
   expect(
     await screen.findByText("No upcoming reservations."),
   ).toBeInTheDocument();
+});
+
+it("suggests matching free public programs without sending member goals and clears them on account switch", async () => {
+  const client = new QueryClient();
+  const view = (account: string, goals: string[]) => (
+    <QueryClientProvider client={client}>
+      {dashboard(account, false, goals)}
+    </QueryClientProvider>
+  );
+  const { rerender } = render(view("account-a", ["Build strength"]));
+  const suggestions = within(
+    screen.getByRole("region", { name: "Program suggestions" }),
+  );
+  expect(
+    await suggestions.findByRole("link", { name: "Strength plan" }),
+  ).toBeInTheDocument();
+  expect(suggestions.queryByText("Endurance plan")).not.toBeInTheDocument();
+  expect(
+    mock.reads.find(({ table }) => table === "discoverable_programs")?.filters,
+  ).toEqual([
+    ["eq", "builder_version", 2],
+    ["eq", "published", true],
+    ["eq", "summary->>mode", "free"],
+  ]);
+  rerender(view("account-b", []));
+  expect(screen.queryByText("Strength plan")).not.toBeInTheDocument();
+  expect(screen.getByText(/Choose a workout focus/)).toBeInTheDocument();
 });

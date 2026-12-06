@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { MemberAccountability } from "@/components/MemberAccountability";
 import { OnDemandPlayer } from "@/components/OnDemandPlayer";
 import { supabase } from "@/integrations/supabase/client";
+import { DISCOVERY, discoveryTags } from "@/lib/discovery";
 import { trybeName } from "@/lib/data";
 import {
   dashboardEncouragement,
@@ -95,6 +96,11 @@ export function MemberDashboard({
         </nav>
       </header>
       <DashboardWorkouts accountId={accountId} preferences={preferences} />
+      <DashboardPrograms
+        key={accountId}
+        accountId={accountId}
+        goals={preferences.goals}
+      />
       <div className="grid gap-5 md:grid-cols-2">
         <DashboardGoals
           accountId={accountId}
@@ -172,6 +178,95 @@ function DashboardGoals({
       >
         Manage goals and preferences
       </Link>
+    </section>
+  );
+}
+
+function DashboardPrograms({
+  accountId,
+  goals,
+}: {
+  accountId: string;
+  goals: readonly string[];
+}) {
+  // Apply member preferences in the browser. The catalog request is identical
+  // for all accounts and never carries the member's goal or health data.
+  const focus = discoveryTags({ goals });
+  const tags = DISCOVERY.goal
+    .map(([tag]) => tag)
+    .filter((tag) => focus.has(tag));
+  const programs = useQuery({
+    queryKey: ["member-dashboard-program-suggestions", accountId],
+    enabled: tags.length > 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .from("discoverable_programs")
+        .select("id,title,discovery_focus_tags")
+        .eq("builder_version", 2)
+        .eq("published", true)
+        .eq("summary->>mode", "free")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(100)
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  const picks = (programs.isSuccess ? programs.data : [])
+    .flatMap((program) => {
+      const score = tags.filter((tag) =>
+        program.discovery_focus_tags?.includes(tag),
+      ).length;
+      return program.id && program.title && score
+        ? [{ id: program.id, title: program.title, score }]
+        : [];
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  return (
+    <section className="card space-y-3 p-5" aria-label="Program suggestions">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-xl font-bold">Programs for your goals</h2>
+        <Link to="/programs" className="text-primary underline">
+          Browse programs
+        </Link>
+      </div>
+      {!tags.length && (
+        <p>
+          Choose a workout focus in your preferences to see program suggestions.
+        </p>
+      )}
+      {tags.length > 0 && programs.isPending && (
+        <p role="status">Finding programs…</p>
+      )}
+      {tags.length > 0 && programs.isError && (
+        <RetryLoad
+          label="Program suggestions are unavailable."
+          retry={() => void programs.refetch()}
+        />
+      )}
+      {tags.length > 0 &&
+        programs.isSuccess &&
+        (picks.length ? (
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {picks.map((program) => (
+              <li key={program.id}>
+                <Link
+                  to="/programs/$id"
+                  params={{ id: program.id }}
+                  className="block rounded-lg bg-secondary p-3 underline"
+                >
+                  {program.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No recent free programs match your workout focus.</p>
+        ))}
     </section>
   );
 }
