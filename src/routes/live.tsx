@@ -1,9 +1,12 @@
+import { z } from "zod";
+import { contentId } from "@/lib/trybe-content-reference";
 import { useUserId } from "@/lib/community";
 import { trackDiscoveryDemand } from "@/lib/demand";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import {
   ClientOnly,
+  Link,
   createFileRoute,
   useNavigate,
 } from "@tanstack/react-router";
@@ -22,6 +25,7 @@ import {
 const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
 export const Route = createFileRoute("/live")({
+  validateSearch: z.object({ classId: contentId.optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "Live Classes — Tryumph Gym" },
@@ -42,9 +46,10 @@ export const Route = createFileRoute("/live")({
 
 function Live() {
   const me = useUserId();
-  return <LiveForIdentity key={me ?? "signed-out"} />;
+  const { classId } = Route.useSearch();
+  return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}`} classId={classId} />;
 }
-function LiveForIdentity() {
+function LiveForIdentity({ classId }: { classId: string | undefined }) {
   const { s, reserve } = useStore();
   const navigate = useNavigate();
   const [room, setRoom] = useState<
@@ -126,10 +131,14 @@ function LiveForIdentity() {
       .from("discoverable_lives")
       .select("*")
       .in("status", ["scheduled", "live"])
-      .gte("starts_at", since)
       .order("starts_at")
       .limit(50);
-    if (focus.length) query = query.contains("discovery_focus_tags", focus);
+    if (classId) {
+      query = query.eq("id", classId).eq("session_type", "scheduled");
+    } else {
+      query = query.gte("starts_at", since);
+      if (focus.length) query = query.contains("discovery_focus_tags", focus);
+    }
     void query.then(async ({ data, error }) => {
       if (error) {
         toast.error("Unable to load live classes");
@@ -161,6 +170,7 @@ function LiveForIdentity() {
           r.level !== null &&
           r.starts_at !== null &&
           r.minutes !== null &&
+          (!classId || Date.parse(r.starts_at) + r.minutes * 60_000 > Date.now()) &&
           r.description !== null &&
           r.discovery_tags !== null &&
           r.equipment_notes !== null &&
@@ -216,7 +226,7 @@ function LiveForIdentity() {
           })),
       );
     });
-  }, [focus, s.signedIn]);
+  }, [focus, classId, s.signedIn]);
   const allLives: (LiveClass & {
     hostName?: string;
     session_type?: string;
@@ -278,9 +288,10 @@ function LiveForIdentity() {
           </ul>
         </div>
       )}
+      {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
       <div className="grid gap-4 md:grid-cols-2">
         {allLives
-          .filter((l) => matchesDiscovery(l, focus))
+          .filter((l) => classId || matchesDiscovery(l, focus))
           .map((l) => {
             const t = {
               name: l.hostName || "Verified trainer",
@@ -300,7 +311,11 @@ function LiveForIdentity() {
                   </div>
                   <span className="chip ml-auto">{l.category}</span>
                 </div>
-                <h3 className="mt-4 text-xl font-bold">{l.title}</h3>
+                <h3 className="mt-4 text-xl font-bold">
+                  {!classId && l.session_type === "scheduled"
+                    ? <Link to="/live" search={{ classId: l.id }} className="hover:underline">{l.title}</Link>
+                    : l.title}
+                </h3>
                 <p className="mt-1 flex-1 text-sm text-muted-foreground">
                   {l.description}
                 </p>

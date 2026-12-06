@@ -5,6 +5,7 @@ import { MemberCoreObservations } from "@/components/MemberCoreObservations";
 import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
 import { MemberProgressHistory } from "@/components/MemberProgressHistory";
 import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
+import { MemberEducation, MemberEducationDesk } from "@/components/MemberEducation";
 import { MemberAccountability } from "@/components/MemberAccountability";
 import { MemberFitnessCalendar } from "@/components/MemberFitnessCalendar";
 import { authenticatedExperience } from "@/lib/experience";
@@ -587,6 +588,7 @@ function SignedInAccount() {
             <MemberProgressHistory userId={s.accountId} units={units} />
             <MemberCoreObservations userId={s.accountId} />
             <MemberProgressPhotos userId={s.accountId} />
+            <MemberEducation userId={s.accountId} />
           </div>
           <div id="fitness-calendar" className="scroll-mt-24">
             <MemberFitnessCalendar userId={s.accountId} />
@@ -596,6 +598,7 @@ function SignedInAccount() {
           <MemberFitnessDataExport key={s.accountId} userId={s.accountId} />
         </>
       )}
+      {s.signedIn && s.accountId && <MemberEducationDesk userId={s.accountId} />}
       {s.signedIn && s.role === "member" && (
         <div className="mb-6">
           <TrainerMessages />

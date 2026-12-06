@@ -52,6 +52,8 @@ import {
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
 import { TrybeReaction } from "@/components/TrybeReaction";
+import { TrybeContentLink } from "@/components/TrybeContentLink";
+import { parseTrybeContentLink } from "@/lib/trybe-content-reference";
 import { TrybeMessageBody, TrybeProfile } from "@/components/TrybeProfile";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
@@ -222,6 +224,7 @@ function Trybes() {
     void memberGroups.refetch();
   };
   const [text, setText] = useState("");
+  const [sharedLink, setSharedLink] = useState("");
   const [kind, setKind] = useState("Goal");
   const [chat, setChat] = useState<{
     accountId: string;
@@ -357,8 +360,11 @@ function Trybes() {
 
   useEffect(() => {
     setTrybe(t ?? "all");
-    setText("");
   }, [t]);
+  useEffect(() => {
+    setText("");
+    setSharedLink("");
+  }, [trybe, me]);
 
   const needAuth = (what: string) => {
     if (!s.signedIn || !me) {
@@ -374,12 +380,13 @@ function Trybes() {
     (trybe === "all"
       ? effectiveMemberships.length > 0
       : joined || trybe === `coach-${me}`);
+  const privatePost = target !== `coach-${me}` || postVisibility === "private";
   const joinTrybe = () => {
     if (needAuth("join a Trybe")) return;
     void changeMembership(trybe, true);
   };
   const post = async () => {
-    if (needAuth("post") || !text.trim()) return;
+    if (needAuth("post") || (!text.trim() && !(privatePost && sharedLink.trim()))) return;
     if (!canPost || !target) {
       toast.error("Join this Trybe to post.");
       return;
@@ -396,6 +403,11 @@ function Trybes() {
       }
       return;
     }
+    const reference = sharedLink.trim() ? parseTrybeContentLink(sharedLink, window.location.origin) : null;
+    if (sharedLink.trim() && !reference) {
+      toast.error("Enter a link to a Tryumph workout, program or live class.");
+      return;
+    }
     const { error } = await supabase.from("posts").insert({
       author_id: me,
       author_name: s.name,
@@ -403,12 +415,14 @@ function Trybes() {
       kind,
       text: text.trim(),
       visibility: "private",
+      ...(reference && { shared_content_kind: reference.kind, shared_content_id: reference.id }),
     });
     if (error) {
-      toast.error("Couldn't post. Try again.");
+      toast.error(reference ? "Could not share this content. Check that it is available in the Tryumph catalog." : "Couldn't post. Try again.");
       return;
     }
     setText("");
+    setSharedLink("");
     reload();
   };
   const like = async (id: string, liked: boolean) => {
@@ -843,6 +857,14 @@ function Trybes() {
                 value={text}
                 onChange={(ev) => setText(ev.target.value)}
               />
+              {privatePost && (
+                <label className="block text-sm">
+                  Tryumph content link (optional)
+                  <input type="text" className="field" maxLength={500} value={sharedLink}
+                    onChange={(event) => setSharedLink(event.currentTarget.value)}
+                    placeholder="Paste a workout, program or live class link" />
+                </label>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 {["Goal", "Win", "Fail"].map((k) => (
                   <button
@@ -1014,8 +1036,9 @@ function Trybes() {
                         </p>
                       )
                     ) : (
-                      <p className="mt-3">{p.text}</p>
+                      p.text && <p className="mt-3">{p.text}</p>
                     )}
+                    <TrybeContentLink kind={p.shared_content_kind} id={p.shared_content_id} />
                     <CommunityPostPhotos
                       postId={p.id}
                       canEdit={p.author_id === me && p.kind !== "Poll"}

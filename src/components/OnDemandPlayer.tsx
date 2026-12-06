@@ -85,18 +85,31 @@ function WorkoutPlayback({
     if (bunny) command("play");
     else void ref.current?.play().catch(() => {});
   };
-  const metricStarted = useRef(false);
+  const playback = useRef({
+    videoId: video.id,
+    started: false,
+    id: "",
+    lastCheckpoint: 0,
+  });
   const recordStart = useRef(() => {});
   recordStart.current = () => {
-    if (metricStarted.current) return;
-    metricStarted.current = true;
+    const metric = playback.current;
+    if (metric.started) return;
+    metric.started = true;
     void supabase.rpc("start_creator_playback", { p_video: video.id }).then(
-      () => {},
+      ({ data, error }) => {
+        if (!error && data && playback.current === metric) metric.id = data;
+      },
       () => {},
     );
   };
   useEffect(() => {
-    metricStarted.current = false;
+    playback.current = {
+      videoId: video.id,
+      started: false,
+      id: "",
+      lastCheckpoint: 0,
+    };
   }, [video.id]);
   const progress = useCallback(
     (seconds: number) => {
@@ -107,6 +120,26 @@ function WorkoutPlayback({
       const delta = seconds - last;
       if (delta > 0 && delta <= 3) {
         watched.current += delta;
+        const metric = playback.current;
+        const checkpoint = Math.floor(
+          Math.min(watched.current, video.minutes * 60, 18000),
+        );
+        if (
+          metric.videoId === video.id &&
+          metric.id &&
+          checkpoint >= metric.lastCheckpoint + 15
+        ) {
+          metric.lastCheckpoint = checkpoint;
+          void supabase
+            .rpc("report_creator_playback", {
+              p_id: metric.id,
+              p_seconds: checkpoint,
+            })
+            .then(
+              () => {},
+              () => {},
+            );
+        }
         if (watched.current >= video.minutes * 60 * 0.7)
           setFeedbackEligible(true);
       }
@@ -148,6 +181,7 @@ function WorkoutPlayback({
       ad,
       done,
       video.breaks,
+      video.id,
       video.minutes,
       video.break_seconds,
       bunny,

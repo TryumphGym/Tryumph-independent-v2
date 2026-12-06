@@ -1934,6 +1934,8 @@ export type Database = {
       posts: {
         Row: {
           creator_publication_id: string | null;
+          shared_content_kind: string | null;
+          shared_content_id: string | null;
           id: string;
           author_id: string | null;
           author_name: string;
@@ -1951,6 +1953,8 @@ export type Database = {
         };
         Insert: {
           creator_publication_id?: string | null;
+          shared_content_kind?: string | null;
+          shared_content_id?: string | null;
           id?: string;
           author_id?: string | null;
           author_name: string;
@@ -1968,6 +1972,8 @@ export type Database = {
         };
         Update: {
           creator_publication_id?: string | null;
+          shared_content_kind?: string | null;
+          shared_content_id?: string | null;
           id?: string;
           author_id?: string | null;
           author_name?: string;
@@ -4096,6 +4102,31 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      read_member_education: {
+        Args: { p_topic: string };
+        Returns: { id: string; title: string; body: string; sources: string[]; published_at: string }[];
+      };
+      read_member_education_desk: { Args: never; Returns: Json };
+      save_member_education_draft: {
+        Args: {
+          p_id: string | null;
+          p_topic: string;
+          p_scope: string;
+          p_title: string;
+          p_body: string;
+          p_sources: string[];
+          p_submit: boolean;
+        };
+        Returns: string;
+      };
+      review_member_education: {
+        Args: { p_id: string; p_revision: string; p_approve: boolean; p_note: string };
+        Returns: undefined;
+      };
+      set_member_education_publication: {
+        Args: { p_id: string; p_revision: string; p_publish: boolean };
+        Returns: undefined;
+      };
       accept_friend_request: {
         Args: { p_requester_id: string };
         Returns: undefined;
@@ -4403,6 +4434,18 @@ export type Database = {
       consume_attended_live_token_v53: {
         Args: { p_user_id: string; p_session_id: string };
         Returns: undefined;
+      };
+      creator_business_metrics_with_viewers: {
+        Args: { p_end: string; p_start: string };
+        Returns: Json;
+      };
+      record_trainer_store_click: {
+        Args: { p_item: string };
+        Returns: undefined;
+      };
+      my_trainer_store_clicks: {
+        Args: { p_first_day: string; p_last_day: string };
+        Returns: number;
       };
       creator_business_metrics: {
         Args: { p_start: string; p_end: string };

@@ -1,11 +1,23 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { TrainerStorefront } from "./TrainerStorefront";
 
-const api = vi.hoisted(() => ({ fetch: vi.fn() }));
+const api = vi.hoisted(() => ({
+  fetch: vi.fn(),
+  getSession: vi.fn(),
+  rpc: vi.fn(),
+}));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    auth: { getSession: api.getSession },
+    rpc: api.rpc,
     from: () => {
       let trainerId = "";
       const builder = {
@@ -71,6 +83,28 @@ it("shows affiliate commission disclosure next to eligible outbound links and is
     within(product).queryByText(/may earn a commission/),
   ).not.toBeInTheDocument();
   expect(screen.queryByText("Invalid destination")).not.toBeInTheDocument();
+  api.getSession.mockResolvedValueOnce({ data: { session: null } });
+  expect(fireEvent.click(affiliate)).toBe(true);
+  await waitFor(() => expect(api.getSession).toHaveBeenCalledOnce());
+  expect(api.rpc).not.toHaveBeenCalled();
+
+  api.getSession.mockResolvedValue({
+    data: { session: { user: { id: "visitor" } } },
+  });
+  api.rpc.mockRejectedValueOnce(new Error("Analytics unavailable"));
+  expect(fireEvent.click(affiliate)).toBe(true);
+  await waitFor(() =>
+    expect(api.rpc).toHaveBeenCalledWith("record_trainer_store_click", {
+      p_item: "affiliate",
+    }),
+  );
+  fireEvent(product, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+  await waitFor(() =>
+    expect(api.rpc).toHaveBeenCalledWith("record_trainer_store_click", {
+      p_item: "product",
+    }),
+  );
+  expect(api.rpc).toHaveBeenCalledTimes(2);
   result.rerender(view("second"));
   expect(screen.queryByText("Resistance band")).not.toBeInTheDocument();
 });

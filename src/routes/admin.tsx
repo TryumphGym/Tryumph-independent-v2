@@ -18,6 +18,7 @@ import { PrivateVideoPreview } from "@/components/PrivateVideoPreview";
 import { AdminOperations } from "@/components/AdminOperations";
 import { FounderHQ } from "@/components/FounderHQ";
 import { HQNavigation, type HQSection } from "@/components/HQNavigation";
+import { MemberEducationDesk } from "@/components/MemberEducation";
 import { AdminSafetyCenter } from "@/components/AdminSafetyCenter";
 import { AdminAnnouncements } from "@/components/AdminAnnouncements";
 import { AdminSponsorCampaigns } from "@/components/AdminSponsorCampaigns";
@@ -315,6 +316,7 @@ function Admin() {
       {hqTab === "creators" && <><ProgramAdmin /><CreatorAdmin /><CreatorResourcesAdmin /><CreatorPriceBounds /></>}
       {hqTab === "growth" && <SpotlightAdmin />}
       {hqTab === "safety" && <CommunitySafetyAdmin />}
+      {hqTab === "reviews" && me && <MemberEducationDesk key={me} userId={me} editorView />}
       {hqTab === "reviews" && LAUNCH.youth && (
         <section className="card space-y-3 p-5">
           <div>

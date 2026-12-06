@@ -1,3 +1,4 @@
+import { contentId } from "@/lib/trybe-content-reference";
 import { trackDiscoveryDemand } from "@/lib/demand";
 import { PickForMe } from "@/components/PickForMe";
 import { EverydayTryumphs } from "@/components/EverydayTryumphs";
@@ -30,6 +31,8 @@ import {
   type WorkoutPreferences,
 } from "@/lib/workout-preferences";
 
+const workoutColumns = "description,spotify_url,id,user_id,title,category,level,path,minutes,breaks,equipment,pregnancy_safe,access_scope,playlist,break_seconds,required_equipment,optional_equipment,discovery_tags,intensity,modification_notes";
+
 export const Route = createFileRoute("/on-demand")({
   validateSearch: z.object({ v: z.string().optional() }),
   head: () => ({
@@ -46,6 +49,7 @@ export const Route = createFileRoute("/on-demand")({
 });
 
 type Uploaded = {
+  access_scope?: string | null;
   discovery_tags?: string[];
   intensity?: string;
   modification_notes?: string;
@@ -107,9 +111,7 @@ function OnDemand() {
     queryFn: async ({ signal }) => {
       let request = supabase
         .from("public_workout_catalog")
-        .select(
-          "description,spotify_url,id,user_id,title,category,level,path,minutes,breaks,equipment,pregnancy_safe,playlist,break_seconds,required_equipment,optional_equipment,discovery_tags,intensity,modification_notes",
-        )
+        .select(workoutColumns)
         .eq("review_status", "approved")
         .order("created_at", { ascending: false })
         .limit(250);
@@ -120,6 +122,24 @@ function OnDemand() {
     },
   });
   const rows = catalog.isError ? emptyWorkouts : (catalog.data ?? emptyWorkouts);
+  const linkedId = contentId.safeParse(v).data?.toLowerCase();
+  const linkedWorkout = useQuery({
+    queryKey: ["on-demand-linked-workout", linkedId],
+    enabled: Boolean(linkedId) && !rows.some((row) => row.id === linkedId),
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!linkedId) return null;
+      const { data, error } = await supabase
+        .from("public_workout_catalog")
+        .select(workoutColumns)
+        .eq("id", linkedId)
+        .eq("review_status", "approved")
+        .abortSignal(signal)
+        .maybeSingle();
+      if (error) throw error;
+      return data as Uploaded | null;
+    },
+  });
   const filtersActive =
     query || focus.length || cat.length || eq.length || needs.length ||
     lvl !== "All levels" || dur !== "Any length";
@@ -149,8 +169,8 @@ function OnDemand() {
     };
   }, [rows]);
   useEffect(() => {
-    if (v) setOpen(rows.find((row) => row.id === v) ?? null);
-  }, [v, rows]);
+    if (v) setOpen(rows.find((row) => row.id === v) ?? linkedWorkout.data ?? null);
+  }, [v, rows, linkedWorkout.data]);
   const norm = (x: Uploaded): WorkoutMatch => ({
     ...x,
     pregnancySafe: x.pregnancy_safe,
@@ -282,6 +302,11 @@ function OnDemand() {
                 <details className="text-xs text-muted-foreground">
                   <summary className="cursor-pointer">Workout details & music</summary>
                   <p className="mt-2">Intensity: {x.intensity || "Not specified"}</p>
+                  {x.access_scope === "public" && (
+                    <Link to="/on-demand" search={{ v: x.id }} className="mt-2 inline-block text-primary underline">
+                      Open workout link
+                    </Link>
+                  )}
                   {x.modification_notes && <p className="mt-1 whitespace-pre-wrap">{x.modification_notes}</p>}
                   {x.spotify_url?.startsWith("https://open.spotify.com/playlist/") && <a className="mt-2 inline-block text-primary underline" href={x.spotify_url} target="_blank" rel="noopener noreferrer">Spotify playlist</a>}
                 </details>

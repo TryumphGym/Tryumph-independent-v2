@@ -2,6 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { safeExternalUrl } from "@/lib/launch-features";
 
+async function recordOutboundClick(itemId: string, trainerId: string) {
+  // Attribution must never delay or prevent opening the independent seller.
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session || data.session.user.id === trainerId) return;
+    await supabase.rpc("record_trainer_store_click", { p_item: itemId });
+  } catch {
+    // The outbound link remains usable when analytics is unavailable.
+  }
+}
+
 /** Public, trainer-owned external links. Tryumph is not the merchant of record. */
 export function TrainerStorefront({ trainerId }: { trainerId: string }) {
   const storefront = useQuery({
@@ -35,6 +46,11 @@ export function TrainerStorefront({ trainerId }: { trainerId: string }) {
             href={item.external_url}
             target="_blank"
             rel="noopener noreferrer sponsored"
+            onClick={() => void recordOutboundClick(item.id, trainerId)}
+            onAuxClick={(event) => {
+              if (event.button === 1)
+                void recordOutboundClick(item.id, trainerId);
+            }}
             className="rounded-lg border p-3 hover:border-primary"
           >
             {item.image_url && safeExternalUrl(item.image_url) && (

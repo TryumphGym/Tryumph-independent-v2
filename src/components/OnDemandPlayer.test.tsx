@@ -241,7 +241,62 @@ it("keeps trainer modification guidance available in the public workout player",
       onClose={() => {}}
     />,
   );
-  expect(screen.getByText("Trainer’s workout modifications")).toBeInTheDocument();
-  expect(screen.getByText("Use a stable chair for the seated option.")).toBeInTheDocument();
-  expect(await screen.findByTitle("Approved chair workout")).toBeInTheDocument();
+  expect(
+    screen.getByText("Trainer’s workout modifications"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Use a stable chair for the seated option."),
+  ).toBeInTheDocument();
+  expect(
+    await screen.findByTitle("Approved chair workout"),
+  ).toBeInTheDocument();
+});
+
+it("reports incremental viewing from the trusted frame and excludes forward seeks", async () => {
+  const { supabase } = await import("@/integrations/supabase/client");
+  const rpc = vi.mocked(supabase.rpc);
+  rpc.mockClear();
+  rpc.mockResolvedValueOnce({
+    data: "synthetic-playback",
+    error: null,
+  } as never);
+  render(
+    <OnDemandPlayer
+      video={{
+        id: "report-fixture",
+        title: "Report fixture",
+        minutes: 20,
+        breaks: [],
+        break_seconds: 0,
+      }}
+      initialUrl="https://iframe.mediadelivery.net/embed/999/report"
+      onClose={() => {}}
+    />,
+  );
+  const frame = await screen.findByTitle<HTMLIFrameElement>("Report fixture");
+  const tick = (seconds: number) =>
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        origin: "https://iframe.mediadelivery.net",
+        source: frame.contentWindow,
+        data: { context: "player.js", event: "timeupdate", value: { seconds } },
+      }),
+    );
+  await act(async () => {
+    tick(1);
+  });
+  act(() => {
+    tick(100);
+    for (let seconds = 101; seconds <= 114; seconds++) tick(seconds);
+  });
+  expect(rpc).toHaveBeenCalledWith("start_creator_playback", {
+    p_video: "report-fixture",
+  });
+  expect(rpc).toHaveBeenCalledWith("report_creator_playback", {
+    p_id: "synthetic-playback",
+    p_seconds: 15,
+  });
+  expect(
+    rpc.mock.calls.filter(([name]) => name === "report_creator_playback"),
+  ).toHaveLength(1);
 });

@@ -471,6 +471,26 @@ describe("business tools and privacy", () => {
     )[0]!["r"];
     expect(analytics).toEqual([]);
   });
+  it("counts distinct trainer-scoped workout viewers and suppresses small cohorts", async () => {
+    const metric = "SELECT creator_business_metrics_with_viewers(now()-interval '7 days',now()+interval '1 second')AS report";
+    const read = async (actor: string) => (await as(actor, metric))[0]?.["report"];
+    const viewers = Array.from({ length: 12 }, () => crypto.randomUUID());
+    for (const viewer of viewers) {
+      await q("INSERT INTO auth.users(id,raw_user_meta_data) VALUES($1,$2)",
+        [viewer, JSON.stringify({ requested_role: "member", name: "Synthetic viewer" })]);
+    }
+    await q("INSERT INTO creator_playbacks(user_id,video_id,trainer_id) SELECT $1,$2,$3 FROM generate_series(1,12)", [viewers[0],video,trainer]);
+    expect(await read(trainer)).toMatchObject({uniqueSignedInViewers: null, sampledWatchPercent: null});
+    await q("INSERT INTO creator_playbacks(user_id,video_id,trainer_id) SELECT viewer,$2,$3 FROM unnest($1::uuid[]) viewer", [viewers,video,trainer]);
+    expect(await read(trainer)).toMatchObject({uniqueSignedInViewers: 10, sampledWatchPercent: null});
+    await q("UPDATE creator_playbacks SET reported_seconds=600 WHERE user_id=ANY($1::uuid[])", [viewers.slice(0, 9)]);
+    expect(await read(trainer)).toMatchObject({sampledWatchPercent: null});
+    await q("UPDATE creator_playbacks SET reported_seconds=600 WHERE user_id=$1", [viewers[9]]);
+    expect(await read(trainer)).toMatchObject({sampledWatchPercent: 50});
+    expect(await read(other)).toMatchObject({uniqueSignedInViewers: null, sampledWatchPercent: null});
+    await expect(as(member, metric)).rejects.toThrow("Trainer");
+    await expect(as(null, metric)).rejects.toThrow("permission denied");
+  });
   it("keeps School drafts private, perks verified-only, and resource publication admin-controlled", async () => {
     expect(
       await as(member, "SELECT count(*)::int n FROM school_tutorials"),

@@ -25,6 +25,8 @@ export function useUserId() {
 export type CPost = {
   id: string;
   creator_publication_id?: string | null;
+  shared_content_kind?: string | null;
+  shared_content_id?: string | null;
   visibility: string;
   audience?: string;
   official?: boolean;

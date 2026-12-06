@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { discoveryLabels } from "@/lib/discovery";
+import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
   toast.error(e instanceof Error ? e.message : "Action unavailable");
@@ -208,6 +209,8 @@ type BusinessMetrics = {
   unfollows: number;
   videoViews: number;
   periodViews: number;
+  uniqueSignedInViewers: number | null;
+  sampledWatchPercent: number | null;
   reportedWatchSeconds: number | null;
   measurement: string;
   trybeMembers: number;
@@ -222,10 +225,10 @@ type BusinessMetrics = {
 };
 export function CreatorAnalytics() {
   const accountId = useUserId();
-  return accountId ? <CreatorAnalyticsReport key={accountId} /> : null;
+  return accountId ? <CreatorAnalyticsReport key={accountId} accountId={accountId} /> : null;
 }
 
-function CreatorAnalyticsReport() {
+function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
   const [period, setPeriod] = useState("30"),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
@@ -252,7 +255,7 @@ function CreatorAnalyticsReport() {
       return;
     }
     void supabase
-      .rpc("creator_business_metrics", {
+      .rpc("creator_business_metrics_with_viewers", {
         p_start: since.toISOString(),
         p_end: until.toISOString(),
       })
@@ -274,6 +277,18 @@ function CreatorAnalyticsReport() {
         ["Net follower growth", metrics.newFollowers - metrics.unfollows],
         ["Video playback starts since rollout", metrics.videoViews],
         ["Playback starts in period", metrics.periodViews],
+        [
+          "Unique signed-in viewers in period",
+          metrics.uniqueSignedInViewers == null
+            ? "Insufficient data"
+            : `At least ${metrics.uniqueSignedInViewers}`,
+        ],
+        [
+          "Average workout viewed in reported sessions",
+          metrics.sampledWatchPercent == null
+            ? "Insufficient data"
+            : `About ${metrics.sampledWatchPercent}%`,
+        ],
         ["Trybe members", metrics.trybeMembers],
         ["New Trybe members", metrics.newTrybeMembers],
         ["Active paying subscribers", metrics.subscribers],
@@ -281,6 +296,11 @@ function CreatorAnalyticsReport() {
         ["New partnerships", metrics.newPartnerships],
       ]
     : [];
+  const utcToday = new Date();
+  const firstUtcDay = new Date(utcToday);
+  if (period !== "custom") {
+    firstUtcDay.setUTCDate(firstUtcDay.getUTCDate() - Number(period) + 1);
+  }
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">Business analytics</h2>
@@ -339,6 +359,11 @@ function CreatorAnalyticsReport() {
               </div>
             ))}
           </div>
+          <StorefrontClicksMetric
+            accountId={accountId}
+            firstDay={period === "custom" ? start : firstUtcDay.toISOString().slice(0, 10)}
+            lastDay={period === "custom" ? end : utcToday.toISOString().slice(0, 10)}
+          />
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {[
@@ -367,8 +392,13 @@ function CreatorAnalyticsReport() {
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            {metrics.measurement} Watch time: unavailable. Independent store and
-            affiliate earnings are not tracked by Tryumph.
+            Views count authorized playback starts. Unique viewer and workout
+            viewing reports exclude guests and require at least 10 viewers.
+            Unique viewer counts are rounded down to a multiple of 10.
+            Workout viewing uses player checkpoints, excludes sessions with no
+            checkpoint, and rounds down to five percentage points. Earnings use
+            dated receipts with current refunds and disputes. Transfers do not
+            represent bank payouts.
           </p>
         </>
       )}
