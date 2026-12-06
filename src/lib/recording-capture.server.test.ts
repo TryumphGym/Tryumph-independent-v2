@@ -213,7 +213,12 @@ describe("trainer-only classroom capture", () => {
     expect(mocks.start).toHaveBeenCalledExactlyOnceWith(
       roomName,
       trainer,
-      expect.objectContaining({ filepath, fileType: EncodedFileType.MP4 }),
+      {
+        file: expect.objectContaining({
+          filepath,
+          fileType: EncodedFileType.MP4,
+        }),
+      },
       { screenShare: false },
     );
     expect(mocks.upsert).toHaveBeenCalledWith(

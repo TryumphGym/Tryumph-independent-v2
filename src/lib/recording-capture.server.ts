@@ -160,9 +160,14 @@ export async function startTrainerRecording(sessionId: string, userId: string) {
 
   const egress =
     single ??
-    (await egressClient.startParticipantEgress(roomName, userId, file, {
-      screenShare: false,
-    }));
+    (await egressClient.startParticipantEgress(
+      roomName,
+      userId,
+      { file },
+      {
+        screenShare: false,
+      },
+    ));
   if (!matchesTrainerRecording(egress, roomName, userId, file))
     throw new Error("LiveKit did not confirm trainer-only capture");
   const { error: saveError } = await supabaseAdmin
