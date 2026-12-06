@@ -341,3 +341,45 @@ describe("server-only community advertising policy and separate 100% platform ac
     ).rejects.toThrow("permission");
   });
 });
+
+it("credits one 50% workout share on recognized settlement after fees and denies client writes", async () => {
+  const video = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  await q(
+    `INSERT INTO trainer_videos(id,user_id,title,path,minutes,review_status,breaks,break_seconds)
+     VALUES($1,$2,'Synthetic approved workout','fixture.mp4',20,'approved',ARRAY[180],15)`,
+    [video, trainer],
+  );
+  const sql = `SELECT apply_verified_ad_settlement('fixture','recognized-1',$1,$2,$3,10001,300,$4)`;
+  await expect(as(member, sql, [video, trainer, 180, 4850])).rejects.toThrow(
+    "permission",
+  );
+  await db.exec("SET ROLE service_role");
+  try {
+    await expect(q(sql, [video, trainer, 120, 4850])).rejects.toThrow(
+      "Ineligible workout/break",
+    );
+    await expect(q(sql, [video, trainer, 180, 4851])).rejects.toThrow(
+      "Invalid advertising allocation",
+    );
+    await q(sql, [video, trainer, 180, 4850]);
+    await q(sql, [video, trainer, 180, 4850]);
+    expect(
+      await q(
+        "SELECT gross_cents,fee_cents,net_cents,share_pct,payout_cents FROM trainer_earnings WHERE source='ads'",
+      ),
+    ).toEqual([
+      {
+        gross_cents: 10001,
+        fee_cents: 300,
+        net_cents: 9701,
+        share_pct: 50,
+        payout_cents: 4850,
+      },
+    ]);
+    expect(
+      await q("SELECT count(*)::int AS rows FROM ad_settlement_events"),
+    ).toEqual([{ rows: 1 }]);
+  } finally {
+    await db.exec("RESET ROLE");
+  }
+});

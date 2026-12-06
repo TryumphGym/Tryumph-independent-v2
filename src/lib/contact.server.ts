@@ -40,10 +40,17 @@ export async function deliverContactMessage(
   }
   const key = runtimeEnv("RESEND_API_KEY"),
     sender = runtimeEnv("CONTACT_FROM_EMAIL") || CONTACT_EMAIL;
-  if (
-    !key ||
-    !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@tryumphgym\.com$/i.test(sender)
-  )
+  const senderDomain =
+    /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(tryumphgym\.com|qa-mail\.tryumphgym\.com)$/i
+      .exec(sender)?.[1]
+      ?.toLowerCase();
+  const qaSenderAllowed =
+    senderDomain === "qa-mail.tryumphgym.com" &&
+    runtimeEnv("CONTACT_QA_SENDER_ENABLED") === "true" &&
+    runtimeEnv("APP_ORIGIN") ===
+      "https://tryumph-qa.mackenzie-anne-ryan.workers.dev" &&
+    runtimeEnv("SUPABASE_URL") === "https://nrnivekaxbmkkpvyuwyp.supabase.co";
+  if (!key || (senderDomain !== "tryumphgym.com" && !qaSenderAllowed))
     throw new Error(
       `The contact form is not yet configured. Please email ${CONTACT_EMAIL} directly.`,
     );

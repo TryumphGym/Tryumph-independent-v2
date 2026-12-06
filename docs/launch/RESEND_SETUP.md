@@ -32,3 +32,9 @@ On October 27, 2026, this environment requested `https://resend.com/setup.md`. T
 5. Test real signup confirmation, reset and resend-confirmation delivery in staging. Inspect delivery/bounce logs and authorized callbacks. No app authentication rewrite is required. Contact form delivery and Supabase SMTP are distinct integrations; testing one does not verify the other.
 
 Production secrets/SMTP, deployment, DNS and email activation remain separate founder actions after acceptance. See [FOUNDER_HANDOFF.md](FOUNDER_HANDOFF.md).
+
+## Current QA Contact acceptance
+
+The verified `qa-mail.tryumphgym.com` sender already passed signup and recovery in Supabase SMTP. Website Contact uses a separate API call and remains unverified. Its default-off candidate permits that sender domain only with `CONTACT_QA_SENDER_ENABLED=true`, the exact `tryumph-qa` Worker origin and QA Supabase project `nrnivekaxbmkkpvyuwyp`. The production sender rule remains on `tryumphgym.com`.
+
+After separate approval of the exact QA candidate and one synthetic send, bind the sending-scoped QA `RESEND_API_KEY` and set `CONTACT_FROM_EMAIL=no-reply@qa-mail.tryumphgym.com` on the QA Worker. Leave the support recipient fixed and confirm that inbox before submitting. Check the provider receipt, inbox arrival and idempotent retry, then restore the existing QA bindings. Keep secret values and message contents out of the evidence. [Separate acceptance scope](PROVIDER_ACCEPTANCE_APPROVALS.md#contact-support-and-recognized-advertising)

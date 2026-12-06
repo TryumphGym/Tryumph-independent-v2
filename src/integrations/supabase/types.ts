@@ -1735,6 +1735,9 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
+          quiet_start: number | null;
+          quiet_end: number | null;
+          quiet_timezone: string | null;
           user_id: string;
           session_updates: boolean;
           credential_updates: boolean;
@@ -1745,6 +1748,9 @@ export type Database = {
           subscriber_lives: boolean;
         };
         Insert: {
+          quiet_start?: number | null;
+          quiet_end?: number | null;
+          quiet_timezone?: string | null;
           user_id: string;
           session_updates?: boolean;
           credential_updates?: boolean;
@@ -1755,6 +1761,9 @@ export type Database = {
           subscriber_lives?: boolean;
         };
         Update: {
+          quiet_start?: number | null;
+          quiet_end?: number | null;
+          quiet_timezone?: string | null;
           user_id?: string;
           session_updates?: boolean;
           credential_updates?: boolean;
@@ -4602,6 +4611,29 @@ export type Database = {
           workout_id: string | null;
         }[];
       };
+      read_live_class_chat: {
+        Args: { p_actor: string; p_session: string };
+        Returns: Json;
+      };
+      send_live_class_chat: {
+        Args: { p_actor: string; p_session: string; p_id: string; p_text: string };
+        Returns: undefined;
+      };
+      moderate_live_class_chat: {
+        Args: {
+          p_actor: string; p_session: string; p_action: string;
+          p_value: boolean; p_message?: string;
+        };
+        Returns: undefined;
+      };
+      report_live_class_chat: {
+        Args: {
+          p_actor: string; p_session: string; p_message: string;
+          p_reason: string; p_details: string;
+        };
+        Returns: undefined;
+      };
+      purge_live_class_chat: { Args: Record<never, never>; Returns: undefined };
       export_my_fitness_data: {
         Args: { p_account: string };
         Returns: Json;
@@ -4749,8 +4781,14 @@ export type Database = {
       };
       list_creator_trybe_publications: {
         Args: Record<never, never>;
-        Returns: { id: string; body: string; targets: Json; published_at: string | null; placements: Json }[];
+        Returns: { id: string; body: string; targets: Json; published_at: string | null; placements: Json; scheduled_at: string | null; schedule_error: string | null }[];
       };
+      schedule_creator_trybe_publication: {
+        Args: { p_id: string; p_body: string; p_targets: Json; p_confirm_public: boolean; p_scheduled_at: string };
+        Returns: string;
+      };
+      cancel_creator_trybe_schedule: { Args: { p_id: string }; Returns: undefined };
+      publish_next_creator_trybe_publication: { Args: Record<never, never>; Returns: boolean };
       edit_creator_trybe_placements: {
         Args: { p_id: string; p_post: string | null; p_body: string; p_confirm_public: boolean };
         Returns: number;

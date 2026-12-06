@@ -158,3 +158,68 @@ it("lets the creator edit one authorized placement or select all", async () => {
     }),
   );
 });
+
+it("schedules using local time and cancels the scheduled post back to draft", async () => {
+  const date = "2099-01-12T10:30";
+  const utc = new Date(date).toISOString();
+  let scheduled = false;
+  let draft = false;
+  api.rpc.mockImplementation((name: string) => {
+    if (name === "my_creator_trybe_targets") return mockQuery(available);
+    if (name === "list_creator_trybe_publications")
+      return mockQuery(
+        scheduled || draft
+          ? [
+              {
+                id: "scheduled-post",
+                body: "Planned announcement",
+                published_at: null,
+                placements: [],
+                scheduled_at: scheduled ? utc : null,
+                schedule_error: null,
+                targets: [{ trybe: "second", audience: "community" }],
+              },
+            ]
+          : [],
+      );
+    if (name === "schedule_creator_trybe_publication") {
+      scheduled = true;
+      return Promise.resolve({ data: "scheduled-post", error: null });
+    }
+    scheduled = false;
+    draft = true;
+    return Promise.resolve({ error: null });
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <CreatorTrybePublisher viewer="trainer" />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(
+    await screen.findByRole("checkbox", { name: "Private Trybe" }),
+  );
+  fireEvent.change(screen.getByLabelText("Post text"), {
+    target: { value: "Planned announcement" },
+  });
+  expect(screen.getByRole("button", { name: "Schedule post" })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText("Schedule for later (local time)"), {
+    target: { value: date },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Schedule post" }));
+  fireEvent.click(await screen.findByText("Scheduled · Planned announcement"));
+  expect(api.rpc).toHaveBeenCalledWith(
+    "schedule_creator_trybe_publication",
+    expect.objectContaining({
+      p_body: "Planned announcement",
+      p_scheduled_at: utc,
+      p_confirm_public: false,
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Cancel schedule" }));
+  expect(
+    await screen.findByText("Draft · Planned announcement"),
+  ).toBeInTheDocument();
+  expect(api.rpc).toHaveBeenCalledWith("cancel_creator_trybe_schedule", {
+    p_id: "scheduled-post",
+  });
+});

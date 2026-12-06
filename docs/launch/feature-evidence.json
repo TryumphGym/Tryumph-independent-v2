@@ -225,9 +225,9 @@
     "frontend": "Studio publication composer, draft and per-placement controls",
     "backend": "Creator-owned draft and atomic publication RPCs",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Synthetic Studio draft, public confirmation, atomic two-placement publication, unrelated destination denial and member versus outsider visibility passed."
   },
   "Publish a post to multiple authorized Trybes simultaneously": {
     "origin": "Newly requested",
@@ -235,9 +235,9 @@
     "frontend": "Studio target and audience selection",
     "backend": "One transaction checks each authorized target and creates one post per target",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Synthetic Studio draft, public confirmation, atomic two-placement publication, unrelated destination denial and member versus outsider visibility passed."
   },
   "Maintain separate comments and reactions within each Trybe": {
     "origin": "Newly requested",
@@ -245,9 +245,9 @@
     "frontend": "Each placement has its own post and thread",
     "backend": "Placement IDs are separate; replies and reactions remain keyed by post ID",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Hosted rollback-only authenticated checks verified independent reactions, comments and outsider denial."
   },
   "Mutually accepted accountability partnerships": {
     "origin": "Existing, expanded",
@@ -445,9 +445,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Local browser regression verifies private library isolation across account switches. Hosted acceptance of all nine variants remains open."
+    "remaining": "Owner library, account switch and delayed response denial passed. Full asset and payment acceptance for all nine program variants remains open."
   },
   "Progress tracking": {
     "origin": "Existing",
@@ -1145,9 +1145,9 @@
     "frontend": "Account Settings request form with explicit typed confirmation",
     "backend": "Actor-bound deduplicated request receipt and owner-only RLS",
     "local": "Account deletion SQL regression covers retries, foreign callers, confirmation and direct deletion denial",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Finish operator disposition, confirm record retention policy, process private storage, revoke sessions and preserve reconciliable financial records."
+    "remaining": "Synthetic confirmation, stable receipt and outsider denial passed. Fulfillment, private storage deletion and retention require separate approval."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -1185,9 +1185,9 @@
     "frontend": "Studio owner edits, admin review and playback guidance",
     "backend": "Owner-scoped edit and independent approval restore public projection",
     "local": "Editor, player, workout authorization and publication regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted owner edit, reviewer preview and approved playback."
+    "remaining": "Trainer desktop edit, independent reviewer playback and approval, anonymous desktop/mobile approved guidance and raw object denial passed."
   },
   "Preserve Spotify playlist links rather than unauthorized copyrighted music embedded in workout recordings": {
     "origin": "Existing",
@@ -1348,7 +1348,7 @@
     "local": "Focused database regressions including the capped recipient",
     "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Desktop and mobile verified the recipient transfer and outsider denial. Hosted SQL rejected a third owned Trybe and left the offer pending. The success message disappeared on desktop navigation. A local fix awaits hosted verification."
+    "remaining": "Mobile verified persistent confirmation after navigation, prior-owner authority denial and delegated pin. Previous hosted SQL confirmed ownership cap."
   },
   "Included live access where applicable": {
     "origin": "Existing",
@@ -1526,9 +1526,9 @@
     "frontend": "Visible disclosure adjacent to each applicable outbound listing",
     "backend": "Existing affiliate listing type drives the disclosure",
     "local": "Storefront component regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted authoring, publish and public link acceptance."
+    "remaining": "Desktop and mobile showed adjacent disclosure on affiliate listings and omitted it for independent product listings."
   },
   "Display name": {
     "origin": "Existing",
@@ -3416,9 +3416,9 @@
     "frontend": "Studio keeps a draft separate from published placements",
     "backend": "Private creator draft rows with no feed posts until published",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Synthetic Studio draft, public confirmation, atomic two-placement publication, unrelated destination denial and member versus outsider visibility passed."
   },
   "Edit individual placements": {
     "origin": "Newly requested",
@@ -3426,9 +3426,9 @@
     "frontend": "Studio edit control scoped to one placement",
     "backend": "Authorization rechecked against the selected post under a row lock",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Authenticated rollback-only hosted edit changed one private placement and preserved the public placement."
   },
   "Edit all authorized placements when appropriate": {
     "origin": "Newly requested",
@@ -3446,9 +3446,9 @@
     "frontend": "Aggregate feed collapses matching accessible placement copies",
     "backend": "Placement records stay separate and feed dedup follows audience filtering",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Joined mobile feed collapsed authorized duplicates. Outsider private visibility passed."
   },
   "Warn trainers before publishing potentially exclusive content into public communities": {
     "origin": "Newly requested",
@@ -3456,19 +3456,19 @@
     "frontend": "Public target warning and acknowledgement",
     "backend": "Public placement creation and edits reject missing confirmation",
     "local": "Multi-Trybe authorization and placement regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic creator, joined member and outsider browser acceptance."
+    "remaining": "Synthetic Studio draft, public confirmation, atomic two-placement publication, unrelated destination denial and member versus outsider visibility passed."
   },
   "Schedule posts": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Studio supports publish now and draft",
-    "backend": "No scheduled multi-Trybe execution",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio schedules, edits and cancels publication",
+    "backend": "Bounded maintenance runner rechecks destination, role and rate limits before atomic publication",
+    "local": "Scheduled posting database and Studio regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add scheduled publication with authorization recheck and cancellation."
+    "remaining": "Hosted scheduling remains pending because the attendance-only Worker skips maintenance."
   },
   "Free PDF-only": {
     "origin": "Existing",
@@ -4282,13 +4282,13 @@
   },
   "Quiet hours": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Current preference form has no controls for these categories",
-    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
-    "local": "NotificationPreferences and notification migration source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account settings save or clear an optional quiet window",
+    "backend": "Owner-protected settings and timezone-aware optional class alert suppression",
+    "local": "Overnight, DST, invalid timezone and preferences regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+    "remaining": "Hosted optional alert and account boundary acceptance. No provider sends authorized."
   },
   "Optional progress summaries": {
     "origin": "Existing",
@@ -4309,5 +4309,325 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+  },
+  "Recurring billing": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership checkout and subscription status panels",
+    "backend": "Signed invoice and subscription reconciliation",
+    "local": "Creator payments and Creator Studio tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted recurring membership sandbox requires a private checkout path with public gate closed."
+  },
+  "Cancellation and entitlement handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member membership controls and portal",
+    "backend": "Signed subscription updates withdraw access as paid periods end",
+    "local": "Creator Studio and Stripe reconciliation regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cancellation and expired entitlement flow awaits bounded testing."
+  },
+  "Transfer and payout reconciliation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio earnings separates transfers and bank payouts",
+    "backend": "Idempotent provider transfer, reversal and bank payout reconciliation",
+    "local": "Stripe reconciliation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted synthetic transfer and payout scenarios require separate approval."
+  },
+  "Payment receipts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Durable billing status and Studio views",
+    "backend": "Order, invoice and provider receipts are persisted",
+    "local": "Stripe and program reconciliation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Buyer receipt delivery, invoice history and exact hosted portal behavior remain unverified."
+  },
+  "Spotlight revenue: 100% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Draft-only Spotlight campaign controls",
+    "backend": "No paid settlement path is active",
+    "local": "Spotlight draft regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Commercial terms and paid campaign infrastructure are prerequisites."
+  },
+  "Gross marketplace transaction volume": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Actual platform revenue": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Trainer obligations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Transaction fees": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Revenue by product category": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Distinguish actual financial data from estimates and forecasts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Do not misrepresent gross marketplace transaction volume as Tryumph revenue": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
+    "backend": "Gross, fees and net splits are represented in settlement ledgers",
+    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+  },
+  "Member acquisition sources": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ registered profile, waitlist and approval cards",
+    "backend": "Profile roles, credential and waitlist records are available",
+    "local": "Founder HQ snapshot source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+  },
+  "Member activation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ registered profile, waitlist and approval cards",
+    "backend": "Profile roles, credential and waitlist records are available",
+    "local": "Founder HQ snapshot source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+  },
+  "Trainer recruitment": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ registered profile, waitlist and approval cards",
+    "backend": "Profile roles, credential and waitlist records are available",
+    "local": "Founder HQ snapshot source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+  },
+  "Trainer activation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ registered profile, waitlist and approval cards",
+    "backend": "Profile roles, credential and waitlist records are available",
+    "local": "Founder HQ snapshot source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+  },
+  "Active verified trainers": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ registered profile, waitlist and approval cards",
+    "backend": "Profile roles, credential and waitlist records are available",
+    "local": "Founder HQ snapshot source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+  },
+  "Account verification": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
+    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
+    "local": "Stripe v2 mock route and observation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+  },
+  "Capability requirements": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
+    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
+    "local": "Stripe v2 mock route and observation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+  },
+  "Account lifecycle handling": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
+    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
+    "local": "Stripe v2 mock route and observation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+  },
+  "Existing financial ledger compatibility": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
+    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
+    "local": "Stripe v2 mock route and observation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+  },
+  "Existing Accounts v1 implementation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Studio onboarding and verified payout readiness display",
+    "backend": "Express Account Links and distinct connected account webhook",
+    "local": "Local Stripe and earlier sandbox Connect evidence",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Keep current account links and verify a proposed v2 cutover separately."
+  },
+  "Supabase RLS": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member and reviewer controls exercise app-owned files",
+    "backend": "Private buckets and authorized access functions enforce role boundaries",
+    "local": "Hosted negative storage and local RLS test records",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Full protected media, PDF and progress photo hosted acceptance."
+  },
+  "Existing private file storage": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member and reviewer controls exercise app-owned files",
+    "backend": "Private buckets and authorized access functions enforce role boundaries",
+    "local": "Hosted negative storage and local RLS test records",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Full protected media, PDF and progress photo hosted acceptance."
+  },
+  "Existing scheduled recovery jobs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Administrative and Studio state reflect reconciliation",
+    "backend": "Existing attendance, reconciliation and outbox workers retain gates and claim idempotently",
+    "local": "Recovery and ledger regression tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Verify approved sandbox provider replay with transfers off."
+  },
+  "Payment and entitlement reconciliation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Administrative and Studio state reflect reconciliation",
+    "backend": "Existing attendance, reconciliation and outbox workers retain gates and claim idempotently",
+    "local": "Recovery and ledger regression tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Verify approved sandbox provider replay with transfers off."
+  },
+  "Contact and support email delivery": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Support form and QA-only sender compatibility",
+    "backend": "Default-off QA sender requires isolated Worker and exact Supabase identity",
+    "local": "Contact mocks and hosted Auth email acceptance",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Separate QA Resend binding and controlled one-address Contact acceptance."
+  },
+  "Bunny.net": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Protected program player and recording management controls",
+    "backend": "Existing private library and provider service roles; isolated QA recording route remains blocked",
+    "local": "Unsigned Bunny denial and recording import mocks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Bunny protected playback window and a dedicated QA recording path before approval."
+  },
+  "Existing recording infrastructure": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Protected program player and recording management controls",
+    "backend": "Existing private library and provider service roles; isolated QA recording route remains blocked",
+    "local": "Unsigned Bunny denial and recording import mocks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Bunny protected playback window and a dedicated QA recording path before approval."
+  },
+  "Audit the current state of all outstanding provider integration work": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "QA deployment and founder handoff documentation",
+    "backend": "Pinned migrations and Worker, provider gate rules, isolated fixture identity checks",
+    "local": "Hosted repeated preflight, gated release and fixture cleanup",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Repeat for the next candidate and provider scopes."
+  },
+  "Deployment rollback": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "QA deployment and founder handoff documentation",
+    "backend": "Pinned migrations and Worker, provider gate rules, isolated fixture identity checks",
+    "local": "Hosted repeated preflight, gated release and fixture cleanup",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Pinned digest and recovery checks verified. A real rollback was not performed."
+  },
+  "Use existing isolated provider resources and synthetic accounts where authorized": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "QA deployment and founder handoff documentation",
+    "backend": "Pinned migrations and Worker, provider gate rules, isolated fixture identity checks",
+    "local": "Hosted repeated preflight, gated release and fixture cleanup",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Repeat for the next candidate and provider scopes."
   }
 }

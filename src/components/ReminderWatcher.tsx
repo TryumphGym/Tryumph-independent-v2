@@ -1,3 +1,4 @@
+import { isNotificationQuiet, type QuietHours } from "@/lib/notification-quiet-hours";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BellRing, X } from "lucide-react";
@@ -84,6 +85,31 @@ export function ReminderWatcher() {
   const { s } = useStore();
   const me = useUserId();
   const [ask, setAsk] = useState(false);
+  const [preferences, setPreferences] = useState<{ account: string; quiet: QuietHours | null }>();
+  useEffect(() => {
+    if (!me) return;
+    let active = true;
+    let revision = 0;
+    const refresh = () => {
+      const current = ++revision;
+      setPreferences(undefined);
+      void supabase.from("notification_preferences")
+        .select("quiet_start,quiet_end,quiet_timezone").eq("user_id", me).maybeSingle()
+        .then((response) => {
+          if (active && current === revision && !response.error) {
+            setPreferences({ account: me, quiet: response.data });
+          }
+        });
+    };
+    refresh();
+    window.addEventListener("tryumph-notification-settings", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("tryumph-notification-settings", refresh);
+    };
+  }, [me]);
+  const quietReady = preferences?.account === me;
+
   const [lives, setLives] = useState<
     { id: string; title: string; starts_at: string }[]
   >([]);
@@ -153,7 +179,8 @@ export function ReminderWatcher() {
   // New-live alerts from Trybes the member joined.
   const joined = s.extra.joinedTrybes;
   useEffect(() => {
-    if (!me || !s.signedIn || joined.length === 0) return;
+    if (!me || !s.signedIn || !quietReady || joined.length === 0) return;
+    let active = true;
     const check = async () => {
       const since =
         localStorage.getItem("tryumph-live-seen") ??
@@ -165,7 +192,8 @@ export function ReminderWatcher() {
         .in("trybe", joined)
         .gt("created_at", since)
         .order("created_at");
-      for (const p of data ?? []) {
+      if (!active) return;
+      for (const p of isNotificationQuiet(preferences?.quiet) ? [] : data ?? []) {
         toast(`${p.author_name.split(" ")[0]} scheduled a live`, {
           description: p.text,
         });
@@ -183,11 +211,11 @@ export function ReminderWatcher() {
     };
     void check();
     const t = setInterval(check, 60000);
-    return () => clearInterval(t);
-  }, [me, s.signedIn, joined.join(",")]);
+    return () => { active = false; clearInterval(t); };
+  }, [me, s.signedIn, joined.join(","), quietReady, preferences]);
 
   useEffect(() => {
-    if (!s.signedIn || s.reservations.length === 0) return;
+    if (!s.signedIn || !quietReady || s.reservations.length === 0) return;
     const fired = new Set<string>(
       JSON.parse(localStorage.getItem("tryumph-fired") ?? "[]"),
     );
@@ -202,7 +230,7 @@ export function ReminderWatcher() {
           const key = `${id}-${at.toDateString()}-${mark}`;
           if (mins <= mark && mins > mark - 2 && !fired.has(key)) {
             fired.add(key);
-            toast(`🔔 ${l.title} ${label}`);
+            if (!isNotificationQuiet(preferences?.quiet, now)) toast(`🔔 ${l.title} ${label}`);
           }
         }
       }
@@ -214,7 +242,7 @@ export function ReminderWatcher() {
     tick();
     const t = setInterval(tick, 30000);
     return () => clearInterval(t);
-  }, [s.signedIn, s.reservations, lives]);
+  }, [s.signedIn, s.reservations, lives, quietReady, preferences]);
 
   if (!ask || !me) return null;
   return (

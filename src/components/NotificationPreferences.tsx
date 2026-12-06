@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { QuietHours } from "@/lib/notification-quiet-hours";
 import type { TablesInsert } from "@/integrations/supabase/types";
 
 const labels = {
@@ -32,6 +33,11 @@ export function NotificationPreferences({
 }) {
   const [value, setValue] = useState<Preferences | null>(null);
   const [busy, setBusy] = useState(false);
+  const [quiet, setQuiet] = useState<QuietHours>({
+    quiet_start: null,
+    quiet_end: null,
+    quiet_timezone: null,
+  });
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<"saved" | "error" | null>(null);
@@ -42,12 +48,15 @@ export function NotificationPreferences({
       const response = await supabase
         .from("notification_preferences")
         .select(
-          "session_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity",
+          "session_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,quiet_start,quiet_end,quiet_timezone",
         )
         .eq("user_id", userId)
         .maybeSingle();
       if (response.error) throw response.error;
-      if (active) setValue({ ...defaults, ...response.data });
+      if (active) {
+        setValue({ ...defaults, ...response.data });
+        if (response.data) setQuiet(response.data);
+      }
     }
     void load().catch(() => {
       if (active) setLoadError(true);
@@ -77,6 +86,54 @@ export function NotificationPreferences({
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveQuiet(enabled: boolean) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const settings = enabled
+      ? { ...quiet, quiet_timezone: zone }
+      : {
+          quiet_start: null,
+          quiet_end: null,
+          quiet_timezone: null,
+        };
+    if (
+      enabled &&
+      (settings.quiet_start == null ||
+        settings.quiet_end == null ||
+        settings.quiet_start === settings.quiet_end)
+    ) {
+      setResult("error");
+      return;
+    }
+    setBusy(true);
+    setResult(null);
+    try {
+      const response = await supabase
+        .from("notification_preferences")
+        .upsert({ user_id: userId, ...settings }, { defaultToNull: false });
+      if (response.error) throw response.error;
+      setQuiet(settings);
+      setResult("saved");
+      window.dispatchEvent(new Event("tryumph-notification-settings"));
+    } catch {
+      setResult("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function asTime(minutes: number | null) {
+    if (minutes == null) return "";
+    return [Math.floor(minutes / 60), minutes % 60]
+      .map((part) => String(part).padStart(2, "0"))
+      .join(":");
+  }
+
+  function fromTime(time: string) {
+    if (!time) return null;
+    const [hour, minute] = time.split(":").map(Number);
+    return (hour ?? 0) * 60 + (minute ?? 0);
   }
 
   return (
@@ -122,6 +179,76 @@ export function NotificationPreferences({
               </label>
             ))}
         </div>
+      )}
+      {value && (
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void saveQuiet(true);
+          }}
+        >
+          <h4 className="font-semibold">Quiet hours</h4>
+          <p className="text-sm">
+            Pause optional class alerts in your current device time zone. Inbox
+            notices stay available.
+          </p>
+          {quiet.quiet_timezone && (
+            <p className="text-sm">Saved time zone {quiet.quiet_timezone}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <label>
+              Start{" "}
+              <input
+                required
+                type="time"
+                value={asTime(quiet.quiet_start)}
+                onChange={(event) =>
+                  setQuiet({
+                    ...quiet,
+                    quiet_start: fromTime(event.currentTarget.value),
+                  })
+                }
+              />
+            </label>
+            <label>
+              End{" "}
+              <input
+                required
+                type="time"
+                value={asTime(quiet.quiet_end)}
+                onChange={(event) =>
+                  setQuiet({
+                    ...quiet,
+                    quiet_end: fromTime(event.currentTarget.value),
+                  })
+                }
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            className="btn btn-outline"
+            disabled={
+              busy ||
+              quiet.quiet_start == null ||
+              quiet.quiet_end == null ||
+              quiet.quiet_start === quiet.quiet_end
+            }
+          >
+            Save quiet hours
+          </button>
+          {quiet.quiet_timezone && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={busy}
+              onClick={() => void saveQuiet(false)}
+            >
+              Turn off quiet hours
+            </button>
+          )}
+        </form>
       )}
       {result === "saved" && (
         <p role="status">Notification preferences saved.</p>

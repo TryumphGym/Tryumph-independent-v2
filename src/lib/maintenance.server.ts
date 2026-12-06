@@ -33,6 +33,7 @@ export async function runMaintenance() {
           if (r.error && !["42883", "PGRST202"].includes(r.error.code))
             throw r.error;
         }),
+      publishScheduledTrybePosts(),
       supabaseAdmin.rpc("generate_live_session_reminders", {}).then((r) => {
         if (r.error) throw r.error;
       }),
@@ -65,6 +66,16 @@ export async function runMaintenance() {
   for (const result of results)
     if (result.status === "rejected")
       console.error("Maintenance job will retry", result.reason);
+}
+async function publishScheduledTrybePosts() {
+  for (let count = 0; count < 20; count++) {
+    const result = await supabaseAdmin.rpc("publish_next_creator_trybe_publication");
+    if (result.error) {
+      if (["42883", "PGRST202"].includes(result.error.code)) return;
+      throw result.error;
+    }
+    if (!result.data) return;
+  }
 }
 async function closeRooms() {
   const expired = await supabaseAdmin

@@ -3,6 +3,7 @@ import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 const f = vi.hoisted(() => ({
   key: "test-only-resend-key",
   sender: "",
+  env: {} as Record<string, string>,
   claim: "claimed",
   saveError: false,
   auth: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock("./runtime-env.server", () => ({
       ? f.key
       : name === "CONTACT_FROM_EMAIL"
         ? f.sender
-        : undefined,
+        : f.env[name],
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -46,20 +47,19 @@ let send: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   f.key = "test-only-resend-key";
   f.sender = "";
+  f.env = {};
   f.claim = "claimed";
   f.saveError = false;
   f.updates = [];
   f.auth.mockReset();
   f.rpc.mockReset();
   f.rpc.mockImplementation(async () => ({ data: f.claim, error: null }));
-  send = vi
-    .fn()
-    .mockImplementation(
-      async () =>
-        new Response(JSON.stringify({ id: "provider-message-id" }), {
-          status: 200,
-        }),
-    );
+  send = vi.fn().mockImplementation(
+    async () =>
+      new Response(JSON.stringify({ id: "provider-message-id" }), {
+        status: 200,
+      }),
+  );
   vi.stubGlobal("fetch", send);
 });
 afterEach(() => {
@@ -81,6 +81,42 @@ describe("Resend contact delivery with mocked provider", () => {
     const claim = f.rpc.mock.calls[0]![1];
     expect(claim.p_requester_hash).toMatch(/^[a-f0-9]{64}$/);
     expect(claim.p_requester_hash).not.toContain("192.0.2.1");
+  });
+  it("allows the verified QA sending domain only on the explicitly enabled QA Worker", async () => {
+    const qaEnv = {
+      CONTACT_QA_SENDER_ENABLED: "true",
+      APP_ORIGIN: "https://tryumph-qa.mackenzie-anne-ryan.workers.dev",
+      SUPABASE_URL: "https://nrnivekaxbmkkpvyuwyp.supabase.co",
+    };
+    f.sender = "no-reply@qa-mail.tryumphgym.com";
+    for (const [name, value] of [
+      ["CONTACT_QA_SENDER_ENABLED", "false"],
+      ["APP_ORIGIN", "https://tryumphgym.com"],
+      ["SUPABASE_URL", "https://other-project.supabase.co"],
+    ] as const) {
+      f.env = { ...qaEnv, [name]: value };
+      await expect(deliverContactMessage(data(), "192.0.2.1")).rejects.toThrow(
+        "not yet configured",
+      );
+    }
+    f.env = qaEnv;
+    f.sender = "no-reply@qa-mail.tryumphgym.com.invalid";
+    await expect(deliverContactMessage(data(), "192.0.2.1")).rejects.toThrow(
+      "not yet configured",
+    );
+    expect(f.rpc).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+
+    f.sender = "no-reply@qa-mail.tryumphgym.com";
+    await expect(deliverContactMessage(data(), "192.0.2.1")).resolves.toEqual({
+      ok: true,
+    });
+    const [, init] = send.mock.calls[0]!;
+    expect(JSON.parse(init.body)).toMatchObject({
+      from: "Tryumph Gym Support <no-reply@qa-mail.tryumphgym.com>",
+      to: [CONTACT_EMAIL],
+      reply_to: "member@example.invalid",
+    });
   });
   it("does not send or claim quota for honeypot submissions", async () => {
     expect(

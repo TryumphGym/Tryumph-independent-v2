@@ -3,10 +3,15 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { trybeName } from "@/lib/data";
+import {
+  asLocalCalendarInput,
+  readLocalCalendarDate,
+} from "@/lib/member-calendar";
 
 type Audience = "community" | "public" | "subscribers" | "both";
 type Target = { trybe: string; audience: Audience };
 type Placement = Target & { id: string; text: string; editable: boolean };
+type SaveAction = "draft" | "publish" | "schedule";
 const audienceLabels: Record<Audience, string> = {
   community: "Joined Trybe members",
   public: "Public",
@@ -88,6 +93,7 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
   const [placements, setPlacements] = useState<Target[]>([]);
   const [activeDraft, setActiveDraft] = useState(false);
   const [publicConfirmed, setPublicConfirmed] = useState(false);
+  const [scheduleAt, setScheduleAt] = useState("");
   const targets = useQuery({
     queryKey: ["creator-trybe-targets", viewer],
     gcTime: 0,
@@ -127,32 +133,62 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
     setPlacements([]);
     setActiveDraft(false);
     setPublicConfirmed(false);
+    setScheduleAt("");
   }
   const save = useMutation({
-    mutationFn: async (publish: boolean) => {
-      const result = await supabase.rpc("save_creator_trybe_publication", {
+    mutationFn: async (action: SaveAction) => {
+      const post = {
         p_id: id,
         p_body: body,
         p_targets: placements,
-        p_publish: publish,
         p_confirm_public: publicConfirmed,
+      };
+      const date =
+        action === "schedule" ? readLocalCalendarDate(scheduleAt) : null;
+      if (action === "schedule" && (!date || date.getTime() <= Date.now())) {
+        throw new Error("Select a future publication date.");
+      }
+      const result = date
+        ? await supabase.rpc("schedule_creator_trybe_publication", {
+            ...post,
+            p_scheduled_at: date.toISOString(),
+          })
+        : await supabase.rpc("save_creator_trybe_publication", {
+            ...post,
+            p_publish: action === "publish",
+          });
+      if (result.error) throw new Error(result.error.message);
+      return action;
+    },
+    onSuccess: async (action) => {
+      if (action !== "draft") resetDraft();
+      else {
+        setActiveDraft(true);
+        setScheduleAt("");
+      }
+      await publications.refetch();
+    },
+  });
+  const cancel = useMutation({
+    mutationFn: async (publicationId: string) => {
+      const result = await supabase.rpc("cancel_creator_trybe_schedule", {
+        p_id: publicationId,
       });
       if (result.error) throw new Error(result.error.message);
-      return publish;
     },
-    onSuccess: async (published) => {
-      if (published) resetDraft();
-      else setActiveDraft(true);
+    onSuccess: async (_, publicationId) => {
+      if (publicationId === id) setScheduleAt("");
       await publications.refetch();
     },
   });
 
+  const busy = save.isPending || cancel.isPending;
   const valid =
     body.trim().length > 0 && placements.length > 0 && targets.isSuccess;
   const onPublish = (event: FormEvent) => {
     event.preventDefault();
-    if (valid && !save.isPending && (!hasPublic || publicConfirmed))
-      save.mutate(true);
+    if (valid && !busy && (!hasPublic || publicConfirmed))
+      save.mutate("publish");
   };
   return (
     <div className="space-y-4">
@@ -192,14 +228,14 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
                 value={body}
                 maxLength={2000}
                 required
-                disabled={save.isPending}
+                disabled={busy}
                 onChange={(event) => {
                   setBody(event.currentTarget.value);
                   setPublicConfirmed(false);
                 }}
               />
             </label>
-            <fieldset className="space-y-2" disabled={save.isPending}>
+            <fieldset className="space-y-2" disabled={busy}>
               <legend className="font-semibold">Trybe destinations</legend>
               {options.map((option) => {
                 const name = groupName(option.trybe_id);
@@ -284,26 +320,49 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
             {save.isError && <p role="alert">{save.error.message}</p>}
             {save.isSuccess && (
               <p role="status">
-                {save.data
+                {save.data === "publish"
                   ? "Post published to the selected Trybes."
-                  : "Draft saved."}
+                  : save.data === "schedule"
+                    ? "Post scheduled."
+                    : "Draft saved."}
               </p>
             )}
+            <label className="block">
+              Schedule for later (local time)
+              <input
+                type="datetime-local"
+                className="field"
+                value={scheduleAt}
+                disabled={busy}
+                onChange={(event) => setScheduleAt(event.currentTarget.value)}
+              />
+            </label>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={!valid || save.isPending}
-                onClick={() => save.mutate(false)}
+                disabled={!valid || busy}
+                onClick={() => save.mutate("draft")}
               >
                 Save draft
               </button>
               <button
+                type="button"
+                className="btn btn-outline"
+                disabled={
+                  !valid ||
+                  !scheduleAt ||
+                  busy ||
+                  (hasPublic && !publicConfirmed)
+                }
+                onClick={() => save.mutate("schedule")}
+              >
+                Schedule post
+              </button>
+              <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={
-                  !valid || save.isPending || (hasPublic && !publicConfirmed)
-                }
+                disabled={!valid || busy || (hasPublic && !publicConfirmed)}
               >
                 Publish now
               </button>
@@ -311,7 +370,7 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  disabled={save.isPending}
+                  disabled={busy}
                   onClick={() => {
                     resetDraft();
                     save.reset();
@@ -326,9 +385,19 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
       </section>
       <section
         className="card space-y-2 p-5"
-        aria-label="Drafts and published placements"
+        aria-label="Drafts, scheduled posts, and published placements"
       >
-        <h2 className="text-xl font-bold">Drafts and published posts</h2>
+        <h2 className="text-xl font-bold">
+          Drafts, scheduled posts, and published posts
+        </h2>
+        {cancel.isError && (
+          <p role="alert">
+            Could not cancel this schedule. Please refresh and try again.
+          </p>
+        )}
+        {cancel.isSuccess && (
+          <p role="status">Schedule canceled. The post is still a draft.</p>
+        )}
         {publications.isPending && (
           <p role="status">Loading your recent posts…</p>
         )}
@@ -351,8 +420,12 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
           publications.data.map((publication) => (
             <details className="rounded border p-3" key={publication.id}>
               <summary className="cursor-pointer font-semibold">
-                {publication.published_at ? "Published" : "Draft"} ·{" "}
-                {publication.body.slice(0, 72)}
+                {publication.published_at
+                  ? "Published"
+                  : publication.scheduled_at
+                    ? "Scheduled"
+                    : "Draft"}{" "}
+                · {publication.body.slice(0, 72)}
               </summary>
               {publication.published_at ? (
                 <PlacementEditor
@@ -365,34 +438,66 @@ export function CreatorTrybePublisher({ viewer }: { viewer: string }) {
                   }}
                 />
               ) : (
-                <button
-                  type="button"
-                  className="btn btn-outline mt-2"
-                  disabled={save.isPending || !targets.isSuccess}
-                  onClick={() => {
-                    setId(publication.id);
-                    setBody(publication.body);
-                    setPlacements(
-                      readTargets(publication.targets).filter((item) =>
-                        options.some(
-                          (option) =>
-                            option.trybe_id === item.trybe &&
-                            (item.audience === "community" ||
-                              (item.audience === "public" &&
-                                option.public_allowed) ||
-                              ((item.audience === "subscribers" ||
-                                item.audience === "both") &&
-                                option.subscribers_allowed)),
+                <div className="space-y-2">
+                  {publication.scheduled_at && (
+                    <p>
+                      Scheduled for{" "}
+                      {new Date(publication.scheduled_at).toLocaleString()}.
+                    </p>
+                  )}
+                  {publication.schedule_error && (
+                    <p>
+                      {publication.schedule_error === "daily_limit"
+                        ? "The daily posting limit was reached. This item is back in drafts."
+                        : "Publishing authorization changed. Review the destinations or verification before publishing."}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-outline mt-2"
+                    disabled={busy || !targets.isSuccess}
+                    onClick={() => {
+                      setId(publication.id);
+                      setBody(publication.body);
+                      setPlacements(
+                        readTargets(publication.targets).filter((item) =>
+                          options.some(
+                            (option) =>
+                              option.trybe_id === item.trybe &&
+                              (item.audience === "community" ||
+                                (item.audience === "public" &&
+                                  option.public_allowed) ||
+                                ((item.audience === "subscribers" ||
+                                  item.audience === "both") &&
+                                  option.subscribers_allowed)),
+                          ),
                         ),
-                      ),
-                    );
-                    setActiveDraft(true);
-                    setPublicConfirmed(false);
-                    save.reset();
-                  }}
-                >
-                  Resume draft
-                </button>
+                      );
+                      setActiveDraft(true);
+                      setPublicConfirmed(false);
+                      setScheduleAt(
+                        publication.scheduled_at
+                          ? asLocalCalendarInput(publication.scheduled_at)
+                          : "",
+                      );
+                      save.reset();
+                    }}
+                  >
+                    {publication.scheduled_at
+                      ? "Edit scheduled post"
+                      : "Resume draft"}
+                  </button>
+                  {publication.scheduled_at && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={busy}
+                      onClick={() => cancel.mutate(publication.id)}
+                    >
+                      Cancel schedule
+                    </button>
+                  )}
+                </div>
               )}
             </details>
           ))}

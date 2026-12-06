@@ -1,3 +1,4 @@
+import { isNotificationQuiet } from "@/lib/notification-quiet-hours";
 import { runtimeEnv } from "../../../../lib/runtime-env.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { buildPushHTTPRequest } from "@pushforge/builder";
@@ -20,11 +21,17 @@ export const Route = createFileRoute("/api/public/hooks/push-reminders")({
         const { data: due } = await supabaseAdmin.from("push_reminders").select("*").eq("sent", false)
           .lte("fire_at", new Date(now + 5 * 60000).toISOString()).gte("fire_at", new Date(now - 6 * 60000).toISOString()).limit(500);
         if (!due?.length) return Response.json({ sent: 0 });
-        await supabaseAdmin.from("push_reminders").update({ sent: true }).in("id", due.map((r) => r.id));
         const users = [...new Set(due.map((r) => r.user_id))];
+        const preferences = await supabaseAdmin.from("notification_preferences")
+          .select("user_id,quiet_start,quiet_end,quiet_timezone").in("user_id", users);
+        if (preferences.error) return new Response("Preferences unavailable", { status: 503 });
+        const byUser = new Map(preferences.data.map((entry) => [entry.user_id, entry]));
+        await supabaseAdmin.from("push_reminders").update({ sent: true }).in("id", due.map((r) => r.id));
         const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("*").in("user_id", users);
         let sent = 0;
         for (const r of due) {
+          const preference = byUser.get(r.user_id);
+          if (isNotificationQuiet(preference, new Date(now)) || isNotificationQuiet(preference, new Date(r.fire_at))) continue;
           for (const sub of (subs ?? []).filter((x) => x.user_id === r.user_id)) {
             try {
               const req = await buildPushHTTPRequest({
