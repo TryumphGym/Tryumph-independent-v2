@@ -6,10 +6,18 @@ import { supabase } from "@/integrations/supabase/client";
 export function MemberAccountability({ userId }: { userId: string }) {
   const [goalDraft, setGoalDraft] = useState<string>();
   const [workout, setWorkout] = useState("");
+  const [activityOn, setActivityOn] = useState("");
+  const [duration, setDuration] = useState("");
+  const [intensity, setIntensity] = useState("");
+  const [notes, setNotes] = useState("");
+  const [editing, setEditing] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const pendingWorkout = useRef<{ id: string; title: string } | null>(null);
+  const [page, setPage] = useState(0);
+  const pendingWorkout = useRef<{ id: string; fingerprint: string } | null>(
+    null,
+  );
   const { data, isError, isPending, refetch } = useQuery({
-    queryKey: ["private-member-activity", userId],
+    queryKey: ["private-member-activity", userId, page],
     gcTime: 0,
     queryFn: async ({ signal }) => {
       const [goal, workouts] = await Promise.all([
@@ -21,16 +29,22 @@ export function MemberAccountability({ userId }: { userId: string }) {
           .maybeSingle(),
         supabase
           .from("member_workout_log")
-          .select("id,title,logged_at")
+          .select(
+            "id,title,logged_at,activity_on,duration_minutes,intensity,notes",
+          )
           .eq("user_id", userId)
           .order("logged_at", { ascending: false })
           .order("id", { ascending: false })
-          .limit(5)
+          .range(page * 5, page * 5 + 5)
           .abortSignal(signal),
       ]);
       if (goal.error) throw goal.error;
       if (workouts.error) throw workouts.error;
-      return { goal: goal.data?.goal ?? "", workouts: workouts.data };
+      return {
+        goal: goal.data?.goal ?? "",
+        workouts: workouts.data.slice(0, 5),
+        hasNext: workouts.data.length > 5,
+      };
     },
   });
 
@@ -53,29 +67,78 @@ export function MemberAccountability({ userId }: { userId: string }) {
     }
   }
 
+  function resetWorkout() {
+    pendingWorkout.current = null;
+    setEditing(undefined);
+    setWorkout("");
+    setActivityOn("");
+    setDuration("");
+    setIntensity("");
+    setNotes("");
+  }
+
   async function logWorkout() {
     const title = workout.trim();
     if (!title) return;
     setBusy(true);
-    const entry =
-      pendingWorkout.current?.title === title
-        ? pendingWorkout.current
-        : { id: crypto.randomUUID(), title };
-    pendingWorkout.current = entry;
+    const fields = {
+      title,
+      activity_on: activityOn || null,
+      duration_minutes: duration ? Number(duration) : null,
+      intensity: intensity || null,
+      notes: notes.trim(),
+    };
+    const fingerprint = JSON.stringify(fields);
+    const id =
+      pendingWorkout.current?.fingerprint === fingerprint
+        ? pendingWorkout.current.id
+        : crypto.randomUUID();
+    pendingWorkout.current = { id, fingerprint };
     try {
-      const { error } = await supabase
-        .from("member_workout_log")
-        .upsert(
-          { user_id: userId, ...entry },
-          { onConflict: "user_id,id", ignoreDuplicates: true },
-        );
+      const { error } = editing
+        ? await supabase
+            .from("member_workout_log")
+            .update(fields)
+            .eq("user_id", userId)
+            .eq("id", editing)
+            .select("id")
+            .single()
+        : await supabase
+            .from("member_workout_log")
+            .upsert(
+              { user_id: userId, id, ...fields },
+              { onConflict: "user_id,id", ignoreDuplicates: true },
+            );
       if (error) throw error;
-      pendingWorkout.current = null;
-      setWorkout("");
-      await refetch();
-      toast.success("Workout logged");
+      resetWorkout();
+      if (!editing && page > 0) setPage(0);
+      else await refetch();
+      toast.success(editing ? "Workout updated" : "Workout logged");
     } catch {
       toast.error("Could not save your workout. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteWorkout(id: string) {
+    if (!window.confirm("Delete this private workout?")) return;
+    setBusy(true);
+    try {
+      const result = await supabase
+        .from("member_workout_log")
+        .delete()
+        .eq("user_id", userId)
+        .eq("id", id)
+        .select("id")
+        .single();
+      if (result.error) throw result.error;
+      if (editing === id) resetWorkout();
+      if (page > 0 && data?.workouts.length === 1) setPage(page - 1);
+      else await refetch();
+      toast.success("Workout deleted");
+    } catch {
+      toast.error("Could not delete your workout. Try again.");
     } finally {
       setBusy(false);
     }
@@ -147,14 +210,75 @@ export function MemberAccountability({ userId }: { userId: string }) {
                 value={workout}
                 onChange={(event) => setWorkout(event.target.value)}
               />
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <label>
+                Activity date
+                <input
+                  className="field"
+                  type="date"
+                  value={activityOn}
+                  disabled={busy}
+                  onChange={(event) => setActivityOn(event.currentTarget.value)}
+                />
+              </label>
+              <label>
+                Duration (minutes)
+                <input
+                  className="field"
+                  type="number"
+                  min={1}
+                  max={1440}
+                  value={duration}
+                  disabled={busy}
+                  onChange={(event) => setDuration(event.currentTarget.value)}
+                />
+              </label>
+              <label>
+                Intensity
+                <select
+                  className="field"
+                  value={intensity}
+                  disabled={busy}
+                  onChange={(event) => setIntensity(event.currentTarget.value)}
+                >
+                  <option value="">Unspecified</option>
+                  <option value="light">Light</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="vigorous">Vigorous</option>
+                </select>
+              </label>
+            </div>
+            <label className="block">
+              Private notes
+              <textarea
+                className="field"
+                value={notes}
+                maxLength={1000}
+                disabled={busy}
+                onChange={(event) => setNotes(event.currentTarget.value)}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
               <button
                 className="btn btn-primary"
                 disabled={busy || !workout.trim()}
               >
-                Log workout
+                {editing ? "Save workout changes" : "Log workout"}
               </button>
+              {editing && (
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  disabled={busy}
+                  onClick={resetWorkout}
+                >
+                  Cancel workout editing
+                </button>
+              )}
             </div>
           </form>
+          {data.workouts.length === 0 && <p>No private workouts logged yet.</p>}
           {data.workouts.length > 0 && (
             <div>
               <h3 className="font-medium">Recent workouts</h3>
@@ -162,11 +286,70 @@ export function MemberAccountability({ userId }: { userId: string }) {
                 {data.workouts.map((entry) => (
                   <li key={entry.id}>
                     {entry.title} ·{" "}
-                    {new Date(entry.logged_at).toLocaleDateString()}
+                    {entry.activity_on ??
+                      new Date(entry.logged_at).toLocaleDateString()}
+                    {entry.duration_minutes != null &&
+                      ` · ${entry.duration_minutes} min`}
+                    {entry.intensity && ` · ${entry.intensity}`}
+                    {entry.notes && (
+                      <p className="break-words">{entry.notes}</p>
+                    )}
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        className="underline"
+                        disabled={busy}
+                        aria-label={`Edit workout ${entry.title}`}
+                        onClick={() => {
+                          resetWorkout();
+                          setEditing(entry.id);
+                          setWorkout(entry.title);
+                          setActivityOn(entry.activity_on ?? "");
+                          setDuration(entry.duration_minutes?.toString() ?? "");
+                          setIntensity(entry.intensity ?? "");
+                          setNotes(entry.notes);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="underline"
+                        disabled={busy}
+                        aria-label={`Delete workout ${entry.title}`}
+                        onClick={() => void deleteWorkout(entry.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
             </div>
+          )}
+          {(page > 0 || data.hasNext) && (
+            <nav
+              className="flex flex-wrap items-center gap-3"
+              aria-label="Private workout history pages"
+            >
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={busy || page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                Newer workouts
+              </button>
+              <span>Page {page + 1}</span>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={busy || !data.hasNext}
+                onClick={() => setPage(page + 1)}
+              >
+                Older workouts
+              </button>
+            </nav>
           )}
         </>
       )}

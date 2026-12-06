@@ -4909,5 +4909,205 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted timezone and device switch journeys."
+  },
+  "Date": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout form and paginated recent workout history",
+    "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
+    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+  },
+  "Duration": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout form and paginated recent workout history",
+    "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
+    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+  },
+  "Optional intensity": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout form and paginated recent workout history",
+    "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
+    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+  },
+  "Optional notes": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout form and paginated recent workout history",
+    "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
+    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+  },
+  "Editing and deletion": {
+    "origin": "Existing, expanded",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout form and paginated recent workout history",
+    "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
+    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+  },
+  "Session management": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account sign in, recovery, verified identity boundary and sign-out",
+    "backend": "Supabase sessions; Account renders only after verified identity matches local state",
+    "local": "Auth flows, profile isolation, account export and program isolation regressions",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Hosted sign-in, recovery and same-browser identity switch verified."
+  },
+  "Adult-only launch, with youth functionality remaining disabled": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Youth launch flag closed and catalog excludes youth categories",
+    "backend": "Signup reads Supabase identity and requested member or trainer role",
+    "local": "Account and launch source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm enrollment-level age and consent protections with the approved launch rules."
+  },
+  "Public on-demand workouts must be accessible without an account by default": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Guest workout catalog and player",
+    "backend": "Approved public view and separate protected-media route",
+    "local": "On Demand, guest browser and launch security regressions",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Guest QA workout catalog and synthetic approved playback observed. Broader protected Bunny provider acceptance is separate."
+  },
+  "Public on-demand workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Guest workout catalog and player",
+    "backend": "Approved public view and separate protected-media route",
+    "local": "On Demand, guest browser and launch security regressions",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Guest QA workout catalog and synthetic approved playback observed. Broader protected Bunny provider acceptance is separate."
+  },
+  "Public trainer profiles": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public routes provide anonymous allowlisted discovery without auth prompts",
+    "backend": "Public trainer and approved catalog projections exclude private record types",
+    "local": "Source reviewed and anonymous QA desktop/mobile navigation",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted navigation passed. Complete populated and empty-state comparisons."
+  },
+  "Public live class listings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public routes provide anonymous allowlisted discovery without auth prompts",
+    "backend": "Public trainer and approved catalog projections exclude private record types",
+    "local": "Source reviewed and anonymous QA desktop/mobile navigation",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted navigation passed. Complete populated and empty-state comparisons."
+  },
+  "Public program listings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public routes provide anonymous allowlisted discovery without auth prompts",
+    "backend": "Public trainer and approved catalog projections exclude private record types",
+    "local": "Source reviewed and anonymous QA desktop/mobile navigation",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted navigation passed. Complete populated and empty-state comparisons."
+  },
+  "Accessing programs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program detail and protected owner/media controls",
+    "backend": "Server verifies identity, edition and entitlement before delivery",
+    "local": "Program asset, membership and access regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted program and membership scenarios with restricted gates unchanged until approval."
+  },
+  "Subscriber-exclusive content requires appropriate authentication and valid entitlement": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program detail and protected owner/media controls",
+    "backend": "Server verifies identity, edition and entitlement before delivery",
+    "local": "Program asset, membership and access regression tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized hosted program and membership scenarios with restricted gates unchanged until approval."
+  },
+  "Personal fitness tracking": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Trybes show private tracking and consent-based member interactions",
+    "backend": "Per-account and role-scoped audited database operations",
+    "local": "Private journal, messaging and coaching tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+  },
+  "Joining and participating in Trybes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Trybes show private tracking and consent-based member interactions",
+    "backend": "Per-account and role-scoped audited database operations",
+    "local": "Private journal, messaging and coaching tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+  },
+  "Messaging": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Trybes show private tracking and consent-based member interactions",
+    "backend": "Per-account and role-scoped audited database operations",
+    "local": "Private journal, messaging and coaching tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+  },
+  "Coaching relationships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Trybes show private tracking and consent-based member interactions",
+    "backend": "Per-account and role-scoped audited database operations",
+    "local": "Private journal, messaging and coaching tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+  },
+  "Recommendations should consider goals, preferences, available time, equipment and fitness ability without unnecessarily restricting discovery": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member dashboard, Pick For Me and On Demand catalog",
+    "backend": "Member preferences rank eligible suggestions and public catalog remains independently browsable",
+    "local": "Member dashboard ranking and everyday discovery tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted populated dashboard scenarios using varied synthetic preferences."
+  },
+  "Avoid guilt-based messaging or discouraging members who have missed workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Dashboard and opt-in inbox wording encourage flexible activity",
+    "backend": "Announcements do not penalize inactive members",
+    "local": "Copy and optional notification tests reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review end-to-end member copy and inclusive mobile state."
   }
 }

@@ -286,7 +286,12 @@ it("exports selected fitness records for the authenticated member only", async (
       current_goal: "Build strength",
       goals: [{ title: "Daily walk", metrics: ["strength", "energy"] }],
       workout_log: expect.arrayContaining([
-        { id: entry, title: "Walk", logged_at: expect.any(String) },
+        expect.objectContaining({
+          id: entry,
+          title: "Walk",
+          logged_at: expect.any(String),
+          activity_on: null,
+        }),
       ]),
     },
   });
@@ -304,4 +309,42 @@ it("exports selected fitness records for the authenticated member only", async (
       core_observations: [],
     },
   });
+});
+
+it("keeps manual workout details and mutations owner-only", async () => {
+  const id = "18e907c5-8167-484c-897d-7f254664a7ef";
+  await asUser(
+    db,
+    owner,
+    `INSERT INTO member_workout_log(id,title,activity_on,duration_minutes,intensity,notes)
+      VALUES ('${id}','Synthetic session','2026-11-29',25,'moderate','Private synthetic note')`,
+  );
+  const edit =
+    "UPDATE member_workout_log SET duration_minutes=$2 WHERE id=$1 RETURNING duration_minutes";
+  expect((await asUser(db, partner, edit, [id, 10])).rows).toEqual([]);
+  expect((await asUser(db, owner, edit, [id, 30])).rows).toEqual([
+    { duration_minutes: 30 },
+  ]);
+  await expect(asUser(db, owner, edit, [id, 0])).rejects.toThrow(
+    /check constraint/,
+  );
+  const exported = (
+    await asUser(db, owner, "SELECT export_my_fitness_data($1) data", [owner])
+  ).rows;
+  expect(exported).toMatchObject([
+    {
+      data: {
+        workout_log: expect.arrayContaining([
+          expect.objectContaining({
+            id,
+            duration_minutes: 30,
+            notes: "Private synthetic note",
+          }),
+        ]),
+      },
+    },
+  ]);
+  const remove = "DELETE FROM member_workout_log WHERE id=$1 RETURNING id";
+  expect((await asUser(db, partner, remove, [id])).rows).toEqual([]);
+  expect((await asUser(db, owner, remove, [id])).rows).toEqual([{ id }]);
 });

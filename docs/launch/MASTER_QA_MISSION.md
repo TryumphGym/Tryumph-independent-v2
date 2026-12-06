@@ -129,3 +129,9 @@ QA currently serves `8927f9e` with migrations through `0105`. Earlier gate-off m
 ## Completion sprint verification
 
 The three workstreams added atomic multi-Trybe publication, independently reviewed workout guidance edits and storefront affiliate disclosures, and an inert QA Stripe Accounts v2 webhook. The completion candidate also includes confirmed deletion intake and account-scoped program library rendering. Final deletion fulfillment, scheduled Trybe publishing, classroom text chat and additional notification controls remain open. Existing provider workflows and spending remain under separate approval. [Pinned QA candidate](QA_INTEGRATED_CANDIDATE.md#completion-sprint-gate-off-candidate) · [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)
+
+## Hosted completion and next local increment
+
+Hosted QA serves `8927f9e` with migrations through `0105`. The approved acceptance recorded synthetic browser, database, role isolation, publication, account-deletion intake, guidance review and disclosure evidence. The exact fixtures were removed. All previously locked gates remain in place. [Hosted batch](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence)
+
+The next pinned application includes the stored notification preference fix, scheduled Trybe publication, quiet hours, inactive classroom chat, and optional private inbox summaries and encouragement. Its successor work adds personal workout history details, owner-only edits and deletion, and export coverage under migration `0110`. The successor is outside the current rollout packet. Final deletion fulfillment and independently bounded provider testing remain open. [Consolidated candidate](QA_INTEGRATED_CANDIDATE.md#consolidated-classroom-and-member-notifications-candidate) · [Retention decisions](ACCOUNT_DELETION_FULFILLMENT.md)

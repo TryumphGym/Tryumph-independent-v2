@@ -1589,18 +1589,20 @@ export type Database = {
         Relationships: [];
       };
       member_workout_log: {
-        Row: { user_id: string; id: string; title: string; logged_at: string };
+        Row: {
+          user_id: string; id: string; title: string; logged_at: string;
+          activity_on: string | null; duration_minutes: number | null;
+          intensity: string | null; notes: string;
+        };
         Insert: {
-          user_id?: string;
-          id: string;
-          title: string;
-          logged_at?: string;
+          user_id?: string; id: string; title: string; logged_at?: string;
+          activity_on?: string | null; duration_minutes?: number | null;
+          intensity?: string | null; notes?: string;
         };
         Update: {
-          user_id?: string;
-          id?: string;
-          title?: string;
-          logged_at?: string;
+          user_id?: string; id?: string; title?: string; logged_at?: string;
+          activity_on?: string | null; duration_minutes?: number | null;
+          intensity?: string | null; notes?: string;
         };
         Relationships: [];
       };
