@@ -250,3 +250,5 @@ Exact-archive verification passed 574 tests across 112 files. TypeScript, ordere
 ##### Rollout attempt and observed hold
 
 The pinned source ancestry, exact artifact hashes, Worker identity, locked bindings, schedule, migration baseline, private storage and PDF reviewer authorization matched. Repeated submissions of the first migration ended when the tool runtime disconnected. Subsequent read-only ledger and schema checks still showed `0105` as latest and the scheduling RPC absent. The Worker deployment and new hosted acceptance were held. Resume by repeating preflight and apply `0106` only after confirming the ledger still matches. Neither `0110` nor the reminder repair in `0111` is included in this approval.
+
+After holding the rollout, read-only Chromium smoke retested seven routes at desktop and mobile widths on the preceding QA application. All 14 route and viewport checks passed. The post-candidate workout and reminder changes passed 18 combined focused tests, with additional desktop and mobile workout journeys using local synthetic fixtures. These results do not constitute acceptance of the undeployed candidate.
