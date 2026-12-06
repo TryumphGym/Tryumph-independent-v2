@@ -237,7 +237,11 @@ function ProgramLibrary({ userId }: { userId: string }) {
         .range(page * 20, page * 20 + 20);
       if (!active) return;
       if (enrollments.error) throw enrollments.error;
-      const ids = [...new Set(enrollments.data.slice(0, 20).map((row) => row.program_id))];
+      const ids = [...new Set(
+        enrollments.data.slice(0, 20).flatMap((row) =>
+          row.program_id ? [row.program_id] : [],
+        ),
+      )];
       if (!ids.length) {
         setResult({ page, rows: [], hasNext: false });
         return;
