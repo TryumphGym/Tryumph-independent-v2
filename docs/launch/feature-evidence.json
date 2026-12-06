@@ -4199,5 +4199,115 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete gated hosted review and protected delivery journeys."
+  },
+  "In-platform notifications": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account notification center displays private account and session notices",
+    "backend": "Session change trigger targets booked users; owner-only access and event deduplication",
+    "local": "Launch completion and signed-in Account source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cancellation and reschedule notification and visibility test."
+  },
+  "Cancellation and rescheduling notices": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account notification center displays private account and session notices",
+    "backend": "Session change trigger targets booked users; owner-only access and event deduplication",
+    "local": "Launch completion and signed-in Account source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted cancellation and reschedule notification and visibility test."
+  },
+  "Notification preferences": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account renders stored controls before allowing edits",
+    "backend": "Account-scoped read and update; a toggle changes only its setting",
+    "local": "Loading and single-field update component regression",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Follow-up fix is outside the pinned candidate. Hosted settings and account-switch acceptance remains open."
+  },
+  "Relevant trainer and Trybe updates": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account and Studio surface in-app updates and notification controls",
+    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
+    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+  },
+  "Live reservation reminders": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account and Studio surface in-app updates and notification controls",
+    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
+    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+  },
+  "Appropriate email notifications": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account and Studio surface in-app updates and notification controls",
+    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
+    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+  },
+  "Avoid unnecessary notification volume": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account and Studio surface in-app updates and notification controls",
+    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
+    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+  },
+  "Use sensible privacy-conscious defaults": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Optional polls, subscriber announcements and sharing default off in Account",
+    "backend": "Relevant defaults enforced in notification preferences and server opt-in paths",
+    "local": "Notification preference and launch privacy regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted preference and push delivery review."
+  },
+  "Quiet hours": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Current preference form has no controls for these categories",
+    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
+    "local": "NotificationPreferences and notification migration source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+  },
+  "Optional progress summaries": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Current preference form has no controls for these categories",
+    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
+    "local": "NotificationPreferences and notification migration source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
+  },
+  "Optional motivational reminders": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Current preference form has no controls for these categories",
+    "backend": "Existing notification categories and delivery paths cover only other scheduled or account events",
+    "local": "NotificationPreferences and notification migration source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm the job and per-channel preferences before enabling traffic."
   }
 }

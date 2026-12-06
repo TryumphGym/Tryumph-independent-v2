@@ -201,3 +201,5 @@ Run the gate-off synthetic acceptance batch on desktop and mobile.
 - Verify `POST /api/public/webhooks/stripe/connect-v2` returns 404 with its opt-in absent and the existing Stripe snapshot routes still reject unsigned requests. No provider signing secret, endpoint activation, or paid test is part of this rollout.
 
 Keep all previously disabled gates in place, including financial, automated transfers, scheduled Stripe recovery, public membership checkout, recording, protected media, private photos and scanning. Recheck fixture cleanup and baseline counts. [Separate provider scopes](PROVIDER_ACCEPTANCE_APPROVALS.md) · [Founder handoff](FOUNDER_SETUP_CHECKLIST.md#consolidated-completion-sprint-handoff)
+
+The pinned application passed 558 local tests across 105 files, TypeScript and ordered isolated migration replay. Subsequent notification preference fixes and their focused regression are post-candidate work. QA still serves the preceding approved deployment.

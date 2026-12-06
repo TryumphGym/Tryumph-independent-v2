@@ -555,7 +555,13 @@ function SignedInAccount() {
           </span>
         </summary>
         <div className="mt-5 space-y-6 border-t border-border pt-5">
-          <NotificationPreferences trainer={s.role === "trainer"} />
+          {authenticatedId && (
+            <NotificationPreferences
+              key={authenticatedId}
+              userId={authenticatedId}
+              trainer={s.role === "trainer"}
+            />
+          )}
           {!editing && (
             <div className="border-t border-border pt-5">
               <h3 className="mb-3 font-semibold">Workout equipment & preferences</h3>
