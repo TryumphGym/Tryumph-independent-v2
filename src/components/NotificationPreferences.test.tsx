@@ -61,3 +61,39 @@ it("waits for stored preferences and writes only the selected setting", async ()
     ).checked,
   ).toBe(false);
 });
+
+it("keeps weekly opt-ins out of both quiet-hours writes", async () => {
+  db.load.mockResolvedValue({
+    data: {
+      weekly_progress_summary: false,
+      weekly_motivation: false,
+      quiet_start: 1320,
+      quiet_end: 420,
+      quiet_timezone: "America/Chicago",
+    },
+  });
+  db.upsert.mockResolvedValue({ error: null });
+  render(<NotificationPreferences userId="member-a" />);
+  fireEvent.click(
+    await screen.findByRole("checkbox", {
+      name: "Weekly workout summary in my inbox",
+    }),
+  );
+  await screen.findByText("Notification preferences saved.");
+  fireEvent.click(screen.getByRole("button", { name: "Save quiet hours" }));
+  await screen.findByText("Notification preferences saved.");
+  expect(db.upsert.mock.calls[1]?.[0]).toEqual({
+    user_id: "member-a",
+    quiet_start: 1320,
+    quiet_end: 420,
+    quiet_timezone: expect.any(String),
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Turn off quiet hours" }));
+  await screen.findByText("Notification preferences saved.");
+  expect(db.upsert.mock.calls[2]?.[0]).toEqual({
+    user_id: "member-a",
+    quiet_start: null,
+    quiet_end: null,
+    quiet_timezone: null,
+  });
+});

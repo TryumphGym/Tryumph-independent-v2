@@ -59,7 +59,10 @@ export function NotificationPreferences({
       if (response.error) throw response.error;
       if (active) {
         setValue({ ...defaults, ...response.data });
-        if (response.data) setQuiet(response.data);
+        if (response.data) {
+          const { quiet_start, quiet_end, quiet_timezone } = response.data;
+          setQuiet({ quiet_start, quiet_end, quiet_timezone });
+        }
       }
     }
     void load().catch(() => {

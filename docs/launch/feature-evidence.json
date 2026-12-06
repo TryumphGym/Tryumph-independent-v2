@@ -3466,9 +3466,9 @@
     "frontend": "Studio schedules, edits and cancels publication",
     "backend": "Bounded maintenance runner rechecks destination, role and rate limits before atomic publication",
     "local": "Scheduled posting database and Studio regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted scheduling remains pending because the attendance-only Worker skips maintenance."
+    "remaining": "Desktop and mobile scheduling, editing and cancellation passed. Hosted rollback-only due execution verified idempotency and authorized visibility. Routine QA maintenance remains bypassed."
   },
   "Free PDF-only": {
     "origin": "Existing",
@@ -4286,9 +4286,9 @@
     "frontend": "Account settings save or clear an optional quiet window",
     "backend": "Owner-protected settings and timezone-aware optional class alert suppression",
     "local": "Overnight, DST, invalid timezone and preferences regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted optional alert and account boundary acceptance. No provider sends authorized."
+    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
   },
   "Optional progress summaries": {
     "origin": "Existing",
@@ -4296,9 +4296,9 @@
     "frontend": "Account opt-in control for weekly member workout count",
     "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
     "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed."
+    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
   },
   "Optional motivational reminders": {
     "origin": "Existing",
@@ -4306,9 +4306,9 @@
     "frontend": "Account opt-in control for weekly encouragement",
     "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
     "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted synthetic delivery after a separately approved candidate. No outbound push or email needed."
+    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
   },
   "Recurring billing": {
     "origin": "Existing",

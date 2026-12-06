@@ -21,7 +21,7 @@ Keep production unchanged pending explicit release approval. The QA operator run
 - Review a separate, bounded QA-only test approval before enabling protected Bunny playback or PDF delivery. The synthetic Bunny playlist and direct MP4 already rejected unsigned requests. The PDF queue already held an unscanned fixture. Authorized links, expiry, independent scan and review, and entitled download require the exact gate window and trusted scanner access. [Review evidence and protections](QA_INTEGRATED_CANDIDATE.md) · [PDF runbook](PDF_QUARANTINE_RUNBOOK.md)
 - Review a separate sandbox Accounts v2 approval for a synthetic recipient and Stripe-hosted onboarding. Keep the existing Connect destination and gates in place. The local durable observation journal still requires endpoint wiring and provider parity before a thin-event destination is configured. Review sandbox checkout, attendance, refund, transfer, payout and reconciliation scenarios separately from release. [Stripe v2 plan](STRIPE_ACCOUNTS_V2_PLAN.md)
 
-The current QA Worker serves `8927f9e` with migrations through `0105`. Two distinct verified signed attendance joins remain recorded. The pinned gate-off acceptance batch ran and its synthetic data was cleaned up.
+The current QA Worker serves `08f6a9a` with migrations through `0109`. Two distinct verified signed attendance joins remain recorded. The pinned gate-off acceptance batch ran and its synthetic data was cleaned up.
 
 ### Acceptance batches
 
@@ -31,6 +31,6 @@ The current QA Worker serves `8927f9e` with migrations through `0105`. Two disti
 
 ### Consolidated completion sprint handoff
 
-1. The approved [completion rollout](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence) is verified. The next [consolidated classroom and notification candidate](QA_INTEGRATED_CANDIDATE.md#consolidated-classroom-and-member-notifications-candidate) requires a separate exact-SHA approval.
+1. The approved [completion rollout](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence) is verified. The approved [consolidated classroom and notification rollout](QA_INTEGRATED_CANDIDATE.md#hosted-classroom-and-notification-rollout) is active. The local quiet-hours fix and post-candidate migrations require review of a future exact packet.
 2. Review the [provider acceptance scopes](PROVIDER_ACCEPTANCE_APPROVALS.md) together. Specify which independent windows are approved. Start with Bunny while the existing no-cost trial remains usable, then sequence scanner and private asset checks, Stripe Accounts v2 and sandbox finance, and LiveKit attendance and recording. Attendance-only reconnect requires no gate changes. Use the separate prerequisites and rollback procedure for each scope.
 3. Assign the qualified review of the [record-class retention and account deletion disposition](ACCOUNT_DELETION_FULFILLMENT.md#disposition-to-approve-before-implementation). The confirmed request intake can be tested in QA now. Final account deletion, provider cleanup, session revocation, and preservation of required financial and safety records remain release requirements.
