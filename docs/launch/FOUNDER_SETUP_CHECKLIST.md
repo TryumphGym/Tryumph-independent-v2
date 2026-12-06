@@ -21,7 +21,7 @@ Keep production unchanged pending explicit release approval. The QA operator run
 - Review a separate, bounded QA-only test approval before enabling protected Bunny playback or PDF delivery. The synthetic Bunny playlist and direct MP4 already rejected unsigned requests. The PDF queue already held an unscanned fixture. Authorized links, expiry, independent scan and review, and entitled download require the exact gate window and trusted scanner access. [Review evidence and protections](QA_INTEGRATED_CANDIDATE.md) · [PDF runbook](PDF_QUARANTINE_RUNBOOK.md)
 - Review a separate sandbox Accounts v2 approval for a synthetic recipient and Stripe-hosted onboarding. Keep the existing Connect destination and gates in place. The local durable observation journal still requires endpoint wiring and provider parity before a thin-event destination is configured. Review sandbox checkout, attendance, refund, transfer, payout and reconciliation scenarios separately from release. [Stripe v2 plan](STRIPE_ACCOUNTS_V2_PLAN.md)
 
-The current QA Worker serves `08f6a9a` with migrations through `0109`. Two distinct verified signed attendance joins remain recorded. The pinned gate-off acceptance batch ran and its synthetic data was cleaned up.
+The current QA Worker serves `240f222` with migrations through `0111`. Two distinct verified signed attendance joins remain recorded. The pinned gate-off acceptance batch ran and its synthetic data was cleaned up.
 
 ### Acceptance batches
 
@@ -36,3 +36,5 @@ The current QA Worker serves `08f6a9a` with migrations through `0109`. Two disti
 3. Assign the qualified review of the [record-class retention and account deletion disposition](ACCOUNT_DELETION_FULFILLMENT.md#disposition-to-approve-before-implementation). The confirmed request intake can be tested in QA now. Final account deletion, provider cleanup, session revocation, and preservation of required financial and safety records remain release requirements.
 
 The next [quiet hours, workout and push reliability packet](QA_INTEGRATED_CANDIDATE.md#quiet-hours-private-workout-and-push-reliability-candidate) requires exact approval of application commit `240f222` and ordered migrations `0110`–`0111`. Provider configuration stays gated.
+
+The [hosted workout and reminder rollout](QA_INTEGRATED_CANDIDATE.md#hosted-workout-and-reminder-rollout) passed the gate-off acceptance batch. Real push and provider activation remain separate.

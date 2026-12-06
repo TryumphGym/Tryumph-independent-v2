@@ -20,3 +20,9 @@ The account form records one authenticated request and retries return its origin
 4. Reconcile post-cleanup counts and a sample financial history under eligible operator access. Test partial failures and interrupted retries. Obtain approval for a separate synthetic deletion run before testing any destructive path.
 
 Qualified legal and privacy review must determine applicable response deadlines, scope, exceptions and notice language. [External review packet](EXTERNAL_REVIEW_PACKET.md#account-deletion-disposition)
+
+## Local dependency and stale-session evidence
+
+The isolated schema catalog found 109 direct foreign keys to `auth.users`: 75 NO ACTION, 30 CASCADE, three SET NULL and one RESTRICT. A local hard-delete simulation cascaded the request receipt and left one legacy message visible to an emulated stale authenticated subject. A separate synthetic account with Stripe provider state could not be deleted because the financial reference restricted it. These were isolated database tests and did not exercise actual hosted token revocation.
+
+The approval packet needs a durable minimized case receipt outside the Auth cascade, explicit transfer or closure rules for shared Trybes, legal holds and durable financial references, and revocation checks for existing sessions and signed media links before cleanup. Verify that interrupted fulfillment can be resumed safely before any hosted destructive exercise. No hosted deletion is authorized by this evidence.

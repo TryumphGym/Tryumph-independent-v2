@@ -4246,9 +4246,9 @@
     "frontend": "Account and Studio surface in-app updates and notification controls",
     "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
     "local": "Per-device SQL and mocked provider tests verify successful-state preservation and bounded retry",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Migration 0111 and existing cron integration are local. Confirm configured VAPID and one supported hosted browser under separate approval."
+    "remaining": "Hosted rollback-only lease, retry, cutoff and success-preservation checks passed. QA hook returns 404. Actual supported-browser delivery and production cron remain independently gated."
   },
   "Appropriate email notifications": {
     "origin": "Existing",
@@ -4286,9 +4286,9 @@
     "frontend": "Account settings save or clear an optional quiet window",
     "backend": "Owner-protected settings and timezone-aware optional class alert suppression",
     "local": "Overnight, DST, invalid timezone and preferences regression",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
+    "remaining": "Desktop and mobile verified opt-ins persist after quiet-hours save and clear and stay account-scoped. Prior rollback-only SQL verified private, deduplicated weekly inbox generation; optional provider delivery stays separate."
   },
   "Optional progress summaries": {
     "origin": "Existing",
@@ -4296,9 +4296,9 @@
     "frontend": "Account opt-in control for weekly member workout count",
     "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
     "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
+    "remaining": "Desktop and mobile verified opt-ins persist after quiet-hours save and clear and stay account-scoped. Prior rollback-only SQL verified private, deduplicated weekly inbox generation; optional provider delivery stays separate."
   },
   "Optional motivational reminders": {
     "origin": "Existing",
@@ -4306,9 +4306,9 @@
     "frontend": "Account opt-in control for weekly encouragement",
     "backend": "Service-only private inbox notices, explicit opt-in, weekly deduplication and bounded scheduler",
     "local": "Optional notices tests verify schedule, opt-out, owner-only access and privacy-minimized message content",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Independent desktop/mobile controls and rollback-only SQL verified. Combining opt-in changes and a quiet-hours save can overwrite opt-ins on the deployed revision. Post-candidate regression prevents cross-setting writes."
+    "remaining": "Desktop and mobile verified opt-ins persist after quiet-hours save and clear and stay account-scoped. Prior rollback-only SQL verified private, deduplicated weekly inbox generation; optional provider delivery stays separate."
   },
   "Recurring billing": {
     "origin": "Existing",
@@ -4916,9 +4916,9 @@
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
     "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
+    "remaining": "Desktop and mobile verified own private entry, retry, edit, export and deletion. Hosted outsider and coach-consent checks preserved private notes."
   },
   "Duration": {
     "origin": "Existing, expanded",
@@ -4926,9 +4926,9 @@
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
     "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
+    "remaining": "Desktop and mobile verified own private entry, retry, edit, export and deletion. Hosted outsider and coach-consent checks preserved private notes."
   },
   "Optional intensity": {
     "origin": "Existing, expanded",
@@ -4936,9 +4936,9 @@
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
     "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
+    "remaining": "Desktop and mobile verified own private entry, retry, edit, export and deletion. Hosted outsider and coach-consent checks preserved private notes."
   },
   "Optional notes": {
     "origin": "Existing, expanded",
@@ -4946,9 +4946,9 @@
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
     "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
+    "remaining": "Desktop and mobile verified own private entry, retry, edit, export and deletion. Hosted outsider and coach-consent checks preserved private notes."
   },
   "Editing and deletion": {
     "origin": "Existing, expanded",
@@ -4956,9 +4956,9 @@
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
     "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
+    "remaining": "Desktop and mobile verified own private entry, retry, edit, export and deletion. Hosted outsider and coach-consent checks preserved private notes."
   },
   "Session management": {
     "origin": "Existing",
