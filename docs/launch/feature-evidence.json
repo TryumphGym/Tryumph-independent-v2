@@ -7069,5 +7069,165 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify categorized support routing and escalation for operational trainer concerns."
+  },
+  "Independent trainer storefront revenue remains 100% trainer": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer profile directs customers to the external storefront.",
+    "backend": "App records aggregate outbound clicks and does not route external sale proceeds through Tryumph checkout.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted outbound navigation and qualified disclosure review."
+  },
+  "Trainer affiliate income remains 100% trainer": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Affiliate destinations open outside Tryumph and carry disclosure.",
+    "backend": "There is no affiliate settlement or Tryumph deduction in the outbound link and tracking flow.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review disclosure placement and external navigation before release."
+  },
+  "Spotlight revenue remains 100% Tryumph": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Spotlight displays planning configuration and campaign drafts.",
+    "backend": "Paid checkout/fulfillment is not active.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify recognition and allocation when the separately approved commercial flow is available."
+  },
+  "Appropriate program schedules": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder organizes a schedule by weeks and days.",
+    "backend": "Published program editions preserve ordered plan structure and progress boundaries.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify PDF, video and mixed plans in hosted acceptance."
+  },
+  "Protected playback": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Protected player follows scoped signed access and the recording review lifecycle.",
+    "backend": "Provider output, entitlement, and access issuance remain gated.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify private provider play, expiry and foreign denial under separately approved provider windows."
+  },
+  "Content scheduling": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio exposes explicit live class dates, and multi-Trybe scheduling exists.",
+    "backend": "Scheduled jobs and publication/state tracking vary by content type.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete the approved scheduling matrix across workouts, programs, Trybes and live classes."
+  },
+  "Unified scheduling": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio has a live calendar and separate publication scheduling surfaces.",
+    "backend": "Live and content records use independent schedules.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify or implement a consolidated schedule for the approved content types."
+  },
+  "Live attendance patterns": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio can view attended registrants for an individual live class.",
+    "backend": "Signed attendance and recorded timestamps exist and are isolated from general analytics.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Surface an owner-scoped trend report and verify safe cohort aggregation."
+  },
+  "Live reservations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Class Manager can list registrations.",
+    "backend": "Session management reads trainer-scoped access across eligible classes.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add a period-level metric and verify paid, subscriber and cancelled classifications."
+  },
+  "Live attendance": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Class Manager identifies attended registrants.",
+    "backend": "Verified provider attendance persists in scoped access records.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add period-level attendance rollup and verify production-like sandbox conditions."
+  },
+  "Centralized Tryumph merchandise remains deferred": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Central store route redirects when the future store feature is disabled.",
+    "backend": "There is no active launch checkout in the centralized store path.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Deferred",
+    "remaining": "Explicitly deferred by the approved specification."
+  },
+  "Preserve previously established merchandise compensation rules for future implementation without exposing unfinished functionality": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public launch routes do not expose active centralized store checkout.",
+    "backend": "Future store gate blocks the unfinished storefront.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Retain approved compensation policy for future review."
+  },
+  "Professional liability insurance is an approved product direction": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Terms refer to insurance when legally required.",
+    "backend": "No new launch eligibility enforcement is applied.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Founder and qualified reviewer must approve policy before any enforcement."
+  },
+  "Support requests": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ surfaces pending contact delivery count.",
+    "backend": "Contact queue records support actions, with provider delivery bounded by existing rules.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify support categories and operational follow-up metrics without sending real mail."
+  },
+  "Outstanding technical issues": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ exposes service gates and queued request indicators.",
+    "backend": "Admin tools include incident signals but no validated unified issue report.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify owner-visible operational status and connect relevant existing indicators."
+  },
+  "Audit existing event collection, demand intelligence, creator metrics and founder analytics before adding new infrastructure": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio demand, business and program analytics surfaces and Founder HQ were examined.",
+    "backend": "0068, 0069, 0071 and 0118 cover separate event and reporting paths.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish scanning analytics emitters, data retention and founder-level conversion measures."
   }
 }
