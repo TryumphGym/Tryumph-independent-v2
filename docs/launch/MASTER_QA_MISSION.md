@@ -149,3 +149,7 @@ QA serves `8962bbf` on Worker version `39888267-0a3e-4fea-9c53-c404fdde01d9` thr
 ### December 6 Trybe, trainer review and deletion review QA rollout
 
 The approved gate-off Worker serves commit `1458e6c` at version `9cfdd7dd-819d-43d8-af7a-08b80525fe68`. QA migrations `0112` through `0114` applied in order. The locked runtime configuration and independent PDF reviewer rule match preflight. [QA packet and evidence](QA_INTEGRATED_CANDIDATE.md#trybe-profiles-verified-reviews-and-deletion-case-review-candidate)
+
+### Dashboard suggestions QA acceptance
+
+QA Worker `67480059-ba04-429f-a08b-d5e5ea3ff67c` serves approved application commit `3e2a63b` with no migration changes. Desktop and mobile passed private goal matching, paid/private catalog exclusion, controlled error recovery and account switching. Exact synthetic catalog fixtures were removed. [QA evidence](QA_INTEGRATED_CANDIDATE.md#member-dashboard-program-suggestions-follow-up)

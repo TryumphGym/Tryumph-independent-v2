@@ -6026,9 +6026,9 @@
     "frontend": "Dashboard offers preference-ranked workouts and matching free public programs.",
     "backend": "Published catalog only. Program filtering uses member goals in the browser without transmitting them to the catalog.",
     "local": "Locally verified",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify hosted matching, empty state and account switching. Suggestions use the most recent 100 eligible free programs."
+    "remaining": "Hosted desktop and mobile verified program matching, paid/private exclusions, retry, account switching and private catalog parameters. Independently verify the complete workout matching matrix."
   },
   "Trainers should be able to tag content with relevant fitness goals": {
     "origin": "Existing",
@@ -6499,5 +6499,175 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify hosted sandbox onboarding and migration implications under separate approval."
+  },
+  "Follows them": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Joins their Trybe": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Purchases a program": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Attends a live class": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Purchases a membership": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Books a private training appointment": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes explicit coaching consent controls.",
+    "backend": "0097 requires eligible trainer, active relationship and the requested member grant on every read. This activity is not a grant input.",
+    "local": "Local coaching consent authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Existing hosted consent/revocation is verified. Activity-specific hosted negative coverage remains open."
+  },
+  "Progress photos": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Owner-only progress gallery exists.",
+    "backend": "0097 disallows photo scope and photo access remains owner-only.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement explicit scoped photo grants and revocation with signed access safeguards."
+  },
+  "Encouraging progress feedback": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Member dashboard rotates supportive, noncompetitive feedback.",
+    "backend": "Feedback is derived locally without disclosing progress data.",
+    "local": "Local dashboard tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify representative empty and active states on hosted QA."
+  },
+  "Do not provide medical diagnoses or unsupported treatment recommendations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Core observations and discovery labels disclaim diagnosis.",
+    "backend": "Trainer fitness claims use existing checks. No system diagnosis path found.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Qualified clinical and policy review remains required across published content and educational material."
+  },
+  "Health-related educational content must be evidence-based and subject to appropriate qualified review before publication": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer publishing has moderation state and professional-claims controls.",
+    "backend": "Existing program and workout review workflow can deny publication.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify qualified reviewer eligibility, content review policy and audit trail."
+  },
+  "Optional biography": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Trainer bio exists; member account does not offer a biography control.",
+    "backend": "No evidence of a member-controlled biography field in the published member projection.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement in the member profile with explicit privacy defaults and verification."
+  },
+  "Member-controlled achievement visibility": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Account has milestone display but no sharing controls for earned milestones.",
+    "backend": "No verified member-controlled milestone audience record.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Group with private-by-default optional milestone sharing."
+  },
+  "Member-controlled Trybe visibility": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trybe audience and admission are configurable at group level.",
+    "backend": "Private group reads enforce membership.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify individual controls over whether others can see a member’s Trybe affiliation."
+  },
+  "Other appropriately public discovery content": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Guest browsers can navigate discovery surfaces for programs, trainers, workouts and live listings.",
+    "backend": "Public catalog views return approved or discoverable data only.",
+    "local": "Local catalog authorization tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Expand category and authorization combinations."
+  },
+  "A coaching relationship must not obligate trainers to provide unpaid personalized coaching": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Relationship requests and coaching booking are distinct.",
+    "backend": "Optional relationship acceptance and member grants do not create a booking or payment obligation.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify copy and behavior across trainer and member flows."
+  },
+  "Supporting personalized coaching relationships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio and Account support relationship acceptance, permission management and feedback.",
+    "backend": "Relationship, consent and feedback RPCs enforce actors, scope and revocation.",
+    "local": "Local relationship, consent and feedback tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Extend hosted cases to specifically cover feedback delivery and lifecycle."
+  },
+  "Trainers may choose to require free registration for individual on-demand workouts": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "On-demand catalog supports generic sign-in gates, with no per-workout trainer registration toggle found.",
+    "backend": "Existing protected scopes handle program/subscriber eligibility. A trainer-configured free-registration requirement was not found.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add per-workout access setting shared by editor and playback authorization."
   }
 }
