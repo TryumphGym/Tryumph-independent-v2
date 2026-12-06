@@ -5469,5 +5469,95 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted approved protected-video path remains under separate provider approval."
+  },
+  "Reserving and attending live classes": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live reservations, private appointment and creator membership controls require sign-in",
+    "backend": "Authenticated server handlers and entitlement checks gate admission, booking and checkout",
+    "local": "Launch completion deposit and attendance tests, Creator Studio membership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted financial scenarios require separate bounded approval."
+  },
+  "Booking private training": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live reservations, private appointment and creator membership controls require sign-in",
+    "backend": "Authenticated server handlers and entitlement checks gate admission, booking and checkout",
+    "local": "Launch completion deposit and attendance tests, Creator Studio membership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted financial scenarios require separate bounded approval."
+  },
+  "Purchasing memberships": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Live reservations, private appointment and creator membership controls require sign-in",
+    "backend": "Authenticated server handlers and entitlement checks gate admission, booking and checkout",
+    "local": "Launch completion deposit and attendance tests, Creator Studio membership tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted financial scenarios require separate bounded approval."
+  },
+  "Saving workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public catalog remains browseable. Saving a workout prompts guests to sign in and signed-in members have a Watch later view.",
+    "backend": "Account-scoped workout preferences and public discovery run independently",
+    "local": "On Demand and account preference source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify saved workout persistence and account switching in hosted QA."
+  },
+  "Encourage guest registration through the benefits of personalization, progress tracking and community participation without unnecessarily interrupting public workouts": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Public catalog remains browseable. Saving a workout prompts guests to sign in and signed-in members have a Watch later view.",
+    "backend": "Account-scoped workout preferences and public discovery run independently",
+    "local": "On Demand and account preference source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify saved workout persistence and account switching in hosted QA."
+  },
+  "Provide appropriate administrative prioritization of urgent safety and payment issues": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ has separate safety, payment and operational work queues",
+    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue",
+    "local": "Founder HQ navigation, payment and reporting source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify queue priority, alert classes and production monitoring coverage."
+  },
+  "Operational monitoring": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder HQ has separate safety, payment and operational work queues",
+    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue",
+    "local": "Founder HQ navigation, payment and reporting source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify queue priority, alert classes and production monitoring coverage."
+  },
+  "Never display fabricated analytics. Use honest empty states when real data is unavailable": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable",
+    "backend": "Actual recorded observations and aggregates are used in existing reports",
+    "local": "CreatorBusiness and Founder HQ source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
+  },
+  "Watch time": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable",
+    "backend": "Actual recorded observations and aggregates are used in existing reports",
+    "local": "CreatorBusiness and Founder HQ source review",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
   }
 }
