@@ -1688,7 +1688,7 @@
     "local": "DiscoveryFilters and everyday-discovery regressions",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Programs adds a locally tested reset for search, access, category and focus. Verify hosted Programs behavior and remaining catalogs."
   },
   "Useful empty states": {
     "origin": "Existing",
@@ -5589,5 +5589,195 @@
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Hosted dashboard triage and escalation under synthetic cases."
+  },
+  "Preserve free public on-demand workouts as a core Tryumph offering": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Guest-visible on-demand catalog and single-workout player",
+    "backend": "Approved public projection and constrained public playback URL signing",
+    "local": "Public playback and player regressions",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted anonymous workout playback passed with the synthetic reviewed clip. Verify the separate Bunny path under approval."
+  },
+  "Appropriate public guest playback": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Guest-visible on-demand catalog and single-workout player",
+    "backend": "Approved public projection and constrained public playback URL signing",
+    "local": "Public playback and player regressions",
+    "hosted": "Hosted verified",
+    "release": "Pending release",
+    "remaining": "Prior hosted anonymous workout playback passed with the synthetic reviewed clip. Verify the separate Bunny path under approval."
+  },
+  "Ensure pending, rejected, private or unauthorized videos cannot be accessed through raw media URLs or alternative playback routes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public and member player paths load only eligible items",
+    "backend": "Public playback signer checks approved public media and protected signer checks entitlement; raw private storage is denied",
+    "local": "Public playback and protected media regressions; previous private raw QA denial",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted protected Bunny segment and direct URL matrix remains under separate approval."
+  },
+  "Resume functionality for eligible members": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program player checkpoints exist and on-demand player supports resuming its current paused session",
+    "backend": "Program-owned progress and usage records; standalone durable playback resume still open",
+    "local": "Program and on-demand player source and tests reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete standalone progress resume and verify restart, stale links and role switches."
+  },
+  "Appropriate completion tracking": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program player checkpoints exist and on-demand player supports resuming its current paused session",
+    "backend": "Program-owned progress and usage records; standalone durable playback resume still open",
+    "local": "Program and on-demand player source and tests reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete standalone progress resume and verify restart, stale links and role switches."
+  },
+  "Accessible playback controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
+    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
+    "local": "On-demand and program playback source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+  },
+  "Fullscreen playback": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
+    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
+    "local": "On-demand and program playback source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+  },
+  "Captions where available": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
+    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
+    "local": "On-demand and program playback source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+  },
+  "Do not automatically play another workout without appropriate user intent": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Explicit selected workout launches its own player and no next-workout autoplay appears in current control path",
+    "backend": "Catalog and player receive an explicit workout selection",
+    "local": "On Demand and player source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted player close and next-workout selection across desktop and mobile."
+  },
+  "Tokens are deducted only upon verified successful admission to a paid live class": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Class reservation, waiting-room and admission UI separate intent from verified entry",
+    "backend": "Provider presence and guarded admission consume payment eligibility atomically with idempotency and preserve reconnect",
+    "local": "Launch security and QA LiveKit regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Separately approved attendance-triggered sandbox settlement remains open."
+  },
+  "Implement atomic, idempotent admission and payment handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Class reservation, waiting-room and admission UI separate intent from verified entry",
+    "backend": "Provider presence and guarded admission consume payment eligibility atomically with idempotency and preserve reconnect",
+    "local": "Launch security and QA LiveKit regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Separately approved attendance-triggered sandbox settlement remains open."
+  },
+  "Do not treat merely requesting a room token, making a reservation or initiating a connection as sufficient evidence of attendance": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Class reservation, waiting-room and admission UI separate intent from verified entry",
+    "backend": "Provider presence and guarded admission consume payment eligibility atomically with idempotency and preserve reconnect",
+    "local": "Launch security and QA LiveKit regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Separately approved attendance-triggered sandbox settlement remains open."
+  },
+  "If a trainer cancels a class after applicable tokens have been deducted, return the applicable tokens": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Class cancellation surfaces status to affected members",
+    "backend": "Wallet returns are coupled to eligible cancellation and deduplicated",
+    "local": "Launch security tests class cancellation and single token return",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Bounded sandbox token refund and cancellation race verification."
+  },
+  "Members without sufficient tokens or eligible entitlements must resolve payment before entering a paid class": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Waiting room and entitlement checks block room access until eligible",
+    "backend": "Live token authorization denies unpaid, canceled, foreign and expired access",
+    "local": "Live-token and launch completion regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Separate paid-class sandbox verification."
+  },
+  "Membership-included live attendance": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership offer live access and class room entry paths exist",
+    "backend": "Paid period and per-trainer attendance cap checked independently of wallet booking; reconnect reuses admission",
+    "local": "Creator Studio and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted LiveKit simultaneous join/reconnect and membership sandbox test remain separately approved."
+  },
+  "Reconnection safeguards": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership offer live access and class room entry paths exist",
+    "backend": "Paid period and per-trainer attendance cap checked independently of wallet booking; reconnect reuses admission",
+    "local": "Creator Studio and live-token regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted LiveKit simultaneous join/reconnect and membership sandbox test remain separately approved."
+  },
+  "Appropriate availability information": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public trainer profile links to the catalog and upcoming lives or coaching",
+    "backend": "Verified public trainer projection and approved catalog filters",
+    "local": "Trainer profile and public catalog reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify per-trainer filtered workouts and full booking availability on hosted QA."
+  },
+  "Available workouts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public trainer profile links to the catalog and upcoming lives or coaching",
+    "backend": "Verified public trainer projection and approved catalog filters",
+    "local": "Trainer profile and public catalog reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify per-trainer filtered workouts and full booking availability on hosted QA."
+  },
+  "Clear error messages": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states",
+    "backend": "Catalog errors are captured and a retry issues a fresh request",
+    "local": "ProgramCatalog tests cover failure, retry and active filter reset",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify error-state consistency across launch routes and real hosted denial cases."
   }
 }

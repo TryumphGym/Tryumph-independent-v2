@@ -12,6 +12,7 @@ export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
   const [items, setItems] = useState<Tables<"trainer_programs">[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(false),
+    [attempt, setAttempt] = useState(0),
     [search, setSearch] = useState(""),
     [mode, setMode] = useState("all"),
     [category, setCategory] = useState("all"),
@@ -60,11 +61,25 @@ export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
         setHasNext(result.data.length > 12);
       }
       setLoading(false);
-    })();
+    })().catch(() => {
+      if (!active) return;
+      setError(true);
+      setItems([]);
+      setLoading(false);
+    });
     return () => {
       active = false;
     };
-  }, [trainerId, me, page, mode, category, queryText, focus]);
+  }, [trainerId, me, page, mode, category, queryText, focus, attempt]);
+
+  function clearFilters() {
+    setSearch("");
+    setQueryText("");
+    setMode("all");
+    setCategory("all");
+    setFocus([]);
+    setPage(0);
+  }
   return (
     <section className="space-y-4" aria-label="Workout programs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -137,11 +152,27 @@ export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
           </select>
         </label>
       </div>
+      {(search || mode !== "all" || category !== "all" || focus.length > 0) && (
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={clearFilters}
+        >
+          Clear program filters
+        </button>
+      )}
       {loading ? (
         <p role="status">Loading programs…</p>
       ) : error ? (
         <p role="alert">
-          Programs are unavailable right now. Please try again later.
+          Programs are unavailable right now.{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            Retry programs
+          </button>
         </p>
       ) : items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -166,7 +197,7 @@ export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
         <span>Page {page + 1}</span>
         <button
           className="btn btn-outline"
-          disabled={!hasNext || loading}
+          disabled={!hasNext || loading || error}
           onClick={() => setPage((n) => n + 1)}
         >
           Next page
@@ -177,43 +208,43 @@ export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
 }
 
 function programCard(p: Tables<"trainer_programs">) {
-    const s = p.summary as unknown as ProgramSummary;
-    return (
-      <article key={p.id} className="card overflow-hidden">
-        <Link to="/programs/$id" params={{ id: p.id }} className="block p-5">
-          {s.cover_url && (
-            <img
-              src={s.cover_url}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="mb-3 aspect-video w-full rounded object-cover"
-              loading="lazy"
-            />
-          )}
-          <h3 className="text-lg font-bold">{p.title}</h3>
-          <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-            {p.description}
-          </p>
-          <p className="mt-3 text-sm">
-            {s.duration_weeks} weeks · {s.difficulty} ·{" "}
-            {s.mode === "free"
-              ? "Free enrollment"
-              : s.mode === "members"
-                ? "Members Only"
-                : s.mode === "external"
-                  ? "External seller"
-                  : `$${(s.price_cents / 100).toFixed(2)}`}
-          </p>
-          <p className="text-xs">
-            {s.access_period === "lifetime"
-              ? "Lifetime access"
-              : `${s.access_period} days from confirmation`}
-          </p>
-          <p className="mt-2 text-primary">View program →</p>
-        </Link>
-      </article>
-    );
-  }
+  const s = p.summary as unknown as ProgramSummary;
+  return (
+    <article key={p.id} className="card overflow-hidden">
+      <Link to="/programs/$id" params={{ id: p.id }} className="block p-5">
+        {s.cover_url && (
+          <img
+            src={s.cover_url}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="mb-3 aspect-video w-full rounded object-cover"
+            loading="lazy"
+          />
+        )}
+        <h3 className="text-lg font-bold">{p.title}</h3>
+        <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+          {p.description}
+        </p>
+        <p className="mt-3 text-sm">
+          {s.duration_weeks} weeks · {s.difficulty} ·{" "}
+          {s.mode === "free"
+            ? "Free enrollment"
+            : s.mode === "members"
+              ? "Members Only"
+              : s.mode === "external"
+                ? "External seller"
+                : `$${(s.price_cents / 100).toFixed(2)}`}
+        </p>
+        <p className="text-xs">
+          {s.access_period === "lifetime"
+            ? "Lifetime access"
+            : `${s.access_period} days from confirmation`}
+        </p>
+        <p className="mt-2 text-primary">View program →</p>
+      </Link>
+    </article>
+  );
+}
 
 function ProgramLibrary({ userId }: { userId: string }) {
   const [page, setPage] = useState(0);
@@ -237,19 +268,26 @@ function ProgramLibrary({ userId }: { userId: string }) {
         .range(page * 20, page * 20 + 20);
       if (!active) return;
       if (enrollments.error) throw enrollments.error;
-      const ids = [...new Set(
-        enrollments.data.slice(0, 20).flatMap((row) =>
-          row.program_id ? [row.program_id] : [],
+      const ids = [
+        ...new Set(
+          enrollments.data
+            .slice(0, 20)
+            .flatMap((row) => (row.program_id ? [row.program_id] : [])),
         ),
-      )];
+      ];
       if (!ids.length) {
         setResult({ page, rows: [], hasNext: false });
         return;
       }
-      const programs = await supabase.from("trainer_programs").select("*").in("id", ids);
+      const programs = await supabase
+        .from("trainer_programs")
+        .select("*")
+        .in("id", ids);
       if (!active) return;
       if (programs.error) throw programs.error;
-      const byId = new Map(programs.data.map((program) => [program.id, program]));
+      const byId = new Map(
+        programs.data.map((program) => [program.id, program]),
+      );
       setResult({
         page,
         rows: ids.flatMap((id) => byId.get(id) ?? []),
@@ -265,7 +303,8 @@ function ProgramLibrary({ userId }: { userId: string }) {
   }, [userId, page, attempt]);
 
   const current = result?.page === page ? result : null;
-  if (current && !current.rows.length && page === 0 && !current.hasNext) return null;
+  if (current && !current.rows.length && page === 0 && !current.hasNext)
+    return null;
 
   return (
     <section aria-label="My programs">
@@ -273,10 +312,14 @@ function ProgramLibrary({ userId }: { userId: string }) {
       {errorPage === page ? (
         <p role="alert">
           Your program library could not load.{" "}
-          <button type="button" className="underline" onClick={() => {
-            setErrorPage(null);
-            setAttempt((value) => value + 1);
-          }}>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setErrorPage(null);
+              setAttempt((value) => value + 1);
+            }}
+          >
             Retry
           </button>
         </p>
@@ -290,12 +333,25 @@ function ProgramLibrary({ userId }: { userId: string }) {
         <p>No programs are available on this page.</p>
       )}
       {(page > 0 || current?.hasNext) && (
-        <nav aria-label="My program library pages" className="mt-3 flex flex-wrap gap-3">
-          <button type="button" className="btn btn-outline" disabled={page === 0} onClick={() => setPage((value) => value - 1)}>
+        <nav
+          aria-label="My program library pages"
+          className="mt-3 flex flex-wrap gap-3"
+        >
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={page === 0}
+            onClick={() => setPage((value) => value - 1)}
+          >
             Previous in library
           </button>
           <span>Library page {page + 1}</span>
-          <button type="button" className="btn btn-outline" disabled={!current?.hasNext} onClick={() => setPage((value) => value + 1)}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={!current?.hasNext}
+            onClick={() => setPage((value) => value + 1)}
+          >
             More in library
           </button>
         </nav>
