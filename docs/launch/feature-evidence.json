@@ -1882,13 +1882,13 @@
   },
   "Record only the trainer by default": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Recording notices and trainer Studio controls",
-    "backend": "Participant publish grants are narrow, but current room-composite Egress does not independently enforce capture of only the trainer.",
-    "local": "Recording control source and provider isolation tests",
+    "backend": "Trainer identity is resolved from the authorized class, verified present, then used for participant-scoped Egress. Start and reuse require the expected private MP4 path and reject composite, foreign or conflicting recordings.",
+    "local": "Recording capture and existing import regressions passed with mocked provider; QA exits before DB or provider access.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Use trainer-identity-scoped Egress, validate any reused active recording, and prove member track exclusion before provider approval."
+    "remaining": "A separately approved hosted provider window must verify the returned metadata, trainer-only tracks and private output. Recording remains disabled."
   },
   "Require explicit consent before recording member audio or video": {
     "origin": "Existing",
@@ -5829,5 +5829,35 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Share card or in-platform direct link workflow remains incomplete."
+  },
+  "Cover images": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybe setup supports name, description and admission configuration",
+    "backend": "No Trybe cover image field or approved upload path",
+    "local": "Group configuration, messaging and related migrations reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish scoped cover image management and review authorization."
+  },
+  "Community rules": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybe setup has descriptions but no distinct rules entry or display",
+    "backend": "No structured group rules field in creation or update RPC",
+    "local": "Group configuration, messaging and related migrations reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add owner-controlled group rules with public/private visibility preserved."
+  },
+  "Allow in-platform sharing of Trybes through messaging": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Direct messages support text but do not offer a Trybe share action",
+    "backend": "Admission stays enforced for private routes but no typed share payload or permission check for the share action",
+    "local": "Group configuration, messaging and related migrations reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete a safe share action and verify recipient admission stays unchanged."
   }
 }
