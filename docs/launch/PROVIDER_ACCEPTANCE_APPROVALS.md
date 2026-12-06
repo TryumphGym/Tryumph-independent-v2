@@ -2,6 +2,17 @@
 
 Use the existing `tryumph-qa` Worker and QA Supabase project `nrnivekaxbmkkpvyuwyp`. Each packet is independent. Before any activation, capture the exact Worker version, QA resource identities, flag values, private data and financial counts. Stop on drift, unexpected cost, missing isolation or an unexpected write. End each approved window by restoring the agreed gate-off baseline and checking the relevant audit and ledger records. Share evidence without credentials, signed URLs, content bytes or member data.
 
+## Exact preflight and evidence
+
+| Check | Record before an approved window | Evidence after the window |
+| --- | --- | --- |
+| Worker and database | Exact active QA Worker version and Git tag, 100% traffic assignment, QA project reference, latest applied migration and applicable private bucket, queue or fixture. Compare all gate values with the pinned candidate. | Binding names and verified gate values, unchanged target and schedule, restored gates, permitted fixture cleanup and counts. |
+| Spending and provider access | Current trial or startup-credit balance and actual expiration, scoped existing resource, expected test duration and one accountable operator. Keep Auto Recharge and paid upgrades disabled. Bunny’s December 4 baseline was $50 before the short clip. HopStart remains unconfirmed. | Usage or credit balance after the test, with any unavailable metric explicit. Stop if remaining allowance, cost or the target cannot be verified. |
+| Stripe test-mode isolation | Existing sandbox and matching QA build key and Worker key modes, applicable destination type, exact permitted synthetic buyer/trainer and one case amount or nonfinancial action. Confirm the public membership, automated transfer and scheduled Stripe recovery gates are closed. | Synthetic event IDs and status, merchant or destination identity without credentials, and the exact differences in payment, entitlement, refund, transfer, and bank-payout state. Record a provider receipt separately from mailbox delivery. |
+| Scheduler and rollback | Approved action and rollback authority, prior Worker version, safe forward recovery for private-storage or schema boundaries, exact eligible job and QA isolation. | Distinguish a registered five-minute trigger from executed jobs. The attendance-only QA Worker returns before routine maintenance. Rollback-only SQL can establish a due-job function’s behavior, while a Worker scheduler run remains separate. Preserve verified financial journal evidence and existing privacy controls. |
+
+The approved gate-off rollout serving `8927f9e` already verified HTTP 404 on the dormant Stripe v2 route, HTTP 401 on both unsigned Snapshot routes, and baseline ledger and fixture counts after cleanup. Repeat those checks only when the reviewed Worker or configuration changes. [Hosted gate-off evidence](QA_INTEGRATED_CANDIDATE.md#hosted-completion-rollout-evidence)
+
 ## LiveKit attendance only
 
 Two distinct signed joins in the fixed QA room are verified. The controlled member and Trainer B joined in separate runs. Simultaneous presence and reconnect are still open. Use those existing accounts in separate normal browser profiles, join the [QA attendance room](https://tryumph-qa.mackenzie-anne-ryan.workers.dev/qa-attendance) briefly together, then reconnect one participant once. Keep cameras and microphones disabled. No flag change or recording is needed. QA verifies presence overlap and the same two unique ledger rows afterward. [Attendance runbook](LIVEKIT_QA_ATTENDANCE.md)
@@ -42,7 +53,7 @@ Pin the logical LiveKit payment room, the permitted synthetic identities and UTC
 
 Approval covers one short synthetic QA recording only after the QA-only private bucket and restricted Egress credentials are identified and a free allowance is confirmed. Pin the room, accepted identities, exact recording switch, queue and destination before activation. Confirm inability to record the private coaching path, signed Egress lifecycle, authorized QA import, unauthorized playback denial and fixture cleanup. Pause if any resource or cost remains unverified. [Recording bindings](CONFIGURATION.md)
 
-The current QA isolation path rejects recording start and import. Its webhook branch ignores Egress events. Prepare a reviewed, time-limited QA-only recording path before requesting activation. The future test must exercise trainer-only capture by default and include invalid or late Egress events, signed provider completion, and one authorized import into independent review. Keep the recording path disabled in the existing attendance-only room.
+The current QA isolation path rejects recording start and import. Its webhook branch ignores Egress events. Prepare a reviewed, time-limited QA-only recording path before requesting activation. The production-path start currently uses room-composite Egress and can adopt the first active job for the room. Require trainer-identity-scoped capture and resume only a matching trusted output before enabling recording. The future test must exercise trainer-only audio and video with a synthetic member present, invalid or late Egress events, signed provider completion, and one authorized import into independent review. Keep the recording path disabled in the existing attendance-only room.
 
 ## Contact support and recognized advertising
 

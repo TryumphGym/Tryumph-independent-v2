@@ -2,6 +2,7 @@ import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { stopRecordedClass } from "./recording-control.server";
 import { processRefundJobs } from "./refunds.server";
+import { runtimeEnv } from "./runtime-env.server";
 export async function runMaintenance() {
   if (usesQaLiveKitIsolation()) return;
   const { advancePresentPrivateSessions } =
@@ -34,6 +35,7 @@ export async function runMaintenance() {
             throw r.error;
         }),
       publishScheduledTrybePosts(),
+      deliverScheduledLivePushReminders(),
       supabaseAdmin.rpc("queue_optional_member_notices").then((r) => {
         if (r.error && !["42883", "PGRST202"].includes(r.error.code))
           throw r.error;
@@ -75,9 +77,20 @@ export async function runMaintenance() {
     if (result.status === "rejected")
       console.error("Maintenance job will retry", result.reason);
 }
+async function deliverScheduledLivePushReminders() {
+  const key = runtimeEnv("VAPID_PRIVATE_JWK");
+  if (!key) return;
+  const { dispatchLivePushReminders } =
+    await import("./live-push-delivery.server");
+  const result = await dispatchLivePushReminders(key);
+  if (result.failures)
+    throw new Error("Some live push results could not be saved");
+}
 async function publishScheduledTrybePosts() {
   for (let count = 0; count < 20; count++) {
-    const result = await supabaseAdmin.rpc("publish_next_creator_trybe_publication");
+    const result = await supabaseAdmin.rpc(
+      "publish_next_creator_trybe_publication",
+    );
     if (result.error) {
       if (["42883", "PGRST202"].includes(result.error.code)) return;
       throw result.error;

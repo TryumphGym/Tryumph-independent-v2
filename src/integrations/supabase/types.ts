@@ -4508,6 +4508,17 @@ export type Database = {
         Args: Record<never, never>;
         Returns: undefined;
       };
+      claim_due_live_push_deliveries: {
+        Args: { p_limit?: number };
+        Returns: { reminder_id: string; endpoint: string; p256dh: string; auth_key: string;
+          fire_at: string; cutoff: string; body: string; lease_token: string;
+          quiet_start: number | null; quiet_end: number | null; quiet_timezone: string | null }[];
+      };
+      finish_live_push_delivery: {
+        Args: { p_reminder: string; p_endpoint: string; p_lease: string; p_outcome: string;
+          p_retry_at?: string; p_key?: string; p_auth?: string };
+        Returns: boolean;
+      };
       get_live_checkout_intent: {
         Args: { p_user_id: string; p_session_id: string };
         Returns: string;

@@ -4245,10 +4245,10 @@
     "implementation": "Partially implemented",
     "frontend": "Account and Studio surface in-app updates and notification controls",
     "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
-    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "local": "Per-device SQL and mocked provider tests verify successful-state preservation and bounded retry",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+    "remaining": "Migration 0111 and existing cron integration are local. Confirm configured VAPID and one supported hosted browser under separate approval."
   },
   "Appropriate email notifications": {
     "origin": "Existing",
@@ -4915,50 +4915,50 @@
     "implementation": "Fully implemented",
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
-    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
   },
   "Duration": {
     "origin": "Existing, expanded",
     "implementation": "Fully implemented",
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
-    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
   },
   "Optional intensity": {
     "origin": "Existing, expanded",
     "implementation": "Fully implemented",
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
-    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
   },
   "Optional notes": {
     "origin": "Existing, expanded",
     "implementation": "Fully implemented",
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
-    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
   },
   "Editing and deletion": {
     "origin": "Existing, expanded",
     "implementation": "Fully implemented",
     "frontend": "Private manual workout form and paginated recent workout history",
     "backend": "Owner-only RLS, bounded optional fields, immutable server log timestamp and private export",
-    "local": "Private member activity regression covers bounds, owner updates and deletion, outsider denial and export",
+    "local": "Local Chromium desktop/mobile verified entry, lost-ack retry, reload, edit, parsed JSON export, and confirmed deletion. Database and export component tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Migration 0110 and manual workout changes are post-candidate. Verify browser creation, historical rows, revision and removal."
+    "remaining": "Migration 0110 and manual workout changes remain outside the pinned QA rollout."
   },
   "Session management": {
     "origin": "Existing",
@@ -5109,5 +5109,95 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Review end-to-end member copy and inclusive mobile state."
+  },
+  "Supabase": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing QA Worker and application entry points",
+    "backend": "Isolated database and pinned Worker architecture",
+    "local": "Exact archived build, isolated schema replay and Wrangler dry run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Latest candidate preflight matched; migration tool interruption blocked hosted rollout."
+  },
+  "Cloudflare Workers": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing QA Worker and application entry points",
+    "backend": "Isolated database and pinned Worker architecture",
+    "local": "Exact archived build, isolated schema replay and Wrangler dry run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Latest candidate preflight matched; migration tool interruption blocked hosted rollout."
+  },
+  "Existing TanStack Start and Vite architecture": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing QA Worker and application entry points",
+    "backend": "Isolated database and pinned Worker architecture",
+    "local": "Exact archived build, isolated schema replay and Wrangler dry run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Latest candidate preflight matched; migration tool interruption blocked hosted rollout."
+  },
+  "Existing staging and QA infrastructure": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing QA Worker and application entry points",
+    "backend": "Isolated database and pinned Worker architecture",
+    "local": "Exact archived build, isolated schema replay and Wrangler dry run",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Latest candidate preflight matched; migration tool interruption blocked hosted rollout."
+  },
+  "Official provider requirements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder provider acceptance scopes and Stripe plan",
+    "backend": "Default-off, isolated thin-event adapter and candidate observation journal",
+    "local": "Focused Stripe SDK, authorization and reconciliation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized signed sandbox delivery and production compatibility remain open."
+  },
+  "Determine the safest implementation approach": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder provider acceptance scopes and Stripe plan",
+    "backend": "Default-off, isolated thin-event adapter and candidate observation journal",
+    "local": "Focused Stripe SDK, authorization and reconciliation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized signed sandbox delivery and production compatibility remain open."
+  },
+  "Prepare an implementation plan and proceed with safe isolated engineering and testing": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder provider acceptance scopes and Stripe plan",
+    "backend": "Default-off, isolated thin-event adapter and candidate observation journal",
+    "local": "Focused Stripe SDK, authorization and reconciliation tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Authorized signed sandbox delivery and production compatibility remain open."
+  },
+  "Monitor provider usage and approaching limits where possible": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder acceptance packet names resource, existing allowance and limits",
+    "backend": "No unified provider metering; Bunny approval requires a fresh balance and expiry check",
+    "local": "Provider operating and configuration docs reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify available usage and cutoffs before each authorized provider window."
+  },
+  "Existing email provider and SMTP configuration": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "QA signup and recovery feedback",
+    "backend": "Isolated Supabase SMTP via verified Resend QA subdomain",
+    "local": "Hosted user-confirmed signup and recovery; Contact provider mocked",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Contact outbound acceptance still requires its own approval."
   }
 }

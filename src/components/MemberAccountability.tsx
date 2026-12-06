@@ -217,6 +217,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
                 <input
                   className="field"
                   type="date"
+                  min="1900-01-01"
                   value={activityOn}
                   disabled={busy}
                   onChange={(event) => setActivityOn(event.currentTarget.value)}

@@ -42,7 +42,7 @@ function b64ToBytes(s: string) {
 
 export async function enablePush(
   userId: string,
-): Promise<"ok" | "unsupported" | "new-tab" | "denied"> {
+): Promise<"ok" | "unsupported" | "new-tab" | "denied" | "error"> {
   if (
     !VAPID_PUBLIC ||
     !("serviceWorker" in navigator) ||
@@ -68,7 +68,7 @@ export async function enablePush(
     endpoint: string;
     keys: { p256dh: string; auth: string };
   };
-  await supabase
+  const result = await supabase
     .from("push_subscriptions")
     .upsert({
       endpoint: j.endpoint,
@@ -76,7 +76,7 @@ export async function enablePush(
       p256dh: j.keys.p256dh,
       auth: j.keys.auth,
     });
-  return "ok";
+  return result.error ? "error" : "ok";
 }
 
 // Schedules 10 min / 5 min / on-now reminders for reserved lives (sent even when the app is closed),
@@ -251,12 +251,16 @@ export function ReminderWatcher() {
       <div className="flex-1 text-sm">
         <p className="font-semibold">Get class alerts on this device?</p>
         <p className="text-muted-foreground">
-          10 minutes before class — even if Tryumph is closed.
+          Shortly before class, even if Tryumph is closed.
         </p>
         <button
           className="btn btn-primary mt-2"
           onClick={async () => {
-            const r = await enablePush(me);
+            const r = await enablePush(me).catch(() => "error" as const);
+            if (r === "error") {
+              toast.error("Could not turn on class alerts. Please try again.");
+              return;
+            }
             localStorage.setItem("tryumph-push-asked", "1");
             setAsk(false);
             if (r === "ok")

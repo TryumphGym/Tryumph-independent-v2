@@ -77,7 +77,7 @@ test("only an exact recovery marker opens the password reset form", async ({
   ).toBeVisible();
 });
 
-test("member can save goals and retry a workout submission after a lost response", async ({
+test("member can save goals and manage private workout details after a lost response", async ({
   context,
   page,
 }) => {
@@ -116,7 +116,15 @@ test("member can save goals and retry a workout submission after a lost response
   let goal = "";
   const workouts = new Map<
     string,
-    { id: string; title: string; logged_at: string }
+    {
+      id: string;
+      title: string;
+      logged_at: string;
+      activity_on: string | null;
+      duration_minutes: number | null;
+      intensity: string | null;
+      notes: string;
+    }
   >();
   const attemptedIds: string[] = [];
   const fitnessGoals = new Map<
@@ -168,10 +176,7 @@ test("member can save goals and retry a workout submission after a lost response
       }
       case "/rest/v1/member_workout_log":
         if (posting) {
-          const entry = route.request().postDataJSON() as {
-            id: string;
-            title: string;
-          };
+          const entry = route.request().postDataJSON();
           attemptedIds.push(entry.id);
           if (!workouts.has(entry.id)) {
             workouts.set(entry.id, {
@@ -187,7 +192,25 @@ test("member can save goals and retry a workout submission after a lost response
             });
           return route.fulfill({ headers, status: 201 });
         }
+        const method = route.request().method();
+        if (method === "PATCH" || method === "DELETE") {
+          const params = new URL(route.request().url()).searchParams;
+          expect(params.get("user_id")).toBe(`eq.${id}`);
+          const workoutId = params.get("id")?.slice(3);
+          const row = workoutId && workouts.get(workoutId);
+          if (!row) return route.fulfill({ headers, status: 404 });
+          if (method === "PATCH")
+            Object.assign(row, route.request().postDataJSON());
+          else workouts.delete(row.id);
+          return route.fulfill({ headers, json: { id: row.id } });
+        }
         return route.fulfill({ headers, json: [...workouts.values()] });
+      case "/rest/v1/rpc/export_my_fitness_data":
+        expect(route.request().postDataJSON()).toEqual({ p_account: id });
+        return route.fulfill({
+          headers,
+          json: { workout_log: [...workouts.values()] },
+        });
       default:
         return route.fallback();
     }
@@ -242,6 +265,16 @@ test("member can save goals and retry a workout submission after a lost response
     name: "Workout description",
   });
   await workoutInput.fill("Walked after lunch");
+  await page.getByLabel("Activity date").fill("1899-12-31");
+  expect(
+    await page
+      .getByLabel("Activity date")
+      .evaluate((element: HTMLInputElement) => element.validity.rangeUnderflow),
+  ).toBe(true);
+  await page.getByLabel("Activity date").fill("2026-12-01");
+  await page.getByLabel("Duration (minutes)").fill("25");
+  await page.getByLabel("Intensity").selectOption("moderate");
+  await page.getByLabel("Private notes").fill("Synthetic private note");
   const log = page.getByRole("button", { name: "Log workout" });
   await log.click();
   await expect(
@@ -254,4 +287,42 @@ test("member can save goals and retry a workout submission after a lost response
   await page.reload();
   await expect(goalInput).toHaveValue("Build strength");
   await expect(page.getByText("Walked after lunch")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "Edit workout Walked after lunch" })
+    .click();
+  await expect(page.getByLabel("Activity date")).toHaveValue("2026-12-01");
+  await expect(page.getByLabel("Duration (minutes)")).toHaveValue("25");
+  await expect(page.getByLabel("Intensity")).toHaveValue("moderate");
+  await expect(page.getByLabel("Private notes")).toHaveValue(
+    "Synthetic private note",
+  );
+  await page.getByLabel("Duration (minutes)").fill("30");
+  await page.getByRole("button", { name: "Save workout changes" }).click();
+  await expect(
+    page.getByText(/Walked after lunch.*30 min.*moderate/),
+  ).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download fitness data" }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  expect(JSON.parse(Buffer.concat(chunks).toString())).toMatchObject({
+    workout_log: [
+      {
+        title: "Walked after lunch",
+        activity_on: "2026-12-01",
+        duration_minutes: 30,
+        intensity: "moderate",
+        notes: "Synthetic private note",
+      },
+    ],
+  });
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Delete workout Walked after lunch" })
+    .click();
+  await expect(page.getByText("No private workouts logged yet.")).toBeVisible();
+  expect(workouts.size).toBe(0);
 });
