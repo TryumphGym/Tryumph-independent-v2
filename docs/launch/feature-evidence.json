@@ -447,7 +447,7 @@
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify all nine variants end to end in hosted QA."
+    "remaining": "Local browser regression verifies private library isolation across account switches. Hosted acceptance of all nine variants remains open."
   },
   "Progress tracking": {
     "origin": "Existing",
@@ -3469,5 +3469,245 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Add scheduled publication with authorization recheck and cancellation."
+  },
+  "Free PDF-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses enrollment; asset checks cover private versioned PDF",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Free video-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses enrollment; asset checks cover protected video",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Free hybrid": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses enrollment; asset checks cover both protected asset paths",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Paid PDF-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses checkout receipt and frozen purchase terms; asset checks cover private versioned PDF",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Paid video-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses checkout receipt and frozen purchase terms; asset checks cover protected video",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Paid hybrid": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses checkout receipt and frozen purchase terms; asset checks cover both protected asset paths",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Membership-exclusive PDF-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses active trainer-specific entitlement; asset checks cover private versioned PDF",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Membership-exclusive video-only": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses active trainer-specific entitlement; asset checks cover protected video",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Membership-exclusive hybrid": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder and edition detail support this combination",
+    "backend": "Edition entitlement uses active trainer-specific entitlement; asset checks cover both protected asset paths",
+    "local": "Creator Studio and program asset/media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run the full hosted entitlement and delivery scenario once the applicable QA approvals are granted."
+  },
+  "Descriptions and previews": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer builder edits program outline, description and pricing; public detail displays edition metadata",
+    "backend": "Versioned validated program structure with immutable purchased editions",
+    "local": "Program builder, workout-program and Creator Studio regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted trainer and member edition journey."
+  },
+  "Structured program organization": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer builder edits program outline, description and pricing; public detail displays edition metadata",
+    "backend": "Versioned validated program structure with immutable purchased editions",
+    "local": "Program builder, workout-program and Creator Studio regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted trainer and member edition journey."
+  },
+  "Trainer-defined pricing": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer builder edits program outline, description and pricing; public detail displays edition metadata",
+    "backend": "Versioned validated program structure with immutable purchased editions",
+    "local": "Program builder, workout-program and Creator Studio regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted trainer and member edition journey."
+  },
+  "Trainer editing": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer builder edits program outline, description and pricing; public detail displays edition metadata",
+    "backend": "Versioned validated program structure with immutable purchased editions",
+    "local": "Program builder, workout-program and Creator Studio regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted trainer and member edition journey."
+  },
+  "Appropriate membership entitlements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program access and playback controls follow current entitlement",
+    "backend": "Asset authorization checks requested edition and entitlement deadline, asset review and status before link issuance",
+    "local": "Creator Studio, program assets and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted asset, alternate edition and entitlement lifecycle batch."
+  },
+  "Refund and expiration handling": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program access and playback controls follow current entitlement",
+    "backend": "Asset authorization checks requested edition and entitlement deadline, asset review and status before link issuance",
+    "local": "Creator Studio, program assets and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted asset, alternate edition and entitlement lifecycle batch."
+  },
+  "Wrong-edition denial": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program access and playback controls follow current entitlement",
+    "backend": "Asset authorization checks requested edition and entitlement deadline, asset review and status before link issuance",
+    "local": "Creator Studio, program assets and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted asset, alternate edition and entitlement lifecycle batch."
+  },
+  "Pending and rejected asset denial": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program access and playback controls follow current entitlement",
+    "backend": "Asset authorization checks requested edition and entitlement deadline, asset review and status before link issuance",
+    "local": "Creator Studio, program assets and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted asset, alternate edition and entitlement lifecycle batch."
+  },
+  "Refunded and expired entitlement denial": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program access and playback controls follow current entitlement",
+    "backend": "Asset authorization checks requested edition and entitlement deadline, asset review and status before link issuance",
+    "local": "Creator Studio, program assets and protected media regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted asset, alternate edition and entitlement lifecycle batch."
+  },
+  "Protected media access": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program player requests a protected asset link on authenticated demand",
+    "backend": "Server issues bounded signed links only after independent gate and entitlement checks",
+    "local": "Program assets and program media tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted signed delivery with independent Bunny and PDF approvals."
+  },
+  "Signed access": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program player requests a protected asset link on authenticated demand",
+    "backend": "Server issues bounded signed links only after independent gate and entitlement checks",
+    "local": "Program assets and program media tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted signed delivery with independent Bunny and PDF approvals."
+  },
+  "Content and asset approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Independent admin approval and review controls",
+    "backend": "Immutable current-byte scan proof and independent review guard",
+    "local": "Program asset and migration authorization tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Trusted hosted scanner, exact-byte review and synthetic delivery approval."
+  },
+  "Appropriate content review": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Independent admin approval and review controls",
+    "backend": "Immutable current-byte scan proof and independent review guard",
+    "local": "Program asset and migration authorization tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Trusted hosted scanner, exact-byte review and synthetic delivery approval."
+  },
+  "Do not weaken independent scanning or approval requirements": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Independent admin approval and review controls",
+    "backend": "Immutable current-byte scan proof and independent review guard",
+    "local": "Program asset and migration authorization tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Trusted hosted scanner, exact-byte review and synthetic delivery approval."
+  },
+  "Preserve the 90% trainer and 10% Tryumph program revenue split after applicable transaction fees and before hosting costs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Program price disclosures and Studio earnings",
+    "backend": "Individual purchases settle with frozen split after actual processor fees",
+    "local": "Creator Studio tests verify current splits and legacy agreements",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Bounded financial sandbox settlement and refund approval."
   }
 }
