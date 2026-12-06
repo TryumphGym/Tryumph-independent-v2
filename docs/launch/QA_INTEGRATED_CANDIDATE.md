@@ -344,3 +344,11 @@ Approval is required for this gate-off candidate. Application commit `1458e6c935
 **Rollout completed December 6.** The pinned commit, migration, configuration, and full artifact hashes matched. Prior Worker version and gates matched. QA had no existing deletion requests to backfill and no conflicting objects. Applied and inspected `0112`, `0113` and `0114` in order on `nrnivekaxbmkkpvyuwyp`. RLS is enabled on the new profile and deletion case tables. Browser roles lack raw review and case access. The independent PDF reviewer rule matched the previous version.
 
 Cloudflare serves the exact tagged commit `1458e6c9357cc621ccaf756b5c5350ed1820f556` on `tryumph-qa`, Worker version `9cfdd7dd-819d-43d8-af7a-08b80525fe68`, with 100% traffic and the five-minute cron. Locked stage configuration remained byte-for-byte equal to the packet. Anonymous route and overflow checks passed across seven public and role-gated routes at widths of 390 and 1280 pixels.
+
+#### Member dashboard program suggestions follow-up
+
+Application commit `3e2a63b1092c6e08bf2b790287b15652d092f245` introduces goal-matched suggestions from recent published free programs. The catalog request sends no member goals or health data. All 604 local tests across 119 files, TypeScript, build and Wrangler dry run passed. There are no new migrations. Deployment requires separate approval and must follow completion of the current acceptance and cleanup.
+
+Before requesting rollout, rebuild from the exact commit and compare the entrypoint and sorted distribution digests against the reviewed artifact. The locally built Worker entrypoint digest is `cb55861af8c78f16cd60c13bb2b32ea575f15479f0f0181853dfc09df673d25c` and the sorted manifest digest is `08f835427edb06f1f52424c1e7cd5cf8d7bd3d5dfdaaa661f5aa72c7adccad38`. The rendered configuration digest is `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16`.
+
+Hosted acceptance must verify matching and nonmatching free programs, private and paid exclusions, retry after a controlled catalog failure, and immediate account-switch isolation on desktop and mobile. Check that member goal labels never appear in the catalog request. Keep all restricted gates disabled.
