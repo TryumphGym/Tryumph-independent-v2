@@ -20,6 +20,7 @@ export const DISCOVERY = {
   ],
   accessibility: [
     ["low_impact", "Low-impact"],
+    ["no_jumping", "No jumping"],
     ["joint_friendly", "Joint-friendly"],
     ["arthritis_friendly", "Arthritis-friendly"],
     ["limited_mobility", "Limited mobility"],

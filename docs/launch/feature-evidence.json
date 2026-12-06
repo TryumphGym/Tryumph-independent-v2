@@ -6752,13 +6752,13 @@
   },
   "No-jumping options": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Generic safety and low-impact selections exist; no separate no-jumping choice documented in workout discovery.",
-    "backend": "No independent no-jumping token found in existing discovery categories.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer focus editor and member discovery expose an explicit No jumping option.",
+    "backend": "0119 registers the exact trainer-selected focus tag. Approved catalog feeds preserve it without inferring it from low-impact.",
+    "local": "Isolated catalog SQL verified explicit tagging and no low-impact inference",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add explicit safe-to-label metadata and filter with trainer input."
+    "remaining": "Post-candidate change. Verify trainer save and member discovery on desktop and mobile after separate approval."
   },
   "Low-impact options": {
     "origin": "Existing",

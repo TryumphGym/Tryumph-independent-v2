@@ -1,14 +1,14 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 723/799. Documented implementation: 450/799 (56.3%). Hosted acceptance: 56/799 (7.0%). Release-ready: 0/799.**
+**Reviewed rows: 723/799. Documented implementation: 451/799 (56.4%). Hosted acceptance: 56/799 (7.0%). Release-ready: 0/799.**
 
-Among reviewed rows only, implementation is 450/723 (62.2%) and hosted acceptance is 56/723 (7.7%). This non-random review sample does not estimate the rest of the product.
+Among reviewed rows only, implementation is 451/723 (62.4%) and hosted acceptance is 56/723 (7.7%). This non-random review sample does not estimate the rest of the product.
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 449 | 255 | 18 | 76 | 1 |
+| Implementation | 450 | 255 | 17 | 76 | 1 |
 | Testing | 56 | 666 | 0 | 76 | 1 |
-| Production | 0 | 703 | 19 | 76 | 1 |
+| Production | 0 | 704 | 18 | 76 | 1 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -34,7 +34,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Friends And Accountability Partners | 26/26 | 10/26 | 0/26 |
 | Personal And Shared Fitness Calendars | 27/27 | 15/27 | 3/27 |
 | Messaging, Notifications And Community Safety | 32/32 | 19/32 | 3/32 |
-| Discovery, Search And Filtering | 38/43 | 19/43 | 0/43 |
+| Discovery, Search And Filtering | 38/43 | 20/43 | 0/43 |
 | On-Demand Workouts And Playback | 18/20 | 12/20 | 3/20 |
 | Advertising And Sponsorships | 12/17 | 11/17 | 0/17 |
 | Live Class Discovery, Reservations And Attendance | 33/34 | 31/34 | 0/34 |
@@ -409,7 +409,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F13-06ea17a898 | Filters should be relevant to the content being browsed, including — Trainer | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Program catalog can be limited to a chosen trainer from their profile. | Program discovery supports a trainer_id filter. Other catalogs vary. | Source reviewed | Pending hosted acceptance | Pending release | Verify trainer filter availability across workouts and live discovery. |
 | F13-3397ee285c | Filters should be relevant to the content being browsed, including — Body area | RED | YELLOW | RED | Existing | Not started | Workout discovery has style and focus controls. A dedicated body-area filter was not found. | Current workout discovery metadata is geared to style, levels and access safety. | Source reviewed | Pending hosted acceptance | Pending release | Add validated body-area tags and a catalog filter without implying treatment. |
 | F13-eb4e22df0c | Filters should be relevant to the content being browsed, including — Low-impact options | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Discovery includes low-impact among optional content focus filters. | Published content exposes review-scoped discovery tags; filtering uses existing catalog data. | Source reviewed | Pending hosted acceptance | Pending release | Verify across applicable public catalog types. |
-| F13-9d5f16fbff | Filters should be relevant to the content being browsed, including — No-jumping options | RED | YELLOW | RED | Existing | Not started | Generic safety and low-impact selections exist; no separate no-jumping choice documented in workout discovery. | No independent no-jumping token found in existing discovery categories. | Source reviewed | Pending hosted acceptance | Pending release | Add explicit safe-to-label metadata and filter with trainer input. |
+| F13-9d5f16fbff | Filters should be relevant to the content being browsed, including — No-jumping options | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer focus editor and member discovery expose an explicit No jumping option. | 0119 registers the exact trainer-selected focus tag. Approved catalog feeds preserve it without inferring it from low-impact. | Isolated catalog SQL verified explicit tagging and no low-impact inference | Pending hosted acceptance | Pending release | Post-candidate change. Verify trainer save and member discovery on desktop and mobile after separate approval. |
 | F13-376ffeddd5 | Filters should be relevant to the content being browsed, including — Standing, seated and floor-based workouts | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout browse filters and shared discovery controls | Approved discovery projection and metadata matching | everyday-discovery and DiscoveryFilters regression tests | Pending hosted acceptance | Pending release | Hosted filter combinations, catalog and older metadata behavior. |
 | F13-0d7923a028 | Filters should be relevant to the content being browsed, including — Postpartum suitability | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout browse filters and shared discovery controls | Approved discovery projection and metadata matching | everyday-discovery and DiscoveryFilters regression tests | Pending hosted acceptance | Pending release | Hosted filter combinations, catalog and older metadata behavior. |
 | F13-40cec03a20 | Filters should be relevant to the content being browsed, including — Accessibility modifications | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Discovery panel includes accessibility focus labels such as seated and low impact. | Published review-scoped tags drive recorded catalog filtering. | Source reviewed | Pending hosted acceptance | Pending release | Complete hosted applicability and accessibility checks across catalogs. |

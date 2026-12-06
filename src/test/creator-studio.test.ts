@@ -1198,3 +1198,14 @@ it("denies unpurchased live and content benefits and enforces the lower four-cla
     { allowed: true },
   ]);
 });
+
+it("exposes no-jumping only when the published workout is explicitly tagged", async () => {
+  const read = () =>
+    as(null, "SELECT discovery_focus_tags AS tags FROM public_workout_catalog WHERE id=$1", [video]);
+
+  await q("UPDATE trainer_videos SET discovery_tags=ARRAY['low_impact'] WHERE id=$1", [video]);
+  expect((await read())[0]?.["tags"]).not.toContain("no_jumping");
+
+  await q("UPDATE trainer_videos SET discovery_tags=ARRAY['no_jumping'] WHERE id=$1", [video]);
+  expect((await read())[0]?.["tags"]).toContain("no_jumping");
+});

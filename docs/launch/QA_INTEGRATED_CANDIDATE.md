@@ -394,3 +394,5 @@ Approval applies only to commit `81c8674844dfe14a1df546af4f95e432b0881840` and t
 5. Exercise the synthetic education review lifecycle with an exact qualification fixture only when included in the rollout approval. The packet includes no real educational publication. Verify editor, independent qualified reviewer, separate publisher, member-only read and revoked qualification. Clean exact synthetic records and recheck all safety counters.
 
 Read-only preflight matched the expected Worker, schema ledger, tables, private buckets, reviewer rule, cron and restricted gates. TypeScript, ordered migration replay, clean archive build, Wrangler dry run and eight local desktop/mobile browser cases passed. The browser checks covered workout discovery and anonymous Studio/Admin denial.
+
+The exact candidate's full local regression suite passed **616 tests across 123 files**. Post-candidate discovery metadata changes, including migration `0119`, are outside this approval packet.

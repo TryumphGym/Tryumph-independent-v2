@@ -153,3 +153,7 @@ The approved gate-off Worker serves commit `1458e6c` at version `9cfdd7dd-819d-4
 ### Dashboard suggestions QA acceptance
 
 QA Worker `67480059-ba04-429f-a08b-d5e5ea3ff67c` serves approved application commit `3e2a63b` with no migration changes. Desktop and mobile passed private goal matching, paid/private catalog exclusion, controlled error recovery and account switching. Exact synthetic catalog fixtures were removed. [QA evidence](QA_INTEGRATED_CANDIDATE.md#member-dashboard-program-suggestions-follow-up)
+
+### Consolidated launch-readiness candidate
+
+The gate-off QA candidate combines workout discovery recovery, trainer report account isolation, typed community references, reviewed education infrastructure, and limited workout and storefront analytics. Build, dry run, migration replay, TypeScript, local browser acceptance and 616 automated tests passed. Existing QA stays on `3e2a63b` through `0114` pending approval. [Exact rollout packet](QA_INTEGRATED_CANDIDATE.md#consolidated-community-references-education-and-trainer-analytics)
