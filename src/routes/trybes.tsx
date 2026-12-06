@@ -9,7 +9,6 @@ import { publishCreatorPost } from "@/lib/creator.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Heart,
   MessageCircle,
   Pin,
   Send,
@@ -52,6 +51,7 @@ import {
   useMyTrybeGroups,
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
+import { TrybeReaction } from "@/components/TrybeReaction";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
 import { TrybeOwnershipInbox } from "@/components/TrybeOwnershipTransfers";
@@ -411,20 +411,22 @@ function Trybes() {
     reload();
   };
   const like = async (id: string, liked: boolean) => {
-    if (needAuth("like posts")) return;
-    if (!joinedIds.includes(all.find((post) => post.id === id)?.trybe ?? "")) {
+    if (needAuth("like posts") || !me) return;
+    const postTrybe = all.find((post) => post.id === id)?.trybe;
+    if (!postTrybe || (!effectiveMemberships.includes(postTrybe) &&
+      !accessibleGroups.some((group) => group.id === postTrybe && group.is_owner))) {
       toast.error("Join this Trybe to react to its posts.");
       return;
     }
-    if (liked)
-      await supabase
-        .from("post_likes")
-        .delete()
-        .eq("post_id", id)
-        .eq("user_id", me!);
-    else
-      await supabase.from("post_likes").insert({ post_id: id, user_id: me! });
-    reload();
+    try {
+      const { error } = liked
+        ? await supabase.from("post_likes").delete().eq("post_id", id).eq("user_id", me)
+        : await supabase.from("post_likes").insert({ post_id: id, user_id: me });
+      if (error && !(error.code === "23505" && !liked)) throw error;
+      reload();
+    } catch {
+      toast.error("Couldn't update your reaction. Try again.");
+    }
   };
   const reply = async (id: string, text: string) => {
     if (needAuth("reply") || !me) return false;
@@ -1021,15 +1023,7 @@ function Trybes() {
                       />
                     )}
                     <div className="mt-4 flex flex-wrap items-center gap-5 border-y border-border py-3 text-sm text-muted-foreground">
-                      <button
-                        className={`flex items-center gap-1 ${p.liked ? "text-primary" : ""}`}
-                        onClick={() => like(p.id, p.liked)}
-                      >
-                        <Heart
-                          className={`h-4 w-4 ${p.liked ? "fill-primary" : ""}`}
-                        />
-                        {p.likes} {p.likes === 1 ? "Like" : "Likes"}
-                      </button>
+                      <TrybeReaction liked={p.liked} count={p.likes} toggle={() => like(p.id, p.liked)} />
                       <span className="flex items-center gap-1">
                         <MessageCircle className="h-4 w-4" />
                         {p.comments.length} {p.comments.length === 1 ? "Comment" : "Comments"}

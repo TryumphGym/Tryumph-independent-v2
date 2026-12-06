@@ -5779,5 +5779,55 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify error-state consistency across launch routes and real hosted denial cases."
+  },
+  "Preserve automatic official trainer Trybes and subscriber-exclusive Trybes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Verified trainer rooms include separate public and subscriber audience views",
+    "backend": "Trainer-group identity and subscriber allowances are checked separately from membership",
+    "local": "Creator marketplace and subscriber entitlement regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "No standalone subscriber Trybe entity. Verify the existing audience workflow meets the approved experience."
+  },
+  "Announcements": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing official and admin announcement views",
+    "backend": "Authorized platform announcements target approved audiences",
+    "local": "Launch completion audience tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Owner-scoped community announcements remain open."
+  },
+  "Reporting": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Report controls on users, posts, and comments plus Safety Center",
+    "backend": "Server verifies target visibility and protects evidence; group-level target absent",
+    "local": "Launch completion and poll evidence regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Extend precise Trybe-level reporting and acceptance."
+  },
+  "Use encouraging reactions rather than negative reaction systems": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Positive-only Like has pressed state and guarded retries",
+    "backend": "Group and subscriber authorization remain enforced by post reaction policies",
+    "local": "Trybe reaction component, polls, creator marketplace and publication regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted signed-in add/remove reaction and cross-group denial."
+  },
+  "Sharing a private Trybe must not bypass membership approval": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Private Trybe routes remain concealed from outsiders",
+    "backend": "Admission and feed visibility enforced at the database layer",
+    "local": "Trybe admissions and multi-placement owner/outsider tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Share card or in-platform direct link workflow remains incomplete."
   }
 }
