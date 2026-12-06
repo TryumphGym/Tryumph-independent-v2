@@ -126,6 +126,27 @@ export function AdminSafetyCenter() {
     if (result.error) return void toast.error("Could not moderate this post.");
     void load();
   }
+  async function moderateTrainerReview(
+    report: Report,
+    part: "review" | "reply",
+    hide: boolean,
+  ) {
+    const reason = (note[report.id] ?? "").trim();
+    if (!reason)
+      return void toast.error("Enter a reason before moderating this review.");
+    const result = await supabase.rpc("moderate_trainer_review", {
+      p_report: report.id,
+      p_part: part,
+      p_hide: hide,
+      p_note: reason,
+    });
+    if (result.error)
+      return void toast.error("Could not moderate the reported review.");
+    toast.success(
+      hide ? "Reported content hidden" : "Reported content restored",
+    );
+    void load();
+  }
   return (
     <section className="card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -392,6 +413,46 @@ export function AdminSafetyCenter() {
                 }
               />
               <div className="mt-2 flex flex-wrap gap-2">
+                {r.target_type === "trainer_review" && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() =>
+                        void moderateTrainerReview(r, "review", true)
+                      }
+                    >
+                      Hide trainer review
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() =>
+                        void moderateTrainerReview(r, "review", false)
+                      }
+                    >
+                      Restore trainer review
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() =>
+                        void moderateTrainerReview(r, "reply", true)
+                      }
+                    >
+                      Hide trainer response
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() =>
+                        void moderateTrainerReview(r, "reply", false)
+                      }
+                    >
+                      Restore trainer response
+                    </button>
+                  </>
+                )}
                 <button
                   className="btn btn-outline"
                   onClick={() => void decide(r, "reviewing")}

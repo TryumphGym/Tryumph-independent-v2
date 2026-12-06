@@ -8,6 +8,7 @@ import {
   Video,
 } from "lucide-react";
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
+import { FounderDeletionReview } from "./FounderDeletionReview";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
@@ -215,6 +216,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               retrying anything.
             </p>
           )}
+          <FounderDeletionReview />
           <p className="text-xs text-muted-foreground">
             Last checked: {new Date(snapshot.fetchedAt).toLocaleString()}.
             Deployment health, outreach, scheduled social posts, and external

@@ -14,6 +14,7 @@ import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { CoachingRequest } from "@/components/CoachingRelationships";
 import { useStore } from "@/lib/store";
 import { TrainerMessages } from "@/components/TrainerMessages";
+import { TrainerReviews } from "@/components/TrainerReviews";
 import { TrainerAchievementBadges } from "@/components/TrainerAchievementBadges";
 
 export const Route = createFileRoute("/trainers/$id")({
@@ -170,9 +171,15 @@ function TrainerProfile() {
             {showMessages ? "Close messages" : "Message Trainer"}
           </button>
           {showMessages && <TrainerMessages selectedTrainerId={trainer.id} />}
-          {s.signedIn && s.role === "member" && s.accountId &&
+          {s.signedIn &&
+            s.role === "member" &&
+            s.accountId &&
             (!trainer.services || trainer.services.includes("coaching")) && (
-              <CoachingRequest key={`${s.accountId}:${trainer.id}`} userId={s.accountId} trainerId={trainer.id} />
+              <CoachingRequest
+                key={`${s.accountId}:${trainer.id}`}
+                userId={s.accountId}
+                trainerId={trainer.id}
+              />
             )}
         </section>
       )}
@@ -191,6 +198,13 @@ function TrainerProfile() {
         </>
       )}
       {trainer && <ProgramCatalog trainerId={trainer.id} />}
+      {trainer && (
+        <TrainerReviews
+          key={`${trainer.id}:${s.accountId ?? "public"}`}
+          trainerId={trainer.id}
+          viewerId={s.signedIn ? (s.accountId ?? null) : null}
+        />
+      )}
     </div>
   );
 }

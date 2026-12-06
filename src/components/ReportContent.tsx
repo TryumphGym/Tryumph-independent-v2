@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const db = supabase;
-export type ReportTarget = "trainer" | "user" | "post" | "comment" | "message";
+export type ReportTarget =
+  "trainer" | "user" | "post" | "comment" | "message" | "trainer_review";
 export function ReportContent({
   targetType,
   targetId,

@@ -8,13 +8,10 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
     queryKey: ["account-deletion-request", accountId],
     queryFn: async ({ signal }) => {
       const result = await supabase
-        .from("account_deletion_requests")
-        .select("requested_at")
-        .eq("account_id", accountId)
-        .abortSignal(signal)
-        .maybeSingle();
+        .rpc("my_account_deletion_case")
+        .abortSignal(signal);
       if (result.error) throw result.error;
-      return result.data?.requested_at ?? null;
+      return result.data[0] ?? null;
     },
   });
   const request = useMutation({
@@ -26,24 +23,46 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: () => setConfirmation(""),
+    onSuccess: async () => {
+      setConfirmation("");
+      await receipt.refetch();
+    },
   });
 
   return (
     <details className="card mb-6 p-5">
-      <summary className="cursor-pointer font-semibold">Account deletion</summary>
+      <summary className="cursor-pointer font-semibold">
+        Account deletion
+      </summary>
       <p className="my-3 text-sm text-muted-foreground">
         Request a review to delete your account. Some transaction, safety, or
         compliance records may need to be retained.
       </p>
       {request.isSuccess || receipt.data ? (
-        <p role="status">Your deletion request was received and is awaiting review.</p>
+        <div className="space-y-2 text-sm">
+          <p role="status">
+            {receipt.data?.review_state === "reviewing"
+              ? "Your deletion request is being reviewed."
+              : receipt.data?.review_state === "on_hold"
+                ? "Your deletion request is on hold while Tryumph reviews the next steps."
+                : "Your deletion request was received and is awaiting review."}
+          </p>
+          {receipt.data && (
+            <p className="break-all text-muted-foreground">
+              Case {receipt.data.case_id}
+            </p>
+          )}
+        </div>
       ) : receipt.isPending ? (
         <p role="status">Checking for an existing request…</p>
       ) : receipt.isError ? (
         <p role="alert">
           Could not check your request status.{" "}
-          <button type="button" className="underline" onClick={() => void receipt.refetch()}>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => void receipt.refetch()}
+          >
             Retry
           </button>
         </p>
@@ -52,7 +71,8 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (confirmation === "DELETE" && !request.isPending) request.mutate();
+            if (confirmation === "DELETE" && !request.isPending)
+              request.mutate();
           }}
         >
           <label className="block text-sm">
@@ -71,7 +91,9 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
           >
             {request.isPending ? "Submitting…" : "Request account deletion"}
           </button>
-          {request.isError && <p role="alert">Could not submit your request. Please try again.</p>}
+          {request.isError && (
+            <p role="alert">Could not submit your request. Please try again.</p>
+          )}
         </form>
       )}
     </details>

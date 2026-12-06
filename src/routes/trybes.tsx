@@ -52,6 +52,7 @@ import {
 } from "@/components/TrybeGroups";
 import { TrybeReply } from "@/components/TrybeReply";
 import { TrybeReaction } from "@/components/TrybeReaction";
+import { TrybeMessageBody, TrybeProfile } from "@/components/TrybeProfile";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
 import { TrybeOwnershipInbox } from "@/components/TrybeOwnershipTransfers";
@@ -745,6 +746,11 @@ function Trybes() {
               void memberGroups.refetch();
             }}
           />
+          {!trybe.startsWith("coach-") && (
+            <TrybeProfile key={`${me ?? "anonymous"}:${trybe}`} trybe={trybe}
+              accountId={me} owner={Boolean(currentGroup?.is_owner)} friends={friends}
+              accessVersion={membershipsVersion} onShare={() => void refreshChat()} />
+          )}
         </div>
       )}
       {trybe.startsWith("coach-") && (
@@ -1316,7 +1322,7 @@ function Trybes() {
                         className={`rounded-lg px-3 py-2 text-sm ${c.sender_id === me ? "ml-6 bg-primary/15" : "mr-6 bg-secondary"}`}
                       >
                         {c.sender_id !== me && <b>{c.sender_name}: </b>}
-                        {c.text}
+                        <TrybeMessageBody text={c.text} />
                       </p>
                     ))}
                   </div>

@@ -35,11 +35,36 @@ export type Database = {
         Relationships: [];
       };
       account_deletion_requests: {
-        Row: { account_id: string; requested_at: string }
-        Insert: { account_id: string; requested_at?: string }
-        Update: { account_id?: string; requested_at?: string }
+        Row: { account_id: string; requested_at: string; case_id: string }
+        Insert: { account_id: string; requested_at?: string; case_id?: string }
+        Update: { account_id?: string; requested_at?: string; case_id?: string }
         Relationships: []
       }
+      account_deletion_cases: {
+        Row: {
+          case_id: string;
+          requested_at: string;
+          review_state: string;
+          hold_reason: string | null;
+          review_revision: number;
+          updated_at: string;
+        };
+        Insert: {
+          case_id: string;
+          requested_at: string;
+          review_state?: string;
+          hold_reason?: string | null;
+          review_revision?: number;
+          updated_at?: string;
+        };
+        Update: {
+          review_state?: string;
+          hold_reason?: string | null;
+          review_revision?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       account_activity_days: {
         Row: {
           user_id: string;
@@ -2976,6 +3001,10 @@ export type Database = {
       };
       reviews: {
         Row: {
+          participation_kind: string | null;
+          participation_ref: string | null;
+          hidden: boolean;
+          reply_hidden: boolean;
           id: string;
           trainer_id: string;
           author_id: string | null;
@@ -2986,6 +3015,10 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          participation_kind?: string | null;
+          participation_ref?: string | null;
+          hidden?: boolean;
+          reply_hidden?: boolean;
           id?: string;
           trainer_id: string;
           author_id?: string | null;
@@ -2996,6 +3029,10 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          participation_kind?: string | null;
+          participation_ref?: string | null;
+          hidden?: boolean;
+          reply_hidden?: boolean;
           id?: string;
           trainer_id?: string;
           author_id?: string | null;
@@ -4548,6 +4585,18 @@ export type Database = {
         Args: { p_name: string; p_description: string; p_admission_mode: string; p_request: string };
         Returns: string;
       };
+      read_trybe_profile: {
+        Args: { p_trybe: string };
+        Returns: { rules: string; cover: string; can_share: boolean }[];
+      };
+      save_trybe_profile: {
+        Args: { p_trybe: string; p_rules: string; p_cover: string };
+        Returns: undefined;
+      };
+      share_trybe_message: {
+        Args: { p_trybe: string; p_recipient: string };
+        Returns: undefined;
+      };
       my_trybe_groups: {
         Args: Record<never, never>;
         Returns: { id: string; name: string; description: string; is_owner: boolean }[];
@@ -4630,6 +4679,10 @@ export type Database = {
           workout_id: string | null;
         }[];
       };
+      read_trainer_reviews: {
+        Args: { p_trainer: string; p_before?: string };
+        Returns: Json;
+      };
       read_live_class_chat: {
         Args: { p_actor: string; p_session: string };
         Returns: Json;
@@ -4638,11 +4691,19 @@ export type Database = {
         Args: { p_actor: string; p_session: string; p_id: string; p_text: string };
         Returns: undefined;
       };
+      moderate_trainer_review: {
+        Args: { p_report: string; p_part: string; p_hide: boolean; p_note: string };
+        Returns: undefined;
+      };
       moderate_live_class_chat: {
         Args: {
           p_actor: string; p_session: string; p_action: string;
           p_value: boolean; p_message?: string;
         };
+        Returns: undefined;
+      };
+      reply_to_trainer_review: {
+        Args: { p_review: string; p_text: string };
         Returns: undefined;
       };
       report_live_class_chat: {
@@ -4730,6 +4791,20 @@ export type Database = {
         Args: { p_account: string; p_confirmation: string }
         Returns: string
       }
+      my_account_deletion_case: {
+        Args: Record<never, never>;
+        Returns: { case_id: string; requested_at: string; review_state: string }[];
+      };
+      review_account_deletion_case: {
+        Args: {
+          p_actor: string;
+          p_case_id: string;
+          p_expected_revision: number;
+          p_state: string;
+          p_hold_reason?: string;
+        };
+        Returns: number;
+      };
       request_coaching_relationship: {
         Args: { p_trainer: string };
         Returns: undefined;
@@ -5315,6 +5390,10 @@ export type Database = {
           p_budget?: string;
           p_timeline?: string;
         };
+        Returns: string;
+      };
+      submit_trainer_review: {
+        Args: { p_trainer: string; p_stars: number; p_text: string };
         Returns: string;
       };
       submit_fitness_program: { Args: { p_id: string }; Returns: string };
