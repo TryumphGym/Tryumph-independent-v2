@@ -1882,13 +1882,13 @@
   },
   "Record only the trainer by default": {
     "origin": "Existing",
-    "implementation": "Fully implemented",
+    "implementation": "Partially implemented",
     "frontend": "Recording notices and trainer Studio controls",
-    "backend": "Live room composite captures only current participant publications. Ordinary class room grants permit only the host to publish.",
+    "backend": "Participant publish grants are narrow, but current room-composite Egress does not independently enforce capture of only the trainer.",
     "local": "Recording control source and provider isolation tests",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted composite and provider role isolation before recording acceptance."
+    "remaining": "Use trainer-identity-scoped Egress, validate any reused active recording, and prove member track exclusion before provider approval."
   },
   "Require explicit consent before recording member audio or video": {
     "origin": "Existing",
@@ -1898,7 +1898,7 @@
     "local": "Recording control source and provider isolation tests",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "No user opt-in and withdrawal workflow exists for member capture. Keep member capture disabled."
+    "remaining": "Member recording remains disabled as a product path. Implement trainer-only provider capture before activating any classroom recording. Member capture would additionally need explicit consent and withdrawal."
   },
   "Live recording workflows": {
     "origin": "Existing",
@@ -5559,5 +5559,35 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
+  },
+  "Admin access restrictions": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Role-specific Founder and Safety interfaces",
+    "backend": "Founder identity and protected report surfaces enforce separate authorization",
+    "local": "Launch completion role and RLS checks plus anonymous hosted route denial",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Verify full ordinary-admin versus founder scope and qualified privileged authentication."
+  },
+  "Moderation and reporting": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Safety center, scoped report actions and appeals",
+    "backend": "Owner, contributor and safety roles audited with restricted evidence retrieval",
+    "local": "Launch completion and community moderation regressions",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Extend hosted safety queue coverage, classroom and private photo reporting separately."
+  },
+  "Content concerns": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "In-product reports and Safety Center",
+    "backend": "Server checks target visibility before accepting report evidence",
+    "local": "Launch completion inaccessible and unrelated report tests",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted dashboard triage and escalation under synthetic cases."
   }
 }
