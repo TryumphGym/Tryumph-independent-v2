@@ -212,12 +212,12 @@
   "Subscriber-exclusive posts where the member has the necessary entitlement": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "frontend": "Trainer Trybe has a Subscribers tab; main joined feed has no explicit entitled subscription aggregation",
+    "backend": "0080 creator_subscriber_post_access and post policies preserve tier permission",
+    "local": "creator-marketplace tests exercise subscriber access",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Finish feed aggregation and invitation-only permissions."
+    "remaining": "Verify hosted eligible and ineligible members in main and trainer feeds and close aggregation gaps."
   },
   "Provide multi-Trybe publishing within Creator Studio": {
     "origin": "Newly requested",
@@ -5263,22 +5263,22 @@
   "Eligible posts from followed trainers": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Joined feed and public discovery are available; the dashboard has followed-trainer updates",
-    "backend": "Privacy-filtered feed data and trainer following exist",
-    "local": "Trybes, dashboard and feed helpers reviewed",
+    "frontend": "Trybes renders joined and discovery feeds, not a followed-trainer feed",
+    "backend": "usePosts reads joined, specific Trybe and public discovery feeds; followed creator query lives in MemberDashboard",
+    "local": "MemberDashboard follow visibility tests and Trybe placement tests cover component parts",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify whether a dedicated followed-post view is required and cover it across audiences."
+    "remaining": "Integrate a following scope without changing membership or subscriber entitlements."
   },
   "Provide intuitive feed organization, such as For You, My Trybes, Following and Discover, where appropriate": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Joined feed and public discovery are available; the dashboard has followed-trainer updates",
-    "backend": "Privacy-filtered feed data and trainer following exist",
-    "local": "Trybes, dashboard and feed helpers reviewed",
+    "frontend": "Joined feed and public discovery exist; trainer feeds have community, public and subscriber tabs",
+    "backend": "usePosts scopes joined/community and discovery queries with post RLS",
+    "local": "Trybe publication/feed regressions cover placement and dedupe",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify whether a dedicated followed-post view is required and cover it across audiences."
+    "remaining": "Provide a scoped Following view and verify aggregate behavior on desktop and mobile."
   },
   "Moderating another person's Trybe does not count toward the ownership limit": {
     "origin": "Existing",
@@ -5793,22 +5793,22 @@
   "Announcements": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Existing official and admin announcement views",
-    "backend": "Authorized platform announcements target approved audiences",
-    "local": "Launch completion audience tests",
+    "frontend": "Program-wide official announcements are rendered; owner Trybe composer offers ordinary posts and polls",
+    "backend": "0051/0057 admin announcement RPCs enforce role and deduped scoped notifications",
+    "local": "launch-completion official impersonation and targeted audience tests",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Owner-scoped community announcements remain open."
+    "remaining": "Add owner-scoped announcements and verify viewer boundaries for public and protected Trybes."
   },
   "Reporting": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Report controls on users, posts, and comments plus Safety Center",
-    "backend": "Server verifies target visibility and protects evidence; group-level target absent",
-    "local": "Launch completion and poll evidence regressions",
+    "frontend": "ReportContent is reachable for posts, comments and users; Trybe group itself has no report action",
+    "backend": "content_reports validates actor and visible evidence; moderation has restricted review controls",
+    "local": "trybe-polls snapshots visible reported post; launch-completion covers participant-only evidence",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Extend precise Trybe-level reporting and acceptance."
+    "remaining": "Add group reporting and verify the complete hosted user-to-safety-team flow."
   },
   "Use encouraging reactions rather than negative reaction systems": {
     "origin": "Existing",
@@ -6022,13 +6022,13 @@
   },
   "Appropriate goal-based workout and program suggestions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Dashboard workout suggestions and manually selected program filters",
-    "backend": "Eligible workout matching and program focus labels",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Dashboard offers preference-ranked workouts and matching free public programs.",
+    "backend": "Published catalog only. Program filtering uses member goals in the browser without transmitting them to the catalog.",
+    "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Personalized program suggestions and hosted verification remain open."
+    "remaining": "Verify hosted matching, empty state and account switching. Suggestions use the most recent 100 eligible free programs."
   },
   "Trainers should be able to tag content with relevant fitness goals": {
     "origin": "Existing",
@@ -6069,5 +6069,375 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Add private photo notes and associated measurements."
+  },
+  "Challenges": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe challenge action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe challenge reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized Trybe challenge path and verify visibility through the actual destination."
+  },
+  "Achievements": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe achievement share action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe achievement share reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized Trybe achievement share path and verify visibility through the actual destination."
+  },
+  "Shared Tryumph workouts": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe workout sharing action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe workout sharing reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized Trybe workout sharing path and verify visibility through the actual destination."
+  },
+  "Shared programs": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe program sharing action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe program sharing reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized Trybe program sharing path and verify visibility through the actual destination."
+  },
+  "Shared live classes": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe live class sharing action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe live class sharing reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized Trybe live class sharing path and verify visibility through the actual destination."
+  },
+  "Other authorized Tryumph content links": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated authorized Tryumph content links action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a authorized Tryumph content links reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized authorized Tryumph content links path and verify visibility through the actual destination."
+  },
+  "Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated trainer workout reference sharing action",
+    "backend": "Posts persist free text; 0104 manages placements but does not persist a trainer workout reference sharing reference",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Implement an authorized trainer workout reference sharing path and verify visibility through the actual destination."
+  },
+  "Support appropriate friend discovery through usernames, display names, eligible Trybe connections, mutual connections and shareable profiles": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trybes suggests authors of eligible posts and offers friend requests; no username search, mutual suggestions or shareable member profile flow",
+    "backend": "Friendship request and reciprocal relationship guards exist; suggestions use already-readable posts",
+    "local": "launch-completion denies unilateral friendships and unauthorized messaging",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add voluntary discovery profile, scoped username/display-name lookup and mutual suggestions."
+  },
+  "Shared fitness goals": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partner chat offers explicitly editable Share a goal text; MemberAccountability goal remains private",
+    "backend": "Manual message follows participant-only access and block rules; no shared goal grant/object",
+    "local": "Existing messaging authorization suite; no dedicated share-goal test",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted text check-in and add structured goal sharing with revocation if required."
+  },
+  "Check-ins": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes partner chat offers workout, showing up, goal and encouragement templates with editable drafts",
+    "backend": "Ordinary participant-authorized message send; no private activity auto-included",
+    "local": "launch-completion covers authorization; check-in template behavior inspected",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted synthetic partner sends for each template and participant-only visibility."
+  },
+  "Recurring check-in reminders, disabled until enabled": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Trybes check-ins are user-initiated text templates; no recurring reminder control",
+    "backend": "Notification preferences and Worker live class reminders do not schedule partner check-ins",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add disabled-by-default recurring check-in reminders, cancellation and quiet-hours acceptance."
+  },
+  "Encouragement and achievement sharing": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Editable Encourage partner template and Trybe Win text posts are present; no structured shared achievement action",
+    "backend": "Messaging and posts retain regular authorization; private member observations have no sharing grants",
+    "local": "launch-completion participant and friend checks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add deliberate achievement sharing with recipient/audience scope and test."
+  },
+  "Provide an optional discovery feature for members seeking accountability partners": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trybes suggests visible eligible authors; no voluntary matching profile or explicit seeking toggle",
+    "backend": "Existing visible post discovery and accepted friendship requests; no matchmaking service",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add opt-in discovery with individual controls, data minimization and privacy-negative tests."
+  },
+  "Gender": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in gender matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary gender matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Age range": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in age range matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary age range matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Lifestyle": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in lifestyle matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary lifestyle matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Availability": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in availability matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary availability matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Fitness ability": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in fitness ability matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary fitness ability matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Fitness interests": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No opt-in fitness interests matching field in Trybes or Account",
+    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add voluntary fitness interests matching input with a non-public projection and test omission and withdrawal."
+  },
+  "Protect member privacy": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Partner suggestions expose only visible author name and originating Trybe; MemberAccountability lists goals/workouts privately",
+    "backend": "Owner-only wellness RLS plus reciprocal friendship and message permissions",
+    "local": "launch-completion admin privacy and participant access regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Preserve these protections when adding voluntary matching and authorized content sharing."
+  },
+  "Do not expose exact locations, private health information or sensitive personal details": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trybes suggestions expose name and originating eligible Trybe, and private Account surfaces are separate",
+    "backend": "Owner-only wellness tables and allowlisted moderation profile directory; no matching projection exists",
+    "local": "launch-completion tests admin directory excludes private wellness",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify new matching APIs omit exact locations and sensitive details, including to peers and outsiders."
+  },
+  "Matching preferences must not automatically make underlying private information publicly visible": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "No voluntary matching form to evaluate",
+    "backend": "No current matching data is collected or projected",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Validate future opt-in matching without publishing the underlying answers."
+  },
+  "Sharing eligible workouts, programs, live classes, profiles and Trybes through messages": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "TrybeProfile shares public or approval Trybes in friend messages; generic messaging has no equivalent workout/program/class/profile action",
+    "backend": "0112 reference-only share enforces sender qualification and existing blocks; destination independently grants access",
+    "local": "trybe-profile-and-sharing SQL and same-origin routing tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted Trybe sharing and implement authorized workout, program, live class and profile references."
+  },
+  "Sharing content must not bypass access restrictions, membership requirements or payment entitlements": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared Trybe links route to the normal group destination where approval is still required",
+    "backend": "0112 checks existing messaging permission and rejects invitation-only shares; no entitlement changes on send",
+    "local": "trybe-profile-and-sharing denies private profile before/after share, blocked friend and outsider",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run hosted Trybe denial and extend the same access proof to remaining content types."
+  },
+  "Audit existing messaging functionality before introducing unnecessary complexity": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes and TrainerMessages use existing messaging surfaces; no parallel inbox introduced",
+    "backend": "Reviewed existing permissions, blocks, rate limits and sender checks in 0051 and 0056; 0112 reuses them",
+    "local": "launch-completion, TrainerMessages and TrybeProfile tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Continue using existing messaging routes and policies for remaining share types."
+  },
+  "Program activities": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Calendar labels and renders plans, live reservations, private bookings and partner items; no program entries",
+    "backend": "0087 list_member_calendar omits program activities and progress",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Project authorized program activities into the owner calendar while honoring entitlement changes."
+  },
+  "Optional recurring plans": {
+    "origin": "Newly requested",
+    "implementation": "Not started",
+    "frontend": "Calendar manual plan form saves a single title and date/time",
+    "backend": "0087 plan rows have one starts_at and no recurring schedule",
+    "local": "No focused automated evidence for this requirement",
+    "hosted": "Pending implementation",
+    "release": "Pending release",
+    "remaining": "Add bounded recurrence with single-occurrence edits and cancellation handling."
+  },
+  "Optional reminders": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Calendar has no reminder preference for individual plans; live reservation reminders can be enabled elsewhere",
+    "backend": "0111 class push jobs respect eligibility and preferences; no manual calendar reminder jobs",
+    "local": "live-push-reminder-deliveries and notification quiet hours tests",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add per-plan optional reminders and verify browser-provider delivery with an approved QA fixture."
+  },
+  "Cancellation updates": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Calendar shows canceled appointments and reservations; in-app notifications exist for class changes",
+    "backend": "0087 projects cancellation states and 0052 notifies affected class users",
+    "local": "member fitness calendar and launch-completion booking cancellation regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted class cancellation and reschedule read-through, including partner visibility."
+  },
+  "Accountability partners": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member calendar displays opted-in partner live reservations; Account has account-wide sharing and receiving consent",
+    "backend": "0052 partner_reservations requires reciprocal partnership, both consent settings, pending/paid state and absence of blocks",
+    "local": "member-fitness-calendar and launch-completion counterpart and preference regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify hosted partner visibility and add per-reservation opt-in if needed for audience control."
+  },
+  "Nobody, if the member chooses to keep the reservation private": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Account-wide sharing is private by default; no per-reservation privacy control when global sharing is on",
+    "backend": "0052 excludes partners without explicit sender sharing and receiver consent",
+    "local": "member-fitness-calendar private by default tests and launch-completion mutual opt-in",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Support per-reservation private choice and verify it overrides broader consent."
+  },
+  "Allow members to change sharing preferences after making reservations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Changing Account live activity sharing affects existing reservations; no per-reservation edit",
+    "backend": "0052 partner_reservations evaluates current opt-in and current partnership on each request",
+    "local": "member-fitness-calendar and launch-completion check consent-based changes",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add per-reservation audience controls and verify immediate withdrawal across all sharing surfaces."
+  },
+  "Preserve the existing three-tier membership architecture": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator tier configuration and member plan checkout surfaces exist.",
+    "backend": "0080 publishes independent tier revisions and binds orders to the selected tier and price.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify enabled sandbox tier checkout under separate approval."
+  },
+  "Preserve existing subscribers' contractual pricing and benefits when trainers modify membership offerings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer changes publish a new revision.",
+    "backend": "0080 retains immutable price and benefit snapshots. Orders and entitlements retain their revision.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify renewal and entitlement across a hosted offer edit under separate approval."
+  },
+  "Preserve existing pricing safeguards and prevent financially unsustainable unlimited-live offerings": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Tier pricing validation is visible to trainers.",
+    "backend": "0080 checks price floors, ceilings and live benefit limits server-side and enforces the 31 monthly limit.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all three price tiers and entitlement limits under sandbox approval."
+  },
+  "Refund reconciliation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Operator and trainer payment surfaces show reconciled payment state.",
+    "backend": "Platform webhook handling and refund recovery track succeeded, failed and pending provider outcomes.",
+    "local": "Local Stripe reliability and refund recovery regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify signed sandbox refund lifecycle under separate approval."
+  },
+  "Dispute reconciliation": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing operations surfaces show payment disposition.",
+    "backend": "Platform dispute handlers use current Stripe objects and apply state for programs, memberships and class or booking payments.",
+    "local": "Local Stripe platform and reliability regressions",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify signed sandbox dispute lifecycle under separate approval."
   }
 }
