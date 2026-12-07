@@ -915,7 +915,7 @@ function Trybes() {
                 aria-label="Trybe post message"
                 className="field min-h-20"
                 placeholder={isAnnouncement ? "Write an announcement for your Trybe…" : "Share a goal, win or fail…"}
-                maxLength={isAnnouncement ? 2000 : undefined}
+                maxLength={isAnnouncement || kind === memberChallengeKind ? 2000 : undefined}
                 value={text}
                 onChange={(ev) => setText(ev.target.value)}
               />}
@@ -1417,6 +1417,10 @@ function Trybes() {
                       </p>
                     ))}
                   </div>
+                  <div className="mt-3 space-y-1">
+                    <button type="button" className="chip" onClick={() => setMsg(achievementMessage)}>Share an achievement</button>
+                    <p className="text-xs text-muted-foreground">Prepares a generic celebration for this friend. Review it and choose Send to share; no private measurements are included automatically.</p>
+                  </div>
                   {partners.some((p) => p.friend_id === chatWith) && (
                     <div className="mt-3 space-y-2" aria-label="Accountability check-ins">
                       <p className="text-xs text-muted-foreground">
@@ -1435,6 +1439,7 @@ function Trybes() {
                       className="field"
                       value={msg}
                       onChange={(ev) => setMsg(ev.target.value)}
+                      aria-label="Private message"
                       placeholder="Message…"
                       onKeyDown={(ev) => ev.key === "Enter" && send()}
                     />
