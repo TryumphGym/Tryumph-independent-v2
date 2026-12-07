@@ -4747,6 +4747,7 @@ export type Database = {
         };
         Returns: string;
       };
+      list_member_program_calendar: { Args: { p_from: string; p_until: string }; Returns: { edition_id: string; step_id: string; activity_day: string; program_title: string; workout_title: string; completed: boolean }[] };
       list_member_calendar: {
         Args: { p_from: string; p_until: string };
         Returns: {
