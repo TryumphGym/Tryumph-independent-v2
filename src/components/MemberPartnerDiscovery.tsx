@@ -6,11 +6,11 @@ import { ReportContent } from "./ReportContent";
 
 const options=DISCOVERY.goal.filter(([id])=>id!=="weight_loss");
 
-export function MemberPartnerDiscovery({owner,onRequest,focusedMember}:{owner:string;onRequest:(id:string,name:string)=>Promise<void>;focusedMember?:string}) {
+export function MemberPartnerDiscovery({owner,onRequest,focusedMember}:{owner:string;onRequest:(id:string,name:string)=>Promise<void>;focusedMember?:string|undefined}) {
   return <PartnerDirectory key={owner+":"+(focusedMember??"")} owner={owner} onRequest={onRequest} focusedMember={focusedMember}/>;
 }
 
-function PartnerDirectory({owner,onRequest,focusedMember}:{owner:string;onRequest:(id:string,name:string)=>Promise<void>;focusedMember?:string}) {
+function PartnerDirectory({owner,onRequest,focusedMember}:{owner:string;onRequest:(id:string,name:string)=>Promise<void>;focusedMember?:string|undefined}) {
   const client=useQueryClient();
   const [open,setOpen]=useState(!!focusedMember);
   const [target,setTarget]=useState(focusedMember);
