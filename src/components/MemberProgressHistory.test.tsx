@@ -176,7 +176,12 @@ it("reuses an identifier only for an unchanged failed progress save", async () =
   await waitFor(() => expect(fixtures.rpc).toHaveBeenCalledTimes(3));
   await waitFor(() => expect(save).toBeEnabled());
   const calls = fixtures.rpc.mock.calls;
-  expect(calls[0][1].p_id).toBe(calls[1][1].p_id);
-  expect(calls[2][1].p_id).not.toBe(calls[0][1].p_id);
-  expect(calls[2][1].p_value).toBe(4);
+  expect(calls).toHaveLength(3);
+  const first = calls[0]?.[1], retry = calls[1]?.[1], changed = calls[2]?.[1];
+  expect(first).toBeDefined();
+  expect(retry).toBeDefined();
+  expect(changed).toBeDefined();
+  expect(first?.["p_id"]).toBe(retry?.["p_id"]);
+  expect(changed?.["p_id"]).not.toBe(first?.["p_id"]);
+  expect(changed?.["p_value"]).toBe(4);
 });

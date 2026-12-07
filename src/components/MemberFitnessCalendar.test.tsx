@@ -242,7 +242,7 @@ it("offers an explicit per-reservation privacy override without changing attenda
   fixtures.rpc.mockImplementation((name:string,args?:Record<string,unknown>)=>{
     if(name==="list_member_calendar")return {abortSignal:async()=>({data:[{id,kind:"live",title:"Future class",starts_at:new Date(Date.now()+600000).toISOString(),status:"scheduled",owner_name:null,shared_with:[]}],error:null})};
     if(name==="my_live_privacy_overrides")return {abortSignal:async()=>({data:privateRows,error:null})};
-    if(name==="set_my_live_reservation_private"){privateRows=args?.p_private?[{session_id:id}]:[];return Promise.resolve({error:null});}
+    if(name==="set_my_live_reservation_private"){privateRows=args?.["p_private"]?[{session_id:id}]:[];return Promise.resolve({error:null});}
     return {abortSignal:async()=>({data:[],error:null})};
   });
   render(<QueryClientProvider client={new QueryClient()}><MemberFitnessCalendar userId="member"/></QueryClientProvider>);
@@ -260,7 +260,7 @@ it("sets and cancels a private per-plan reminder without sharing or booking",asy
   fixtures.rpc.mockImplementation((method:string,args?:Record<string,unknown>)=>{
     if(method==="list_member_calendar")return {abortSignal:async()=>({data:[{id:"plan-fixture",kind:"plan",title:"Future private walk",starts_at:new Date(Date.now()+3600000).toISOString(),status:"scheduled",owner_name:null,shared_with:[]}],error:null})};
     if(method==="list_member_calendar_reminders")return {abortSignal:async()=>({data:rows,error:null})};
-    if(method==="set_member_calendar_reminder"){rows=args?.p_minutes?[{plan_id:"plan-fixture",lead_minutes:Number(args.p_minutes)}]:[];return Promise.resolve({error:null});}
+    if(method==="set_member_calendar_reminder"){rows=args?.["p_minutes"]?[{plan_id:"plan-fixture",lead_minutes:Number(args.p_minutes)}]:[];return Promise.resolve({error:null});}
     return {abortSignal:async()=>({data:[],error:null})};
   });
   render(<QueryClientProvider client={new QueryClient()}><MemberFitnessCalendar userId="member"/></QueryClientProvider>);

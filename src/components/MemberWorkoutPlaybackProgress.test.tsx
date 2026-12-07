@@ -12,7 +12,7 @@ it("resumes only on request, saves a private position, and labels completion as 
   fixture.rpc.mockImplementation((method:string,args:Record<string,unknown>)=>{
     if(method==="read_member_workout_playback") return {abortSignal:async()=>({data,error:null})};
     if(method==="clear_member_workout_playback") data=null;
-    else data={position:Number(args.p_position),completed:Boolean(args.p_completed)};
+    else data={position:Number(args["p_position"]),completed:Boolean(args["p_completed"])};
     return Promise.resolve({error:null});
   });
   const seek=vi.fn();

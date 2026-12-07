@@ -26,8 +26,8 @@ function PartnerDirectory({owner,onRequest}:{owner:string;onRequest:(id:string,n
       if(result.error)throw result.error;
       if(result.data===null)return null;
       const value=result.data;
-      if(typeof value!=="object"||Array.isArray(value)||typeof value.interest!=="string")throw new Error("Invalid directory profile");
-      return {interest:value.interest};
+      if(typeof value!=="object"||Array.isArray(value)||typeof value["interest"]!=="string")throw new Error("Invalid directory profile");
+      return {interest:value["interest"]};
     }
   });
   const enrolled=profile.isSuccess&&profile.data!==null;

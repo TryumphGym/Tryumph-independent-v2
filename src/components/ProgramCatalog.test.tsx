@@ -72,7 +72,7 @@ it("does not request or log the previous search while a new query is pending",as
  f.rpc.mockClear();
  f.demand.mockClear();
  fireEvent.change(screen.getByLabelText("Search programs"),{target:{value:"strength"}});
- fireEvent.click(screen.getByRole("button",{name:"Free",exact:true}));
+ fireEvent.click(screen.getByRole("button",{name:/^Free$/}));
  expect(screen.getByRole("status")).toBeTruthy();
  expect(f.rpc).not.toHaveBeenCalled();
  expect(f.demand).not.toHaveBeenCalled();
