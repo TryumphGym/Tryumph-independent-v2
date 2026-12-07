@@ -4964,6 +4964,8 @@ export type Database = {
         Args: { p_other: string };
         Returns: undefined;
       };
+      set_coaching_permission_for_account: { Args: { p_owner:string; p_trainer:string; p_scope:string; p_enabled:boolean }; Returns:undefined };
+      coaching_progress_for_account: { Args: { p_owner:string; p_member:string; p_scope:string }; Returns:Json };
       read_coaching_progress: {
         Args: { p_member: string; p_scope: string };
         Returns: Json;

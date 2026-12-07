@@ -13,10 +13,11 @@ const journalScopes = [
   "endurance",
 ] as const;
 type JournalScope = (typeof journalScopes)[number];
-const scopes = ["goal", "workout_history", ...journalScopes] as const;
+const scopes = ["goal", "fitness_goals", "workout_history", ...journalScopes] as const;
 type Scope = (typeof scopes)[number];
 const labels: Record<Scope, string> = {
   goal: "Current fitness goal",
+  fitness_goals: "All fitness goal titles and completion marks (including future goals)",
   workout_history: "Manually logged workouts",
   weight: "Weight history",
   body_measurement: "Body measurements",
@@ -32,6 +33,7 @@ const journalEntry = z.object({
 });
 const progressSchema = z.union([
   z.object({ goal: z.string().nullable() }),
+  z.object({ goals:z.array(z.object({title:z.string(),completed:z.boolean()})) }),
   z.object({
     workouts: z.array(z.object({ title: z.string(), logged_at: z.string() })),
   }),
@@ -203,7 +205,10 @@ function CoachingAccessHistory({ userId }: { userId: string }) {
   );
 }
 
-export function CoachingRelationships({
+export function CoachingRelationships(props:{userId:string;trainer?:boolean}) {
+  return <RelationshipPanel key={props.userId+":"+Boolean(props.trainer)} {...props}/>;
+}
+function RelationshipPanel({
   userId,
   trainer = false,
 }: {
@@ -248,7 +253,8 @@ export function CoachingRelationships({
     setWorking(true);
     setSelection(null);
     try {
-      const { data, error } = await supabase.rpc("read_coaching_progress", {
+      const { data, error } = await supabase.rpc("coaching_progress_for_account", {
+        p_owner:userId,
         p_member: memberId,
         p_scope: scope,
       });
@@ -347,7 +353,8 @@ export function CoachingRelationships({
                       onChange={(event) => {
                         const enabled = event.target.checked;
                         void update(() =>
-                          supabase.rpc("set_coaching_progress_permission", {
+                          supabase.rpc("set_coaching_permission_for_account", {
+                            p_owner:userId,
                             p_trainer: row.other_id,
                             p_scope: scope,
                             p_enabled: enabled,
@@ -390,6 +397,8 @@ export function CoachingRelationships({
               <h3 className="font-medium">{labels[visible.scope]}</h3>
               {"goal" in visible.progress ? (
                 <p>{visible.progress.goal || "No goal entered."}</p>
+              ) : "goals" in visible.progress ? (
+                <><p className="text-xs text-muted-foreground">Up to 100 recent goal titles and completion marks. No associated metrics or notes are included.</p>{visible.progress.goals.length?<ul className="list-inside list-disc">{visible.progress.goals.map((g,i)=><li key={i}>{g.title} · {g.completed?"Marked complete":"In progress"}</li>)}</ul>:<p>No fitness goals entered.</p>}</>
               ) : "workouts" in visible.progress ? (
                 <ul className="list-inside list-disc">
                   {visible.progress.workouts.map((entry, index) => (

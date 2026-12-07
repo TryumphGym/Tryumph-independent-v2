@@ -1,3 +1,4 @@
+import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ export function TrybeDirectory() {
   const [sort,setSort] = useState("name");
   const [page,setPage] = useState(0);
   const normalized = search.trim().replace(/[%_]/g, "");
+  const clear=()=>{setSearch("");setAdmission("all");setSort("name");setPage(0);};
   const groups = useQuery({
     queryKey: ["trybe-directory",normalized,admission,sort,page],
     retry: false,
@@ -62,10 +64,14 @@ export function TrybeDirectory() {
       <label className="block">Search member Trybes<input type="search" className="field" value={search} maxLength={120} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></label>
       <div className="flex flex-wrap gap-2">{["all","public","approval"].map(mode=><button type="button" key={mode} aria-pressed={admission===mode} className={`chip ${admission===mode?"chip-active":""}`} onClick={()=>{setAdmission(mode);setPage(0);}}>{mode==="all"?"All":mode==="public"?"Open to join":"Approval required"}</button>)}</div>
       <details><summary className="cursor-pointer">More discovery options</summary><label>Sort by name<select className="field" value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}><option value="name">A–Z</option><option value="reverse">Z–A</option></select></label></details>
-      {(search||admission!=="all"||sort!=="name")&&<button type="button" className="btn btn-outline" onClick={()=>{setSearch("");setAdmission("all");setSort("name");setPage(0);}}>Clear Trybe filters</button>}
+      <ActiveDiscoveryFilters label="Active Trybe filters" clearLabel="Clear Trybe filters" clear={clear} filters={[
+       ...(search.trim()?[{id:"search",label:"Search: "+search,remove:()=>{setSearch("");setPage(0);}}]:[]),
+       ...(admission!=="all"?[{id:"admission",label:admission==="public"?"Open to join":"Approval required",remove:()=>{setAdmission("all");setPage(0);}}]:[]),
+       ...(sort!=="name"?[{id:"sort",label:"Name: Z–A",remove:()=>{setSort("name");setPage(0);}}]:[])
+      ]}/>
       {groups.isPending && <p role="status">Loading member Trybes…</p>}
       {groups.isError && <p role="alert">Additional Trybes could not load. <button type="button" className="underline" onClick={()=>void groups.refetch()}>Retry Trybes</button></p>}
-      {groups.isSuccess && groups.data.length===0 && <p>No discoverable member Trybes match these filters.</p>}
+      {groups.isSuccess && groups.data.length===0 && <p>No discoverable member Trybes match these filters. <button type="button" className="underline" onClick={clear}>Reset filters</button></p>}
       <div className="flex flex-wrap gap-2">{(groups.data ?? []).slice(0,20).map((group) => (
         <Link
           className="btn btn-outline"
