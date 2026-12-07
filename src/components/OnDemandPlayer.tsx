@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Droplets, X } from "lucide-react";
-import { nextWaterBreak } from "@/lib/adBreaks";
+import { nextWaterBreak, eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { getVideoUrl } from "@/lib/videos.functions";
 import { WaterBreakSponsor } from "./WaterBreakSponsor";
 type OnDemandPlayerProps = {
@@ -174,7 +174,7 @@ function WorkoutPlayback({
         return;
       }
       setSoon(
-        (video.breaks ?? []).some(
+        eligibleWaterBreakCount(video.breaks, video.minutes) > 0 && (video.breaks ?? []).some(
           (b) => !done.has(b) && b - seconds > 0 && b - seconds <= 5,
         ),
       );
@@ -412,6 +412,7 @@ function WorkoutPlayback({
         </button>
       </div>
       <h2 id={titleId} className="p-4 font-semibold">{video.title}</h2>
+      {eligibleWaterBreakCount(video.breaks, video.minutes) === 0 && <p className="px-4 text-sm text-muted-foreground">Ad-free workout</p>}
       {video.modification_notes?.trim() && (
         <details className="px-4 text-sm">
           <summary className="cursor-pointer font-medium">
