@@ -5802,13 +5802,13 @@
   },
   "Reporting": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "ReportContent is reachable for posts, comments and users; Trybe group itself has no report action",
-    "backend": "content_reports validates actor and visible evidence; moderation has restricted review controls",
-    "local": "trybe-polls snapshots visible reported post; launch-completion covers participant-only evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Existing user, post and comment reporting plus Report this Trybe action and group reference in Admin Safety Center",
+    "backend": "0164 uses existing report queue, actor-bound group report RPC, current group visibility, shared rate limit, and admin review audit; invitation-only outsiders denied",
+    "local": "trybe-group-reports passed in integrated run 47884421760 (732/732), including unauthorized account and group denial, admin review and audit, and membership withdrawal; existing content reporting tests passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add group reporting and verify the complete hosted user-to-safety-team flow."
+    "remaining": "Hosted member-to-admin report lifecycle and mobile acceptance. Additional component RPC test on later revision awaits CI."
   },
   "Use encouraging reactions rather than negative reaction systems": {
     "origin": "Existing",
@@ -7302,13 +7302,13 @@
   },
   "Experience": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public trainer listings display approved bios and specialties.",
-    "backend": "Public profile projection does not expose a distinct verified experience field.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio optional coaching experience field; verified trainer directory cards and public profiles identify it separately as self-reported experience",
+    "backend": "Existing owner profile storage with bounded integer public projection; invalid values omitted; eligibility and verified credential rules unchanged",
+    "local": "public-trainer-experience passed in integrated run 47884421760 (732/732); source reviewed for Studio and public route bindings",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify trainer-authored experience and clearly distinguish it from verified credentials."
+    "remaining": "Hosted profile persistence, omission, and verified trainer directory rendering acceptance; years of experience are not independently verified."
   },
   "Useful loading states": {
     "origin": "Existing",
