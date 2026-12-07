@@ -62,7 +62,8 @@ export async function deliverContactMessage(
     text: `Topic: ${data.topic}\nFrom: ${data.email}\n${verifiedAccountId ? `Verified account ID: ${verifiedAccountId}\n` : ""}${data.bookingReference ? `Booking reference (user supplied): ${data.bookingReference}\n` : ""}\n${data.message}`,
   };
   const serialized = JSON.stringify(payload);
-  const claim = await supabaseAdmin.rpc("claim_contact_delivery", {
+  const claim = await supabaseAdmin.rpc("claim_categorized_contact_delivery", {
+    p_topic: data.topic,
     p_request: data.requestId,
     p_requester_hash: await digest(key, requesterIp),
     p_payload_hash: await digest(key, serialized),
