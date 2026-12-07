@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { discoveryLabels } from "@/lib/discovery";
 import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
+import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
 import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
@@ -216,6 +217,9 @@ type BusinessMetrics = {
   measurement: string;
   trybeMembers: number;
   newTrybeMembers: number;
+  trybeParticipants?: number | null;
+  trybeComments?: number | null;
+  trybePollBallots?: number | null;
   subscribers: number;
   earnings: Record<string, number>;
   totalEarned: number;
@@ -375,6 +379,13 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
             summary={sessionSummary === "unavailable" ? null : sessionSummary}
             failed={sessionSummary === "unavailable"}
           />
+          {metrics.trybeParticipants !== undefined && (
+            <CreatorTrybeEngagement
+              participants={metrics.trybeParticipants}
+              comments={metrics.trybeComments ?? null}
+              ballots={metrics.trybePollBallots ?? null}
+            />
+          )}
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {[

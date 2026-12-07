@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -113,104 +113,214 @@ export function ProgramDownloadEditor({
     </fieldset>
   );
 }
-export function ProgramDownloads({
-  ids,
-  editionId,
-  onCompletedChange,
-  recordProgress = true,
-}: {
+type ProgramDownloadProps = {
   onCompletedChange?: (count: number) => void;
   recordProgress?: boolean;
   ids: string[];
   editionId: string;
-}) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const me = useUserId(),
-    [completed, setCompleted] = useState<string[]>([]);
-  useEffect(() => {
-    let active = true;
-    setCompleted([]);
-    if (me)
-      void supabase
+};
+
+export function ProgramDownloads(props: ProgramDownloadProps) {
+  const me = useUserId();
+  if (props.ids.length === 0) return null;
+  return (
+    <ProgramDownloadsForViewer
+      key={`${me}:${props.editionId}`}
+      {...props}
+      me={me}
+    />
+  );
+}
+
+function ProgramDownloadsForViewer({
+  ids,
+  editionId,
+  onCompletedChange,
+  recordProgress = true,
+  me,
+}: ProgramDownloadProps & { me: string | null }) {
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<{ id: string; url: string }>();
+  const active = useRef(false);
+  const showPreview = preview && ids.includes(preview.id);
+  const queryClient = useQueryClient();
+  const progressKey = ["program-download-progress", me, editionId];
+  const progress = useQuery({
+    queryKey: progressKey,
+    enabled: !!me && recordProgress,
+    gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
         .from("program_download_progress")
         .select("asset_id")
-        .eq("user_id", me)
+        .eq("user_id", me!)
         .eq("edition_id", editionId)
         .eq("completed", true)
-        .then((r) => {
-          if (active && !r.error) setCompleted(r.data.map((x) => x.asset_id));
-        });
-    return () => {
-      active = false;
-    };
-  }, [editionId, me]);
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data.map((item) => item.asset_id);
+    },
+  });
+  const completed = recordProgress ? (progress.data ?? []) : [];
+  const counted = ids.filter((id) => completed.includes(id)).length;
+
   useEffect(() => {
-    onCompletedChange?.(completed.length);
-  }, [completed, onCompletedChange]);
-  return ids.length > 0 ? (
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    onCompletedChange?.(counted);
+  }, [counted, onCompletedChange]);
+  useEffect(() => () => onCompletedChange?.(0), [onCompletedChange]);
+
+  async function confirmViewer() {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || data.user?.id !== me)
+      throw new Error("Sign in again to open this guide");
+    return active.current;
+  }
+
+  async function toggleCompletion(id: string, complete: boolean) {
+    setBusy(true);
+    try {
+      if (!(await confirmViewer())) return;
+      const result = await supabase.rpc("complete_program_download", {
+        p_edition: editionId,
+        p_asset: id,
+        p_completed: complete,
+      });
+      if (result.error) throw result.error;
+      if (active.current)
+        queryClient.setQueryData<string[]>(progressKey, (entries = []) =>
+          complete
+            ? [...new Set([...entries, id])]
+            : entries.filter((entry) => entry !== id),
+        );
+    } catch (error) {
+      if (active.current) failure(error);
+    } finally {
+      if (active.current) setBusy(false);
+    }
+  }
+
+  async function openGuide(id: string, disposition: "view" | "download") {
+    if (!me) return;
+    setBusy(true);
+    if (disposition === "view") setPreview(undefined);
+    try {
+      const raw = await getProgramDownload({
+        data: { editionId, assetId: id, disposition },
+      });
+      if (!active.current || !(await confirmViewer())) return;
+      const url = new URL(raw);
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        url.origin === window.location.origin
+      )
+        throw new Error("Private file location unavailable");
+      if (disposition === "view") setPreview({ id, url: url.href });
+      else {
+        // The storage response is signed for an attachment. Keep the program
+        // open and suppress its address as a referrer to storage.
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.download = "";
+        link.rel = "noreferrer";
+        link.referrerPolicy = "no-referrer";
+        document.body.append(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+        }
+      }
+    } catch (error) {
+      if (active.current) failure(error);
+    } finally {
+      if (active.current) setBusy(false);
+    }
+  }
+  return (
     <section className="card space-y-3 p-4" aria-label="Included guides">
       <h3 className="font-semibold">
-        Included guides · {completed.length}/{ids.length} complete
+        Included guides · {counted}/{ids.length} complete
       </h3>
       <p className="text-sm">
         Download your personal copy. Sharing and redistribution require the
         creator’s permission.
       </p>
+      {recordProgress && me && progress.isPending && (
+        <p role="status">Loading guide completion…</p>
+      )}
+      {progress.isError && (
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => void progress.refetch()}
+        >
+          Retry guide completion
+        </button>
+      )}
       {ids.map((id, i) => (
-        <div key={id} className="flex flex-wrap gap-3 items-center">
+        <div key={id} className="flex flex-wrap items-center gap-3">
           <label className="flex gap-2">
             <input
               type="checkbox"
               checked={completed.includes(id)}
-              disabled={!!busy || !me || !recordProgress}
-              onChange={async (e) => {
-                const checked = e.target.checked;
-                setBusy(id);
-                try {
-                  const r = await supabase.rpc("complete_program_download", {
-                    p_edition: editionId,
-                    p_asset: id,
-                    p_completed: checked,
-                  });
-                  if (r.error) throw r.error;
-                  setCompleted((v) =>
-                    checked ? [...v, id] : v.filter((x) => x !== id),
-                  );
-                } catch (e) {
-                  failure(e);
-                } finally {
-                  setBusy(null);
-                }
-              }}
+              disabled={busy || !me || !recordProgress || !progress.isSuccess}
+              onChange={(event) =>
+                void toggleCompletion(id, event.currentTarget.checked)
+              }
             />
             Guide {i + 1} complete (manual/offline)
           </label>
           {(["view", "download"] as const).map((disposition) => (
             <button
               key={disposition}
+              type="button"
               className="btn btn-outline mr-2"
-              disabled={!!busy}
-              onClick={async () => {
-                setBusy(id);
-                try {
-                  const url = await getProgramDownload({
-                    data: { editionId, assetId: id, disposition },
-                  });
-                  window.location.assign(url);
-                } catch (e) {
-                  failure(e);
-                } finally {
-                  setBusy(null);
-                }
-              }}
+              disabled={busy || !me}
+              onClick={() => void openGuide(id, disposition)}
             >
               {disposition === "view" ? "View" : "Download"} guide {i + 1}
             </button>
           ))}
         </div>
       ))}
+      {showPreview && (
+        <section className="space-y-2" aria-label="Private PDF viewer">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setPreview(undefined)}
+            >
+              Close PDF viewer
+            </button>
+            <a
+              className="underline"
+              href={preview.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+            >
+              Open PDF in a new tab
+            </a>
+          </div>
+          <iframe
+            className="h-[65vh] min-h-80 w-full rounded border"
+            title={`Program PDF guide ${ids.indexOf(preview.id) + 1}`}
+            src={preview.url}
+            referrerPolicy="no-referrer"
+          />
+        </section>
+      )}
     </section>
-  ) : null;
+  );
 }
 const scanLabels: Record<string, string> = {
   independent_reviewer: "Another administrator must review this file",

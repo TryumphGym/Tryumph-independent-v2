@@ -1,3 +1,4 @@
+import { MemberBiographyEditor } from "@/components/MemberBiography";
 import { AccountDeletionRequest } from "@/components/AccountDeletionRequest";
 import { MemberFitnessDataExport } from "@/components/MemberFitnessDataExport";
 import { MemberProgressPhotos } from "@/components/MemberProgressPhotos";
@@ -613,6 +614,9 @@ function SignedInAccount() {
           </div>
           <MemberSessions />
         </>
+      )}
+      {s.role === "member" && s.accountId && (
+        <MemberBiographyEditor key={s.accountId} memberId={s.accountId} />
       )}
       {s.signedIn && s.accountId && (
         <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />

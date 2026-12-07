@@ -4102,6 +4102,11 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      read_member_biography: { Args: { p_member: string }; Returns: Json };
+      save_member_biography: {
+        Args: { p_biography: string; p_share_with_friends: boolean };
+        Returns: undefined;
+      };
       read_member_education: {
         Args: { p_topic: string };
         Returns: { id: string; title: string; body: string; sources: string[]; published_at: string }[];

@@ -1,3 +1,4 @@
+import { FriendBiography } from "@/components/MemberBiography";
 import { CommunityPostPhotos } from "@/components/CommunityPostPhotos";
 import { CommunityFeedAd } from "@/components/CommunityFeedAd";
 import { getCommunityAdSlot } from "@/lib/community-ads.functions";
@@ -85,6 +86,8 @@ export const Route = createFileRoute("/trybes")({
   }),
   component: Trybes,
 });
+
+const announcementKind = "Trybe announcement";
 
 function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
@@ -364,6 +367,7 @@ function Trybes() {
   useEffect(() => {
     setText("");
     setSharedLink("");
+    setKind("Goal");
   }, [trybe, me]);
 
   const needAuth = (what: string) => {
@@ -381,6 +385,10 @@ function Trybes() {
       ? effectiveMemberships.length > 0
       : joined || trybe === `coach-${me}`);
   const privatePost = target !== `coach-${me}` || postVisibility === "private";
+  const canAnnounce = Boolean(privatePost && target === trybe && me && s.signedIn && (
+    currentGroup?.is_owner || (s.role === "trainer" && target === `coach-${me}`)
+  ));
+  const isAnnouncement = canAnnounce && kind === announcementKind;
   const joinTrybe = () => {
     if (needAuth("join a Trybe")) return;
     void changeMembership(trybe, true);
@@ -389,6 +397,10 @@ function Trybes() {
     if (needAuth("post") || (!text.trim() && !(privatePost && sharedLink.trim()))) return;
     if (!canPost || !target) {
       toast.error("Join this Trybe to post.");
+      return;
+    }
+    if (isAnnouncement && !text.trim()) {
+      toast.error("Write a message for your Trybe announcement.");
       return;
     }
     if (target === `coach-${me}` && postVisibility !== "private") {
@@ -412,7 +424,7 @@ function Trybes() {
       author_id: me,
       author_name: s.name,
       trybe: target,
-      kind,
+      kind: kind === announcementKind && !isAnnouncement ? "Goal" : kind,
       text: text.trim(),
       visibility: "private",
       ...(reference && { shared_content_kind: reference.kind, shared_content_id: reference.id }),
@@ -853,7 +865,8 @@ function Trybes() {
               </div>
               <textarea
                 className="field min-h-20"
-                placeholder="Share a goal, win or fail…"
+                placeholder={isAnnouncement ? "Write an announcement for your Trybe…" : "Share a goal, win or fail…"}
+                maxLength={isAnnouncement ? 2000 : undefined}
                 value={text}
                 onChange={(ev) => setText(ev.target.value)}
               />
@@ -866,13 +879,15 @@ function Trybes() {
                 </label>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                {["Goal", "Win", "Fail"].map((k) => (
+                {["Goal", "Win", "Fail", ...(canAnnounce ? [announcementKind] : [])].map((k) => (
                   <button
                     key={k}
+                    type="button"
+                    aria-pressed={kind === k}
                     className={`chip ${kind === k ? "chip-active" : ""}`}
                     onClick={() => setKind(k)}
                   >
-                    {k}
+                    {k === announcementKind ? "Announcement" : k}
                   </button>
                 ))}
                 {target === `coach-${me}` && (
@@ -880,12 +895,11 @@ function Trybes() {
                     className="field"
                     aria-label="Post visibility"
                     value={postVisibility}
-                    onChange={(e) =>
-                      setPostVisibility(
-                        e.target.value as
-                          "public" | "private" | "subscribers" | "both",
-                      )
-                    }
+                    onChange={(event) => {
+                      const next = event.currentTarget.value as typeof postVisibility;
+                      setPostVisibility(next);
+                      if (next !== "private" && kind === announcementKind) setKind("Goal");
+                    }}
                   >
                     <option value="private">Trybe members only</option>
                     <option value="public">Public</option>
@@ -1241,13 +1255,14 @@ function Trybes() {
               {friends.map((f) => (
                 <li
                   key={f.friend_id}
-                  className="flex items-center gap-2 text-sm"
+                  className="flex flex-wrap items-center gap-2 text-sm"
                 >
                   <Avatar
                     size="sm"
                     initials={f.friend_name.slice(0, 2).toUpperCase()}
                   />
                   {f.friend_name}
+                  {me && <FriendBiography key={`${me}:${f.friend_id}`} memberId={f.friend_id} />}
                   {me && f.friend_id !== me && (
                     <ReportContent
                       targetType="user"

@@ -531,13 +531,13 @@
   },
   "Provide authenticated in-platform PDF viewing and authorized downloading": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Program Downloads opens an inline viewer and requests a separate signed attachment for downloads.",
+    "backend": "Existing signed access and review protections remain in force. Requests are scoped to the current viewer and edition.",
+    "local": "Focused component, PDF admin and server entitlement tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+    "remaining": "Hosted playback and download need separately approved scanned PDF fixture and activation."
   },
   "Secure PDF delivery": {
     "origin": "Existing",
@@ -5792,13 +5792,13 @@
   },
   "Announcements": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program-wide official announcements are rendered; owner Trybe composer offers ordinary posts and polls",
-    "backend": "0051/0057 admin announcement RPCs enforce role and deduped scoped notifications",
-    "local": "launch-completion official impersonation and targeted audience tests",
+    "implementation": "Fully implemented",
+    "frontend": "Eligible trainer and independent Trybe owners can post a labeled announcement for group members.",
+    "backend": "Migration 0123 enforces ownership, eligibility and member audience, with all existing post read rules retained. Official platform announcements remain separate.",
+    "local": "Focused SQL and moderation regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add owner-scoped announcements and verify viewer boundaries for public and protected Trybes."
+    "remaining": "Verify eligible owner, admitted member, nonowner and outsider experiences in hosted QA."
   },
   "Reporting": {
     "origin": "Existing",
@@ -6602,13 +6602,13 @@
   },
   "Optional biography": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Trainer bio exists; member account does not offer a biography control.",
-    "backend": "No evidence of a member-controlled biography field in the published member projection.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Members edit or remove their biography in Account and can explicitly share it with accepted friends. Friends can open it from Trybes.",
+    "backend": "Migration 0124 uses a private table and scoped functions. The read checks reciprocal friendship and blocks in either direction.",
+    "local": "Database and React tests covered private defaults, sharing, revocation, blocks, roles and switching accounts.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement in the member profile with explicit privacy defaults and verification."
+    "remaining": "Run desktop and mobile hosted acceptance."
   },
   "Member-controlled achievement visibility": {
     "origin": "Existing",
@@ -7733,22 +7733,22 @@
   "Community engagement": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio Business reports Trybe membership growth and shows unread counts; Trybe surfaces display likes and comments per post.",
-    "backend": "creator_business_metrics reports joins, not reactions, comments or unique participating cohort; those exist as individual interaction data.",
-    "local": "CreatorBusiness and Trybe views, 0069 and community migrations reviewed.",
+    "frontend": "Trainer Studio reports aggregate commenters, participants and poll ballots in the trainer’s canonical Trybe.",
+    "backend": "Migration 0125 suppresses small cohorts and withholds member identities and poll choices.",
+    "local": "Focused SQL regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add period aggregate engagement counts and report thresholded active participation without private message contents."
+    "remaining": "Time-bounded reaction reporting remains open because stored reactions lack event timestamps."
   },
   "Poll participation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Individual Trybe polls show total voters and authorized answer results. Studio lacks a period-level poll participation report.",
-    "backend": "Authenticated poll APIs and poll_view return derived, visibility-gated poll counts but no Studio cohort metric.",
-    "local": "polls.functions.ts, TrybePoll.tsx, migration 0059 and current poll coverage reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio shows period-level poll participation and describes what is counted.",
+    "backend": "Migration 0125 counts current ballots by last update, excludes the owner and suppresses small cohorts.",
+    "local": "Focused SQL regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add trainer-period participation without exposing voter identity or bypassing existing result visibility."
+    "remaining": "Verify owner reporting, suppressed cohorts and cross-trainer isolation in hosted QA."
   },
   "Trainer retention": {
     "origin": "Existing",
