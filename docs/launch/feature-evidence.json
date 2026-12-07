@@ -291,13 +291,13 @@
   },
   "Immediately revoke shared calendar access when a partnership ends or consent is withdrawn": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Manual-plan scope retained; live reservation veto added",
-    "backend": "0146 strengthens partner reservation projection with account eligibility and per-reservation veto",
-    "local": "Existing manual-plan evidence retained; new calendar fixtures authored, execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Member calendar shows only currently consented mutual partner plans and reservations",
+    "backend": "0087, 0146 and 0149 enforce live mutual partnership, block checks, revocation, and per-reservation veto; old plan grants do not revive",
+    "local": "member-fitness-calendar (10) passed in isolated CI 47870256819; prior hosted manual-plan revocation evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted manual-plan/invitation revocation previously passed. Verify reservation veto, block and relationship changes; other audience paths remain."
+    "remaining": "Hosted two-account reservation revocation and restoration acceptance; no additional friend or Trybe reservation audience implemented here."
   },
   "Accepted-friend messaging": {
     "origin": "Existing",
@@ -2782,13 +2782,13 @@
   },
   "Support appropriate time-period comparisons and understandable reports": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Business Analytics has pre-set and custom reporting windows",
-    "backend": "Current-window aggregate events are queried by date",
-    "local": "Creator Business Analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Business Analytics displays selected-period attendance, registration, repeat attendance, and comparison to preceding equal-length period with explicit count differences",
+    "backend": "0156 expected-account wrapper uses existing scoped 0122/0135 session aggregates and non-overlapping date windows",
+    "local": "creator-session-comparison, creator-session-summary and CreatorBusiness passed in fully green isolated CI 47870256819",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add or verify explicit period-over-period comparison."
+    "remaining": "Hosted reporting and date-range acceptance; comparisons reflect current records for scheduled periods, not immutable historical cancellation events."
   },
   "Direct sponsorship functionality where previously approved": {
     "origin": "Existing",
@@ -6932,23 +6932,23 @@
   },
   "Create an encouraging achievement system called Your Tryumphs": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account has activity milestones, and Everyday Tryumphs provides movement suggestions.",
-    "backend": "Account activity days are tracked, but no complete persistent award catalog was verified.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Private Your Tryumphs displays supportive noncompetitive recorded-activity, goal, visit and return milestones; no ranking or appearance comparison",
+    "backend": "0155 durable owner-only awards with unique member/achievement keys; persisted independently of streak, log or goal state; no financial effects",
+    "local": "member-earned-tryumphs passed in fully green isolated CI 47870256819 (714/714); source review confirms fixed award catalog and private export",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement integrated persistent awards under the approved name."
+    "remaining": "Hosted award display and lifetime persistence acceptance. Better Together and structured audience sharing remain separate requirements. Awards recognize recorded activity, not verified fitness outcomes."
   },
   "Preserve earned achievements after streak resets": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "The activity milestone panel uses historical activity days.",
-    "backend": "Current evidence covers retained days, with no separate persistent award lifecycle verified.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Private Your Tryumphs displays supportive noncompetitive recorded-activity, goal, visit and return milestones; no ranking or appearance comparison",
+    "backend": "0155 durable owner-only awards with unique member/achievement keys; persisted independently of streak, log or goal state; no financial effects",
+    "local": "member-earned-tryumphs passed in fully green isolated CI 47870256819 (714/714); source review confirms fixed award catalog and private export",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify earned achievement persistence after current streak resets."
+    "remaining": "Hosted award display and lifetime persistence acceptance. Better Together and structured audience sharing remain separate requirements. Awards recognize recorded activity, not verified fitness outcomes."
   },
   "Allow optional sharing with friends, accountability partners and eligible Trybes": {
     "origin": "Existing",
@@ -6962,13 +6962,13 @@
   },
   "Avoid competitive leaderboards, body comparisons and unhealthy exercise incentives": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member dashboard and active milestones use private supportive feedback without comparison controls.",
-    "backend": "Private progress and public community records are separate.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Private Your Tryumphs displays supportive noncompetitive recorded-activity, goal, visit and return milestones; no ranking or appearance comparison",
+    "backend": "0155 durable owner-only awards with unique member/achievement keys; persisted independently of streak, log or goal state; no financial effects",
+    "local": "member-earned-tryumphs passed in fully green isolated CI 47870256819 (714/714); source review confirms fixed award catalog and private export",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify all achievement category rules and future award content."
+    "remaining": "Hosted award display and lifetime persistence acceptance. Better Together and structured audience sharing remain separate requirements. Awards recognize recorded activity, not verified fitness outcomes."
   },
   "One-way trainer follows": {
     "origin": "Existing",
@@ -7142,13 +7142,13 @@
   },
   "Live attendance patterns": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Studio shows period-level attendance, registrations and repeat attendance.",
-    "backend": "Migration 0122 uses verified attendance and suppresses small repeat cohorts.",
-    "local": "Session summary SQL and Creator Business regression tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Business Analytics displays selected-period attendance, registration, repeat attendance, and comparison to preceding equal-length period with explicit count differences",
+    "backend": "0156 expected-account wrapper uses existing scoped 0122/0135 session aggregates and non-overlapping date windows",
+    "local": "creator-session-comparison, creator-session-summary and CreatorBusiness passed in fully green isolated CI 47870256819",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Trend breakdowns and hosted verification remain open."
+    "remaining": "Hosted reporting and date-range acceptance; comparisons reflect current records for scheduled periods, not immutable historical cancellation events."
   },
   "Live reservations": {
     "origin": "Existing",
