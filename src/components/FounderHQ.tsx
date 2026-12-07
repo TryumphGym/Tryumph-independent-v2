@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 import { FounderDeletionReview } from "./FounderDeletionReview";
+import { FounderMarketplaceReceipts } from "./FounderMarketplaceReceipts";
 import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
 import { FounderMemberActivity } from "./FounderMemberActivity";
@@ -313,6 +314,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               <p className="text-xs text-muted-foreground">No message content or contact details are stored in these metrics. No email is retried automatically from this panel.</p>
             </> : <p>Support delivery details unavailable. Refresh to retry.</p>}
           </section>
+          <FounderMarketplaceReceipts report={snapshot.marketplaceReceipts} />
           <FounderOperatingRecords />
           <FounderDeletionReview />
           <p className="text-xs text-muted-foreground">
