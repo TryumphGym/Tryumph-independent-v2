@@ -62,6 +62,7 @@ export type Cert = {
   status: "Pending review" | "Verified";
 };
 export type TrainerVideo = {
+  accessScope?: string;
   reviewStatus?: string;
   reviewNote?: string;
   id: string;

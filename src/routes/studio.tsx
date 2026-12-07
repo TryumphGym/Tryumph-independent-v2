@@ -39,7 +39,7 @@ import { isExpired, isCurrentVerified, type CredentialRecord } from "@/lib/cpr";
 import { SessionJoinButton } from "@/components/SessionJoin";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { Lock, ShieldCheck } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   CATEGORIES,
@@ -993,7 +993,7 @@ function CalendarTab() {
 }
 
 function Uploads() {
-  const { s, setExtra, uid } = useStore();
+  const [ownedVideos,setOwnedVideos]=useState<TrainerVideo[]>([]);
   const me = useUserId();
   const [f, setF] = useState({
     title: "",
@@ -1012,11 +1012,7 @@ function Uploads() {
     newPl: "",
     breakSecs: 15,
   });
-  const myPlaylists = [
-    ...new Set(
-      s.extra.trainer.videos.map((v) => v.playlist).filter(Boolean) as string[],
-    ),
-  ];
+
   const breakErr = validateBreaks(toSecs(f.breaks), +f.minutes || 0);
   const [accessScope, setAccessScope] = useState<"public" | "program">(
     "public",
@@ -1050,44 +1046,37 @@ function Uploads() {
   const [playlistBusy, setPlaylistBusy] = useState(false);
   const [libraryRevision,setLibraryRevision]=useState(0);
   const [libraryState,setLibraryState]=useState<"loading"|"error"|"ready">("loading");
-  const vids = s.extra.trainer.videos.filter(isLaunchWorkout);
-  const approvedCount = vids.filter(
-    (v) => v.reviewStatus === "approved",
-  ).length;
+  const vids=libraryState==="ready"?ownedVideos.filter(isLaunchWorkout):[];
+  const myPlaylists=[...new Set(vids.map(v=>v.playlist).filter((p):p is string=>!!p))];
+  const [libraryFilter,setLibraryFilter]=useState("all");
+  const visibleVideos=vids.filter(v=>libraryFilter==="all"||v.reviewStatus===libraryFilter||v.accessScope===libraryFilter);
+  const activeAccount=useRef(me);
+  useEffect(()=>{activeAccount.current=me;return()=>{activeAccount.current=null;};},[me]);
+  const uploading=useRef(false);
   useEffect(() => {
     if (!me) return;
     let active=true;
     setLibraryState("loading");
+    setOwnedVideos([]);
     supabase
       .from("trainer_videos")
       .select(
-        "id,title,category,level,minutes,path,equipment,pregnancy_safe,playlist,review_status,review_note",
+        "id,title,category,level,minutes,path,equipment,pregnancy_safe,playlist,review_status,review_note,access_scope",
       )
       .eq("user_id", me)
+      .order("created_at",{ascending:false})
       .then(({ data, error }) => {
         if(!active)return;
         if (error || !data) {setLibraryState("error");return;}
+        setOwnedVideos(data.map(v=>({...v,pregnancySafe:v.pregnancy_safe,reviewStatus:v.review_status,reviewNote:v.review_note,accessScope:v.access_scope,goals:goalsOf(v)})));
         setLibraryState("ready");
-        setExtra((x) => ({
-          ...x,
-          trainer: {
-            ...x.trainer,
-            videos: data.map((v) => ({
-              ...v,
-              pregnancySafe: v.pregnancy_safe,
-              reviewStatus: v.review_status,
-              reviewNote: v.review_note,
-              goals: goalsOf(v),
-            })),
-          },
-        }));
       });
     return()=>{active=false;};
   }, [me,libraryRevision]);
   const youth = useYouthStatus().status;
   const youthLocked = youth === "pending" || youth === "rejected";
   const publish = async () => {
-    if (!me || !file) return;
+    if (!me || !file || uploading.current || activeAccount.current!==me) return;
     if (
       !Number.isInteger(Number(f.minutes)) ||
       Number(f.minutes) < 1 ||
@@ -1123,12 +1112,13 @@ function Uploads() {
       );
       return;
     }
+    uploading.current=true;
     setBusy(true);
     setProgress(0);
     let path = "";
     try {
       const { data: session } = await supabase.auth.getSession();
-      if (!session.session?.access_token)
+      if (!session.session?.access_token || session.session.user.id!==me || activeAccount.current!==me)
         throw new Error("Please sign in again before uploading");
       const ticketResponse = await fetch("/api/bunny-upload", {
         method: "POST",
@@ -1153,6 +1143,7 @@ function Uploads() {
         !ticket.expires
       )
         throw new Error(ticket.error || "Could not start Bunny upload");
+      if(activeAccount.current!==me)throw new Error("Account changed before upload.");
       const { Upload } = await import("tus-js-client");
       await new Promise<void>((resolve, reject) => {
         const upload = new Upload(file, {
@@ -1175,12 +1166,16 @@ function Uploads() {
       });
       path = `bunny:${ticket.libraryId}:${ticket.videoId}`;
     } catch (error) {
+      uploading.current=false;
       setBusy(false);
       toast.error(
         error instanceof Error ? error.message : "Video upload failed",
       );
       return;
     }
+    if(activeAccount.current!==me){uploading.current=false;return;}
+    const auth=await supabase.auth.getUser();
+    if(auth.error||auth.data.user?.id!==me||activeAccount.current!==me){uploading.current=false;setBusy(false);toast.error("Account changed; contact support before retrying the upload.");return;}
     const requiredEquipment = f.gear.filter((g) => !f.optionalGear.includes(g));
     const optionalEquipment = f.gear.filter((g) => f.optionalGear.includes(g));
     const equipment = encodeEquipment(requiredEquipment, f.friendly, f.goals);
@@ -1210,34 +1205,15 @@ function Uploads() {
       .select("id")
       .single();
     if (ins.error || !ins.data) {
+      uploading.current=false;
       setBusy(false);
       toast.error(
         `Video uploaded to Bunny, but publishing failed: ${ins.error?.message || "database error"}. Contact support before retrying to avoid duplicate uploads.`,
       );
       return;
     }
-    const id = ins.data.id;
-    setExtra((x) => ({
-      ...x,
-      trainer: {
-        ...x.trainer,
-        videos: [
-          ...x.trainer.videos,
-          {
-            id,
-            title: f.title,
-            category: f.category,
-            level: f.level,
-            minutes: +f.minutes || 0,
-            path,
-            equipment,
-            goals: f.goals,
-            pregnancySafe: f.pregnancySafe,
-            playlist,
-          },
-        ],
-      },
-    }));
+    if(activeAccount.current!==me){uploading.current=false;return;}
+    setLibraryRevision(n=>n+1);
     setF({
       ...f,
       title: "",
@@ -1251,6 +1227,7 @@ function Uploads() {
       playlist,
     });
     setFile(null);
+    uploading.current=false;
     setBusy(false);
     toast.success(
       accessScope === "public"
@@ -1258,101 +1235,29 @@ function Uploads() {
         : "Protected program video submitted for admin review; it will not enter the public on-demand library.",
     );
   };
-  const assignPlaylist = async (video: TrainerVideo, playlist: string) => {
-    if (!me) return;
-    const { error } = await supabase
-      .from("trainer_videos")
-      .update({ playlist })
-      .eq("id", video.id)
-      .eq("user_id", me);
-    if (error) {
-      toast.error(`Could not update playlist: ${error.message}`);
-      return;
-    }
-    setExtra((x) => ({
-      ...x,
-      trainer: {
-        ...x.trainer,
-        videos: x.trainer.videos.map((v) =>
-          v.id === video.id ? { ...v, playlist } : v,
-        ),
-      },
-    }));
-    toast.success("Playlist updated");
+  const playlistLock=useRef(false);
+  async function mutateLibrary(run:()=>PromiseLike<{error:unknown;data?:unknown}>,message:string){
+    if(!me||activeAccount.current!==me||libraryState!=="ready"||playlistLock.current)return;
+    playlistLock.current=true;setPlaylistBusy(true);
+    try{
+      const auth=await supabase.auth.getUser();
+      if(auth.error||auth.data.user?.id!==me||activeAccount.current!==me)throw new Error("Account changed");
+      const result=await run();
+      if(result.error||!Array.isArray(result.data)||!result.data.length)throw new Error("No owned rows changed");
+      if(activeAccount.current===me){setLibraryRevision(n=>n+1);toast.success(message);}
+    }catch{if(activeAccount.current===me){toast.error("Could not confirm the workout library change. Refresh and retry.");setLibraryRevision(n=>n+1);}}
+    finally{playlistLock.current=false;if(activeAccount.current===me)setPlaylistBusy(false);}
+  }
+  const assignPlaylist=(video:TrainerVideo,playlist:string)=>mutateLibrary(()=>supabase.from("trainer_videos").update({playlist:playlist.trim()}).eq("id",video.id).eq("user_id",me!).select("id"),"Playlist updated; review status refreshed");
+  const renamePlaylist=(oldName:string,newName:string)=>{
+    if(!newName.trim()||oldName===newName.trim())return;
+    void mutateLibrary(()=>supabase.from("trainer_videos").update({playlist:newName.trim()}).eq("user_id",me!).eq("playlist",oldName).select("id"),"Playlist renamed; review status refreshed");
   };
-  const renamePlaylist = async (oldName: string, newName: string) => {
-    if (!me || !newName.trim() || oldName === newName.trim()) return;
-    setPlaylistBusy(true);
-    const { error } = await supabase
-      .from("trainer_videos")
-      .update({ playlist: newName.trim() })
-      .eq("user_id", me)
-      .eq("playlist", oldName);
-    setPlaylistBusy(false);
-    if (error) {
-      toast.error(`Could not rename playlist: ${error.message}`);
-      return;
-    }
-    setExtra((x) => ({
-      ...x,
-      trainer: {
-        ...x.trainer,
-        videos: x.trainer.videos.map((v) =>
-          v.playlist === oldName ? { ...v, playlist: newName.trim() } : v,
-        ),
-      },
-    }));
-    toast.success("Playlist renamed");
-  };
-  const drop = async (v: TrainerVideo) => {
-    if (!me) return;
-    let ids: string[] = [];
-    let obj = v.path;
-    if (
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        v.id,
-      )
-    ) {
-      const { data } = await supabase
-        .from("trainer_videos")
-        .select("id, path")
-        .eq("id", v.id)
-        .maybeSingle();
-      if (data) {
-        ids = [data.id];
-        obj = obj ?? data.path;
-      }
-    }
-    if (!ids.length) {
-      const { data } = await supabase
-        .from("trainer_videos")
-        .select("id, path")
-        .eq("user_id", me)
-        .eq("title", v.title);
-      ids = (data ?? []).map((r) => r.id);
-      obj = obj ?? data?.[0]?.path;
-    }
-    if (ids.length) {
-      const { error } = await supabase
-        .from("trainer_videos")
-        .delete()
-        .eq("user_id", me)
-        .in("id", ids);
-      if (error) {
-        toast.error(`Could not delete video: ${error.message}`);
-        return;
-      }
-    }
-    if (obj && !obj.startsWith("bunny:"))
-      await supabase.storage.from("videos").remove([obj]);
-    setExtra((x) => ({
-      ...x,
-      trainer: {
-        ...x.trainer,
-        videos: x.trainer.videos.filter((y) => y.id !== v.id),
-      },
-    }));
-    toast.success("Video removed from your library");
+  const drop=(v:TrainerVideo)=>{
+    if(!vids.some(row=>row.id===v.id)||!window.confirm("Remove this exact workout? Content in published programs may prevent removal."))return;
+    // Delete only this owned ID. Do not remove provider objects or fall back
+    // to a title match; other videos or published programs may reference them.
+    void mutateLibrary(()=>supabase.from("trainer_videos").delete().eq("user_id",me!).eq("id",v.id).select("id"),"Workout removed from library");
   };
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -1696,8 +1601,10 @@ function Uploads() {
           ))}
         </div>
         {libraryState==="ready"&&vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
+        {libraryState==="ready"&&<label className="block mt-3">Filter library<select className="field" value={libraryFilter} onChange={e=>setLibraryFilter(e.target.value)}><option value="all">All workouts</option><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="public">Public scope</option><option value="program">Protected scope</option></select></label>}
+        {libraryState==="ready"&&vids.length>0&&!visibleVideos.length&&<p>No workouts match this library filter.</p>}
         <ul className="mt-3 space-y-2 text-sm">
-          {libraryState==="ready"&&vids.map((v) => (
+          {libraryState==="ready"&&visibleVideos.map((v) => (
             <li
               key={v.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2"
@@ -1708,6 +1615,7 @@ function Uploads() {
                   Playlist{" "}
                   <select
                     className="field mt-1 max-w-56"
+                    disabled={playlistBusy}
                     value={v.playlist ?? ""}
                     onChange={(e) => void assignPlaylist(v, e.target.value)}
                   >
@@ -1731,12 +1639,12 @@ function Uploads() {
               </span>
               <span className="flex items-center gap-3 text-muted-foreground">
                 {v.category} · {v.level} · {v.minutes}m
-                <button className="text-destructive" onClick={() => drop(v)}>
+                <button type="button" disabled={playlistBusy} className="text-destructive" onClick={() => drop(v)}>
                   Remove
                 </button>
               </span>
               <div className="basis-full space-y-2">
-                <p className="text-xs">Review status: {v.reviewStatus || "Not available"}</p>
+                <p className="text-xs">Review status: {v.reviewStatus || "Not available"} · {v.accessScope==="program"?"Protected content":"Public scope (subject to approval)"}</p>
                 {v.reviewNote && <p className="text-xs break-words">Reviewer feedback: {v.reviewNote}</p>}
                 <TrainerWorkoutEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
                 <WorkoutFocusEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
