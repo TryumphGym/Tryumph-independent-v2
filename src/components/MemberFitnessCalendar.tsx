@@ -49,7 +49,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
-      const result = await supabase.rpc("list_member_program_calendar", { p_from: programFrom, p_until: programUntil }).abortSignal(signal);
+      const result = await supabase.rpc("list_member_program_calendar", { p_owner:userId,p_from: programFrom, p_until: programUntil }).abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
     },

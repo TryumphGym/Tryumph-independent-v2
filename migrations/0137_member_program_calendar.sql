@@ -1,11 +1,11 @@
 BEGIN;
 -- Suggested day-by-day program activities, not bookings or confirmed workouts.
-CREATE FUNCTION public.list_member_program_calendar(p_from date,p_until date)
+CREATE FUNCTION public.list_member_program_calendar(p_owner uuid,p_from date,p_until date)
 RETURNS TABLE (edition_id uuid, step_id uuid, activity_day date, program_title text, workout_title text, completed boolean)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE actor uuid := auth.uid();
 BEGIN
-  IF actor IS NULL OR NOT public.account_can_act(actor,false)
+  IF actor IS NULL OR actor IS DISTINCT FROM p_owner OR NOT public.account_can_act(actor,false)
     OR NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=actor AND role='member')
     OR p_from IS NULL OR p_until IS NULL OR NOT isfinite(p_from) OR NOT isfinite(p_until)
     OR p_until <= p_from OR p_until-p_from > 93
@@ -36,6 +36,6 @@ BEGIN
     ORDER BY a.day,a.edition,a.step;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.list_member_program_calendar(date,date) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.list_member_program_calendar(date,date) TO authenticated;
+REVOKE ALL ON FUNCTION public.list_member_program_calendar(uuid,date,date) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.list_member_program_calendar(uuid,date,date) TO authenticated;
 COMMIT;
