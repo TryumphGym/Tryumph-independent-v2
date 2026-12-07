@@ -1587,6 +1587,7 @@ export type Database = {
         Relationships: [];
       };
       member_partner_discovery: { Row:{ user_id:string;interest:string;updated_at:string }; Insert:{user_id:string;interest?:string;updated_at?:string}; Update:{user_id?:string;interest?:string;updated_at?:string}; Relationships:[] };
+      member_partner_goal_shares: { Row:{member_id:string;partner_id:string;summary:string;updated_at:string};Insert:{member_id:string;partner_id:string;summary:string;updated_at?:string};Update:{member_id?:string;partner_id?:string;summary?:string;updated_at?:string};Relationships:[] };
       member_calendar_reminders: { Row:{member_id:string;plan_id:string;lead_minutes:number};Insert:{member_id:string;plan_id:string;lead_minutes:number};Update:{member_id?:string;plan_id?:string;lead_minutes?:number};Relationships:[] };
       member_live_privacy_overrides: { Row:{ user_id:string;session_id:string }; Insert:{user_id:string;session_id:string}; Update:{user_id?:string;session_id?:string}; Relationships:[] };
       member_matching_preferences: {
@@ -4783,6 +4784,8 @@ export type Database = {
       set_member_partner_discovery: { Args:{p_owner:string;p_enabled:boolean;p_interest?:string};Returns:undefined };
       read_member_partner_discovery: { Args:{p_owner:string};Returns:Json };
       list_member_partner_candidates: { Args:{p_owner:string;p_query?:string;p_page?:number};Returns:{member_id:string;display_name:string;interest:string}[] };
+      set_member_partner_goal: { Args:{p_owner:string;p_partner:string;p_summary:string|null};Returns:undefined };
+      list_member_partner_goals: { Args:{p_owner:string};Returns:{partner_id:string;partner_name:string;outgoing:boolean;summary:string;updated_at:string}[] };
       list_member_calendar_reminders: { Args:{p_owner:string};Returns:{plan_id:string;lead_minutes:number}[] };
       set_member_calendar_reminder: { Args:{p_owner:string;p_plan:string;p_minutes:number};Returns:undefined };
       queue_private_calendar_reminders: { Args:{p_now:string};Returns:number };

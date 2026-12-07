@@ -6,6 +6,7 @@ import {
   MAX_WEEKLY_OCCURRENCES,
   weeklyCalendarDates,
 } from "@/lib/member-calendar";
+import { MemberPartnerGoals } from "./MemberPartnerGoals";
 import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -197,6 +198,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
           />
         )}
       </details>
+      <MemberPartnerGoals owner={userId} partners={partners.isSuccess?partners.data:[]}/>
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {

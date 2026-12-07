@@ -473,3 +473,29 @@ it("queues opted-in private plan notices once, honors quiet hours and stops afte
   expect((await db.query("SELECT count(*)::int AS n FROM member_calendar_reminders")).rows).toEqual([{n:0}]);
   await expect(as(member,queue,[due])).rejects.toThrow(/permission denied/);
 });
+
+
+it("shares only a deliberately written goal summary with a mutual partner and does not revive it after revocation",async()=>{
+  const write="SELECT set_member_partner_goal($1,$2,$3)";
+  const read="SELECT partner_id,outgoing,summary FROM list_member_partner_goals($1)";
+  await pair(partner,false);
+  await expect(as(member,write,[member,partner,"Walk twice this week"])).rejects.toThrow(/Mutual accountability partner/);
+  await as(partner,"UPDATE friendships SET partner=true WHERE friend_id=$1",[member]);
+  await as(member,write,[member,partner,"Walk twice this week"]);
+  expect(await as(member,read,[member])).toEqual([{partner_id:partner,outgoing:true,summary:"Walk twice this week"}]);
+  expect(await as(partner,read,[partner])).toEqual([{partner_id:member,outgoing:false,summary:"Walk twice this week"}]);
+  expect(await as(outsider,read,[outsider])).toEqual([]);
+  expect(await as(partner,read,[member])).toEqual([]);
+  await expect(as(partner,write,[member,partner,null])).rejects.toThrow(/Member and partner required/);
+  await as(member,write,[member,partner,null]);
+  expect(await as(partner,read,[partner])).toEqual([]);
+  await as(member,write,[member,partner,"New summary"]);
+  await as(partner,"UPDATE friendships SET partner=false WHERE friend_id=$1",[member]);
+  await as(partner,"UPDATE friendships SET partner=true WHERE friend_id=$1",[member]);
+  expect(await as(partner,read,[partner])).toEqual([]);
+  await as(member,write,[member,partner,"New explicit share"]);
+  await as(partner,"INSERT INTO message_controls(user_id,other_id,blocked) VALUES($1,$2,true)",[partner,member]);
+  await as(partner,"UPDATE message_controls SET blocked=false WHERE other_id=$1",[member]);
+  expect(await as(partner,read,[partner])).toEqual([]);
+  await expect(as(outsider,"SELECT * FROM member_partner_goal_shares")).rejects.toThrow(/permission denied/);
+});
