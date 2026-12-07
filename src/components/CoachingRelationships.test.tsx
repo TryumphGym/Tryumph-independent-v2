@@ -3,11 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { CoachingRelationships } from "./CoachingRelationships";
 
-const f = vi.hoisted(() => ({ lookup: vi.fn() }));
+const f = vi.hoisted(() => ({ lookup: vi.fn(), rpc:vi.fn() }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: () => ({ abortSignal: async () => ({ data: [], error: null }) }),
+    rpc: (name:string,args:unknown) => {f.rpc(name,args);return { abortSignal: async () => ({ data: [], error: null }) };},
     from: () => {
       let memberId = "";
       const builder = {
@@ -50,9 +50,11 @@ it("loads recent access only when requested and clears it when the account chang
     await screen.findByText(/Current fitness goal viewed on/),
   ).toBeVisible();
   expect(f.lookup).toHaveBeenCalledExactlyOnceWith("member-a");
+  expect(f.rpc).toHaveBeenCalledWith("list_coaching_permissions_for_account",{p_owner:"member-a"});
   rerender(renderFor("member-b"));
   expect(
     screen.queryByText(/Current fitness goal viewed on/),
   ).not.toBeInTheDocument();
   expect(f.lookup).not.toHaveBeenCalledWith("member-b");
+  expect(f.rpc).toHaveBeenCalledWith("list_coaching_permissions_for_account",{p_owner:"member-b"});
 });
