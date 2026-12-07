@@ -24,6 +24,7 @@ function FitnessDataExport({userId}:{userId:string}) {
           p_account: userId,
         })
         .abortSignal(controller.signal);
+      if (controller.signal.aborted) return;
       if (result.error || !result.data)
         throw new Error("Data export unavailable");
       const { data, error } = await supabase.auth.getUser();
