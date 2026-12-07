@@ -4402,6 +4402,7 @@ export type Database = {
         Returns: undefined;
       };
       claim_categorized_contact_delivery: { Args: { p_request: string; p_requester_hash: string; p_payload_hash: string; p_topic: string }; Returns: string };
+      my_creator_content_schedule: { Args: { p_owner: string; p_from: string; p_until: string }; Returns: { kind:string; item_id:string; title:string; scheduled_for:string; state:string }[] };
       founder_demand_snapshot: { Args: { p_days?: number }; Returns: Json };
       founder_support_delivery_summary: { Args: never; Returns: Json };
       claim_contact_delivery: {
