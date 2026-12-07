@@ -12,6 +12,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
   const [notes, setNotes] = useState("");
   const [editing, setEditing] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const updating = useRef(false);
   const [page, setPage] = useState(0);
   const pendingWorkout = useRef<{ id: string; fingerprint: string } | null>(
     null,
@@ -62,7 +63,8 @@ export function MemberAccountability({ userId }: { userId: string }) {
   });
 
   async function saveGoal() {
-    if (goalDraft === undefined) return;
+    if (goalDraft === undefined || updating.current) return;
+    updating.current = true;
     setBusy(true);
     try {
       const { error } = await supabase.from("member_personal_goals").upsert({
@@ -76,6 +78,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
     } catch {
       toast.error("Could not save your goal");
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
@@ -92,7 +95,8 @@ export function MemberAccountability({ userId }: { userId: string }) {
 
   async function logWorkout() {
     const title = workout.trim();
-    if (!title) return;
+    if (!title || updating.current) return;
+    updating.current = true;
     setBusy(true);
     const fields = {
       title,
@@ -131,12 +135,14 @@ export function MemberAccountability({ userId }: { userId: string }) {
     } catch {
       toast.error("Could not save your workout. Try again.");
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
 
   async function deleteWorkout(id: string) {
-    if (!window.confirm("Delete this private workout?")) return;
+    if (updating.current || !window.confirm("Delete this private workout?")) return;
+    updating.current = true;
     setBusy(true);
     try {
       const result = await supabase
@@ -155,6 +161,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
     } catch {
       toast.error("Could not delete your workout. Try again.");
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
