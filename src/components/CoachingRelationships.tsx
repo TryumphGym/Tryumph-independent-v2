@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,7 +82,7 @@ function useRelationships(userId: string) {
     refetchInterval: 5000,
     queryFn: async ({ signal }) => {
       const result = await supabase
-        .rpc("list_coaching_permissions")
+        .rpc("list_coaching_permissions_for_account",{p_owner:userId})
         .abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
@@ -90,36 +90,36 @@ function useRelationships(userId: string) {
   });
 }
 
-export function CoachingRequest({
-  userId,
-  trainerId,
-}: {
-  userId: string;
-  trainerId: string;
-}) {
+export function CoachingRequest(props:{userId:string;trainerId:string}){
+  return <CoachingRequestForAccount key={props.userId+":"+props.trainerId} {...props}/>;
+}
+function CoachingRequestForAccount({userId,trainerId}:{userId:string;trainerId:string}) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const { data: relationships } = useRelationships(userId);
+  const requestLock=useRef(false);
+  const relationshipQuery=useRelationships(userId);
+  const relationships=relationshipQuery.isSuccess?relationshipQuery.data:[];
   const existing = relationships?.find((row) => row.other_id === trainerId);
 
   async function requestRelationship() {
-    setBusy(true);
+    if(requestLock.current||!relationshipQuery.isSuccess)return;
+    requestLock.current=true;setBusy(true);
     try {
-      const { error } = await supabase.rpc("request_coaching_relationship", {
-        p_trainer: trainerId,
+      const { error } = await supabase.rpc("change_coaching_relationship_for_account", {
+        p_owner:userId,p_other:trainerId,p_action:"request",
       });
       if (error) throw error;
-      await queryClient.invalidateQueries({
-        queryKey: ["coaching-relationships", userId],
-      });
+      await queryClient.invalidateQueries({queryKey:["coaching-relationships",userId]},{throwOnError:true});
       toast.success("Coaching request sent");
     } catch {
       toast.error("Could not request this coaching relationship.");
     } finally {
-      setBusy(false);
+      requestLock.current=false;setBusy(false);
     }
   }
 
+  if (relationshipQuery.isPending)return <p role="status">Checking coaching relationship…</p>;
+  if (relationshipQuery.isError)return <p role="alert">Coaching relationship unavailable. <button type="button" onClick={()=>void relationshipQuery.refetch()}>Retry relationship</button></p>;
   if (existing) {
     return (
       <Link className="btn btn-outline" to="/account">
@@ -218,6 +218,9 @@ function RelationshipPanel({
 }) {
   const query = useRelationships(userId);
   const [working, setWorking] = useState(false);
+  const actionLock=useRef(false);
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const [selection, setSelection] = useState<{
     memberId: string;
     scope: Scope;
@@ -238,20 +241,22 @@ function RelationshipPanel({
   }, [canView]);
 
   async function update(action: () => PromiseLike<{ error: unknown }>) {
-    setWorking(true);
+    if(actionLock.current||!query.isSuccess)return;
+    actionLock.current=true;setWorking(true);
     try {
       const { error } = await action();
       if (error) throw error;
-      await query.refetch();
+      const r=await query.refetch();if(r.isError)throw r.error;
     } catch {
-      toast.error("Could not update this coaching relationship.");
+      if(mounted.current)toast.error("Could not confirm this coaching relationship update. Refresh before retrying.");
     } finally {
-      setWorking(false);
+      actionLock.current=false;if(mounted.current)setWorking(false);
     }
   }
 
   async function view(memberId: string, scope: Scope) {
-    setWorking(true);
+    if(actionLock.current||!query.isSuccess)return;
+    actionLock.current=true;setWorking(true);
     setSelection(null);
     try {
       const { data, error } = await supabase.rpc("coaching_progress_for_account", {
@@ -272,13 +277,13 @@ function RelationshipPanel({
       ) {
         throw new Error("Coaching progress permission withdrawn");
       }
-      setSelection({ memberId, scope, progress });
+      if(mounted.current)setSelection({ memberId, scope, progress });
     } catch {
-      toast.error(
+      if(mounted.current)toast.error(
         "That member has not shared this progress or access was withdrawn.",
       );
     } finally {
-      setWorking(false);
+      actionLock.current=false;if(mounted.current)setWorking(false);
     }
   }
 
@@ -293,7 +298,7 @@ function RelationshipPanel({
       <p className="text-sm text-muted-foreground">
         {trainer
           ? "Members decide what you can view. Accepting a relationship does not promise coaching services."
-          : "Your progress is private by default. Share each item separately after a trainer accepts. You can stop sharing or end a relationship any time."}
+          : "Your progress is private by default. Share each item separately after a trainer accepts. You can stop sharing or end a relationship any time. Blocking a trainer revokes progress permissions; unblocking does not restore them."}
       </p>
       {!trainer && <CoachingAccessHistory key={userId} userId={userId} />}
       {query.isPending && <p role="status">Loading relationships…</p>}
@@ -323,8 +328,8 @@ function RelationshipPanel({
                 disabled={working}
                 onClick={() =>
                   void update(() =>
-                    supabase.rpc("accept_coaching_relationship", {
-                      p_member: row.other_id,
+                    supabase.rpc("change_coaching_relationship_for_account", {
+                      p_owner:userId,p_other:row.other_id,p_action:"accept",
                     }),
                   )
                 }
@@ -374,8 +379,8 @@ function RelationshipPanel({
               onClick={() => {
                 if (selection?.memberId === row.other_id) setSelection(null);
                 void update(() =>
-                  supabase.rpc("end_coaching_relationship", {
-                    p_other: row.other_id,
+                  supabase.rpc("change_coaching_relationship_for_account", {
+                    p_owner:userId,p_other:row.other_id,p_action:"end",
                   }),
                 );
               }}

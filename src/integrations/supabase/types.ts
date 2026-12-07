@@ -4145,6 +4145,8 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      list_coaching_permissions_for_account:{Args:{p_owner:string};Returns:{other_id:string;other_name:string;state:string;shared_scopes:string[]}[]};
+      change_coaching_relationship_for_account:{Args:{p_owner:string;p_other:string;p_action:string};Returns:undefined};
       set_private_photo_grant:{Args:{p_member:string;p_trainer:string;p_key:string;p_enabled:boolean};Returns:undefined};
       list_private_photo_grants:{Args:{p_member:string;p_key:string};Returns:{trainer_id:string;trainer_name:string;shared:boolean}[]};
       list_coach_private_photos:{Args:{p_trainer:string;p_member:string};Returns:{photo_key:string}[]};
