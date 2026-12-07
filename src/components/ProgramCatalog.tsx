@@ -1,3 +1,4 @@
+import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,8 +90,22 @@ function Directory({trainerId,signedIn}:{trainerId?: string | undefined;signedIn
       {personal&&<div className="mt-2 grid gap-3 sm:grid-cols-2"><label>Preferred fitness focus<select className="field" value={preferredGoal} onChange={e=>{setPreferredGoal(e.target.value);setPage(0);}}><option value="">Any</option>{DISCOVERY.goal.filter(([id])=>id!=="weight_loss").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Preferred difficulty<select className="field" value={preferredDifficulty} onChange={e=>{setPreferredDifficulty(e.target.value);setPage(0);}}><option value="all">Any</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label></div>}
       <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking. Ordinary non-personalized searches may contribute to existing allowlisted aggregate demand metrics; recommendation choices are never sent to that analytics endpoint.</p>
     </details>
-    <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}</div>
-    <button type="button" className="btn btn-outline" onClick={reset}>Clear program filters</button>
+    <ActiveDiscoveryFilters label="Active program filters" clear={reset} filters={[
+      ...(f.query.trim()?[{id:"search",label:"Search: "+f.query,remove:()=>change("query","")}]:[]),
+      ...(f.format!=="all"?[{id:"format",label:formats[f.format]??f.format,remove:()=>change("format","all")}]:[]),
+      ...(f.access!=="all"?[{id:"access",label:({free:"Free",paid:"Paid",members:"Members only",native:"Native purchase",external:"External seller"} as Record<string,string>)[f.access]??f.access,remove:()=>change("access","all")}]:[]),
+      ...(f.minPrice?[{id:"minPrice",label:"Minimum price: $"+f.minPrice,remove:()=>change("minPrice","")}]:[]),
+      ...(f.maxPrice?[{id:"maxPrice",label:"Maximum price: $"+f.maxPrice,remove:()=>change("maxPrice","")}]:[]),
+      ...(f.difficulty!=="all"?[{id:"difficulty",label:f.difficulty,remove:()=>change("difficulty","all")}]:[]),
+      ...(f.equipment?[{id:"equipment",label:f.equipment,remove:()=>change("equipment","")}]:[]),
+      ...(f.weeks!=="52"?[{id:"weeks",label:"Up to "+f.weeks+" weeks",remove:()=>change("weeks","52")}]:[]),
+      ...(f.daily!=="0"?[{id:"daily",label:"Up to "+f.daily+" minutes per day",remove:()=>change("daily","0")}]:[]),
+      ...(f.category!=="all"?[{id:"category",label:f.category,remove:()=>change("category","all")}]:[]),
+      ...(f.trainer?[{id:"trainer",label:"Selected trainer",remove:()=>change("trainer","")}]:[]),
+      ...Object.values(DISCOVERY).flat().filter(([id])=>f.goals.includes(id)).map(([id,label])=>({id:"goal:"+id,label,remove:()=>change("goals",f.goals.filter(v=>v!==id))})),
+      ...(f.sort!=="relevance"?[{id:"sort",label:({newest:"Newest",price_low:"Price: low to high",price_high:"Price: high to low",popularity:"Popularity"} as Record<string,string>)[f.sort]??f.sort,remove:()=>change("sort","relevance")}]:[]),
+      ...(personal?[{id:"personal",label:"Optional recommendations",remove:()=>{setPersonal(false);setPage(0);}}]:[])
+    ]}/>
     {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
     <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>

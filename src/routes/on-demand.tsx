@@ -1,3 +1,4 @@
+import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
 import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { useUserId } from "@/lib/community";
 import { contentId } from "@/lib/trybe-content-reference";
@@ -148,9 +149,7 @@ function OnDemandForViewer({viewer}:{viewer:string|null}) {
       return data as Uploaded | null;
     },
   });
-  const filtersActive =
-    query || selectedTrainer || focus.length || cat.length || eq.length || needs.length ||
-    lvl !== "All levels" || dur !== "Any length";
+
 
   function clearFilters() {
     setQuery("");
@@ -430,11 +429,16 @@ function OnDemandForViewer({viewer}:{viewer:string|null}) {
           </Link>
         )}
       </div>
-      {Boolean(filtersActive) && (
-        <Button variant="outline" onClick={clearFilters} className="mb-4">
-          Clear workout filters
-        </Button>
-      )}
+      <ActiveDiscoveryFilters label="Active workout filters" clear={clearFilters} filters={[
+        ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
+        ...(selectedTrainer?[{id:"trainer",label:"Selected trainer",remove:()=>setSelectedTrainer("")}]:[]),
+        ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>setFocus([])}]:[]),
+        ...(lvl!=="All levels"?[{id:"level",label:lvl,remove:()=>setLvl("All levels")}]:[]),
+        ...(dur!=="Any length"?[{id:"time",label:dur,remove:()=>setDur("Any length")}]:[]),
+        ...cat.map(v=>({id:"style:"+v,label:v,remove:()=>setCat(old=>old.filter(x=>x!==v))})),
+        ...eq.map(v=>({id:"gear:"+v,label:v,remove:()=>setEq(old=>old.filter(x=>x!==v))})),
+        ...(needs.length?[{id:"safety",label:needs.length+" safety preferences",remove:()=>setNeeds([])}]:[])
+      ]}/>
       {tab === "programs" ? (
         <>
           <section className="card p-5 space-y-2"><h2 className="text-xl font-bold">Discover structured programs</h2><p>Explore programs by format, price, duration and fitness focus, or open your personal program library.</p><Link to="/programs" className="btn btn-primary">Open Programs directory</Link></section>

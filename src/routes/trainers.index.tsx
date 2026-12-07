@@ -1,3 +1,4 @@
+import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Avatar, PageHeader } from "@/components/Avatar";
@@ -48,7 +49,7 @@ function Trainers() {
   const [sort, setSort] = useState("name");
   const [attempt, setAttempt] = useState(0);
   function clearFilters() { setFocus([]); setService("all"); setQuery(""); setSpec("All"); setPrice("Any price"); setSort("name"); }
-  const filtersActive = !!(focus.length || service !== "all" || query || spec !== "All" || price !== "Any price" || sort !== "name");
+
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -185,7 +186,14 @@ function Trainers() {
           <option value="high">Price: high to low</option>
         </select>
       </div>
-      {filtersActive && <button type="button" className="btn btn-outline mb-4" onClick={clearFilters}>Clear trainer filters</button>}
+      <ActiveDiscoveryFilters label="Active trainer filters" clear={clearFilters} filters={[
+        ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
+        ...(service!=="all"?[{id:"service",label:"Service: "+({programs:"Hosted programs",live:"Live classes",coaching:"Coaching",workouts:"On-demand workouts",community:"Free Trybe",membership:"Optional membership"} as Record<string,string>)[service],remove:()=>setService("all")}]:[]),
+        ...(spec!=="All"?[{id:"specialty",label:spec,remove:()=>setSpec("All")}]:[]),
+        ...(price!=="Any price"?[{id:"price",label:price,remove:()=>setPrice("Any price")}]:[]),
+        ...(sort!=="name"?[{id:"sort",label:sort==="low"?"Price: low to high":"Price: high to low",remove:()=>setSort("name")}]:[]),
+        ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>setFocus([])}]:[])
+      ]}/>
       {loading && (
         <p className="card p-8 text-center">Loading verified trainers…</p>
       )}
@@ -194,7 +202,7 @@ function Trainers() {
       )}
       {!loading && !error && list.length === 0 && (
         <p className="card p-8 text-center text-muted-foreground">
-          No verified coaches match those filters yet.
+          No verified coaches match those filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
