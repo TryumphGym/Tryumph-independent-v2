@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { MemberFitnessDataExport } from "./MemberFitnessDataExport";
 
@@ -52,5 +52,39 @@ it("checks the active account before allowing the fitness export to download", a
     click.mockRestore();
     URL.createObjectURL = oldCreate;
     URL.revokeObjectURL = oldRevoke;
+  }
+});
+
+it("aborts an in-flight private export on account change and never downloads the old payload", async () => {
+  api.rpc.mockReset();
+  api.getUser.mockReset();
+  let resolve!: (value: {data:object;error:null}) => void;
+  let signal: AbortSignal | undefined;
+  api.rpc.mockReturnValue({
+    abortSignal: (s: AbortSignal) => {
+      signal=s;
+      return new Promise<{data:object;error:null}>(done=>{resolve=done;});
+    },
+  });
+  api.getUser.mockResolvedValue({data:{user:{id:"member-a"}},error:null});
+  const oldCreate=URL.createObjectURL;
+  const create=vi.fn(()=>"blob:private");
+  URL.createObjectURL=create;
+  const view=render(<MemberFitnessDataExport userId="member-a"/>);
+  try {
+    const button=screen.getByRole("button",{name:"Download fitness data"});
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(api.rpc).toHaveBeenCalledTimes(1);
+    expect(signal?.aborted).toBe(false);
+    view.rerender(<MemberFitnessDataExport userId="member-b"/>);
+    expect(signal?.aborted).toBe(true);
+    await act(async()=>{resolve({data:{goals:[{title:"Old account private data"}]},error:null});});
+    expect(create).not.toHaveBeenCalled();
+    expect(screen.queryByText("Your download was started.")).toBeNull();
+    expect(screen.getByRole("button",{name:"Download fitness data"})).toBeTruthy();
+  } finally {
+    view.unmount();
+    URL.createObjectURL=oldCreate;
   }
 });
