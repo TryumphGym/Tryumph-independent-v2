@@ -1,19 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { readLocalCalendarDate } from "@/lib/member-calendar";
 
-export function MemberWorkoutInvitations({
-  userId,
-  partners,
-  onPlanned,
-}: {
+type InvitationProps = {
   userId: string;
   partners: { partner_id: string; partner_name: string }[];
   onPlanned: (date: Date) => void;
-}) {
+};
+export function MemberWorkoutInvitations(props: InvitationProps) {
+  return <WorkoutInvitations key={props.userId} {...props}/>;
+}
+function WorkoutInvitations({userId,partners,onPlanned}: InvitationProps) {
   const client = useQueryClient();
   const [partner, setPartner] = useState("");
   const [search, setSearch] = useState("");
@@ -21,6 +21,7 @@ export function MemberWorkoutInvitations({
   const [accepting, setAccepting] = useState<string | null>(null);
   const [time, setTime] = useState("");
   const [busy, setBusy] = useState(false);
+  const lock=useRef(false);
   const invitations = useQuery({
     queryKey: ["member-workout-invitations", userId],
     gcTime: 0,
@@ -28,7 +29,7 @@ export function MemberWorkoutInvitations({
     refetchInterval: 5000,
     queryFn: async ({ signal }) => {
       const records = await supabase
-        .rpc("list_member_workout_invitations")
+        .rpc("member_workout_invitation_inbox",{p_owner:userId})
         .abortSignal(signal);
       if (records.error) throw records.error;
       return records.data;
@@ -59,6 +60,8 @@ export function MemberWorkoutInvitations({
     action: () => PromiseLike<{ error: unknown }>,
     date?: Date,
   ) {
+    if(lock.current)return;
+    lock.current=true;
     setBusy(true);
     try {
       const result = await action();
@@ -77,6 +80,7 @@ export function MemberWorkoutInvitations({
     } catch {
       toast.error("Could not update this workout invitation.");
     } finally {
+      lock.current=false;
       setBusy(false);
     }
   }
@@ -97,9 +101,10 @@ export function MemberWorkoutInvitations({
           className="space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!partner || !workout || busy) return;
+            if (busy || !partners.some(row=>row.partner_id===partner) || !workouts.isSuccess || !workouts.data.some(row=>row.id===workout)) return;
             void change(() =>
-              supabase.rpc("send_member_workout_invitation", {
+              supabase.rpc("member_workout_invitation_send", {
+                p_owner: userId,
                 p_partner: partner,
                 p_workout: workout,
               }),
@@ -128,6 +133,7 @@ export function MemberWorkoutInvitations({
             <input
               className="field block"
               type="search"
+              disabled={busy}
               value={search}
               maxLength={80}
               onChange={(event) => {
@@ -164,7 +170,7 @@ export function MemberWorkoutInvitations({
           )}
           <button
             className="btn btn-primary"
-            disabled={busy || !partner || !workout}
+            disabled={busy || !partners.some(row=>row.partner_id===partner) || !workout || !workouts.isSuccess}
           >
             Send workout invitation
           </button>
@@ -221,7 +227,8 @@ export function MemberWorkoutInvitations({
                     disabled={busy}
                     onClick={() =>
                       void change(() =>
-                        supabase.rpc("respond_member_workout_invitation", {
+                        supabase.rpc("member_workout_invitation_respond", {
+                          p_owner: userId,
                           p_invite: invite.id,
                           p_accept: false,
                         }),
@@ -246,7 +253,8 @@ export function MemberWorkoutInvitations({
                     }
                     void change(
                       () =>
-                        supabase.rpc("respond_member_workout_invitation", {
+                        supabase.rpc("member_workout_invitation_respond", {
+                          p_owner: userId,
                           p_invite: invite.id,
                           p_accept: true,
                           p_starts_at: date.toISOString(),
@@ -287,7 +295,8 @@ export function MemberWorkoutInvitations({
                   disabled={busy}
                   onClick={() =>
                     void change(() =>
-                      supabase.rpc("withdraw_member_workout_invitation", {
+                      supabase.rpc("member_workout_invitation_withdraw", {
+                        p_owner: userId,
                         p_invite: invite.id,
                       }),
                     )
