@@ -38,7 +38,7 @@ import {
   useUserId,
 } from "@/lib/community";
 import { ProgramCatalog } from "@/components/ProgramCatalog";
-import { distinctTrybePlacements, inTrybeFeed } from "@/lib/trybe-feed";
+import { distinctTrybePlacements, followedTrainerIds, inTrybeFeed, isFromFollowedTrainer } from "@/lib/trybe-feed";
 import { Button } from "@/components/ui/button";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
@@ -93,7 +93,7 @@ function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
-  const { s, setExtra } = useStore();
+  const { s, setExtra, saveProfile } = useStore();
   const me = useUserId();
   const memberGroups = useMyTrybeGroups(me);
   const moderatedGroups = useMyModeratedTrybes(me);
@@ -113,6 +113,10 @@ function Trybes() {
   const { friends, reload: reloadFriends } = useFriends(me);
   const { incoming, outgoing, reload: reloadRequests } = useFriendRequests(me);
   const [trybe, setTrybe] = useState(t ?? "all");
+  const followingFeed = trybe === "following";
+  const aggregateFeed = trybe === "all" || trybe === "discover" || followingFeed;
+  const followed = me && s.signedIn ? followedTrainerIds(s.extra.followed) : [];
+  const [savingFollow, setSavingFollow] = useState(false);
   const currentGroup = accessibleGroups.find((group) => group.id === trybe);
   const groupDescription =
     currentGroup?.description || goalTrybes.find((group) => group.id === trybe)?.desc;
@@ -265,7 +269,7 @@ function Trybes() {
   // Private Trybes: posts are only ever visible to joined members.
   const canSee = (id: string) =>
     id === `coach-${me}` || !isPrivateTrybe(id) || joinedIds.includes(id);
-  const locked = trybe !== "all" && trybe !== "discover" && !canSee(trybe);
+  const locked = !aggregateFeed && !canSee(trybe);
   const effectiveMemberships =
     s.signedIn && s.role === "trainer" && me
       ? [...new Set([...joinedIds, `coach-${me}`])]
@@ -284,6 +288,7 @@ function Trybes() {
     effectiveMemberships,
     focusedPoll,
     trybe.startsWith("coach-") ? audienceTab : undefined,
+    followed,
   );
   const pollState = useTrybePolls(
     all.filter((p) => p.kind === "Poll").map((p) => p.id),
@@ -292,13 +297,15 @@ function Trybes() {
     (p) => !p.is_hidden && (p.official === true || canSee(p.trybe)),
   );
   const filtered = visible.filter((p) =>
-    trybe === "discover"
-      ? p.visibility === "public"
-      : (p.official === true && trybe === "all") ||
-        inTrybeFeed(p.trybe, trybe, effectiveMemberships),
+    followingFeed
+      ? isFromFollowedTrainer(p, followed)
+      : trybe === "discover"
+        ? p.visibility === "public"
+        : (p.official === true && trybe === "all") ||
+          inTrybeFeed(p.trybe, trybe, effectiveMemberships),
   );
   const audienceFiltered =
-    audienceTab === "community"
+    !trybe.startsWith("coach-") || audienceTab === "community"
       ? filtered
       : filtered.filter((p) =>
           audienceTab === "public"
@@ -310,7 +317,7 @@ function Trybes() {
   const sortedPosts = [...audienceFiltered].sort(
     (a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned),
   );
-  const posts = trybe === "all" || trybe === "discover" ? distinctTrybePlacements(sortedPosts) : sortedPosts;
+  const posts = aggregateFeed ? distinctTrybePlacements(sortedPosts) : sortedPosts;
   const adPostIds = JSON.stringify(posts.slice(-20).map((p) => p.id));
   useEffect(() => {
     let active = true;
@@ -379,7 +386,7 @@ function Trybes() {
   };
   const target = trybe === "all" ? effectiveMemberships[0] : trybe;
   const canPost =
-    trybe !== "discover" &&
+    !followingFeed && trybe !== "discover" &&
     membershipsReady &&
     (trybe === "all"
       ? effectiveMemberships.length > 0
@@ -389,6 +396,29 @@ function Trybes() {
     currentGroup?.is_owner || (s.role === "trainer" && target === `coach-${me}`)
   ));
   const isAnnouncement = canAnnounce && kind === announcementKind;
+  const followTrainer = async (trainer: string) => {
+    if (savingFollow || needAuth("follow trainers") || trainer === me) return;
+    const shouldFollow = !followed.includes(trainer);
+    setSavingFollow(true);
+    try {
+      await saveProfile((state) => {
+        const ids = followedTrainerIds(state.extra.followed);
+        return {
+          ...state,
+          extra: {
+            ...state.extra,
+            followed: shouldFollow
+              ? [...new Set([...ids, trainer])]
+              : ids.filter((id) => id !== trainer),
+          },
+        };
+      });
+    } catch {
+      if (currentFriendAccount.current === me) toast.error("Could not update your followed trainers. Try again.");
+    } finally {
+      setSavingFollow(false);
+    }
+  };
   const joinTrybe = () => {
     if (needAuth("join a Trybe")) return;
     void changeMembership(trybe, true);
@@ -623,14 +653,18 @@ function Trybes() {
         title={
           trybe === "all"
             ? "Your Trybe feed"
-            : trybe === `coach-${me}` && s.role === "trainer"
-              ? "My Trybe"
-              : groupName(trybe)
+            : followingFeed
+              ? "Following"
+              : trybe === `coach-${me}` && s.role === "trainer"
+                ? "My Trybe"
+                : groupName(trybe)
         }
         sub={
           trybe === "all"
             ? "Updates from the Trybes you've joined."
-            : (groupDescription ?? "Classes, tips and encouragement with your coach.")
+            : followingFeed
+              ? "Updates you can access from trainers you follow."
+              : (groupDescription ?? "Classes, tips and encouragement with your coach.")
         }
       />
       {ownedGroups.length > 0 && (
@@ -746,7 +780,7 @@ function Trybes() {
             )}
           </>
         )}
-      {trybe !== "all" && trybe !== "discover" && (
+      {!aggregateFeed && (
         <div className="card mb-6 flex flex-wrap items-center gap-3 p-4">
           <div className="flex-1">
             <p className="font-semibold">{groupName(trybe)}</p>
@@ -755,6 +789,12 @@ function Trybes() {
                 "Trainer-led group for classes, tips and encouragement."}
             </p>
           </div>
+          {me && s.signedIn && trybe !== `coach-${me}` && coaches.some((coach) => coach.id === trybe) && (
+            <button type="button" className="btn btn-outline" disabled={savingFollow}
+              onClick={() => void followTrainer(trybe.slice(6))}>
+              {followed.includes(trybe.slice(6)) ? "Unfollow trainer" : "Follow trainer"}
+            </button>
+          )}
           <TrybeAdmission
             key={`${me ?? "anonymous"}:${trybe}`}
             trybe={trybe}
@@ -796,17 +836,16 @@ function Trybes() {
           ))}
         </nav>
       )}
-      <div className="mb-4 flex gap-2">
-        <button
-          className="btn btn-outline"
-          onClick={() => setTrybe("discover")}
-        >
-          Public discovery
-        </button>
-        <button className="btn btn-outline" onClick={() => setTrybe("all")}>
-          Joined Trybes
-        </button>
-      </div>
+      <nav className="mb-4 flex flex-wrap gap-2" aria-label="Community feeds">
+        <Link className="btn btn-outline" to="/trybes" search={{ t: "discover" }}
+          aria-current={trybe === "discover" ? "page" : undefined}>Public discovery</Link>
+        <Link className="btn btn-outline" to="/trybes" search={{}}
+          aria-current={trybe === "all" ? "page" : undefined}>Joined Trybes</Link>
+        {me && s.signedIn && (
+          <Link className="btn btn-outline" to="/trybes" search={{ t: "following" }}
+            aria-current={followingFeed ? "page" : undefined}>Following</Link>
+        )}
+      </nav>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0 space-y-5" aria-label="Trybe feed">
           {me && s.signedIn && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
@@ -914,7 +953,7 @@ function Trybes() {
                 </button>
               </div>
             </div>
-          ) : locked ? (
+          ) : followingFeed ? null : locked ? (
             <div className="card space-y-3 p-6 text-center">
               <p className="text-lg font-semibold">
                 🔒 Private & Confidential Trybe
@@ -935,7 +974,7 @@ function Trybes() {
           )}
           {!locked && (
             <>
-              {trybe !== "all" && trybe !== "discover" && (
+              {!aggregateFeed && (
                 <div className="card p-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                     📌 Pinned · Tryumph Gym
@@ -980,7 +1019,11 @@ function Trybes() {
               )}
               {posts.length === 0 && !feedError && !feedLoading && (
                 <p className="text-sm text-muted-foreground">
-                  No posts here yet — be the first!
+                  {followingFeed
+                    ? followed.length
+                      ? "No posts from your followed trainers are visible yet."
+                      : "Follow a trainer from their Trybe to see their updates here."
+                    : "No posts here yet — be the first!"}
                 </p>
               )}
               {posts.map((p) => (

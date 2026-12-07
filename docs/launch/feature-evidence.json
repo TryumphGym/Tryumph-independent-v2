@@ -5263,22 +5263,22 @@
   "Eligible posts from followed trainers": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trybes renders joined and discovery feeds, not a followed-trainer feed",
-    "backend": "usePosts reads joined, specific Trybe and public discovery feeds; followed creator query lives in MemberDashboard",
-    "local": "MemberDashboard follow visibility tests and Trybe placement tests cover component parts",
+    "frontend": "Trybes has a Following feed and explicit follow/unfollow controls on trainer groups. Joined and Discover views remain available.",
+    "backend": "Existing account follow preferences determine the scope of the Following query. Existing private group and subscriber rules still control which posts are returned.",
+    "local": "28 focused feed, placement, account-context and subscriber authorization tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Integrate a following scope without changing membership or subscriber entitlements."
+    "remaining": "Verify desktop and mobile feed, follow/unfollow, cross-account isolation and subscriber boundaries in hosted QA. The default joined feed remains separate."
   },
   "Provide intuitive feed organization, such as For You, My Trybes, Following and Discover, where appropriate": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Joined feed and public discovery exist; trainer feeds have community, public and subscriber tabs",
-    "backend": "usePosts scopes joined/community and discovery queries with post RLS",
-    "local": "Trybe publication/feed regressions cover placement and dedupe",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes has a Following feed and explicit follow/unfollow controls on trainer groups. Joined and Discover views remain available.",
+    "backend": "Existing account follow preferences determine the scope of the Following query. Existing private group and subscriber rules still control which posts are returned.",
+    "local": "28 focused feed, placement, account-context and subscriber authorization tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Provide a scoped Following view and verify aggregate behavior on desktop and mobile."
+    "remaining": "Verify desktop and mobile feed, follow/unfollow, cross-account isolation and subscriber boundaries in hosted QA."
   },
   "Moderating another person's Trybe does not count toward the ownership limit": {
     "origin": "Existing",
@@ -6973,12 +6973,12 @@
   "One-way trainer follows": {
     "origin": "Existing",
     "implementation": "Fully implemented",
-    "frontend": "Trainer discovery and member dashboard offer following and followed-trainer updates.",
-    "backend": "Following uses independent member preferences and does not grant training, Trybe or subscriber access.",
-    "local": "Source reviewed",
+    "frontend": "Trybes has a Following feed and explicit follow/unfollow controls on trainer groups. Joined and Discover views remain available.",
+    "backend": "Existing account follow preferences determine the scope of the Following query. Existing private group and subscriber rules still control which posts are returned.",
+    "local": "28 focused feed, placement, account-context and subscriber authorization tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify full hosted role and audience matrix."
+    "remaining": "Verify desktop and mobile feed, follow/unfollow, cross-account isolation and subscriber boundaries in hosted QA."
   },
   "Accountability invitations": {
     "origin": "Existing",

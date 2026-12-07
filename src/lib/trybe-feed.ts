@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { isPrivateTrybe } from "./data";
 
 export function inTrybeFeed(
@@ -20,4 +21,21 @@ export function distinctTrybePlacements<
     shown.add(placement);
     return true;
   });
+}
+
+const trainerId = z.string().uuid();
+
+export function followedTrainerIds(followed: unknown): string[] {
+  if (!Array.isArray(followed)) return [];
+  return [...new Set(followed.flatMap((value) => {
+    const result = trainerId.safeParse(value);
+    return result.success ? [result.data.toLowerCase()] : [];
+  }))];
+}
+
+export function isFromFollowedTrainer(
+  post: { author_id: string | null; official?: boolean },
+  followed: readonly string[],
+) {
+  return post.official !== true && post.author_id !== null && followed.includes(post.author_id);
 }

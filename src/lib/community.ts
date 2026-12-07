@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { isFromFollowedTrainer } from "./trybe-feed";
 
 export function useUserId() {
   const [id, setId] = useState<string | null>(null);
@@ -99,6 +100,7 @@ export function usePosts(
   joined: readonly string[] = [],
   focusId?: string,
   audience?: "community" | "public" | "subscribers",
+  followed: readonly string[] = [],
 ) {
   const [posts, setPosts] = useState<CPost[]>([]),
     [page, setPage] = useState(0),
@@ -108,10 +110,12 @@ export function usePosts(
     [version, setVersion] = useState(0),
     [attempt, setAttempt] = useState(0);
   const joinedKey = JSON.stringify(joined),
+    followedKey = JSON.stringify(selected === "following" ? followed : []),
     contextKey = JSON.stringify([
       me,
       selected,
       joined,
+      followedKey,
       focusId,
       version,
       audience,
@@ -120,13 +124,20 @@ export function usePosts(
   useEffect(() => {
     setPosts([]);
     setPage(0);
-  }, [me, selected, joinedKey, version, focusId, audience]);
+  }, [me, selected, joinedKey, followedKey, version, focusId, audience]);
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError("");
     void (async () => {
       try {
+        const followedAuthors: string[] = JSON.parse(followedKey);
+        if (selected === "following" && !followedAuthors.length) {
+          setSnapshotKey(contextKey);
+          setPosts([]);
+          setHasMore(false);
+          return;
+        }
         let query = supabase
           .from("posts")
           .select("*")
@@ -134,7 +145,9 @@ export function usePosts(
           .order("created_at", { ascending: false })
           .order("id", { ascending: false })
           .range(page * 20, page * 20 + 20);
-        if (selected === "discover") query = query.eq("visibility", "public");
+        if (selected === "following")
+          query = query.in("author_id", followedAuthors).eq("official", false);
+        else if (selected === "discover") query = query.eq("visibility", "public");
         else if (selected === "all")
           query = query.in("trybe", [...JSON.parse(joinedKey), "official"]);
         else query = query.eq("trybe", selected);
@@ -155,9 +168,11 @@ export function usePosts(
           if (focus.error) throw focus.error;
           if (
             focus.data &&
-            (selected === "all" || selected === "discover"
-              ? selected !== "discover" || focus.data.visibility === "public"
-              : focus.data.trybe === selected)
+            (selected === "following"
+              ? isFromFollowedTrainer(focus.data, followedAuthors)
+              : selected === "all" || selected === "discover"
+                ? selected !== "discover" || focus.data.visibility === "public"
+                : focus.data.trybe === selected)
           )
             rows = [focus.data, ...rows];
         }
@@ -212,6 +227,7 @@ export function usePosts(
     me,
     selected,
     joinedKey,
+    followedKey,
     page,
     version,
     focusId,
