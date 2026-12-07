@@ -373,6 +373,13 @@ function ProgramBuilderForViewer({ me }: { me: string | null }) {
             onChange={(discovery_tags) => change({ ...doc, discovery_tags })}
             editor
           />
+          <section className="rounded border p-4 space-y-2" aria-label="Program discovery metadata">
+            <h3 className="font-semibold">Discovery listing preview</h3>
+            <p className="text-sm">Manage the title, description, cover, difficulty, goals, equipment, price and access using the fields in this builder. Format and program length are derived from the actual reviewed edition; they are not separate advertising claims.</p>
+            <p className="text-sm">{doc.downloads.length ? (doc.weeks.some(w=>w.days.some(d=>d.workouts.some(s=>s.video_id))) ? "PDF + video" : "PDF only") : "Video / structured program"} · {doc.weeks.length} week(s) · {doc.difficulty}</p>
+            <p className="text-sm text-muted-foreground">Daily time is calculated from the longest training day in the approved outline. Set workout durations or interval plans below; uploaded video durations are resolved during review. PDF-only programs without a timed outline will display time not specified.</p>
+            <p className="text-xs">Changes follow the existing independent review workflow. No new payment, upload or publishing permission is granted.</p>
+          </section>
           <ProgramDownloadEditor
             value={doc.downloads}
             onChange={(downloads) => change({ ...doc, downloads })}
