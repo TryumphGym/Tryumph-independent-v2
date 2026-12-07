@@ -4792,13 +4792,13 @@
   },
   "Explicit, granular sharing permissions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Progress photos remain private, with no promotion action",
-    "backend": "Private owner-only gallery and protected Storage access",
-    "local": "Progress photo route and private gallery tests",
+    "implementation": "Fully implemented",
+    "frontend": "Individual photo sharing controls list eligible accepted coaches; explicit confirmation, per-coach selection and revocation, including when new sharing is disabled",
+    "backend": "0176 binds each grant to one coach, owner and exact storage object version; no inherited access; deletion, block and relationship end remove grants; no sharing of annotations or raw URLs",
+    "local": "New isolated database, server and component regression cases authored; current CI pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Design and verify explicit, revocable sharing. Keep reuse and advertising closed."
+    "remaining": "Hosted opt-in sharing acceptance, role isolation and revocation timing require approval; MEMBER_PROGRESS_PHOTO_SHARING_ENABLED remains default-off. Copies already viewed cannot be recalled."
   },
   "Do not use private progress photos for advertising, AI training or promotional purposes without separate explicit consent": {
     "origin": "Existing",
@@ -6562,13 +6562,13 @@
   },
   "Progress photos": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Owner-only progress gallery exists.",
-    "backend": "0097 disallows photo scope and photo access remains owner-only.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Member controls grant/revoke on each photo and individual trainer; Studio lists and explicitly opens only authorized photos with account-switch cleanup and periodic permission recheck",
+    "backend": "0176 service-only permissions and exact-version pre/post-download authorization; each successful read is logged; active relationship, current eligibility and no block required; no signed raw URLs",
+    "local": "New isolated database tests cover no default grant, browser bypass, revoke, replacement, block and end; server and component regression cases authored; current CI pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement explicit scoped photo grants and revocation with signed access safeguards."
+    "remaining": "Separate hosted acceptance of actual private media and consent/revocation; no provider activation, clinical sharing or broader progress permissions changed."
   },
   "Encouraging progress feedback": {
     "origin": "Existing",
