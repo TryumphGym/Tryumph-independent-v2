@@ -41,6 +41,19 @@ function FitnessCalendar({ userId }: { userId: string }) {
     month.getMonth() + 1,
     1,
   ).toISOString();
+  const programFrom = asLocalCalendarInput(monthStart).slice(0, 10);
+  const programUntil = asLocalCalendarInput(monthEnd).slice(0, 10);
+  const programCalendar = useQuery({
+    queryKey: ["private-program-calendar", userId, programFrom, programUntil],
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 5000,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.rpc("list_member_program_calendar", { p_from: programFrom, p_until: programUntil }).abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
   const calendar = useQuery({
     queryKey: ["member-calendar", userId, monthStart, monthEnd],
     gcTime: 0,
@@ -256,6 +269,22 @@ function FitnessCalendar({ userId }: { userId: string }) {
           Next
         </button>
       </div>
+      <section className="space-y-2 rounded border border-border p-3" aria-label="Private program activities">
+        <h3 className="font-medium">Program activities</h3>
+        <p className="text-sm text-muted-foreground">Suggested training days based on your enrollment date (UTC) and program order. These are not bookings or confirmed workout dates. Completion reflects your saved program progress.</p>
+        {programCalendar.isPending && <p role="status">Loading program activities…</p>}
+        {programCalendar.isError && <button type="button" className="btn btn-outline" onClick={() => void programCalendar.refetch()}>Retry program activities</button>}
+        {programCalendar.isSuccess && (programCalendar.data.length ? (
+          <ul className="space-y-2">{programCalendar.data.map(activity => (
+            <li key={`${activity.edition_id}:${activity.step_id}`} className="rounded border border-border p-2 break-words">
+              <time dateTime={activity.activity_day}>{activity.activity_day}</time> · {activity.completed ? "Completed" : "Suggested"}
+              <p className="font-medium">{activity.workout_title}</p>
+              <p className="text-sm">{activity.program_title}</p>
+            </li>
+          ))}</ul>
+        ) : <p>No program activities scheduled for this month.</p>)}
+        <Link to="/on-demand" className="btn btn-outline">Browse workouts and programs</Link>
+      </section>
       {calendar.isPending && <p role="status">Loading calendar…</p>}
       {calendar.isError && (
         <button
