@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-reporting";
-import { initAnalytics } from "../lib/analytics";
 import { Toaster } from "sonner";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
@@ -137,7 +136,6 @@ function RootComponent() {
 
   useEffect(() => {
     document.documentElement.dataset["hydrated"] = "true";
-    initAnalytics();
   }, []);
 
   return (

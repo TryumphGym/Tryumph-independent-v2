@@ -82,6 +82,10 @@ function Privacy() {
           referrers or browsing histories.
         </p>
       </Section>
+      <Section title="Browser analytics and workout measurements">
+        <p>Automatic third-party browser analytics, page-view capture and session recording are disabled in this launch candidate. A provider configuration key alone cannot enable these features. Tryumph’s first-party workout measurements record limited playback checkpoints and aggregate engagement; these are not proof of exercise completion. Small creator reporting groups are suppressed. Private goals, progress photos, personal notes and messages are not inputs to those reports.</p>
+        <p>Any future external analytics activation requires an independently reviewed event inventory, appropriate disclosures and consent controls. This does not describe authentication, hosting, security logs or necessary playback requests as analytics-free.</p>
+      </Section>
       <Section title="2. Why we use information">
         <p>
           We use information to create and secure accounts; provide workouts and

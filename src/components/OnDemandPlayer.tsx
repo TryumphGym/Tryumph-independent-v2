@@ -47,6 +47,22 @@ function WorkoutPlayback({
   synchronization,
 }: OnDemandPlayerProps) {
   const titleId = useId();
+  const surface=useRef<HTMLDivElement>(null);
+  const [fullscreen,setFullscreen]=useState(false);
+  const [fullscreenFailed,setFullscreenFailed]=useState(false);
+  useEffect(()=>{
+    const change=()=>setFullscreen(document.fullscreenElement===surface.current);
+    document.addEventListener("fullscreenchange",change);
+    return()=>document.removeEventListener("fullscreenchange",change);
+  },[]);
+  async function toggleFullscreen(){
+    setFullscreenFailed(false);
+    try{
+      if(document.fullscreenElement===surface.current)await document.exitFullscreen();
+      else if(surface.current?.requestFullscreen)await surface.current.requestFullscreen();
+      else setFullscreenFailed(true);
+    }catch{setFullscreenFailed(true);}
+  }
   const synchronizationRef = useRef(synchronization);
   synchronizationRef.current = synchronization;
   const [url, setUrl] = useState<string | null>(null);
@@ -346,7 +362,7 @@ function WorkoutPlayback({
   }, [ad, bunny, url, command]);
   return (
     <section className="card mb-6 overflow-hidden" aria-labelledby={titleId}>
-      <div className="relative bg-secondary">
+      <div ref={surface} className={`relative bg-secondary ${fullscreen?"flex h-full w-full items-center justify-center bg-black":""}`}>
         {bunny ? (
           <iframe
             ref={frameRef}
@@ -355,7 +371,7 @@ function WorkoutPlayback({
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             inert={ad > 0}
-            className="aspect-video w-full"
+            className={`aspect-video w-full ${fullscreen?"max-h-screen object-contain":""}`}
           />
         ) : url ? (
           <video
@@ -425,6 +441,8 @@ function WorkoutPlayback({
             💧 Water break soon
           </div>
         )}
+        {url&&<button type="button" className="btn btn-outline absolute bottom-3 right-3 bg-background" onClick={()=>void toggleFullscreen()} aria-pressed={fullscreen}>{fullscreen?"Exit fullscreen":"Fullscreen workout"}</button>}
+        {fullscreenFailed&&<p role="status" className="absolute bottom-16 left-3 right-3 rounded bg-background p-2 text-sm">Fullscreen is unavailable in this browser. Use the player’s own fullscreen control if supported.</p>}
         <button
           type="button"
           onClick={onClose}

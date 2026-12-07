@@ -317,3 +317,11 @@ it("names the native playback region and recovers from a media error", async () 
   fireEvent.click(screen.getByRole("button", { name: "Retry playback" }));
   expect(await screen.findByLabelText("Native workout", { selector: "video" })).toBeInTheDocument();
 });
+
+it("keeps fullscreen requests on the player surface and offers a fallback when unavailable",async()=>{
+ render(<OnDemandPlayer video={{id:"fullscreen-fixture",title:"Fullscreen fixture",minutes:10,breaks:[],break_seconds:0}} initialUrl="https://fixture.invalid/workout.mp4" onClose={()=>{}}/>);
+ const button=await screen.findByRole("button",{name:"Fullscreen workout"});
+ fireEvent.click(button);
+ await screen.findByText(/Fullscreen is unavailable in this browser/);
+ expect(button).toHaveAttribute("aria-pressed","false");
+});
