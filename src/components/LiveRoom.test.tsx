@@ -2,7 +2,7 @@
 import {act,cleanup,fireEvent,render,screen} from "@testing-library/react";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import LiveRoom from "./LiveRoom";
-const f=vi.hoisted(()=>({owner:"member",token:vi.fn(),start:vi.fn(),connect:vi.fn(),disconnect:vi.fn(),rooms:[] as {handlers:Map<string,(...args:any[])=>void>}[]}));
+const f=vi.hoisted(()=>({owner:"member",token:vi.fn(),start:vi.fn(),connect:vi.fn(),disconnect:vi.fn(),rooms:[] as {handlers:Map<string,(...args:unknown[])=>void>}[]}));
 vi.mock("@/lib/store",()=>({useStore:()=>({s:{accountId:f.owner,name:"Fixture member"}})}));
 vi.mock("@/lib/livekit.functions",()=>({getLiveKitToken:f.token}));
 vi.mock("@/lib/recordings.functions",()=>({startClassRecording:f.start}));
@@ -12,11 +12,11 @@ vi.mock("sonner",()=>({toast:{error:vi.fn()}}));
 vi.mock("livekit-client",()=>({
  RoomEvent:{ParticipantPermissionsChanged:"permissions",Disconnected:"disconnect",ParticipantConnected:"join",ParticipantDisconnected:"leave",TrackSubscribed:"subscribed",TrackUnsubscribed:"unsubscribed",LocalTrackPublished:"localPublished",LocalTrackUnpublished:"localUnpublished"},
  Room:class{
-  handlers=new Map<string,(...args:any[])=>void>();
+  handlers=new Map<string,(...args:unknown[])=>void>();
   remoteParticipants=new Map();
   localParticipant={permissions:{canPublish:false,canSubscribe:true},setCameraEnabled:vi.fn(),setMicrophoneEnabled:vi.fn()};
   constructor(){f.rooms.push(this);}
-  on(event:string,cb:(...args:any[])=>void){this.handlers.set(event,cb);}
+  on(event:string,cb:(...args:unknown[])=>void){this.handlers.set(event,cb);}
   connect=f.connect;
   disconnect=f.disconnect;
  }

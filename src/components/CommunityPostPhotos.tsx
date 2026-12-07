@@ -43,7 +43,7 @@ function PostPhotoList({postId,canEdit,viewer,onChange}:{postId:string;canEdit:b
   useEffect(() => {
     let active = true;
     setPhotos([]);setLoadError(false);setLoading(true);
-    void supabase.rpc("read_post_photos", { p_posts: [postId] }).then((r) => {
+    void Promise.resolve(supabase.rpc("read_post_photos", { p_posts: [postId] })).then((r) => {
       if(!active)return;
       if(r.error||!Array.isArray(r.data)){setLoadError(true);return;}
       setPhotos((r.data as unknown as Photo[]).filter(p=>p.postId===postId));

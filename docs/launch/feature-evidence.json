@@ -6142,13 +6142,13 @@
   },
   "Support appropriate friend discovery through usernames, display names, eligible Trybe connections, mutual connections and shareable profiles": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes suggests authors of eligible posts and offers friend requests; no username search, mutual suggestions or shareable member profile flow",
-    "backend": "Friendship request and reciprocal relationship guards exist; suggestions use already-readable posts",
-    "local": "launch-completion denies unilateral friendships and unauthorized messaging",
+    "implementation": "Fully implemented",
+    "frontend": "Extended voluntary Trybes directory: optional username, display-name or username search, shareable profile link, explicit connection suggestion preference and existing friend request/report actions",
+    "backend": "0178 adds unique opt-in username, account-bound search and target lookup; only eligible volunteers returned, mutual connections require all participants' opt-in, shared Trybes must be public member groups and both candidates opt in; blocked, withdrawn, existing and pending connections excluded",
+    "local": "Database and component regression cases authored for username lookup, explicit opt-in, links, connection privacy and account switching; latest CI pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary discovery profile, scoped username/display-name lookup and mutual suggestions."
+    "remaining": "Hosted acceptance of signed-in discovery, connection ranking, link withdrawal and mobile usability; prior CI regression/browser passed but lint/type failures fixed in current candidate, which requires validation."
   },
   "Shared fitness goals": {
     "origin": "Existing",

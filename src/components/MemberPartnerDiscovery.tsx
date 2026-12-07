@@ -38,7 +38,7 @@ function PartnerDirectory({owner,onRequest,focusedMember}:{owner:string;onReques
   const username=handleDraft??profile.data?.username??"";
   const connections=connectionDraft??profile.data?.connections??false;
   const candidates=useQuery({
-    queryKey:["partner-discovery-candidates",owner,search,page,target],enabled:open&&enrolled,gcTime:0,retry:false,
+    queryKey:["partner-discovery-candidates",owner,search,page,target],enabled:open&&enrolled,gcTime:0,retry:false,refetchInterval:15000,
     queryFn:async({signal})=>{
       const result=await supabase.rpc("list_friend_discovery_candidates",{p_owner:owner,p_query:search.trim(),p_page:page,...(target?{p_target:target}:{})}).abortSignal(signal);
       if(result.error)throw result.error;
@@ -60,12 +60,12 @@ function PartnerDirectory({owner,onRequest,focusedMember}:{owner:string;onReques
       if(!enabled)client.removeQueries({queryKey:["partner-discovery-candidates",owner]});
       setDraft(null);setHandleDraft(null);setConnectionDraft(null);setPage(0);
       setMessage(enabled?"Your voluntary listing is saved.":"Your listing has been removed from discovery.");
-      if(enabled)await client.invalidateQueries({queryKey:["partner-discovery-candidates",owner]});
+      if(enabled)await client.invalidateQueries({queryKey:["partner-discovery-candidates",owner]},{throwOnError:true});
     }catch{setMessage("Could not update your listing. Your username may be unavailable; refresh settings before retrying.");}
     finally{lock.current=false;setBusy(false);}
   }
   async function request(id:string,name:string) {
-    if(lock.current||profile.isFetching||candidates.isFetching||!enrolled||!candidates.data?.some(row=>row.member_id===id))return;
+    if(lock.current||profile.isFetching||candidates.isFetching||!candidates.isSuccess||!enrolled||!candidates.data?.some(row=>row.member_id===id))return;
     lock.current=true;setBusy(true);setMessage("");
     try{await onRequest(id,name);const refreshed=await candidates.refetch();if(refreshed.isError)throw refreshed.error;}
     catch{setMessage("Could not refresh friend request status. Retry the directory before sending again.");}
