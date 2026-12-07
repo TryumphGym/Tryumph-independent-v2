@@ -1,3 +1,4 @@
+import {FounderMemberAcquisition} from "./FounderMemberAcquisition";
 import { useCallback, useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -160,6 +161,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           }} />
           <FounderMemberActivity activity={snapshot.memberActivity} />
           <FounderMemberActivation activity={snapshot.memberActivation} />
+          <FounderMemberAcquisition report={snapshot.memberAcquisition}/>
           <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer recruitment and readiness">
             <h3 className="font-semibold">Trainer recruitment and readiness</h3>
             {snapshot.trainerReadiness ? (

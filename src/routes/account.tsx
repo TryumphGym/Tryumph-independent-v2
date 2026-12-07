@@ -1,3 +1,4 @@
+import {MemberAcquisitionSource} from "@/components/MemberAcquisitionSource";
 import { MemberTrybeVisibility } from "@/components/MemberTrybeVisibility";
 import { MemberBiographyEditor } from "@/components/MemberBiography";
 import { AccountDeletionRequest } from "@/components/AccountDeletionRequest";
@@ -627,7 +628,7 @@ function SignedInAccount() {
         </>
       )}
       {s.role === "member" && s.accountId && (
-        <><MemberBiographyEditor key={s.accountId} memberId={s.accountId} /><MemberTrybeVisibility key={`trybe-visibility:${s.accountId}`} owner={s.accountId}/></>
+        <><MemberAcquisitionSource owner={s.accountId}/><MemberBiographyEditor key={s.accountId} memberId={s.accountId} /><MemberTrybeVisibility key={`trybe-visibility:${s.accountId}`} owner={s.accountId}/></>
       )}
       {s.signedIn && s.accountId && (
         <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />

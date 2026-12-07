@@ -23,6 +23,7 @@ const trainerReadinessSchema = z.object({
   pendingCredentialReview:count, currentlyVerified:count, verifiedWithListings:count,
   verifiedRecentVisitors:count, verifiedListedRecentVisitors:count,
 });
+const acquisitionSchema=z.object({cohortStart:z.string(),cohortEnd:z.string(),signups:count.nullable(),attributed:count.nullable(),rows:z.array(z.object({source:z.enum(["trainer","friend_family","social","search","community","other"]),signups:count,activated:count.nullable()}))});
 const memberActivationSchema=z.object({cohortStart:z.string(),cohortEnd:z.string(),cohort:z.object({signups:count,activated:count,returned:count.nullable(),visitedThenActivated:count}).nullable()});
 const memberActivitySchema = z.object({
   registeredMembers: count,
@@ -79,7 +80,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const receiptUntil=now.toISOString();
     const receiptFrom=new Date(now.getTime()-30*86400000).toISOString();
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, acquisition, ...queries] = await Promise.all([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_support_delivery_summary"),
@@ -88,6 +89,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       supabaseAdmin.rpc("founder_member_activation_snapshot",{p_today:now.toISOString().slice(0,10)}),
       supabaseAdmin.rpc("founder_trainer_product_retention", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_marketplace_receipt_summary",{p_from:receiptFrom,p_until:receiptUntil}),
+      supabaseAdmin.rpc("founder_member_acquisition_snapshot",{p_today:now.toISOString().slice(0,10)}),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -144,6 +146,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const readiness = trainerReadinessSchema.safeParse(trainerReadiness.data);
     const activation=memberActivationSchema.safeParse(memberActivation.data);
     const receiptReport=receiptSchema.safeParse(receipts.data);
+    const acquisitionReport=acquisitionSchema.safeParse(acquisition.data);
 
     const settings = await Promise.all([
       supabaseAdmin
@@ -173,6 +176,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     return {
       fetchedAt: now.toISOString(),
       launchReadiness,
+      memberAcquisition:acquisition.error||!acquisitionReport.success?null:acquisitionReport.data,
       marketplaceReceipts:receipts.error||!receiptReport.success?null:receiptReport.data,
       pendingCredentials: counts[0]!,
       pendingVideos: counts[1]!,
