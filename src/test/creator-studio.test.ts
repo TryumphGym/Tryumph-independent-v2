@@ -598,7 +598,7 @@ describe("business tools and privacy", () => {
     ).toEqual([{ n: 0 }]);
     await expect(
       as(admin, "UPDATE spotlight_campaigns SET status='active'"),
-    ).rejects.toThrow("check constraint");
+    ).rejects.toThrow(/permission denied/);
   });
 });
 
@@ -1237,4 +1237,17 @@ it("distinguishes PDF, video and mixed listings without granting media access or
   await expect(q("SELECT path FROM program_asset_access($1,$2,$3)",[member,pdf.edition,pdf.doc.downloads[0]])).rejects.toThrow(/access denied/i);
   await as(admin,"SELECT review_program_asset($1,'rejected')",[pdf.doc.downloads[0]]);
   expect(await as(null,"SELECT id FROM search_program_directory(p_format=>'pdf')")).toEqual([]);
+});
+
+it("restricts Spotlight workout drafts to currently discoverable owned content and allows safe cancellation after expiry",async()=>{
+ const pkg=(await as(trainer,"SELECT id FROM spotlight_packages ORDER BY days"))[0]!["id"];
+ const draft=(await as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength']) AS id",[trainer,video,pkg]))[0]!["id"];
+ await expect(as(other,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'])",[trainer,video,pkg])).rejects.toThrow(/Expected trainer account/);
+ await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['postpartum'])",[trainer,video,pkg])).rejects.toThrow(/eligible/);
+ await expect(as(admin,"UPDATE spotlight_campaigns SET budget_cents=999 WHERE id=$1",[draft])).rejects.toThrow(/permission denied/);
+ await q("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",[trainer]);
+ await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4)",[trainer,video,pkg,draft])).rejects.toThrow(/eligible/);
+ await as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4,true)",[trainer,video,pkg,draft]);
+ expect(await q("SELECT status,admin_eligible FROM spotlight_campaigns WHERE id=$1",[draft])).toEqual([{status:"cancelled",admin_eligible:false}]);
+ expect(await q("SELECT count(*)::int AS n FROM trainer_earnings")).toEqual([{n:0}]);
 });

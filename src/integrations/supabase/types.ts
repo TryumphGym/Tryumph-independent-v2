@@ -5473,6 +5473,7 @@ export type Database = {
         Args: { p_program_id: string; p_video_ids: string[] };
         Returns: undefined;
       };
+      save_spotlight_draft_for_account: { Args: { p_owner:string; p_type:string; p_target:string; p_package:string; p_budget:number; p_tags:string[]; p_id?:string; p_cancel?:boolean }; Returns:string };
       save_spotlight_draft: {
         Args: {
           p_type: string;

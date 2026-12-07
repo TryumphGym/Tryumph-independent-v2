@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { DISCOVERY } from "@/lib/discovery";
 import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 export function TryumphSpotlight() {
-  const me = useUserId(),
-    [packages, setPackages] = useState<Tables<"spotlight_packages">[]>([]),
+  const me=useUserId();
+  return me?<SpotlightForOwner key={me} me={me}/>:null;
+}
+function SpotlightForOwner({me}:{me:string}) {
+  const [packages, setPackages] = useState<Tables<"spotlight_packages">[]>([]),
     [campaigns, setCampaigns] = useState<Tables<"spotlight_campaigns">[]>([]),
     [error, setError] = useState(""),
     [tags, setTags] = useState<string[]>([]),
@@ -15,9 +18,12 @@ export function TryumphSpotlight() {
     [targets, setTargets] = useState<
       { id: string; type: string; title: string }[]
     >([]);
+  const [loading,setLoading]=useState(true);
+  const lock=useRef(false);
   const load = async () => {
     if (!me) return;
-    const [p, c, programs, lives] = await Promise.all([
+    setLoading(true);
+    const [p, c, programs, lives,workouts] = await Promise.all([
       supabase.from("spotlight_packages").select("*").order("days"),
       supabase
         .from("spotlight_campaigns")
@@ -25,11 +31,9 @@ export function TryumphSpotlight() {
         .eq("trainer_id", me)
         .order("created_at", { ascending: false }),
       supabase
-        .from("trainer_programs")
+        .from("discoverable_programs")
         .select("id,title")
-        .eq("trainer_id", me)
-        .eq("published", true)
-        .eq("blocked", false),
+        .eq("trainer_id", me),
       supabase
         .from("live_sessions")
         .select("id,title")
@@ -37,11 +41,14 @@ export function TryumphSpotlight() {
         .eq("status", "scheduled")
         .eq("session_type", "scheduled")
         .gt("starts_at", new Date().toISOString()),
+      supabase.from("public_workout_catalog").select("id,title").eq("user_id",me),
     ]);
-    setError(p.error || c.error ? "Spotlight planning unavailable" : "");
+    setError(p.error || c.error || programs.error || lives.error || workouts.error ? "Spotlight planning unavailable" : "");
+    setLoading(false);
     setTargets([
       { id: me, type: "profile", title: "My trainer profile" },
-      ...(programs.data ?? []).map((p) => ({ ...p, type: "program" })),
+      ...(programs.data ?? []).flatMap(p=>p.id&&p.title?[{id:p.id,title:p.title,type:"program"}]:[]),
+      ...(workouts.data ?? []).flatMap(p=>p.id&&p.title?[{id:p.id,title:p.title,type:"workout"}]:[]),
       ...(lives.data ?? []).map((p) => ({ ...p, type: "live" })),
     ]);
     setPackages(p.data ?? []);
@@ -61,12 +68,12 @@ export function TryumphSpotlight() {
         inventory.
       </p>
       <p>
-        Future placements will be clearly labeled Sponsored and relevant to
-        members’ chosen categories and interests. Organic discovery remains
+        Future placements must be clearly labeled Sponsored and use public content context, never private member attributes. Organic discovery remains
         available. There are no guaranteed views, followers or sales. Existing
         community ad-frequency and workout water-break rules remain unchanged.
       </p>
-      {error && <p role="alert">{error}</p>}
+      {loading&&<p role="status">Loading campaign drafts…</p>}
+      {error && <p role="alert">{error} <button type="button" className="underline" onClick={()=>void load()}>Retry</button></p>}
       <div className="flex flex-wrap gap-3">
         {packages.map((p) => (
           <div key={p.id} className="card p-4">
@@ -101,12 +108,14 @@ export function TryumphSpotlight() {
         key={selected}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!me) return;
+          if (!me||lock.current||loading||error) return;
+          lock.current=true;
           const f = new FormData(e.currentTarget);
           setBusy(true);
           try {
             const [type, target] = String(f.get("target")).split(":");
-            const r = await supabase.rpc("save_spotlight_draft", {
+            const r = await supabase.rpc("save_spotlight_draft_for_account", {
+              p_owner:me,
               p_type: type!,
               p_target: target!,
               p_package: String(f.get("package")),
@@ -127,12 +136,13 @@ export function TryumphSpotlight() {
               e instanceof Error ? e.message : "Unable to save draft",
             );
           } finally {
+            lock.current=false;
             setBusy(false);
           }
         }}
         className="card p-5 space-y-3"
       >
-        <fieldset disabled={busy} className="grid gap-3">
+        <fieldset disabled={busy||loading||!!error} className="grid gap-3">
           <label>
             Promote
             <select
@@ -201,15 +211,11 @@ export function TryumphSpotlight() {
               health audiences.
             </p>
           </fieldset>
-          {current && (
-            <label>
-              <input type="checkbox" name="cancel" />
-              Cancel draft
-            </label>
-          )}
+          {current && <div className="space-y-2"><p className="text-sm">Review: {current.admin_eligible?"Marked eligible for future review":"Not approved for fulfillment"}</p>{current.admin_note&&<p className="text-sm break-words">{current.admin_note}</p>}</div>}
           <button className="btn btn-primary">Save draft — no charge</button>
         </fieldset>
       </form>
+      {current&&<button type="button" className="btn btn-outline" disabled={busy||loading} onClick={async()=>{if(lock.current||!window.confirm("Cancel this draft? No payment or placement exists."))return;lock.current=true;setBusy(true);try{const r=await supabase.rpc("save_spotlight_draft_for_account",{p_owner:me,p_type:current.target_type,p_target:current.target_id,p_package:current.package_id,p_budget:current.budget_cents,p_tags:current.tags,p_id:current.id,p_cancel:true});if(r.error)throw r.error;setSelected("");setTags([]);await load();toast.success("Draft cancelled. No payment was made.");}catch{toast.error("Could not cancel draft. Refresh and retry.");}finally{lock.current=false;setBusy(false);}}}>Cancel selected draft</button>}
       <h3 className="text-xl font-bold">Campaign performance</h3>
       <p>
         No placements have been fulfilled. No campaign impressions, clicks or
