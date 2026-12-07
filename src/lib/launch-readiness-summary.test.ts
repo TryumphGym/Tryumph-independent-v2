@@ -15,3 +15,10 @@ it("fails closed for inconsistent or missing generated evidence",()=>{
  const corrupt=tracker.replace(/Documented implementation: \d+\//,"Documented implementation: 0/");
  expect(parseLaunchReadiness(corrupt)).toBeNull();
 });
+
+it("reports explicit blockers and rejects corrupt status totals",()=>{
+ const result=parseLaunchReadiness(tracker)!;
+ expect(result.blockedImplementation).toBeGreaterThanOrEqual(0);
+ expect(result.blockedRelease).toBeGreaterThanOrEqual(result.blockedImplementation);
+ expect(parseLaunchReadiness(tracker.replace(/^\| Production \| .*$/m,"| Production | 0 | 0 | 1 | 0 | 0 |"))).toBeNull();
+});

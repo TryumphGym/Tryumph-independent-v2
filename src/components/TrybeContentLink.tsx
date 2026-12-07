@@ -10,6 +10,8 @@ export function TrybeContentLink({ kind, id }: { kind: unknown; id: unknown }) {
       return <Link className="text-primary underline" to="/on-demand" search={{ v: link.id }}>Open shared workout</Link>;
     case "program":
       return <Link className="text-primary underline" to="/programs/$id" params={{ id: link.id }}>View shared program</Link>;
+    case "trainer":
+      return <Link className="text-primary underline" to="/trainers/$id" params={{id:link.id}}>View shared trainer profile</Link>;
     case "live":
       return <Link className="text-primary underline" to="/live" search={{ classId: link.id }}>View shared live class</Link>;
   }

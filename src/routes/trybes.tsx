@@ -465,7 +465,7 @@ function Trybes() {
     }
     const reference = !achievement && sharedLink.trim() ? parseTrybeContentLink(sharedLink, window.location.origin) : null;
     if (!achievement && sharedLink.trim() && !reference) {
-      toast.error("Enter a link to a Tryumph workout, program or live class.");
+      toast.error("Enter a link to a Tryumph workout, program, trainer profile or live class.");
       return;
     }
     const { error } = await supabase.from("posts").insert({
@@ -939,7 +939,7 @@ function Trybes() {
                   Tryumph content link (optional)
                   <input type="text" className="field" maxLength={500} value={sharedLink}
                     onChange={(event) => setSharedLink(event.currentTarget.value)}
-                    placeholder="Paste a workout, program or live class link" />
+                    placeholder="Paste a workout, program, trainer profile or live class link" />
                 </label>
               )}
               <div className="flex flex-wrap items-center gap-2">

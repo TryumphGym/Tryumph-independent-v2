@@ -3,6 +3,7 @@ type Report=Awaited<ReturnType<typeof getFounderHQSnapshot>>["marketplaceReceipt
 const labels={checkout:"Checkout receipts (including token purchases)",private:"Private booking payments",programs:"Native program purchases",memberships:"Creator membership receipts"};
 const money=(c:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
 export function FounderMarketplaceReceipts({report}:{report:Report}){
+ const feesComplete=report!==null&&report.rows.every(row=>row.missingFees===0);
  return <section className="rounded-lg border p-4 space-y-3" aria-label="Marketplace receipt reporting">
   <h3 className="font-semibold">Marketplace receipts · last 30 days</h3>
   <p className="text-sm text-muted-foreground">Recorded purchase amounts, current refunds and known processing fees by receipt source. These amounts are not Tryumph revenue, profit, cash flow or trainer obligations.</p>
@@ -20,6 +21,10 @@ export function FounderMarketplaceReceipts({report}:{report:Report}){
    </article>)}</div>
    <p className="text-xs text-muted-foreground">No cross-source total is calculated before receipt reconciliation. Refunds may occur after the reporting period. This report excludes external sales, advertising and unrecorded provider transactions.</p>
   </>}
-  <p className="text-xs">Recognized platform revenue, trainer obligations, bank cash flow and profit require reconciled accounting data and are not inferred here.</p>
+  <section aria-label="Accounting measures" className="space-y-2 border-t pt-3">
+   <h4 className="font-semibold">Accounting measures</h4>
+   <dl className="grid gap-2 sm:grid-cols-2">{([["Marketplace transaction fees",report?(feesComplete?"Recorded source fees shown above; completeness not reconciled":"Some fees unavailable; known source fees shown above"):"Unavailable"],["Actual platform revenue","Not reconciled"],["Trainer obligations","Not reconciled"],["Profit by revenue stream","Unavailable — revenue and costs not reconciled"],["Accounting profit","Unavailable — recognized revenue less expenses"],["Cash flow","Unavailable — cash receipts less cash disbursements"]] as const).map(([label,status])=><div key={label} className="rounded border p-3"><dt className="font-medium">{label}</dt><dd className="text-sm text-muted-foreground">{status}</dd></div>)}</dl>
+   <p className="text-xs">Profit and cash flow are distinct accounting measures. Zero recorded receipts never proves zero revenue, expenses, or bank activity. No cross-source total is produced before reconciliation.</p>
+  </section>
  </section>;
 }

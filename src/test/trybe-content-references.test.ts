@@ -52,10 +52,10 @@ async function attach(actor: string, kind: string, id: string) {
 }
 
 it("admits public references without exposing posts, issuing access, or creating financial activity", async () => {
-  for (const [kind, id] of [["workout", workout], ["program", program], ["live", live]]) {
+  for (const [kind, id] of [["workout", workout], ["program", program], ["live", live], ["trainer",trainer]]) {
     expect((await attach(trainer, kind!, id!)).rows).toEqual([{ shared_content_id: id }]);
   }
-  expect((await asUser(db, member, "SELECT shared_content_id FROM posts WHERE shared_content_id IS NOT NULL")).rows).toHaveLength(3);
+  expect((await asUser(db, member, "SELECT shared_content_id FROM posts WHERE shared_content_id IS NOT NULL")).rows).toHaveLength(4);
   expect((await asUser(db, outsider, "SELECT shared_content_id FROM posts WHERE shared_content_id IS NOT NULL")).rows).toEqual([]);
   expect((await asUser(db, member, "SELECT id FROM program_editions WHERE id=$1", [edition])).rows).toEqual([]);
   expect((await db.query("SELECT (SELECT count(*)::int FROM live_room_access) live, (SELECT count(*)::int FROM program_orders) orders, (SELECT count(*)::int FROM program_enrollments) enrollments")).rows)
@@ -63,7 +63,7 @@ it("admits public references without exposing posts, issuing access, or creating
 });
 
 it("rejects unauthorized audiences, unavailable content and protected items at insertion", async () => {
-  for (const [kind, id] of [["workout", protectedWorkout], ["program", unknown], ["live", subscriberLive]]) {
+  for (const [kind, id] of [["workout", protectedWorkout], ["program", unknown], ["live", subscriberLive],["trainer",member]]) {
     await expect(attach(trainer, kind!, id!)).rejects.toThrow("Content is unavailable");
   }
   await expect(attach(outsider, "workout", workout)).rejects.toThrow("row-level security");
@@ -78,7 +78,8 @@ it("only accepts exact same-origin catalog references without external links or 
   expect(parseTrybeContentLink(`/on-demand?v=${workout}`, origin)).toEqual({ kind: "workout", id: workout });
   expect(parseTrybeContentLink(`${origin}/programs/${program}`, origin)).toEqual({ kind: "program", id: program });
   expect(parseTrybeContentLink(`/live?classId=${live}`, origin)).toEqual({ kind: "live", id: live });
-  for (const value of [`https://evil.invalid/live?classId=${live}`, `/programs/${program}?payment=received`, `/live?classId=${live}&classId=${live}`, `/live?classId=${live}#another`, "/api/private/asset"]) {
+  expect(parseTrybeContentLink(`/trainers/${trainer}`,origin)).toEqual({kind:"trainer",id:trainer});
+  for (const value of [`/trainers/${trainer}?preview=private`, `https://evil.invalid/live?classId=${live}`, `/programs/${program}?payment=received`, `/live?classId=${live}&classId=${live}`, `/live?classId=${live}#another`, "/api/private/asset"]) {
     expect(parseTrybeContentLink(value, origin)).toBeNull();
   }
 });

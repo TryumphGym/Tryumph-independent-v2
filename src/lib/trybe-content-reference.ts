@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const contentKind = z.enum(["workout", "program", "live"]);
+const contentKind = z.enum(["workout", "program", "live", "trainer"]);
 export const contentId = z.string().uuid();
 export type TrybeContentReference = { kind: z.infer<typeof contentKind>; id: string };
 
@@ -19,6 +19,7 @@ export function parseTrybeContentLink(value: string, origin: string) {
     if (!url.search && url.pathname.startsWith("/programs/")) {
       return trybeContentReference("program", url.pathname.slice("/programs/".length));
     }
+    if (!url.search && url.pathname.startsWith("/trainers/")) return trybeContentReference("trainer",url.pathname.slice("/trainers/".length));
     const entries = [...url.searchParams.entries()];
     if (entries.length !== 1) return null;
     const [key, id] = entries[0]!;
@@ -38,6 +39,7 @@ export function canonicalMessageContentLink(value: string, origin: string): stri
       case "workout": return "/on-demand?v=" + reference.id;
       case "program": return "/programs/" + reference.id;
       case "live": return "/live?classId=" + reference.id;
+      case "trainer": return "/trainers/" + reference.id;
     }
   }
   try {
