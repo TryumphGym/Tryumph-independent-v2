@@ -236,6 +236,8 @@ function Trybes() {
   const [text, setText] = useState("");
   const [sharedLink, setSharedLink] = useState("");
   const [kind, setKind] = useState("Goal");
+  const posting = useRef(false);
+  const [postingBusy,setPostingBusy] = useState(false);
   const [chat, setChat] = useState<{
     accountId: string;
     recipient: string;
@@ -355,7 +357,7 @@ function Trybes() {
                 p.author_id &&
                 p.author_id !== me &&
                 !isFriend(p.author_id) &&
-                !isPrivateTrybe(p.trybe),
+                p.visibility === "public" && !isPrivateTrybe(p.trybe),
             )
             .flatMap((p) =>
               p.author_id
@@ -427,6 +429,10 @@ function Trybes() {
     void changeMembership(trybe, true);
   };
   const post = async () => {
+    if (posting.current) return;
+    if (!privatePost && [memberChallengeKind,memberAchievementKind].includes(kind)) {
+      toast.error("Choose members-only visibility for this post."); return;
+    }
     const achievement = privatePost && kind === memberAchievementKind;
     const challenge = privatePost && kind === memberChallengeKind;
     if (needAuth("post") || (!achievement && !text.trim() && !(privatePost && sharedLink.trim()))) return;
@@ -440,6 +446,9 @@ function Trybes() {
       toast.error("Write a message for your Trybe announcement.");
       return;
     }
+    posting.current = true;
+    setPostingBusy(true);
+    try {
     if (target === `coach-${me}` && postVisibility !== "private") {
       try {
         await publishCreatorPost({
@@ -473,6 +482,8 @@ function Trybes() {
     setText("");
     setSharedLink("");
     reload();
+    } catch { toast.error("Could not publish this post. Try again."); }
+    finally { posting.current = false; setPostingBusy(false); }
   };
   const like = async (id: string, liked: boolean) => {
     if (needAuth("like posts") || !me) return;
@@ -958,7 +969,7 @@ function Trybes() {
                     </option>
                   </select>
                 )}
-                <button className="btn btn-primary ml-auto" onClick={post}>
+                <button className="btn btn-primary ml-auto" disabled={postingBusy} onClick={post}>
                   Post
                 </button>
               </div>
@@ -1108,7 +1119,7 @@ function Trybes() {
                     <TrybeContentLink kind={p.shared_content_kind} id={p.shared_content_id} />
                     <CommunityPostPhotos
                       postId={p.id}
-                      canEdit={p.author_id === me && p.kind !== "Poll"}
+                      canEdit={p.author_id === me && p.kind !== "Poll" && p.kind !== memberAchievementKind}
                       onChange={reload}
                     />
                     {me && p.author_id !== me && (
