@@ -60,3 +60,9 @@ export function nextWaterBreak(
     ) ?? null
   );
 }
+
+/** Invalid legacy marker sets must never be advertised as ad-eligible. */
+export function eligibleWaterBreakCount(markers: number[] | null | undefined, minutes: number) {
+  const values = markers ?? [];
+  return validateBreaks(values, minutes) === null ? values.length : 0;
+}
