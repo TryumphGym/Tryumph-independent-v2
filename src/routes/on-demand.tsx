@@ -1,3 +1,5 @@
+import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
+import { sortWorkoutResults } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { useUserId } from "@/lib/community";
@@ -86,6 +88,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   const [focus, setFocus] = useState<string[]>([]);
   const [selectedTrainer, setSelectedTrainer] = useState(initialTrainer??"");
   const [query, setQuery] = useState("");
+  const [sort,setSort]=useState("recommended");
   const [cat, setCat] = useState<string[]>([]),
     [lvl, setLvl] = useState("All levels");
   const [eq, setEq] = useState<string[]>([]),
@@ -154,6 +157,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
 
   function clearFilters() {
     setQuery("");
+    setSort("recommended");
     setSelectedTrainer("");
     setFocus([]);
     setCat([]);
@@ -347,6 +351,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         />
         <span className="text-xs text-muted-foreground">Only approved trainer workouts are shown</span>
       </div>
+      <QuickDiscoveryFilters label="Quick workout filters" value={dur} options={[["Any length","Any length"],["Up to 15 min","15 min or less"],["Up to 30 min","30 min or less"],["Up to 60 min","60 min or less"]]} onChange={setDur}/>
       <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
       <DiscoveryFilters value={focus} onChange={setFocus} showActive={false} />
       <PickForMe memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined} />
@@ -379,7 +384,8 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
             </Button>
           ))}
       </nav>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <details className="card mb-3 p-3"><summary className="cursor-pointer font-semibold">More workout filters</summary>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {!s.signedIn && (
           <>
             <ChoiceDropdown
@@ -431,7 +437,10 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           </Link>
         )}
       </div>
+      </details>
+      <label className="block mb-3">Sort within workout match groups<select className="field" value={sort} onChange={e=>setSort(e.target.value)}><option value="recommended">Recommended / newest</option><option value="short">Shortest first</option><option value="long">Longest first</option><option value="name">Title A–Z</option></select></label>
       <ActiveDiscoveryFilters clearLabel="Clear workout filters" label="Active workout filters" clear={clearFilters} filters={[
+        ...(sort!=="recommended"?[{id:"sort",label:({short:"Shortest first",long:"Longest first",name:"Title A–Z"} as Record<string,string>)[sort]??sort,remove:()=>setSort("recommended")}]:[]),
         ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
         ...(selectedTrainer?[{id:"trainer",label:"Selected trainer",remove:()=>setSelectedTrainer("")}]:[]),
         ...activeFocusFilters(focus, id => setFocus(old => old.filter(value => value !== id))),
@@ -463,17 +472,17 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           {renderGroup(
             "Best Matches",
             "Meets your workout and safety preferences.",
-            best,
+            sortWorkoutResults(best,sort),
           )}
           {renderGroup(
             "Close Matches",
             "Review level and equipment before starting.",
-            close,
+            sortWorkoutResults(close,sort),
           )}
           {renderGroup(
             "Explore All",
             "Additional approved workouts that pass your safety preferences.",
-            explore,
+            sortWorkoutResults(explore,sort),
           )}
         </>
       )}

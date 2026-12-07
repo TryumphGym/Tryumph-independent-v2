@@ -1,3 +1,4 @@
+import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -67,7 +68,7 @@ function TrybeDirectoryForViewer({ accountId }: { accountId: string | null }) {
   return (
     <section className="w-full space-y-3" aria-label="Discover member Trybes">
       <label className="block">Search member Trybes<input type="search" className="field" value={search} maxLength={120} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></label>
-      <div className="flex flex-wrap gap-2">{["all","public","approval"].map(mode=><button type="button" key={mode} aria-pressed={admission===mode} className={`chip ${admission===mode?"chip-active":""}`} onClick={()=>{setAdmission(mode);setPage(0);}}>{mode==="all"?"All":mode==="public"?"Open to join":"Approval required"}</button>)}</div>
+      <QuickDiscoveryFilters label="Quick Trybe filters" value={admission} options={[["all","All"],["public","Open to join"],["approval","Approval required"]]} onChange={mode=>{setAdmission(mode);setPage(0);}}/>
       <details><summary className="cursor-pointer">More discovery options</summary><label>Sort by name<select className="field" value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}><option value="name">A–Z</option><option value="reverse">Z–A</option></select></label></details>
       <ActiveDiscoveryFilters label="Active Trybe filters" clearLabel="Clear Trybe filters" clear={clear} filters={[
        ...(search.trim()?[{id:"search",label:"Search: "+search,remove:()=>{setSearch("");setPage(0);}}]:[]),

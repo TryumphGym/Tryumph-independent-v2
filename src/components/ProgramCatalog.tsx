@@ -1,3 +1,4 @@
+import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -65,9 +66,7 @@ function Directory({trainerId,initialTrainer,signedIn}:{trainerId?: string | und
   return <section className="space-y-4" aria-label="Program discovery directory">
     <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>
     <label className="block">Search programs<input className="field" type="search" maxLength={120} value={f.query} onChange={e=>change("query",e.target.value)} placeholder="Title, description or trainer"/></label>
-    <div className="flex flex-wrap gap-2" aria-label="Quick program filters">
-      {["all","free","paid","members"].map(v=><button key={v} type="button" aria-pressed={f.access===v} className={`chip ${f.access===v?"chip-active":""}`} onClick={()=>change("access",v)}>{v==="all"?"All programs":v==="members"?"Members only":v==="free"?"Free":"Paid"}</button>)}
-    </div>
+    <QuickDiscoveryFilters label="Quick program filters" value={f.access} options={[["all","All programs"],["free","Free"],["paid","Paid"],["members","Members only"]]} onChange={v=>change("access",v)}/>
     <details className="card p-4"><summary className="cursor-pointer font-semibold">More program filters</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label>Format<select className="field" value={f.format} onChange={e=>change("format",e.target.value)}><option value="all">Any format</option>{Object.entries(formats).filter(([id])=>id!=="other").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>

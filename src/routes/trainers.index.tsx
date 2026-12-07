@@ -1,3 +1,5 @@
+import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
+import { compareTrainerRates } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -89,11 +91,9 @@ function Trainers() {
           .includes(query.toLowerCase()),
     )
     .sort((a, b) =>
-      sort === "low"
-        ? a.rate - b.rate
-        : sort === "high"
-          ? b.rate - a.rate
-          : a.name.localeCompare(b.name),
+      sort === "low" || sort === "high"
+        ? compareTrainerRates(a,b,sort)
+        : a.name.localeCompare(b.name),
     );
   return (
     <div>
@@ -127,6 +127,8 @@ function Trainers() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      <QuickDiscoveryFilters label="Quick trainer filters" value={service} options={[["all","All services"],["workouts","Workouts"],["coaching","Coaching"],["programs","Programs"]]} onChange={setService}/>
+      <details className="card p-3 my-3"><summary className="cursor-pointer font-semibold">More trainer filters</summary>
       <DiscoveryFilters value={focus} onChange={setFocus} showActive={false} />
       <label className="block my-3">
         Services available
@@ -175,8 +177,10 @@ function Trainers() {
             {p.label}
           </button>
         ))}
-        <select
-          className="field ml-auto w-auto"
+      </div>
+      </details>
+      <label className="block mb-3">Sort trainers<select
+          className="field"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
           aria-label="Sort"
@@ -184,8 +188,7 @@ function Trainers() {
           <option value="name">Name</option>
           <option value="low">Price: low to high</option>
           <option value="high">Price: high to low</option>
-        </select>
-      </div>
+        </select></label>
       <ActiveDiscoveryFilters label="Active trainer filters" clear={clearFilters} filters={[
         ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
         ...(service!=="all"?[{id:"service",label:"Service: "+({programs:"Hosted programs",live:"Live classes",coaching:"Coaching",workouts:"On-demand workouts",community:"Free Trybe",membership:"Optional membership"} as Record<string,string>)[service],remove:()=>setService("all")}]:[]),
