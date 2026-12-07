@@ -111,6 +111,7 @@ export const setCreatorVideoAudience = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        owner:uuid,
         videoId: uuid,
         audience: z.enum(["public", "subscribers", "early"]),
         publicAt: z.string().datetime().optional(),
@@ -118,6 +119,7 @@ export const setCreatorVideoAudience = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if(data.owner!==context.userId)throw new Error("Expected trainer account required");
     const r = await context.supabase.rpc("set_creator_video_audience", {
       p_video: data.videoId,
       p_audience: data.audience,

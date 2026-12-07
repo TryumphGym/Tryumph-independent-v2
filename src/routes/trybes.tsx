@@ -1,3 +1,4 @@
+import {SharedLiveReservations} from "@/components/LiveReservationSharing";
 import { FriendSharedTrybes } from "@/components/MemberTrybeVisibility";
 import { MemberPartnerDiscovery } from "@/components/MemberPartnerDiscovery";
 import { FriendBiography } from "@/components/MemberBiography";
@@ -841,6 +842,7 @@ function Trybes() {
           )}
         </div>
       )}
+      {me&&s.signedIn&&!aggregateFeed&&joined&&<SharedLiveReservations viewer={me} trybe={trybe}/>}
       {trybe.startsWith("coach-") && (
         <nav className="mb-4 flex gap-2" aria-label="Trybe audiences">
           {(["community", "public", "subscribers"] as const).map((tab) => (

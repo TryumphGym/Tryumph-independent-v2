@@ -512,6 +512,11 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
 }
 export function CreatorVideoStudio() {
   const me = useUserId();
+  return me?<VideoStudioForOwner key={me} me={me}/>:null;
+}
+function VideoStudioForOwner({me}:{me:string}){
+  const action=useMembershipAction(me);
+  const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
   const [videos, setVideos] = useState<
       { id: string; title: string; review_status: string }[]
     >([]),
@@ -523,7 +528,7 @@ export function CreatorVideoStudio() {
     [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    setVideos([]);
+    setVideos([]);setLoading(true);setFailed(false);
     if (me)
       void supabase
         .from("trainer_videos")
@@ -531,12 +536,13 @@ export function CreatorVideoStudio() {
         .eq("user_id", me)
         .eq("access_scope", "program")
         .then((r) => {
-          if (active && !r.error) setVideos(r.data);
+          if(!active)return;
+          setLoading(false);if(r.error||!r.data)setFailed(true);else setVideos(r.data);
         });
     return () => {
       active = false;
     };
-  }, [me]);
+  }, [me,attempt]);
   return (
     <section className="card my-5 space-y-3 p-5">
       <h2 className="text-xl font-bold">Subscriber-first video releases</h2>
@@ -545,6 +551,10 @@ export function CreatorVideoStudio() {
         for approval; rejected or suspended content never releases. Scheduling
         runs from server time, even when your browser is closed.
       </p>
+      {loading&&<p role="status">Loading protected videos…</p>}
+      {failed&&<p role="alert">Protected library unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
+      {!loading&&!failed&&!videos.length&&<p>No protected videos yet. Upload a protected workout first.</p>}
+      <fieldset disabled={loading||failed||action.busy} className="space-y-3">
       <label className="block">
         Protected video
         <select
@@ -588,27 +598,29 @@ export function CreatorVideoStudio() {
       )}
       <button
         className="btn btn-primary"
-        disabled={!selected || (audience === "early" && !date)}
+        type="button"
+        disabled={!videos.some(v=>v.id===selected) || (audience === "early" && (!date||!Number.isFinite(Date.parse(date))||Date.parse(date)<=Date.now()))}
         onClick={() => {
-          void setCreatorVideoAudience({
+          setError("");
+          void action.run(async()=>{
+          await setCreatorVideoAudience({
             data: {
+              owner:me,
               videoId: selected,
               audience,
               ...(audience === "early"
                 ? { publicAt: new Date(date).toISOString() }
                 : {}),
             },
-          })
-            .then(() =>
-              setError(
-                "Release settings saved. Previously public content may already have been copied.",
-              ),
-            )
-            .catch((e) => setError(msg(e)));
+          });
+          setError("Release settings saved. Previously public content may already have been copied.");
+          });
         }}
       >
         Save / reschedule release
       </button>
+      </fieldset>
+      {action.error&&<p role="alert">{action.error}</p>}
       {error && <p role="status">{error}</p>}
     </section>
   );

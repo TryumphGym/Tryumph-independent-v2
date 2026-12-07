@@ -4834,6 +4834,9 @@ export type Database = {
       my_live_privacy_overrides: { Args: { p_owner:string }; Returns: { session_id:string }[] };
       set_my_live_reservation_private: { Args: { p_owner:string; p_session:string; p_private:boolean }; Returns: undefined };
       list_member_program_calendar: { Args: { p_owner:string; p_from: string; p_until: string }; Returns: { edition_id: string; step_id: string; activity_day: string; program_title: string; workout_title: string; completed: boolean }[] };
+      my_live_share_options:{Args:{p_owner:string;p_session:string};Returns:{audience:string;target:string;label:string;shared:boolean}[]};
+      set_my_live_share:{Args:{p_owner:string;p_session:string;p_audience:string;p_target:string;p_share:boolean};Returns:undefined};
+      read_shared_live_reservations:{Args:{p_viewer:string;p_trybe?:string};Returns:{session_id:string;title:string;starts_at:string;member_name:string}[]};
       list_member_calendar: {
         Args: { p_from: string; p_until: string };
         Returns: {

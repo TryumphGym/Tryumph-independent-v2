@@ -1,3 +1,4 @@
+import {LiveReservationSharing,SharedLiveReservations} from "./LiveReservationSharing";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -198,6 +199,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
           />
         )}
       </details>
+      <SharedLiveReservations viewer={userId}/>
       <MemberPartnerGoals owner={userId} partners={partners.isSuccess?partners.data:[]}/>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -357,7 +359,8 @@ function FitnessCalendar({ userId }: { userId: string }) {
             {entry.kind === "live" && entry.status !== "cancelled" && new Date(entry.starts_at).getTime()>=Date.now() && (
               <div className="space-y-2 rounded border p-3 text-sm">
                 {privacy.isPending?<p role="status">Loading reservation privacy…</p>:privacy.isError?<p role="alert">Reservation privacy unavailable. <button type="button" className="underline" onClick={()=>void privacy.refetch()}>Retry privacy</button></p>:<label className="flex items-start gap-2"><input type="checkbox" disabled={busy} checked={privacy.data.some(row=>row.session_id===entry.id)} onChange={e=>{const value=e.currentTarget.checked;void update(()=>supabase.rpc("set_my_live_reservation_private",{p_owner:userId,p_session:entry.id,p_private:value}));}}/>Keep this reservation private</label>}
-                <p className="text-xs text-muted-foreground">This overrides account-wide partner sharing for this class. Unchecking restores your existing sharing preferences; it does not grant access by itself.</p>
+                <p className="text-xs text-muted-foreground">This overrides account-wide partner sharing for this class and withdraws individual friend and Trybe shares. Unchecking restores your existing partner sharing preferences, not the withdrawn individual shares.</p>
+                {privacy.isSuccess&&<LiveReservationSharing owner={userId} session={entry.id} privateReservation={privacy.data.some(row=>row.session_id===entry.id)}/>}
               </div>
             )}
             {entry.kind === "plan" && (
