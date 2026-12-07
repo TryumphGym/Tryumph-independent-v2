@@ -3575,6 +3575,7 @@ export type Database = {
           description: string;
           spotify_url: string | null;
           access_scope: string;
+          registration_required: boolean;
           discovery_tags: string[];
           intensity: string;
           modification_notes: string;
@@ -3603,6 +3604,7 @@ export type Database = {
           description?: string;
           spotify_url?: string | null;
           access_scope?: string;
+          registration_required?: boolean;
           discovery_tags?: string[];
           intensity?: string;
           modification_notes?: string;
@@ -3631,6 +3633,7 @@ export type Database = {
           description?: string;
           spotify_url?: string | null;
           access_scope?: string;
+          registration_required?: boolean;
           discovery_tags?: string[];
           intensity?: string;
           modification_notes?: string;
