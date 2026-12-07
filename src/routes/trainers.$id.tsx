@@ -213,7 +213,7 @@ function TrainerProfileContent({ id }: { id: string }) {
         </>
       )}
       {trainer && <section aria-label="Trainer workout directory"><TrainerPublicWorkouts trainerId={trainer.id}/><Link className="btn btn-outline mt-2" to="/on-demand" search={{trainer:trainer.id}}>Browse this trainer’s workouts</Link></section>}
-      {trainer && <ProgramCatalog trainerId={trainer.id} />}
+      {trainer && <section aria-label="Trainer program directory"><ProgramCatalog trainerId={trainer.id} /><Link to="/programs" search={{trainer:trainer.id}} className="btn btn-outline mt-2">Browse this trainer’s programs</Link></section>}
       {trainer && (
         <TrainerReviews
           key={`${trainer.id}:${s.accountId ?? "public"}`}

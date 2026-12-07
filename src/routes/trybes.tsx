@@ -787,6 +787,7 @@ function Trybes() {
             <CreatorVideos trainerId={trybe.slice(6)} />
             <div className="mb-6">
               <ProgramCatalog trainerId={trybe.slice(6)} />
+              <Link to="/programs" search={{trainer:trybe.slice(6)}} className="btn btn-outline mt-2">Browse this trainer’s programs</Link>
             </div>
             {me && me !== trybe.slice(6) && (
               <div className="mb-4">

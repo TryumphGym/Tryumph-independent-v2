@@ -79,3 +79,14 @@ it("does not request or log the previous search while a new query is pending",as
  await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_query:"strength",p_access:"free",p_page:0})));
  await waitFor(()=>expect(f.demand).toHaveBeenCalledWith(expect.objectContaining({query:"strength"})));
 });
+
+it("opens a trainer-filtered public directory without locking the filter or hiding the private library",async()=>{
+ setup();
+ const trainer="11111111-1111-4111-8111-111111111111";
+ render(<ProgramCatalog initialTrainer={trainer}/>);
+ await screen.findByText(/No published programs match these filters yet/);
+ expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_trainer:trainer,p_page:0}));
+ expect(screen.getByRole("button",{name:"My program library"})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"Remove Selected trainer filter"}));
+ await waitFor(()=>expect(f.rpc.mock.calls.at(-1)?.[1]).not.toHaveProperty("p_trainer"));
+});

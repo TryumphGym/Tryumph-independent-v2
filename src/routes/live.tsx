@@ -358,6 +358,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <p className="mt-1 flex-1 text-sm text-muted-foreground">
                   {l.description}
                 </p>
+                <Link to="/programs" search={{trainer:l.trainerId}} className="mt-2 text-sm text-primary underline">Programs by this trainer</Link>
                 <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
                   <Users className="h-4 w-4" />
                   {l.level} ·{" "}

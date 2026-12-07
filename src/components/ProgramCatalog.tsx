@@ -16,11 +16,11 @@ type Filters = { query:string; format:string; access:string; minPrice:string; ma
 const defaults:Filters = {query:"",format:"all",access:"all",minPrice:"",maxPrice:"",difficulty:"all",goals:[],equipment:"",weeks:"52",daily:"0",category:"all",trainer:"",sort:"relevance"};
 const levels=["Beginner","Intermediate","Advanced","All levels"];
 const formats:Record<string,string>={pdf:"PDF only",video:"Video only",mixed:"PDF + video",other:"Structured program"};
-export function ProgramCatalog({trainerId}:{trainerId?: string | undefined}={}) {
+export function ProgramCatalog({trainerId,initialTrainer}:{trainerId?: string | undefined;initialTrainer?: string | undefined}={}) {
   const me=useUserId();
-  return <ProgramCatalogForAccount key={`${me??"guest"}:${trainerId??"all"}`} me={me} trainerId={trainerId}/>;
+  return <ProgramCatalogForAccount key={`${me??"guest"}:${trainerId??"all"}:${initialTrainer??""}`} me={me} trainerId={trainerId} initialTrainer={initialTrainer}/>;
 }
-function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?: string | undefined}) {
+function ProgramCatalogForAccount({me,trainerId,initialTrainer}:{me:string|null;trainerId?: string | undefined;initialTrainer?: string | undefined}) {
   const [view,setView]=useState<"browse"|"library">("browse");
   return <section className="space-y-4" aria-label="Programs marketplace">
     <h2 className="text-2xl font-bold">{trainerId?"Trainer programs":"Discover Programs"}</h2>
@@ -28,11 +28,11 @@ function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?: str
       <button type="button" className={`chip ${view==="browse"?"chip-active":""}`} aria-pressed={view==="browse"} onClick={()=>setView("browse")}>Discover programs</button>
       {me&&<button type="button" className={`chip ${view==="library"?"chip-active":""}`} aria-pressed={view==="library"} onClick={()=>setView("library")}>My program library</button>}
     </nav>}
-    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} signedIn={!!me}/>}
+    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} initialTrainer={initialTrainer} signedIn={!!me}/>}
   </section>;
 }
-function Directory({trainerId,signedIn}:{trainerId?: string | undefined;signedIn:boolean}) {
-  const [f,setF]=useState<Filters>(defaults);
+function Directory({trainerId,initialTrainer,signedIn}:{trainerId?: string | undefined;initialTrainer?: string | undefined;signedIn:boolean}) {
+  const [f,setF]=useState<Filters>(()=>({...defaults,trainer:initialTrainer??""}));
   const [query,setQuery]=useState("");
   const [personal,setPersonal]=useState(false);
   const [preferredGoal,setPreferredGoal]=useState("");

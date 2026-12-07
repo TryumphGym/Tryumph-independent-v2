@@ -298,6 +298,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 <p className="text-xs font-medium text-primary">{x.category} · {x.level}{x.pregnancy_safe ? " · Prenatal focus" : ""}</p>
                 <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" onClick={() => openVideo(x)}>{x.title}</button>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
+                {x.user_id&&<Link to="/programs" search={{trainer:x.user_id}} className="text-sm text-primary underline">Programs by this trainer</Link>}
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                   <span>{(x.required_equipment ?? gearOf(x.equipment)).join(", ") || "No equipment"}</span>
                   <span>· {eligibleWaterBreakCount(x.breaks, x.minutes) ? `${eligibleWaterBreakCount(x.breaks, x.minutes)} water breaks` : "Ad-free"}</span>
@@ -442,7 +443,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       ]}/>
       {tab === "programs" ? (
         <>
-          <section className="card p-5 space-y-2"><h2 className="text-xl font-bold">Discover structured programs</h2><p>Explore programs by format, price, duration and fitness focus, or open your personal program library.</p><Link to="/programs" className="btn btn-primary">Open Programs directory</Link></section>
+          <section className="card p-5 space-y-2"><h2 className="text-xl font-bold">Discover structured programs</h2><p>Explore programs by format, price, duration and fitness focus, or open your personal program library.</p><Link to="/programs" search={selectedTrainer?{trainer:selectedTrainer}:{}} className="btn btn-primary">Open Programs directory</Link></section>
           <PublicPrograms onPlay={openVideo} workouts={safe} />
         </>
       ) : catalog.isPending ? (
