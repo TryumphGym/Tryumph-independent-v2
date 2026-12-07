@@ -45,6 +45,6 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   WHERE user_id = p_owner AND p_owner = auth.uid() AND public.account_can_act(auth.uid(), false)
     AND EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'member');
 $$;
-REVOKE ALL ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences() TO authenticated;
+REVOKE ALL ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences(uuid) TO authenticated;
 COMMIT;
