@@ -145,11 +145,11 @@ export const listProgressPhotoGrants=createServerFn({method:"POST"}).middleware(
 .handler(async({data,context})=>{
  setResponseHeader("Cache-Control","private, no-store");
  await ownedPhotos(context.userId,data.owner);
- if(!await sharingEnabled())return {enabled:false,grants:[]};
+ const canShare=await sharingEnabled();
  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
  const r=await supabaseAdmin.rpc("list_private_photo_grants",{p_member:context.userId,p_key:progressPhotoKey(data)});
  if(r.error)throw new Error("Photo sharing unavailable");
- return {enabled:true,grants:r.data??[]};
+ return {enabled:canShare,grants:r.data??[]};
 });
 export const setProgressPhotoGrant=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(identity.extend({trainer:z.uuid(),share:z.boolean()}))
 .handler(async({data,context})=>{

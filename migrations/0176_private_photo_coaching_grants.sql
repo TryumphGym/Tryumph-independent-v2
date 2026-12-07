@@ -42,7 +42,7 @@ CREATE FUNCTION public.list_private_photo_grants(p_member uuid,p_key text) RETUR
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  SELECT r.trainer_id,p.name,EXISTS(SELECT 1 FROM public.member_progress_photo_grants g JOIN storage.objects o ON o.id=g.object_id AND o.version=g.object_version AND o.bucket_id='member-progress-photos' AND o.name=p_member::text||'/'||p_key WHERE g.member_id=p_member AND g.trainer_id=r.trainer_id AND g.photo_key=p_key)
  FROM public.coaching_relationships r JOIN public.profiles p ON p.id=r.trainer_id
- WHERE r.member_id=p_member AND r.state='active' AND public.private_photo_coach_allowed(p_member,r.trainer_id) ORDER BY p.name,r.trainer_id;
+ WHERE r.member_id=p_member AND r.state='active' AND (public.private_photo_coach_allowed(p_member,r.trainer_id) OR EXISTS(SELECT 1 FROM public.member_progress_photo_grants g WHERE g.member_id=p_member AND g.trainer_id=r.trainer_id AND g.photo_key=p_key)) ORDER BY p.name,r.trainer_id;
 $$;
 CREATE FUNCTION public.list_coach_private_photos(p_trainer uuid,p_member uuid) RETURNS TABLE(photo_key text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
@@ -66,7 +66,10 @@ BEGIN
  IF TG_TABLE_NAME='coaching_relationships' THEN
   IF NEW.state<>'active' THEN DELETE FROM public.member_progress_photo_grants WHERE member_id=NEW.member_id AND trainer_id=NEW.trainer_id; END IF;
  ELSIF TG_TABLE_NAME='message_controls' THEN
-  IF NEW.blocked THEN DELETE FROM public.member_progress_photo_grants WHERE (member_id=NEW.user_id AND trainer_id=NEW.other_id) OR (member_id=NEW.other_id AND trainer_id=NEW.user_id); END IF;
+  IF NEW.blocked THEN
+   PERFORM 1 FROM public.coaching_relationships WHERE (member_id=NEW.user_id AND trainer_id=NEW.other_id) OR (member_id=NEW.other_id AND trainer_id=NEW.user_id) FOR UPDATE;
+   DELETE FROM public.member_progress_photo_grants WHERE (member_id=NEW.user_id AND trainer_id=NEW.other_id) OR (member_id=NEW.other_id AND trainer_id=NEW.user_id);
+  END IF;
  ELSE
   IF OLD.bucket_id='member-progress-photos' THEN DELETE FROM public.member_progress_photo_grants WHERE object_id=OLD.id; END IF;
  END IF;

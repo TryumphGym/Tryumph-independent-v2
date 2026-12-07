@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const f = vi.hoisted(() => ({
   enabled: true,
+  sharing:false,
   role: "member",
   bucket: vi.fn(),
   download: vi.fn(),
@@ -28,7 +29,7 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({
 }));
 vi.mock("./runtime-env.server", () => ({
   runtimeEnv: (name: string) =>
-    name === "MEMBER_PROGRESS_PHOTOS_ENABLED" && f.enabled ? "true" : undefined,
+    (name === "MEMBER_PROGRESS_PHOTOS_ENABLED" && f.enabled)||(name==="MEMBER_PROGRESS_PHOTO_SHARING_ENABLED"&&f.sharing) ? "true" : undefined,
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -49,6 +50,8 @@ import {
   saveProgressPhoto,
   readProgressPhotoAnnotation,
   saveProgressPhotoAnnotation,
+  readCoachProgressPhoto,
+  setProgressPhotoGrant,
 } from "./member-progress-photos.functions";
 import {
   cleanProgressPhoto,
@@ -67,6 +70,7 @@ const read = readProgressPhoto as unknown as Handler;
 const remove = deleteProgressPhoto as unknown as Handler;
 beforeEach(() => {
   f.enabled = true;
+  f.sharing=false;
   f.role = "member";
   f.filters=[];
   f.annotation.mockReset().mockResolvedValue({data:null,error:null});
@@ -150,4 +154,26 @@ it("protects private annotation reads and writes with owner, role and feature ga
  expect(f.filters).toEqual([["owner_id","member"],["photo_key",key]]);
  await expect(saveNote(payload)).resolves.toBe(true);
  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("save_private_progress_photo_annotation",{p_owner:"member",p_photo_key:key,p_note:"Private fixture",p_kind:null,p_value:null});
+});
+
+it("denies coach reads with the sharing gate closed or a mismatched identity and checks authorization again after storage",async()=>{
+ const readShared=readCoachProgressPhoto as unknown as (input:{data:{trainer:string;member:string;id:string;angle:string;takenOn:string};context:{userId:string}})=>Promise<unknown>;
+ const input={data:{trainer:"coach",member:"member",id:photo.id,angle:photo.angle,takenOn:photo.takenOn},context:{userId:"coach"}};
+ await expect(readShared(input)).rejects.toThrow("access denied");
+ f.sharing=true;
+ await expect(readShared({...input,context:{userId:"other"}})).rejects.toThrow("access denied");
+ expect(f.rpc).not.toHaveBeenCalled();
+ f.rpc.mockResolvedValueOnce({data:"v1",error:null}).mockResolvedValueOnce({data:null,error:{message:"Revoked"}});
+ await expect(readShared(input)).rejects.toThrow("access denied");
+ expect(f.download).toHaveBeenCalledTimes(1);
+ expect(f.rpc).toHaveBeenLastCalledWith("authorize_coach_private_photo",expect.objectContaining({p_trainer:"coach",p_member:"member",p_audit:true}));
+ f.rpc.mockReset().mockResolvedValue({data:"v1",error:null});
+ expect(await readShared(input)).toBe("dGVzdA==");
+});
+it("allows owner revocation even when new sharing is disabled",async()=>{
+ const change=setProgressPhotoGrant as unknown as (input:{data:typeof photo&{trainer:string;share:boolean};context:{userId:string}})=>Promise<unknown>;
+ const payload={...request,data:{...photo,trainer:"coach",share:false}};
+ await expect(change({...payload,data:{...payload.data,share:true}})).rejects.toThrow("unavailable");
+ await expect(change(payload)).resolves.toBe(true);
+ expect(f.rpc).toHaveBeenCalledExactlyOnceWith("set_private_photo_grant",expect.objectContaining({p_member:"member",p_trainer:"coach",p_enabled:false}));
 });
