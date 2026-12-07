@@ -261,13 +261,13 @@
   },
   "Accountability partnerships": {
     "origin": "Existing, expanded",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Mutual friend partner flags exist",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Signed-in community and account partnership controls",
+    "backend": "Authenticated mutual partnership, private sharing and invitation RPCs; anonymous access denied",
+    "local": "member-fitness-calendar, member-partner-discovery and account-bound-private-workflows passed in CI 47848039662",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Standalone partner requests and complete sharing lifecycle."
+    "remaining": "Hosted full partnership lifecycle; standalone partnership requests beyond existing mutual friend flow are a separate expansion."
   },
   "Manually scheduled fitness activities": {
     "origin": "Newly requested",
@@ -761,13 +761,13 @@
   },
   "Workout invitations": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "MemberWorkoutInvitations handles eligible workouts, invitation accept, decline and withdrawal; acceptance schedules privately",
+    "backend": "0089 mutual partnership and public catalog checks; 0151 expected-account entry points",
+    "local": "member-fitness-calendar, MemberFitnessCalendar and account-bound-private-workflows passed in CI 47848039662",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Asynchronous invitations passed hosted browser and privacy tests. Broader shared workout coordination remains open."
+    "remaining": "Hosted full lifecycle and account transition acceptance. Synchronized playback is separate."
   },
   "Moderation": {
     "origin": "Newly requested",
@@ -2442,23 +2442,23 @@
   },
   "Marketplace supply and demand": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
-    "backend": "Owner-only counts plus independent creator demand reporting",
-    "local": "Source reviewed in FounderHQ and demand tests",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ marketplace supply, zero/low matching supply and repeated demand panels with honest insufficient-data states",
+    "backend": "0143 service-only thresholded demand snapshot and existing approved inventory counts",
+    "local": "founder-operational-insights and demand passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+    "remaining": "Hosted owner-only report validation; search-to-purchase conversion and actual impression counts remain separate."
   },
   "Search and content gaps": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
-    "backend": "Owner-only counts plus independent creator demand reporting",
-    "local": "Source reviewed in FounderHQ and demand tests",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ marketplace supply, zero/low matching supply and repeated demand panels with honest insufficient-data states",
+    "backend": "0143 service-only thresholded demand snapshot and existing approved inventory counts",
+    "local": "founder-operational-insights and demand passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+    "remaining": "Hosted owner-only report validation; search-to-purchase conversion and actual impression counts remain separate."
   },
   "Operational alerts": {
     "origin": "Existing",
@@ -2582,23 +2582,23 @@
   },
   "Content supply gaps": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
-    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
-    "local": "Studio content gaps and aggregation threshold regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Creator demand reporting exposes aggregate zero/low matching supply and repeated unmet demand with privacy-safe empty states",
+    "backend": "0143 thresholded allowlisted demand and matching-supply estimates, distinct members and days",
+    "local": "founder-operational-insights and demand passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+    "remaining": "Hosted creator demand report and aggregate checks; supply estimates are not actual search-result impression counts."
   },
   "Identify opportunities where demand exceeds available content": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
-    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
-    "local": "Studio content gaps and aggregation threshold regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Creator demand reporting exposes aggregate zero/low matching supply and repeated unmet demand with privacy-safe empty states",
+    "backend": "0143 thresholded allowlisted demand and matching-supply estimates, distinct members and days",
+    "local": "founder-operational-insights and demand passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+    "remaining": "Hosted creator demand report and aggregate checks; supply estimates are not actual search-result impression counts."
   },
   "Privacy thresholds": {
     "origin": "Existing",
@@ -4472,13 +4472,13 @@
   },
   "Active verified trainers": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ registered profile, waitlist and approval cards",
-    "backend": "Profile roles, credential and waitlist records are available",
-    "local": "Founder HQ snapshot source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ reports verified trainers with signed-in visits in the preceding 30 days and those with both visits and listings",
+    "backend": "0153 service-role aggregate over current eligible trainers; configured founder binding and admin checks",
+    "local": "founder-trainer-readiness passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+    "remaining": "Hosted owner dashboard and credential-expiry acceptance. Visit activity does not assert a sale or delivery."
   },
   "Account verification": {
     "origin": "Existing",
@@ -5622,13 +5622,13 @@
   },
   "Resume functionality for eligible members": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program player checkpoints exist and on-demand player supports resuming its current paused session",
-    "backend": "Program-owned progress and usage records; standalone durable playback resume still open",
-    "local": "Program and on-demand player source and tests reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Private saved position, resume, restart and clear controls for eligible on-demand members; program checkpoints retained",
+    "backend": "0140 account-bound playback progress, current video access and position validation",
+    "local": "member-workout-playback-progress, MemberWorkoutPlaybackProgress and OnDemandPlayer passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete standalone progress resume and verify restart, stale links and role switches."
+    "remaining": "Hosted native and Bunny player seeks, permission withdrawal and account-switch acceptance."
   },
   "Appropriate completion tracking": {
     "origin": "Existing",
@@ -6152,13 +6152,13 @@
   },
   "Shared fitness goals": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Separate, explicitly authored goal summary for one mutual partner with update and withdrawal",
-    "backend": "0149 owner-bound summary grants, live mutual-partner checks, block and relationship revocation preserve prior invitation withdrawal",
-    "local": "Calendar SQL isolation and revocation fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "MemberPartnerGoals writes, updates, reads and withdraws a deliberately separate goal summary",
+    "backend": "0149 mutual partner checks and permanent share revocation on block or relationship termination",
+    "local": "member-fitness-calendar goal sharing and revocation regression passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify browser sharing and revocation, blocked/unpartnered accounts, no old shares revive. No automatic private-goal copying."
+    "remaining": "Hosted sharing and revocation browser acceptance; no automatic private-goal copying."
   },
   "Check-ins": {
     "origin": "Existing",
@@ -6172,13 +6172,13 @@
   },
   "Recurring check-in reminders, disabled until enabled": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes check-ins are user-initiated text templates; no recurring reminder control",
-    "backend": "Notification preferences and Worker live class reminders do not schedule partner check-ins",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "NotificationPreferences opt-in weekly partner check-in toggle, off by default",
+    "backend": "0138 deduplicated quiet-hour-aware queue for current mutual partners; existing maintenance invokes queue_optional_member_notices",
+    "local": "weekly-partner-checkins and NotificationPreferences passed in CI 47848039662; maintenance caller inspected",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add disabled-by-default recurring check-in reminders, cancellation and quiet-hours acceptance."
+    "remaining": "Hosted maintenance cadence and cancellation acceptance; in-app inbox only."
   },
   "Encouragement and achievement sharing": {
     "origin": "Existing",
@@ -6292,13 +6292,13 @@
   },
   "Sharing eligible workouts, programs, live classes, profiles and Trybes through messages": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "TrybeProfile shares public or approval Trybes in friend messages; generic messaging has no equivalent workout/program/class/profile action",
-    "backend": "0112 reference-only share enforces sender qualification and existing blocks; destination independently grants access",
-    "local": "trybe-profile-and-sharing SQL and same-origin routing tests",
+    "implementation": "Fully implemented",
+    "frontend": "Message composer accepts canonical workout, program, class and trainer references; TrybeProfile shares eligible Trybe links",
+    "backend": "Existing authorized messaging and blocked-user controls; destination checks access independently; no private previews or entitlements granted",
+    "local": "message-content-reference, trybe-profile-and-sharing and TrybeProfile passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted Trybe sharing and implement authorized workout, program, live class and profile references."
+    "remaining": "Hosted all reference types, blocked senders and restricted destination acceptance."
   },
   "Sharing content must not bypass access restrictions, membership requirements or payment entitlements": {
     "origin": "Existing",
@@ -6732,13 +6732,13 @@
   },
   "Distinguish manually reported activity from verified platform activity": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private workout history supports manual entry and labels live/program progress separately.",
-    "backend": "Private manual rows and verified attendance have distinct origins but are not unified as workout log rows.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout history and separate MemberPlatformActivity weekly, monthly and lifetime source-specific summaries",
+    "backend": "0139 owner-bound distinct attendance, delivery, reported viewing and program progress counts; manual records remain separate",
+    "local": "member-platform-activity and private-member-activity passed in CI 47848039662",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify presentation and provenance when integrated."
+    "remaining": "Hosted rendering and date-boundary acceptance; viewing and self-reported program progress are not proof of exercise."
   },
   "Relevant workout recommendations": {
     "origin": "Existing",
@@ -6922,13 +6922,13 @@
   },
   "Provide useful weekly, monthly and lifetime activity summaries": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private workout journal displays last 7 days, last 30 days and all-time manual totals.",
-    "backend": "Owner-scoped invoker aggregate counts explicit activity dates and legacy UTC log dates.",
-    "local": "Owner-only date bucket and cross-account isolated database regression",
+    "implementation": "Fully implemented",
+    "frontend": "Private manual workout history and separate MemberPlatformActivity weekly, monthly and lifetime source-specific summaries",
+    "backend": "0139 owner-bound distinct attendance, delivery, reported viewing and program progress counts; manual records remain separate",
+    "local": "member-platform-activity and private-member-activity passed in CI 47848039662",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop and mobile manual workout create/edit/delete refresh plus hosted date buckets and owner isolation passed. Verified platform activity summaries remain open."
+    "remaining": "Hosted rendering and date-boundary acceptance; viewing and self-reported program progress are not proof of exercise."
   },
   "Create an encouraging achievement system called Your Tryumphs": {
     "origin": "Existing",
@@ -7332,13 +7332,13 @@
   },
   "Appropriate scheduling filters": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Live discovery now supports local calendar date, trainer/title/category search, focus and a shared reset.",
-    "backend": "Date applies an inclusive local-day start and exclusive next day on the approved catalog without changing class access.",
-    "local": "TypeScript and desktop/mobile filter reset checks",
+    "implementation": "Fully implemented",
+    "frontend": "Live directory local-date, status, duration, trainer and search filters with reset and pagination",
+    "backend": "0152 applies bounded scheduling filters before pagination on eligible discoverable listings",
+    "local": "live-directory-search passed in CI 47848039662; prior hosted local-date boundary evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted desktop and mobile date request boundaries and clear-all passed. Additional timezones and schedule filter surfaces remain open."
+    "remaining": "Hosted expanded filter, timezone and navigation acceptance; seat capacity is separate."
   },
   "Do not use sensitive health information for advertising targeting": {
     "origin": "Existing",
