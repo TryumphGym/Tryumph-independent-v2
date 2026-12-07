@@ -20,7 +20,7 @@ function History({owner}:{owner:string}){
  return <details className="rounded border p-3" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary className="cursor-pointer font-semibold">Automatically recorded platform activity</summary>
   {open&&<div className="space-y-3 mt-3">
-   <p className="text-sm text-muted-foreground">Private history grouped by UTC date. Workout and program completions are your latest saved completion marks; verified live entry is not proof of finishing a class. Private delivery uses the existing delivery record. Categories can overlap and are not added together. Clearing a completion mark or removing an underlying record changes this history. No additional billing or manual workout entries are created.</p>
+   <p className="text-sm text-muted-foreground">Private history grouped by UTC date. Workout and program entries show when you marked them complete. Older entries can use an approximate date from saved progress. These marks are self-reported; verified live entry is not proof of finishing a class. Private delivery uses the existing delivery record. Categories can overlap and are not added together. Clearing a completion mark or removing an underlying record changes this history. No additional billing or manual workout entries are created.</p>
    {(q.isPending||q.isFetching)&&<p role="status">Loading activity history…</p>}
    {q.isError&&<p role="alert">Activity history unavailable. <button type="button" className="underline" onClick={()=>void q.refetch()}>Retry history</button></p>}
    {q.isSuccess&&!q.isFetching&&(rows.length?<ol className="space-y-2">{rows.map(row=><li className="rounded border p-3" key={row.activity_day}>

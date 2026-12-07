@@ -9,6 +9,7 @@ import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
 import { MemberEducation, MemberEducationDesk } from "@/components/MemberEducation";
 import { MemberMatchingPreferences } from "@/components/MemberMatchingPreferences";
 import { MemberPlatformActivity } from "@/components/MemberPlatformActivity";
+import { MemberAchievementSharing } from "@/components/MemberAchievementSharing";
 import { MemberEarnedTryumphs } from "@/components/MemberEarnedTryumphs";
 import { MemberAccountability } from "@/components/MemberAccountability";
 import { MemberFitnessCalendar } from "@/components/MemberFitnessCalendar";
@@ -604,6 +605,9 @@ function SignedInAccount() {
           <CoachingFeedbackInbox userId={s.accountId} />
           <MemberFitnessDataExport key={s.accountId} userId={s.accountId} />
         </>
+      )}
+      {s.role === "trainer" && s.accountId && (
+        <MemberAchievementSharing key={`achievement-shares:${s.accountId}`} owner={s.accountId} achievements={[]} />
       )}
       {s.signedIn && s.accountId && <MemberEducationDesk userId={s.accountId} />}
       {s.signedIn && s.role === "member" && (

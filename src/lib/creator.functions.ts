@@ -145,22 +145,29 @@ export const getCreatorVideo = createServerFn({ method: "POST" })
     videoGrantExpiresAt(600, deadline);
     const r = await supabaseAdmin
       .from("trainer_videos")
-      .select("id,title,minutes,breaks,break_seconds,registration_required")
+      .select(
+        "id,title,minutes,breaks,break_seconds,registration_required,category",
+      )
       .eq("id", data.videoId)
       .eq("review_status", "approved")
       .single();
     if (r.error) throw r.error;
-    if (r.data.registration_required) {
-      const { getRequest } = await import("@tanstack/react-start/server");
-      const { requireRegisteredWorkoutViewer } = await import("./workout-registration.server");
-      const viewer = await requireRegisteredWorkoutViewer(getRequest()?.headers.get("authorization") ?? null);
-      if (viewer !== context.userId) throw new Error("Workout access unavailable");
-    }
+    const { assertWorkoutPlaybackAllowed } = await import(
+      "./workout-registration.server"
+    );
+    await assertWorkoutPlaybackAllowed(r.data, context.userId);
+    const seconds = r.data.registration_required ? 300 : 600;
     const { signProgramPath } = await import("./program-media.server");
-    const expiresAt = videoGrantExpiresAt(600, deadline);
+    const expiresAt = videoGrantExpiresAt(seconds, deadline);
     return {
-      url: await signProgramPath(access.path, "program", 600, expiresAt),
-      video: { id:r.data.id,title:r.data.title,minutes:r.data.minutes,break_seconds:r.data.break_seconds, breaks: access.is_public ? r.data.breaks : [] },
+      url: await signProgramPath(access.path, "program", seconds, expiresAt),
+      video: {
+        id: r.data.id,
+        title: r.data.title,
+        minutes: r.data.minutes,
+        break_seconds: r.data.break_seconds,
+        breaks: access.is_public ? r.data.breaks : [],
+      },
       expiresAt,
     };
   });

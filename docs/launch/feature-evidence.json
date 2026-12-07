@@ -2463,12 +2463,12 @@
   "Operational alerts": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
-    "backend": "Owner-only counts plus independent creator demand reporting",
-    "local": "Source reviewed in FounderHQ and demand tests",
+    "frontend": "Founder HQ orders current urgent safety/support, refund, appeals and delivery items with navigation to the existing review tools.",
+    "backend": "Reuses owner-only aggregate source and no provider checks or external notifications.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+    "remaining": "Verify hosted role boundaries. Continuous provider monitoring and alerts remain open."
   },
   "Launch readiness": {
     "origin": "Existing",
@@ -5523,12 +5523,12 @@
   "Provide appropriate administrative prioritization of urgent safety and payment issues": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Founder HQ has separate safety, payment and operational work queues",
-    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue",
-    "local": "Founder HQ navigation, payment and reporting source review",
+    "frontend": "Founder HQ prioritizes open safety cases and outstanding payment operations.",
+    "backend": "Reuses existing owner-only statuses and aggregate metrics.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify queue priority, alert classes and production monitoring coverage."
+    "remaining": "Hosted verify and complete support-case assignments and escalation."
   },
   "Operational monitoring": {
     "origin": "Existing",
@@ -6612,13 +6612,13 @@
   },
   "Member-controlled achievement visibility": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Account has milestone display but no sharing controls for earned milestones.",
-    "backend": "No verified member-controlled milestone audience record.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Your Tryumphs shows owner controls to share and withdraw a private earned badge.",
+    "backend": "Awards remain private unless the member selects a supported audience. Owner-scoped grants can be withdrawn or removed when authorization ends.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Group with private-by-default optional milestone sharing."
+    "remaining": "Verify cross-role share, view and revocation on hosted QA."
   },
   "Member-controlled Trybe visibility": {
     "origin": "Existing",
@@ -6713,12 +6713,12 @@
   "Automatically log qualifying completed platform workouts, live classes, private sessions and program activities": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Member history and program progress appear in separate surfaces.",
-    "backend": "Playback/history, attendance and program completion use different records; full private workout journal integration was not established.",
-    "local": "Source reviewed",
+    "frontend": "Private activity history presents dated records and clear completion semantics without writing manual workout entries.",
+    "backend": "Repeated saves preserve completion dates for self-reported marks; clearing remains effective. Older dates are labeled approximate. Attendance and delivery keep existing verification.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Unify eligible events without changing attendance or billing rules."
+    "remaining": "Verified workout and live-class completion beyond recorded playback marks or entry remains open."
   },
   "Do not automatically classify ordinary activities as workouts": {
     "origin": "Existing",
@@ -6952,13 +6952,13 @@
   },
   "Allow optional sharing with friends, accountability partners and eligible Trybes": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Milestone display has no explicit audience sharing action.",
-    "backend": "Existing relationship and group visibility rules do not create an achievement share record.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Your Tryumphs allows selection of an accepted friend, mutual partner or eligible Trybe. Account recipients receive a generic read-only recognition.",
+    "backend": "Live authorization checks use accepted relationships, mutual consent, blocks and group membership. Only a generic recognition is shown to audiences.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement sanitized achievement references and separate per-audience checks."
+    "remaining": "Verify desktop/mobile audiences, revocation and leave/block behaviors in hosted QA."
   },
   "Avoid competitive leaderboards, body comparisons and unhealthy exercise incentives": {
     "origin": "Existing",
@@ -7752,13 +7752,13 @@
   },
   "Trainer retention": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Founder HQ reports operational counts, including upcoming classes and approved workouts, without trainer retention.",
-    "backend": "Owner-only snapshot does not form verified trainer cohorts or classify activity at subsequent intervals.",
-    "local": "founder-hq.functions.ts and FounderHQ.tsx reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ shows return in week two after the first recorded trainer product action, separately from sign-in retention.",
+    "backend": "Founder-only aggregates use retained public content approvals, verified member live entry and private delivery records. Small cohorts are hidden.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define meaningful qualifying trainer activity and compare date cohorts with consistent denominators."
+    "remaining": "Verify founder-only hosted reporting. Excluded or removed source records can change historical counts."
   },
   "Conversion funnels": {
     "origin": "Existing",
@@ -7793,12 +7793,12 @@
   "Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information": {
     "origin": "Existing",
     "implementation": "Fully implemented",
-    "frontend": "Members-only Trybe Achievement post with deliberate confirmation and fixed generic celebration text; no achievement photo upload",
-    "backend": "0134 enforces generic text, members-only community visibility, no linked content or photos, and existing post authorization",
-    "local": "trybe-achievement-challenge passed in isolated CI 47848039662 and 47849906366",
+    "frontend": "Member can share a generic earned recognition while the private award source remains unavailable.",
+    "backend": "No raw award code, measurement, photo or health details are returned to the recipient.",
+    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted audience and negative authorization acceptance. This is a generic celebration, not public display of private badge records."
+    "remaining": "Verify hosted audience acceptance with synthetic awards."
   },
   "Allow personalized coaching to be an optional membership benefit": {
     "origin": "Existing",

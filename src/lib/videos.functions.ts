@@ -15,12 +15,9 @@ export const getVideoUrl = createServerFn({ method: "POST" })
       .maybeSingle();
     if (result.error || !result.data)
       throw new Error("Approved workout not found");
-    if (/youth|homeschool|nutrition/i.test(result.data.category)) throw new Error("Approved public workout not found");
-    if (result.data.registration_required) {
-      const { getRequest } = await import("@tanstack/react-start/server");
-      const { requireRegisteredWorkoutViewer } = await import("./workout-registration.server");
-      await requireRegisteredWorkoutViewer(getRequest()?.headers.get("authorization") ?? null);
-    }
+    const { assertWorkoutPlaybackAllowed } =
+      await import("./workout-registration.server");
+    await assertWorkoutPlaybackAllowed(result.data);
     if (result.data.access_scope !== "public") {
       const allowed = await supabaseAdmin.rpc("creator_video_token", {
         p_user: "00000000-0000-0000-0000-000000000000",
@@ -32,7 +29,10 @@ export const getVideoUrl = createServerFn({ method: "POST" })
       return signProgramPath(allowed.data[0].path, "program", 300);
     }
     const { signVideoPath } = await import("./video-playback.server");
-    return signVideoPath(result.data.path, result.data.registration_required ? 300 : 3600);
+    return signVideoPath(
+      result.data.path,
+      result.data.registration_required ? 300 : 3600,
+    );
   });
 export const getPrivateVideoUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

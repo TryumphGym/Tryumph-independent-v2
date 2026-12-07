@@ -4136,6 +4136,15 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      my_earned_tryumph_share_options: { Args: { p_owner: string }; Returns: Json };
+      share_my_earned_tryumph: {
+        Args: { p_owner: string; p_achievement: string; p_audience: string; p_target: string };
+        Returns: undefined;
+      };
+      withdraw_my_earned_tryumph_share: {
+        Args: { p_owner: string; p_share: string };
+        Returns: undefined;
+      };
       my_earned_tryumphs: { Args: { p_owner: string }; Returns: { achievement:string; earned_at:string }[] };
       founder_operating_snapshot: { Args: { p_owner: string; p_month: string }; Returns: Json };
       save_founder_operating_cost: { Args: { p_owner:string; p_id:string; p_month:string; p_category:string; p_label:string; p_basis:string; p_cents:number }; Returns: undefined };
@@ -4143,6 +4152,7 @@ export type Database = {
       save_founder_provider_observation: { Args: { p_owner:string; p_provider:string; p_observed:string; p_amount:number|null; p_limit:number|null; p_unit:string; p_credit:number|null; p_expiry:string|null }; Returns: undefined };
       founder_member_activation_snapshot: { Args: { p_today: string }; Returns: Json };
       founder_trainer_readiness_snapshot: { Args: never; Returns: Json };
+      founder_trainer_product_retention: { Args: { p_today: string }; Returns: Json };
       founder_trainer_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };

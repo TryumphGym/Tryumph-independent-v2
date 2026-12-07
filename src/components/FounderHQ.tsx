@@ -13,6 +13,7 @@ import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
 import { FounderMemberActivity } from "./FounderMemberActivity";
 import { FounderMemberActivation } from "./FounderMemberActivation";
+import { FounderOperationalAlerts } from "./FounderOperationalAlerts";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
@@ -146,6 +147,15 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             ))}
           </div>
 
+          <FounderOperationalAlerts counts={snapshot} onOpenSection={(destination) => {
+            if (destination === "hq-support-delivery") {
+              document.getElementById(destination)?.focus();
+            } else if (onOpenSection) {
+              onOpenSection(destination);
+            } else {
+              document.getElementById(destination)?.scrollIntoView();
+            }
+          }} />
           <FounderMemberActivity activity={snapshot.memberActivity} />
           <FounderMemberActivation activity={snapshot.memberActivation} />
           <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer recruitment and readiness">
@@ -183,6 +193,23 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
                 <p className="text-xs text-muted-foreground">Signed-in visits only, not trainer verification, workout publication or revenue retention. Current role is used; historical role changes are not tracked here.</p>
               </>
             ) : <p role="status">Trainer activity unavailable. Refresh to try again.</p>}
+          </section>
+
+          <section className="space-y-2 rounded-lg border p-4" aria-label="Trainer product retention">
+            <h3 className="font-semibold">Trainer product retention</h3>
+            {snapshot.trainerRetention ? (
+              <>
+                <p className="text-sm">First recorded actions from {snapshot.trainerRetention.cohortStart} through {snapshot.trainerRetention.cohortEnd} UTC.</p>
+                {snapshot.trainerRetention.cohort ? (
+                  <p>
+                    {snapshot.trainerRetention.cohort.returned} of {snapshot.trainerRetention.cohort.activated} trainers recorded another qualifying action in their second week.
+                  </p>
+                ) : <p>At least 10 first-time trainers are required for this report.</p>}
+                <p className="text-xs text-muted-foreground">
+                  Counts retained approvals for public workouts and program editions, documented member entry to ended live classes, and verified private deliveries. Removed records or changed review states can affect historical counts.
+                </p>
+              </>
+            ) : <p role="status">Trainer product retention unavailable. Refresh to try again.</p>}
           </section>
 
           <div>
@@ -271,7 +298,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             </article>)}</div>}
             <p className="text-xs text-muted-foreground">These are matching-supply estimates, not tracked impressions, sales forecasts or actual search-to-purchase conversion. Use them to investigate content gaps.</p>
           </section>
-          <section className="rounded-lg border p-4 space-y-3" aria-label="Support delivery operations">
+          <section id="hq-support-delivery" tabIndex={-1} className="scroll-m-4 rounded-lg border p-4 space-y-3" aria-label="Support delivery operations">
             <h3 className="font-semibold">Support delivery operations</h3>
             {snapshot.supportDelivery ? <>
               <p className="text-xs text-muted-foreground">Delivery metadata only, not a count of unresolved support cases. A sent message may still need a response.</p>

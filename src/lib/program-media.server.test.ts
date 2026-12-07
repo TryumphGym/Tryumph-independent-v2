@@ -4,6 +4,13 @@ const f = vi.hoisted(() => ({
   env: {} as Record<string, string>,
   rpc: vi.fn(),
   single: vi.fn(),
+  getUser: vi.fn(),
+  profile: vi.fn(),
+}));
+vi.mock("@tanstack/react-start/server", () => ({
+  getRequest: () => ({
+    headers: new Headers({ authorization: "Bearer fixture-token" }),
+  }),
 }));
 vi.mock("./runtime-env.server", () => ({
   runtimeEnv: (name: string) => f.env[name],
@@ -11,8 +18,14 @@ vi.mock("./runtime-env.server", () => ({
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     rpc: f.rpc,
+    auth: { getUser: f.getUser },
     from: () => {
-      const b = { select: () => b, eq: () => b, single: f.single };
+      const b = {
+        select: () => b,
+        eq: () => b,
+        single: f.single,
+        maybeSingle: f.profile,
+      };
       return b;
     },
   },
@@ -33,6 +46,8 @@ beforeEach(() => {
   };
   f.rpc.mockReset();
   f.single.mockReset();
+  f.getUser.mockReset();
+  f.profile.mockReset();
 });
 describe("program media access fails closed (signing is real; provider delivery unverified)", () => {
   it("does not issue protected links before independent provider security verification", async () => {
@@ -231,4 +246,78 @@ it("suppresses public water-break ads when the entitlement is a purchased progra
   expect(
     (await programPlayback("member", "edition", "step")).video.breaks,
   ).toEqual([]);
+});
+
+function programAccessFixture() {
+  return {
+    data: [
+      {
+        id: guid,
+        path: `bunny:123:${guid}`,
+        access_scope: "public",
+        ads_allowed: true,
+      },
+    ],
+    error: null,
+  };
+}
+
+it("rejects paused and registration-required program workouts before usage recording", async () => {
+  f.rpc.mockResolvedValueOnce(programAccessFixture());
+  f.single.mockResolvedValueOnce({
+    data: { category: "Homeschool PE", registration_required: false },
+    error: null,
+  });
+  await expect(programPlayback("member", "edition", "step")).rejects.toThrow(
+    "not available",
+  );
+  expect(f.rpc).toHaveBeenCalledOnce();
+  expect(f.getUser).not.toHaveBeenCalled();
+
+  f.rpc.mockClear().mockResolvedValueOnce(programAccessFixture());
+  f.single.mockResolvedValueOnce({
+    data: { category: "Strength", registration_required: true },
+    error: null,
+  });
+  f.getUser.mockResolvedValueOnce({
+    data: { user: { id: "member", is_anonymous: true } },
+    error: null,
+  });
+  await expect(programPlayback("member", "edition", "step")).rejects.toThrow(
+    "Free account registration required",
+  );
+  expect(f.rpc).toHaveBeenCalledOnce();
+});
+
+it("verifies the registered player identity before issuing a bounded program grant", async () => {
+  f.rpc
+    .mockResolvedValueOnce(programAccessFixture())
+    .mockResolvedValueOnce({ data: true, error: null })
+    .mockResolvedValueOnce({ data: "usage", error: null });
+  f.single.mockResolvedValueOnce({
+    data: {
+      id: guid,
+      title: "Registered workout",
+      minutes: 20,
+      breaks: [180],
+      break_seconds: 15,
+      category: "Strength",
+      registration_required: true,
+    },
+    error: null,
+  });
+  f.getUser.mockResolvedValueOnce({
+    data: { user: { id: "member", is_anonymous: false } },
+    error: null,
+  });
+  f.profile.mockResolvedValueOnce({ data: { id: "member" }, error: null });
+  const result = await programPlayback("member", "edition", "step");
+  expect(result.expiresAt).toBeLessThanOrEqual(Date.now() + 300_000);
+  expect(result.video.breaks).toEqual([180]);
+  expect(result.video).not.toHaveProperty("registration_required");
+  expect(f.rpc.mock.calls.map(([name]) => name)).toEqual([
+    "program_media_access",
+    "account_can_act",
+    "start_program_usage",
+  ]);
 });

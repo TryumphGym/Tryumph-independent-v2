@@ -1,6 +1,7 @@
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { signVideoPath, videoGrantExpiresAt } from "./video-playback.server";
+import { assertWorkoutPlaybackAllowed } from "./workout-registration.server";
 
 export function assertProgramMediaReady() {
   const library = runtimeEnv("BUNNY_PROGRAM_LIBRARY_ID");
@@ -60,11 +61,25 @@ export async function programPlayback(
   videoGrantExpiresAt(900, deadline);
   const metadata = await supabaseAdmin
     .from("trainer_videos")
-    .select("id,title,minutes,breaks,break_seconds")
+    .select(
+      "id,title,minutes,breaks,break_seconds,category,registration_required",
+    )
     .eq("id", video.id)
     .eq("review_status", "approved")
     .single();
-  if (metadata.error) throw new Error("Approved workout unavailable");
+  if (metadata.error || !metadata.data)
+    throw new Error("Approved workout unavailable");
+  await assertWorkoutPlaybackAllowed(metadata.data, userId);
+  const {
+    id,
+    title,
+    minutes,
+    breaks,
+    break_seconds: breakSeconds,
+    registration_required: registered,
+  } = metadata.data;
+  const seconds = registered ? 300 : 900;
+  if (video.access_scope !== "public") assertProgramMediaReady();
   let imageUrl: string | null = null;
   if (video.image_path) {
     const now = Date.now();
@@ -77,7 +92,7 @@ export async function programPlayback(
     if (image.error) throw new Error("Approved image unavailable");
     imageUrl = image.data.signedUrl;
   }
-  videoGrantExpiresAt(900, deadline);
+  videoGrantExpiresAt(seconds, deadline);
   const usage = await supabaseAdmin.rpc("start_program_usage", {
     p_user: userId,
     p_edition: editionId,
@@ -86,17 +101,24 @@ export async function programPlayback(
   });
   if (usage.error)
     throw new Error("Program playback authorization unavailable");
-  const expiresAt = videoGrantExpiresAt(900, deadline);
+  const expiresAt = videoGrantExpiresAt(seconds, deadline);
   return {
     imageUrl,
     usageId: usage.data,
     url:
-      (await signProgramPath(video.path, video.access_scope, 900, expiresAt)) +
-      (variationId ? "&loop=true" : ""),
+      (await signProgramPath(
+        video.path,
+        video.access_scope,
+        seconds,
+        expiresAt,
+      )) + (variationId ? "&loop=true" : ""),
     expiresAt,
     video: {
-      ...metadata.data,
-      breaks: video.ads_allowed ? metadata.data.breaks : [],
+      id,
+      title,
+      minutes,
+      break_seconds: breakSeconds,
+      breaks: video.ads_allowed ? breaks : [],
     },
   };
 }

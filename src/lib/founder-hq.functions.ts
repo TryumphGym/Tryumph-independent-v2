@@ -12,6 +12,11 @@ const trainerActivitySchema = z.object({
   cohortEnd: z.string(),
   cohort: z.object({ signups: count, activated: count, returned: count.nullable() }).nullable(),
 });
+const trainerRetentionSchema = z.object({
+  cohortStart: z.string(),
+  cohortEnd: z.string(),
+  cohort: z.object({ activated: count, returned: count }).nullable(),
+});
 const trainerReadinessSchema = z.object({
   registered:count, registeredLast30Days:count, credentialRecords:count,
   pendingCredentialReview:count, currentlyVerified:count, verifiedWithListings:count,
@@ -68,13 +73,14 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     ).toISOString();
 
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, ...queries] = await Promise.all([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_support_delivery_summary"),
       supabaseAdmin.rpc("founder_demand_snapshot",{p_days:30}),
       supabaseAdmin.rpc("founder_trainer_readiness_snapshot"),
       supabaseAdmin.rpc("founder_member_activation_snapshot",{p_today:now.toISOString().slice(0,10)}),
+      supabaseAdmin.rpc("founder_trainer_product_retention", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -124,6 +130,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       throw new Error("Tryumph HQ could not verify all operational counts");
     const counts = queries.map((result) => result.count as number);
     const activity = memberActivitySchema.safeParse(memberActivity.data);
+    const retention = trainerRetentionSchema.safeParse(trainerRetention.data);
     const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
     const support = supportSummarySchema.safeParse(supportDelivery.data);
     const demand = demandSchema.safeParse(demandSnapshot.data);
@@ -169,6 +176,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       memberActivity:
         memberActivity.error || !activity.success ? null : activity.data,
       memberActivation: memberActivation.error || !activation.success ? null : activation.data,
+      trainerRetention: trainerRetention.error || !retention.success ? null : retention.data,
       trainerReadiness: trainerReadiness.error || !readiness.success ? null : readiness.data,
       trainerActivity: trainerActivity.error || !trainerVisits.success ? null : trainerVisits.data,
       approvedVideos: counts[10]!,

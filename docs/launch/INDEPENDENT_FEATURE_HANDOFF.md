@@ -203,3 +203,15 @@ The separate integration branch fast-forwarded from the latest QA source `993bc4
 The incoming tip has 565 implementation-green requirements, 232 partial, 11 missing and one deferred. Hosted acceptance remains 61. At least 83 additional green requirements are needed to reach 648. Migration replay, TypeScript, tracker synchronization, and the local production build passed. Lint returned zero errors and 77 warnings. Full regression and browser results for this integration are tracked separately from the prior 716-test checkpoint.
 
 The gate-off QA Worker and database were left on `15367b8` and `0126`. Hosted migrations, deployment, and provider checks require separate approval. Work in this integration used existing local dependencies and synthetic fixtures at $0 additional cost.
+
+### Integration follow-up
+
+The follow-up brings implementation evidence from 565/809 (69.8%) to 568/809 (70.2%). Three requirements moved to implementation green. There are 80 more to reach 648 and 240 additional non-deferred requirements overall. Hosted acceptance remains 61 and release-ready remains zero.
+
+- `0160` adds private, revocable earned-achievement sharing to accepted friends, mutual partners and eligible Trybes. It uses existing post authorization and exposes only a generic recognition. Withdrawal, friendship loss, block and group departure remove access.
+- `0162` adds founder-only second-week trainer retention based on retained product actions, with small-cohort suppression. Sign-in retention remains a separate series.
+- `0163` preserves private completion dates after repeated saves, with a separately labeled legacy approximation. Clearing marks removes them from the derived view. It creates no new verified exercise, manual workout, billing or entitlement.
+- Public, creator and program video signing now share the same permitted-category and genuine-account checks. Registration-required grants are short-lived and still respect existing entitlement expiry. Raw CDN and protected delivery behavior requires separate hosted acceptance.
+- Founder HQ now prioritizes safety, urgent support, refund, appeals and delivery alerts using existing owner-only counts. Continuous monitoring and support-case workflow are still partial.
+
+The initial parallel regression run reached a database fixture setup timeout and the development browser run reached a hydration timeout while dependencies were symlinked. The follow-up validation uses local worktree dependencies and separates browser and database runners. Neither initial run is evidence of a passing matrix.
