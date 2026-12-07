@@ -1,112 +1,66 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { cleanup,fireEvent,render,screen,waitFor } from "@testing-library/react";
+import { afterEach,expect,it,vi } from "vitest";
 import { ProgramCatalog } from "./ProgramCatalog";
-
-const fixture = vi.hoisted(() => ({
-  userId: "member-a",
-  deferred: new Promise<never>(() => {}),
-  failCatalog: false,
-}));
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
-}));
-vi.mock("./TrainerDiscoveryFilter", () => ({ TrainerDiscoveryFilter: ({value,onChange}:{value:string;onChange:(id:string)=>void}) => <label>Trainer<select value={value} onChange={e=>onChange(e.target.value)}><option value="">All trainers</option><option value="fixture-trainer">Fixture trainer</option></select></label> }));
-vi.mock("@/lib/community", () => ({ useUserId: () => fixture.userId }));
-vi.mock("@/lib/demand", () => ({ trackDiscoveryDemand: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    from: (table: string) => {
-      let account = "";
-      const query = {
-        select: () => query,
-        eq: (column: string, value: string) => {
-          if (column === "user_id") account = value;
-          return query;
-        },
-        order: () => query,
-        range: () => query,
-        contains: () => query,
-        ilike: () => query,
-        then: (
-          resolve: (value: { data: unknown[]; error: Error | null }) => void,
-        ) => {
-          if (table === "program_member_enrollments" && account === "member-b")
-            return fixture.deferred.then(resolve);
-          return Promise.resolve({
-            data:
-              table === "program_member_enrollments"
-                ? [{ program_id: "private-program" }]
-                : [],
-            error:
-              table === "discoverable_programs" && fixture.failCatalog
-                ? new Error("Unavailable")
-                : null,
-          }).then(resolve);
-        },
-        in: () =>
-          Promise.resolve({
-            data: [
-              {
-                id: "private-program",
-                title: "Member A private enrollment",
-                summary: { mode: "free" },
-              },
-            ],
-            error: null,
-          }),
-      };
-      return query;
-    },
-  },
-}));
-afterEach(() => {
-  cleanup();
-  fixture.userId = "member-a";
-  fixture.failCatalog = false;
+const f=vi.hoisted(()=>({userId:"member-a",fail:false,rpc:vi.fn(),demand:vi.fn(),from:vi.fn()}));
+vi.mock("@tanstack/react-router",()=>({Link:({children}:{children:React.ReactNode})=><a>{children}</a>}));
+vi.mock("@/lib/community",()=>({useUserId:()=>f.userId}));
+vi.mock("@/lib/demand",()=>({trackDiscoveryDemand:f.demand}));
+vi.mock("./TrainerDiscoveryFilter",()=>({TrainerDiscoveryFilter:()=>null}));
+vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc:f.rpc,from:f.from}}));
+function setup(){
+ f.rpc.mockImplementation(async()=>({data:f.fail?null:[],error:f.fail?new Error("Unavailable"):null}));
+ f.from.mockImplementation((table:string)=>{
+   let account="";
+   const q={
+     select:()=>q,eq:(column:string,value:string)=>{if(column==="user_id")account=value;return q;},order:()=>q,range:()=>q,
+     then:(resolve:(v:unknown)=>void)=>account==="member-b"?new Promise(()=>{}):Promise.resolve({data:[{program_id:"private-program"}],error:null}).then(resolve),
+     in:()=>Promise.resolve({data:[{id:"private-program",title:"Member A private enrollment",description:"Private library listing",summary:{mode:"free",duration_weeks:1,difficulty:"Beginner",access_period:"lifetime"}}],error:null})
+   };
+   return q;
+ });
+}
+afterEach(()=>{cleanup();f.userId="member-a";f.fail=false;vi.resetAllMocks();});
+it("keeps discovery separate from the private library and clears it on account change",async()=>{
+ setup();
+ const rendered=render(<ProgramCatalog/>);
+ await screen.findByText(/No published programs match these filters yet/);
+ expect(f.from).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole("button",{name:"My program library"}));
+ await screen.findByRole("heading",{name:"Member A private enrollment"});
+ f.userId="member-b";rendered.rerender(<ProgramCatalog/>);
+ expect(screen.queryByRole("heading",{name:"Member A private enrollment"})).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"My program library"}));
+ expect(screen.getByText("Loading your programs…")).toBeTruthy();
 });
-
-it("hides an old program library while the replacement account is loading", async () => {
-  const rendered = render(<ProgramCatalog />);
-  await screen.findByRole("heading", { name: "Member A private enrollment" });
-
-  fixture.userId = "member-b";
-  rendered.rerender(<ProgramCatalog />);
-  expect(
-    screen.queryByRole("heading", { name: "Member A private enrollment" }),
-  ).toBeNull();
-  expect(screen.getByText("Loading your programs…")).toBeTruthy();
+it("passes combined filters before pagination and clears all controls",async()=>{
+ setup();f.fail=true;render(<ProgramCatalog/>);
+ await screen.findByRole("alert");
+ f.fail=false;fireEvent.click(screen.getByRole("button",{name:"Retry programs"}));
+ await screen.findByText(/No published programs match these filters yet/);
+ fireEvent.click(screen.getByText("More program filters"));
+ fireEvent.change(screen.getByLabelText("Format"),{target:{value:"mixed"}});
+ fireEvent.change(screen.getByLabelText("Access"),{target:{value:"paid"}});
+ fireEvent.change(screen.getByLabelText("Maximum price (USD)"),{target:{value:"50"}});
+ fireEvent.change(screen.getByLabelText("Difficulty"),{target:{value:"Beginner"}});
+ fireEvent.change(screen.getByLabelText("Daily time commitment"),{target:{value:"20"}});
+ fireEvent.change(screen.getByLabelText("Program duration"),{target:{value:"4"}});
+ fireEvent.change(screen.getByLabelText("Equipment",{exact:true}),{target:{value:"Mat"}});
+ await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_format:"mixed",p_access:"paid",p_max_price:5000,p_difficulty:"Beginner",p_max_daily_minutes:20,p_max_weeks:4,p_equipment:"Mat",p_page:0})));
+ fireEvent.click(screen.getByRole("button",{name:"Clear program filters"}));
+ await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_format:"all",p_access:"all",p_max_price:1000000,p_page:0,p_preferred_goal:""})));
 });
-
-it("clears program filters and can recover from a catalog error", async () => {
-  fixture.failCatalog = true;
-  render(<ProgramCatalog />);
-  await screen.findByText("Programs are unavailable right now.");
-  fixture.failCatalog = false;
-  fireEvent.click(screen.getByRole("button", { name: "Retry programs" }));
-  await screen.findByText("No published programs match these filters yet.");
-
-  const search = screen.getByRole("searchbox", {
-    name: "Search programs",
-  }) as HTMLInputElement;
-  fireEvent.click(screen.getByText("More program filters"));
-  const access = screen.getByRole("combobox", {
-    name: "Access",
-  }) as HTMLSelectElement;
-  const category = screen.getByRole("combobox", {
-    name: "Category",
-  }) as HTMLSelectElement;
-  fireEvent.change(search, { target: { value: "Strength" } });
-  fireEvent.change(access, { target: { value: "free" } });
-  fireEvent.change(category, { target: { value: "Strength" } });
-  fireEvent.click(
-    screen.getByRole("button", { name: "Clear program filters" }),
-  );
-  expect([search.value, access.value, category.value]).toEqual([
-    "",
-    "all",
-    "all",
-  ]);
-  await screen.findByText("No published programs match these filters yet.");
+it("personalization is opt-in and is not sent to analytics or private profile tables",async()=>{
+ setup();render(<ProgramCatalog/>);
+ await screen.findByText(/No published programs match these filters yet/);
+ f.demand.mockClear();
+ fireEvent.click(screen.getByText("Optional recommendations"));
+ fireEvent.click(screen.getByLabelText("Rank programs by preferences I choose here"));
+ fireEvent.change(screen.getByLabelText("Preferred fitness focus"),{target:{value:"strength"}});
+ fireEvent.change(screen.getByLabelText("Preferred difficulty"),{target:{value:"Beginner"}});
+ await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_preferred_goal:"strength",p_preferred_difficulty:"Beginner",p_sort:"relevance"})));
+ expect(f.demand).not.toHaveBeenCalled();
+ expect(f.from).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByLabelText("Rank programs by preferences I choose here"));
+ await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_preferred_goal:"",p_preferred_difficulty:"all"})));
 });
