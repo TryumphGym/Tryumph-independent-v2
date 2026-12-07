@@ -1,0 +1,50 @@
+name: Independent feature validation
+
+on:
+  push:
+    branches: [chatgpt/feature-completion]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-feature-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated:
+    # Standard GitHub-hosted runners are free on public repositories.
+    # Do not run if visibility changes or from any other branch.
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      TRYUMPH_LOCAL_QA: "1"
+      VITE_SUPABASE_URL: "http://127.0.0.1:43179"
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_qa"
+      VITE_POSTHOG_KEY: ""
+      VITE_STRIPE_PUBLISHABLE_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install locked dependencies
+        id: install
+        run: npm ci
+      - name: Replay migrations in isolated PostgreSQL
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run db:check
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Unit and regression tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
