@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
 
 const fixtures = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: fixtures.rpc } }));
 import { MemberMatchingPreferences } from "./MemberMatchingPreferences";
+
+afterEach(cleanup);
 
 it("allows optional private preferences and explicit removal", async () => {
   fixtures.rpc.mockReset();
