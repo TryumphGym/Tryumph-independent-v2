@@ -4,10 +4,14 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
 const progressSchema = z.object({ position: z.number().int().nonnegative().max(18000), completed: z.boolean() });
-export function MemberWorkoutPlaybackProgress({owner, videoId, duration, getPosition, seek, ready}:{
+type PlaybackProps = {
   owner:string; videoId:string; duration:number;
   getPosition:()=>number; seek:(seconds:number)=>void; ready:boolean;
-}) {
+};
+export function MemberWorkoutPlaybackProgress(props: PlaybackProps) {
+  return <PlaybackProgress key={JSON.stringify([props.owner,props.videoId])} {...props}/>;
+}
+function PlaybackProgress({owner,videoId,duration,getPosition,seek,ready}: PlaybackProps) {
   const lock = useRef(false);
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
@@ -26,7 +30,10 @@ export function MemberWorkoutPlaybackProgress({owner, videoId, duration, getPosi
     if(lock.current || !progress.isSuccess || (!ready && action!=="clear")) return;
     lock.current=true;setBusy(true);setError(false);setNotice("");
     try {
-      const position=Math.floor(Math.min(duration,18000,Math.max(0,getPosition())));
+      // Clearing does not need a working media player. Saving requires finite playback metadata.
+      const current=action==="clear"?0:getPosition();
+      if(action!=="clear"&&(!Number.isFinite(current)||!Number.isFinite(duration)||duration<=0)) throw new Error("Playback unavailable");
+      const position=action==="clear"?0:Math.floor(Math.min(duration,18000,Math.max(0,current)));
       const result=action==="clear"
         ? await supabase.rpc("clear_member_workout_playback",args)
         : await supabase.rpc("save_member_workout_playback",{...args,p_position:position,p_completed:action==="complete"||Boolean(saved?.completed)});
@@ -36,7 +43,7 @@ export function MemberWorkoutPlaybackProgress({owner, videoId, duration, getPosi
       setNotice(action==="clear"?"Saved progress removed.":action==="complete"?"Workout marked complete by you.":"Playback position saved.");
     } catch {setError(true);} finally {lock.current=false;setBusy(false);}
   }
-  const position=saved?Math.min(saved.position,Math.max(0,duration-1)):0;
+  const position=saved&&Number.isFinite(duration)&&duration>0?Math.min(saved.position,Math.max(0,Math.floor(duration)-1)):0;
   return <section className="space-y-2 p-4" aria-label="Private workout playback progress">
     <h3 className="font-semibold">Your workout progress</h3>
     <p className="text-xs text-muted-foreground">Save your place to resume later. Completion is self-reported, not verified exercise or trainer earnings.</p>
