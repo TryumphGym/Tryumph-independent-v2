@@ -97,3 +97,19 @@ it("keeps weekly opt-ins out of both quiet-hours writes", async () => {
     quiet_timezone: null,
   });
 });
+
+
+it("clears the previous member's settings and does not permit edits until the new account loads",async()=>{
+  db.upsert.mockResolvedValue({error:null});
+  db.load.mockResolvedValueOnce({data:{weekly_partner_checkin:true}});
+  let finish!:(value:unknown)=>void;
+  db.load.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  const ui=render(<NotificationPreferences userId="member-a"/>);
+  expect((await screen.findByRole("checkbox",{name:"Weekly accountability partner check-in reminder in my inbox"}) as HTMLInputElement).checked).toBe(true);
+  ui.rerender(<NotificationPreferences userId="member-b"/>);
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  await act(async()=>finish({data:{weekly_partner_checkin:false}}));
+  fireEvent.click(screen.getByRole("checkbox",{name:"Weekly accountability partner check-in reminder in my inbox"}));
+  await screen.findByText("Notification preferences saved.");
+  expect(db.upsert).toHaveBeenCalledWith({user_id:"member-b",weekly_partner_checkin:true},{defaultToNull:false});
+});
