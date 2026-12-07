@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { QuietHours } from "@/lib/notification-quiet-hours";
 import type { TablesInsert } from "@/integrations/supabase/types";
@@ -37,6 +37,10 @@ export function NotificationPreferences({
   userId: string;
   trainer?: boolean;
 }) {
+  return <PreferencesEditor key={userId} userId={userId} trainer={trainer}/>;
+}
+function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
+  const lock=useRef(false);
   const [value, setValue] = useState<Preferences | null>(null);
   const [busy, setBusy] = useState(false);
   const [quiet, setQuiet] = useState<QuietHours>({
@@ -76,7 +80,8 @@ export function NotificationPreferences({
   }, [userId, attempt]);
 
   async function update(key: Preference, checked: boolean) {
-    if (!value || busy) return;
+    if (!value || lock.current) return;
+    lock.current=true;
     setBusy(true);
     setResult(null);
     try {
@@ -93,11 +98,13 @@ export function NotificationPreferences({
     } catch {
       setResult("error");
     } finally {
+      lock.current=false;
       setBusy(false);
     }
   }
 
   async function saveQuiet(enabled: boolean) {
+    if(!value||lock.current)return;
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const settings = enabled
       ? { ...quiet, quiet_timezone: zone }
@@ -115,6 +122,7 @@ export function NotificationPreferences({
       setResult("error");
       return;
     }
+    lock.current=true;
     setBusy(true);
     setResult(null);
     try {
@@ -128,6 +136,7 @@ export function NotificationPreferences({
     } catch {
       setResult("error");
     } finally {
+      lock.current=false;
       setBusy(false);
     }
   }
@@ -203,7 +212,7 @@ export function NotificationPreferences({
         >
           <h4 className="font-semibold">Quiet hours</h4>
           <p className="text-sm">
-            Pause optional class alerts and new weekly partner check-in reminders in your current device time zone. Existing inbox notices stay available.
+            Pause optional class alerts, personal calendar reminders and new weekly partner check-in reminders in your current device time zone. Existing inbox notices stay available.
           </p>
           {quiet.quiet_timezone && (
             <p className="text-sm">Saved time zone {quiet.quiet_timezone}</p>
