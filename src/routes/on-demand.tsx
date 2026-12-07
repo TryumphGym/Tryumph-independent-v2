@@ -349,7 +349,7 @@ function OnDemandForViewer({viewer}:{viewer:string|null}) {
       </div>
       <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
       <DiscoveryFilters value={focus} onChange={setFocus} />
-      <PickForMe />
+      <PickForMe memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined} />
       <EverydayTryumphs />
 
       {open && (
