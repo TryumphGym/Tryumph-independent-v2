@@ -2462,13 +2462,13 @@
   },
   "Operational alerts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ orders current urgent safety/support, refund, appeals and delivery items with navigation to the existing review tools.",
-    "backend": "Reuses owner-only aggregate source and no provider checks or external notifications.",
-    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperationalAlerts prioritizes safety reports, urgent unconfirmed support deliveries and pending refund reviews, followed by appeals and other delivery issues; direct navigation to existing review sections",
+    "backend": "Configured-founder/admin authorized snapshot of existing safety, refund and support delivery aggregates; no automatic settlement or external alert dispatch",
+    "local": "FounderOperationalAlerts (3 tests) and existing founder operational insights passed in integrated run 47882450879; dashboard destinations and unavailable state reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted role boundaries. Continuous provider monitoring and alerts remain open."
+    "remaining": "Hosted founder-only priority and navigation acceptance. Continuous provider telemetry, case assignment and external notifications remain separate."
   },
   "Launch readiness": {
     "origin": "Existing",
@@ -4412,13 +4412,13 @@
   },
   "Distinguish actual financial data from estimates and forecasts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords separates invoice-reported and estimated monthly cost amounts, explicitly identifies manual source and observation dates, and labels unknown usage, credits and unconnected financial measures unavailable",
+    "backend": "0154 owner-bound service-only manual cost/credit/usage observations with separate reported/estimate aggregates; existing financial records unchanged",
+    "local": "founder-operating-records passed in integrated run 47882450879; source review confirms separate labels, no combined estimate/actual total and no invented profit or cash flow",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Hosted entry and reporting acceptance. Automated provider reconciliation, complete accounting, revenue attribution and cash-flow calculation remain separate requirements."
   },
   "Do not misrepresent gross marketplace transaction volume as Tryumph revenue": {
     "origin": "Existing",
@@ -5522,13 +5522,13 @@
   },
   "Provide appropriate administrative prioritization of urgent safety and payment issues": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ prioritizes open safety cases and outstanding payment operations.",
-    "backend": "Reuses existing owner-only statuses and aggregate metrics.",
-    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperationalAlerts prioritizes safety reports, urgent unconfirmed support deliveries and pending refund reviews, followed by appeals and other delivery issues; direct navigation to existing review sections",
+    "backend": "Configured-founder/admin authorized snapshot of existing safety, refund and support delivery aggregates; no automatic settlement or external alert dispatch",
+    "local": "FounderOperationalAlerts (3 tests) and existing founder operational insights passed in integrated run 47882450879; dashboard destinations and unavailable state reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted verify and complete support-case assignments and escalation."
+    "remaining": "Hosted founder-only priority and navigation acceptance. Continuous provider telemetry, case assignment and external notifications remain separate."
   },
   "Operational monitoring": {
     "origin": "Existing",
@@ -5982,13 +5982,13 @@
   },
   "Use manual entry or clearly identified unavailable states where provider integrations cannot supply information": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords separates invoice-reported and estimated monthly cost amounts, explicitly identifies manual source and observation dates, and labels unknown usage, credits and unconnected financial measures unavailable",
+    "backend": "0154 owner-bound service-only manual cost/credit/usage observations with separate reported/estimate aggregates; existing financial records unchanged",
+    "local": "founder-operating-records passed in integrated run 47882450879; source review confirms separate labels, no combined estimate/actual total and no invented profit or cash flow",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted entry and reporting acceptance. Automated provider reconciliation, complete accounting, revenue attribution and cash-flow calculation remain separate requirements."
   },
   "Ensure analytics collection is appropriately disclosed": {
     "origin": "Existing",
@@ -7002,13 +7002,13 @@
   },
   "Trainer": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program catalog can be limited to a chosen trainer from their profile.",
-    "backend": "Program discovery supports a trainer_id filter. Other catalogs vary.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Workouts, live classes and program discovery expose the existing trainer selection control and apply its selected trainer to the catalog",
+    "backend": "Approved public workout query filters user_id; 0152 search_live_directory and 0145 search_program_directory filter trainer before pagination without granting access",
+    "local": "live-directory-search, workout-programs, ProgramCatalog and everyday-discovery passed in integrated run 47882450879; verified three route query bindings in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify trainer filter availability across workouts and live discovery."
+    "remaining": "Hosted integrated trainer-filter navigation and reset acceptance; group search is separate."
   },
   "Body area": {
     "origin": "Existing",
@@ -7832,13 +7832,13 @@
   },
   "Live availability": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Live catalog distinguishes scheduled, live and subscriber class contexts, with new local-date filter.",
-    "backend": "Server projection restricts eligible scheduled/live data. Results do not grant entry.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Live directory offers scheduled/live state, local calendar date and duration selection, with no implication of guaranteed admission",
+    "backend": "0152 restricts eligible discoverable listings and filters elapsed/cancelled sessions, date window and state before pagination; normal reservation and join authorization unchanged",
+    "local": "live-directory-search verified date, state, duration, guest and cancelled-listing exclusion in integrated run 47882450879",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify availability indicators and actual access in hosted acceptance."
+    "remaining": "Hosted local-time, eligibility and join acceptance. Seat-capacity controls remain separately tracked."
   },
   "Trainers may require free account registration for individual workouts": {
     "origin": "Existing",
