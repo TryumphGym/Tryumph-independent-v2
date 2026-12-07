@@ -1,4 +1,6 @@
 BEGIN;
+ALTER TABLE public.program_drafts ADD CONSTRAINT program_draft_pdf_daily_minutes_check CHECK (NOT (document ? 'pdf_daily_minutes') OR CASE WHEN jsonb_typeof(document->'pdf_daily_minutes')='number' THEN (document->>'pdf_daily_minutes')::numeric BETWEEN 1 AND 300 AND trunc((document->>'pdf_daily_minutes')::numeric)=(document->>'pdf_daily_minutes')::numeric ELSE false END);
+ALTER TABLE public.program_editions ADD CONSTRAINT program_edition_pdf_daily_minutes_check CHECK (NOT (document ? 'pdf_daily_minutes') OR CASE WHEN jsonb_typeof(document->'pdf_daily_minutes')='number' THEN (document->>'pdf_daily_minutes')::numeric BETWEEN 1 AND 300 AND trunc((document->>'pdf_daily_minutes')::numeric)=(document->>'pdf_daily_minutes')::numeric ELSE false END);
 -- Apply the same eligibility boundary to the older public catalog consumers,
 -- including dashboard suggestions. Private library and entitlement functions
 -- do not use this public projection to authorize existing purchases.
@@ -36,18 +38,18 @@ BEGIN
  OR p_difficulty NOT IN ('all','Beginner','Intermediate','Advanced','All levels')
  OR p_preferred_difficulty NOT IN ('all','Beginner','Intermediate','Advanced','All levels')
  OR p_preferred_goal NOT IN ('','strength','core','flexibility','endurance','functional','running','wellness')
- OR NOT coalesce(p_goals,'{}') <@ ARRAY['weight_loss','strength','core','flexibility','endurance','functional','running','wellness']
- OR cardinality(p_goals)>8 OR char_length(p_equipment)>100 OR char_length(p_category)>80
+ OR NOT coalesce(p_goals,'{}') <@ ARRAY['weight_loss','strength','core','flexibility','endurance','functional','running','wellness','prenatal','postpartum','pelvic_floor','menopause','senior','returning','body_full','body_upper','body_lower','body_core','low_impact','no_jumping','joint_friendly','arthritis_friendly','limited_mobility','seated','balance','back_friendly','rehabilitation','beginner','adaptive']
+ OR cardinality(p_goals)>30 OR char_length(p_equipment)>100 OR char_length(p_category)>80
  OR p_max_weeks NOT BETWEEN 1 AND 52 OR p_max_daily_minutes NOT BETWEEN 0 AND 6000
  OR p_sort NOT IN ('relevance','newest','price_low','price_high','popularity') OR p_page NOT BETWEEN 0 AND 10000
  THEN RAISE EXCEPTION 'Invalid discovery filters' USING ERRCODE='22023'; END IF;
  RETURN QUERY
  WITH eligible AS (
    SELECT p.id AS pid,p.trainer_id AS tid,t.name AS trainer,p.title AS name,p.description AS descr,p.created_at,
-     p.summary AS s,p.discovery_focus_tags AS tags,p.current_edition,
+     p.summary AS s,p.discovery_focus_tags AS tags,p.current_edition,(edition.document->>'pdf_daily_minutes')::numeric::integer AS pdf_estimate,
      EXISTS(SELECT 1 FROM public.program_edition_assets a WHERE a.edition_id=p.current_edition) AS has_pdf,
      EXISTS(SELECT 1 FROM public.program_edition_videos v WHERE v.edition_id=p.current_edition) AS has_video
-   FROM public.discoverable_programs p JOIN public.profiles t ON t.id=p.trainer_id
+   FROM public.discoverable_programs p JOIN public.profiles t ON t.id=p.trainer_id JOIN public.program_editions edition ON edition.id=p.current_edition
    WHERE public.trainer_is_eligible(p.trainer_id,false)
      AND tryumph_internal.public_program_edition_approved(p.id,p.current_edition)
      AND public.program_edition_pdfs_ready(p.current_edition)
@@ -57,14 +59,14 @@ BEGIN
  ), metadata AS (
    SELECT e.*,CASE WHEN has_pdf AND has_video THEN 'mixed' WHEN has_pdf THEN 'pdf' WHEN has_video THEN 'video' ELSE 'other' END AS fmt,
      (s->>'duration_weeks')::integer AS weeks,(s->>'price_cents')::integer AS cents,
-     (SELECT CASE WHEN count(*)>0 AND bool_and(d.known) THEN ceil(max(d.seconds)/60.0)::integer END FROM (
+     CASE WHEN has_pdf AND NOT has_video THEN pdf_estimate ELSE (SELECT CASE WHEN count(*)>0 AND bool_and(d.known) THEN ceil(max(d.seconds)/60.0)::integer END FROM (
        SELECT sum((w.value->>'duration_seconds')::integer) AS seconds,
          bool_and(coalesce((w.value->>'duration_seconds')::integer,0)>0) AS known
        FROM jsonb_array_elements(coalesce(e.s->'included_schedule','[]'::jsonb)) WITH ORDINALITY wk(value,week_no)
        CROSS JOIN LATERAL jsonb_array_elements(coalesce(wk.value->'days','[]'::jsonb)) WITH ORDINALITY day(value,day_no)
        CROSS JOIN LATERAL jsonb_array_elements(coalesce(day.value->'workouts','[]'::jsonb)) w(value)
        GROUP BY wk.week_no,day.day_no
-     ) d) AS daily
+     ) d) END AS daily
    FROM eligible e
  ), filtered AS (
    SELECT m.*,
