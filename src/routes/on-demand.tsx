@@ -10,7 +10,6 @@ import { TrainerDiscoveryFilter } from "@/components/TrainerDiscoveryFilter";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import { OnDemandPlayer } from "@/components/OnDemandPlayer";
-import { ProgramCatalog } from "@/components/ProgramCatalog";
 import { goalScore } from "@/lib/fitness-goals";
 import { isLaunchWorkout } from "@/lib/launch";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -438,7 +437,7 @@ function OnDemandForViewer({viewer}:{viewer:string|null}) {
       )}
       {tab === "programs" ? (
         <>
-          <ProgramCatalog />
+          <section className="card p-5 space-y-2"><h2 className="text-xl font-bold">Discover structured programs</h2><p>Explore programs by format, price, duration and fitness focus, or open your personal program library.</p><Link to="/programs" className="btn btn-primary">Open Programs directory</Link></section>
           <PublicPrograms onPlay={openVideo} workouts={safe} />
         </>
       ) : catalog.isPending ? (
