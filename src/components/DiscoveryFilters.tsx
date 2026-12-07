@@ -1,4 +1,12 @@
 import { DISCOVERY, DISCOVERY_DISCLAIMER } from "@/lib/discovery";
+
+const groupLabels = {
+  goal: "Fitness goals",
+  life_stage: "Life stages",
+  body_area: "Body area",
+  accessibility: "Accessibility & modifications",
+};
+
 export function DiscoveryFilters({
   value,
   onChange,
@@ -19,15 +27,11 @@ export function DiscoveryFilters({
           ? "Select the focus of this content. These selections do not verify qualifications."
           : "Matches all selected focus labels. Free browsing; no diagnosis or paid membership required."}
       </p>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(DISCOVERY).map(([group, items]) => (
           <fieldset key={group}>
             <legend className="font-semibold">
-              {group === "goal"
-                ? "Fitness goals"
-                : group === "life_stage"
-                  ? "Life stages"
-                  : "Accessibility & modifications"}
+              {groupLabels[group as keyof typeof groupLabels]}
             </legend>
             {items.map(([id, label]) => (
               <label className="my-2 flex items-start gap-2 text-sm" key={id}>

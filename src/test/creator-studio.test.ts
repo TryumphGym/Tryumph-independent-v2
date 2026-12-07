@@ -1209,3 +1209,13 @@ it("exposes no-jumping only when the published workout is explicitly tagged", as
   await q("UPDATE trainer_videos SET discovery_tags=ARRAY['no_jumping'] WHERE id=$1", [video]);
   expect((await read())[0]?.["tags"]).toContain("no_jumping");
 });
+
+it("uses the approved trainer's explicit body area tags without inferring from workout text", async () => {
+  const read = () =>
+    as(null, "SELECT discovery_focus_tags AS tags FROM public_workout_catalog WHERE id=$1", [video]);
+  await q("UPDATE trainer_videos SET title='Lower body fixture', discovery_tags=ARRAY[]::text[] WHERE id=$1", [video]);
+  expect((await read())[0]?.["tags"]).not.toContain("body_lower");
+  await q("UPDATE trainer_videos SET discovery_tags=ARRAY['body_upper'] WHERE id=$1", [video]);
+  expect((await read())[0]?.["tags"]).toContain("body_upper");
+  expect((await read())[0]?.["tags"]).not.toContain("body_lower");
+});

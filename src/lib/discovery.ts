@@ -18,6 +18,12 @@ export const DISCOVERY = {
     ["senior", "Senior fitness"],
     ["returning", "Returning after inactivity"],
   ],
+  body_area: [
+    ["body_full", "Full body"],
+    ["body_upper", "Upper body"],
+    ["body_lower", "Lower body"],
+    ["body_core", "Core"],
+  ],
   accessibility: [
     ["low_impact", "Low-impact"],
     ["no_jumping", "No jumping"],
