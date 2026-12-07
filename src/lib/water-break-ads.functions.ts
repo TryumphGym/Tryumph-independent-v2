@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 
 const requestSchema = z.object({
@@ -41,7 +42,7 @@ export const getWaterBreakCreative = createServerFn({ method: "GET" })
       await import("@/integrations/supabase/client.server");
     const { data: video, error } = await supabaseAdmin
       .from("trainer_videos")
-      .select("id,review_status,breaks")
+      .select("id,review_status,breaks,minutes")
       .eq("id", data.videoId)
       .maybeSingle();
     if (
@@ -49,6 +50,7 @@ export const getWaterBreakCreative = createServerFn({ method: "GET" })
       !video ||
       video.review_status !== "approved" ||
       !Array.isArray(video.breaks) ||
+      eligibleWaterBreakCount(video.breaks,video.minutes)===0 ||
       !video.breaks.some(
         (n: unknown) => typeof n === "number" && n === data.second,
       )

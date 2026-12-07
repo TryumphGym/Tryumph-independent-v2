@@ -1,5 +1,6 @@
 /** Server-only settlement: a signed, trusted payment/network event must precede ledger credit. */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { split } from "@/lib/payouts.server";
 
 export type VerifiedAdEvent = {
@@ -26,7 +27,7 @@ export async function settleVerifiedAd(event: VerifiedAdEvent) {
   }
   const { data: video, error: videoError } = await supabaseAdmin
     .from("trainer_videos")
-    .select("id,user_id,review_status,breaks")
+    .select("id,user_id,review_status,breaks,minutes")
     .eq("id", event.videoId)
     .maybeSingle();
   if (
@@ -34,6 +35,7 @@ export async function settleVerifiedAd(event: VerifiedAdEvent) {
     !video ||
     video.review_status !== "approved" ||
     !Array.isArray(video.breaks) ||
+    eligibleWaterBreakCount(video.breaks,video.minutes)===0 ||
     !video.breaks.includes(event.breakSecond)
   ) {
     throw new Error(

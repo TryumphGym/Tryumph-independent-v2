@@ -383,3 +383,18 @@ it("credits one 50% workout share on recognized settlement after fees and denies
     await db.exec("RESET ROLE");
   }
 });
+
+it("refuses settlement on legacy marker sets that the player treats as ad-free",async()=>{
+ const id="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";
+ await q("INSERT INTO trainer_videos(id,user_id,title,path,minutes,review_status,breaks,break_seconds) VALUES($1,$2,'Legacy fixture','fixture.mp4',20,'approved',ARRAY[180,200],15)",[id,trainer]);
+ const apply="SELECT apply_verified_ad_settlement('fixture','legacy-invalid',$1,$2,180,1000,100,450)";
+ await db.exec("SET ROLE service_role");
+ try{await expect(q(apply,[id,trainer])).rejects.toThrow(/Ineligible workout\/break/);}
+ finally{await db.exec("RESET ROLE");}
+ expect(await q("SELECT count(*)::int AS n FROM ad_settlement_events")).toEqual([{n:0}]);
+ expect(await q("SELECT count(*)::int AS n FROM trainer_earnings WHERE source='ads'")).toEqual([{n:0}]);
+ for(const invalid of ["ARRAY[120]","ARRAY[1100]","ARRAY[180,180]","ARRAY[180,200]","ARRAY[180,NULL]","ARRAY[]::integer[]"]){
+  expect(await q("SELECT valid_workout_ad_breaks("+invalid+",20) AS ok")).toEqual([{ok:false}]);
+ }
+ expect(await q("SELECT valid_workout_ad_breaks(ARRAY[480,180],20) AS ok")).toEqual([{ok:true}]);
+});
