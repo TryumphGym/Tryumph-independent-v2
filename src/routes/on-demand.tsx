@@ -4,6 +4,7 @@ import { PickForMe } from "@/components/PickForMe";
 import { EverydayTryumphs } from "@/components/EverydayTryumphs";
 import { CommunityTagBadges } from "@/components/WorkoutFeedback";
 import type { CommunityTags } from "@/lib/workout-feedback";
+import { TrainerDiscoveryFilter } from "@/components/TrainerDiscoveryFilter";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import { OnDemandPlayer } from "@/components/OnDemandPlayer";
@@ -76,6 +77,7 @@ function OnDemand() {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
   const [focus, setFocus] = useState<string[]>([]);
+  const [selectedTrainer, setSelectedTrainer] = useState("");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<string[]>([]),
     [lvl, setLvl] = useState("All levels");
@@ -106,7 +108,7 @@ function OnDemand() {
         equipmentChosen: eq.length > 0,
       };
   const catalog = useQuery({
-    queryKey: ["on-demand-workout-catalog", focus],
+    queryKey: ["on-demand-workout-catalog", focus, selectedTrainer],
     retry: false,
     queryFn: async ({ signal }) => {
       let request = supabase
@@ -115,6 +117,7 @@ function OnDemand() {
         .eq("review_status", "approved")
         .order("created_at", { ascending: false })
         .limit(250);
+      if (selectedTrainer) request = request.eq("user_id", selectedTrainer);
       if (focus.length) request = request.contains("discovery_focus_tags", focus);
       const { data, error } = await request.abortSignal(signal);
       if (error) throw error;
@@ -141,11 +144,12 @@ function OnDemand() {
     },
   });
   const filtersActive =
-    query || focus.length || cat.length || eq.length || needs.length ||
+    query || selectedTrainer || focus.length || cat.length || eq.length || needs.length ||
     lvl !== "All levels" || dur !== "Any length";
 
   function clearFilters() {
     setQuery("");
+    setSelectedTrainer("");
     setFocus([]);
     setCat([]);
     setEq([]);
@@ -186,6 +190,7 @@ function OnDemand() {
       : !duration || (minutes >= duration.min && minutes <= duration.max);
   const safe = rows.filter(
     (x) =>
+      (!selectedTrainer || x.user_id === selectedTrainer) &&
       isLaunchWorkout(x) &&
       matchesDiscovery(x, focus) &&
       isSafetyCompatible(norm(x), preferences) &&
@@ -336,6 +341,7 @@ function OnDemand() {
         />
         <span className="text-xs text-muted-foreground">Only approved trainer workouts are shown</span>
       </div>
+      <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
       <DiscoveryFilters value={focus} onChange={setFocus} />
       <PickForMe />
       <EverydayTryumphs />
