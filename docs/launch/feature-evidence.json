@@ -1051,13 +1051,13 @@
   },
   "Support relevant measurements and indicators for different goals": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Each private goal can select energy, strength, endurance, measurements, weight or non-scale victories, open goal-scoped history and manage milestones",
+    "backend": "Goal-owned metric assignment, journal scope and milestones use existing owner isolation",
+    "local": "MemberFitnessGoals goal lifecycle and milestone regressions; goal history and journal suites passed integrated run 47892910783",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+    "remaining": "Hosted goal-specific metric and milestone journeys; no additional health interpretations or sharing enabled."
   },
   "Progress charts": {
     "origin": "Newly requested",
@@ -1652,23 +1652,23 @@
   },
   "Collapsible advanced filters": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live and trainer directories use shared focus disclosures; programs have advanced controls; member Trybes have a more-options disclosure",
+    "backend": "Controls filter authorized catalog results without granting access",
+    "local": "DiscoveryFilters, ProgramCatalog and TrybeDirectory regressions passed run 47892910783; route disclosures reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted keyboard, mobile and authenticated discovery acceptance."
   },
   "Visible active filters": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "All five discovery directories render active summaries outside the advanced disclosure, with visible selection labels or counts",
+    "backend": "Summaries reflect local explicit controls and do not alter access or collect data",
+    "local": "ActiveDiscoveryFilters, ProgramCatalog and TrybeDirectory regressions passed run 47892910783; route bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted acceptance; newer individual focus naming changes await their cumulative CI."
   },
   "Individual filter removal": {
     "origin": "Existing",
@@ -1682,13 +1682,13 @@
   },
   "Clear-all functionality": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "Desktop and mobile workout browser regressions plus existing program catalog regression",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live, trainer, program and member Trybe directories expose shared clear-all actions resetting their supported controls",
+    "backend": "Existing catalog boundaries preserved; paginated catalogs return to first page; program recommendations reset",
+    "local": "ActiveDiscoveryFilters, ProgramCatalog, TrybeDirectory and isolated browser matrix passed run 47892910783",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Programs reset search, access, category and focus on hosted desktop/mobile. On-demand workout reset passed local desktop and mobile. Hosted workout and remaining catalog reset checks are open."
+    "remaining": "Hosted reset checks across all five directories."
   },
   "Useful empty states": {
     "origin": "Existing",
@@ -4452,23 +4452,23 @@
   },
   "Trainer recruitment": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ registered profile, waitlist and approval cards",
-    "backend": "Profile roles, credential and waitlist records are available",
-    "local": "Founder HQ snapshot source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ reports current and newly registered trainer profiles, credential submission, pending review and verified counts",
+    "backend": "Owner-only trainer readiness aggregate uses existing profile and credential records, with explicit unavailable handling",
+    "local": "founder-trainer-readiness regression passed integrated run 47892910783; FounderHQ bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+    "remaining": "Hosted owner-only dashboard acceptance; recruitment-source attribution and historical conversion funnel remain separate gaps."
   },
   "Trainer activation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ registered profile, waitlist and approval cards",
-    "backend": "Profile roles, credential and waitlist records are available",
-    "local": "Founder HQ snapshot source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ shows verified trainers with discoverable listings, recent visits, and the intersection of those measures",
+    "backend": "Owner-only trainer readiness aggregate distinguishes listings and signed-in visits from delivered classes or sales",
+    "local": "founder-trainer-readiness regression passed integrated run 47892910783; FounderHQ bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+    "remaining": "Hosted owner-only acceptance; historical activation cohorts and revenue outcomes remain separate."
   },
   "Active verified trainers": {
     "origin": "Existing",
