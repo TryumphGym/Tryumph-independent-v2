@@ -17,7 +17,7 @@ const query = "SELECT creator_session_summary($1,$2) AS report";
 let db: PGlite;
 
 beforeAll(async () => {
-  db = await createTestDatabase("0122_zz.sql");
+  db = await createTestDatabase("0135_zz.sql");
   await db.query(
     "INSERT INTO auth.users(id,email) VALUES ($1,'trainer@fixture.invalid'),($2,'other@fixture.invalid'),($3,'member@fixture.invalid')",
     [trainer, otherTrainer, member],
@@ -87,6 +87,7 @@ it("reports owned scheduled periods and separates registration, attendance, canc
         liveAttendances: 2,
         liveClassesCancelled: 1,
         repeatLiveAttendees: null,
+        repeatPrivateClients: null,
         privateBooked: 2,
         privateDelivered: 1,
         privateCancelled: 1,
@@ -101,6 +102,7 @@ it("reports owned scheduled periods and separates registration, attendance, canc
         liveAttendances: 1,
         liveClassesCancelled: 0,
         repeatLiveAttendees: null,
+        repeatPrivateClients: null,
         privateBooked: 1,
         privateDelivered: 0,
         privateCancelled: 0,
@@ -150,4 +152,17 @@ it("suppresses a small repeat cohort and only counts distinct verified class vis
   ).toMatchObject({
     report: { liveAttendances: 24, repeatLiveAttendees: 10 },
   });
+});
+
+it("counts distinct delivered private appointments only and suppresses small repeat cohorts", async () => {
+  for(let i=0;i<10;i++) {
+    const id = "a1350000-0000-4000-8000-"+String(i+1).padStart(12,"0");
+    await db.query("INSERT INTO auth.users(id,email) VALUES($1,$2)",[id,id+"@fixture.invalid"]);
+    for (let day=15;day<=16;day++) {
+      const date="2037-11-"+day;
+      await db.query("INSERT INTO private_session_access(checkout_id,trainer_id,member_id,day,time,starts_at,status,delivered_at) VALUES($1,$2,$3,$4,'10:00',$4::timestamptz,'paid',$4::timestamptz)",["repeat-"+id+"-"+day,trainer,id,date]);
+    }
+  }
+  expect((await asUser(db,trainer,query,[start,end])).rows[0]).toMatchObject({report:{repeatPrivateClients:10}});
+  expect((await asUser(db,otherTrainer,query,[start,end])).rows[0]).toMatchObject({report:{repeatPrivateClients:null}});
 });
