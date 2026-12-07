@@ -4703,7 +4703,7 @@ export type Database = {
         Args: { p_trybe: string; p_recipient: string };
         Returns: undefined;
       };
-      my_platform_activity_summary: { Args: never; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
+      my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {
         Args: never;
         Returns: {
