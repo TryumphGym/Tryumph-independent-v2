@@ -4135,11 +4135,11 @@ export type Database = {
       founder_trainer_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };
-      save_member_matching_preferences: { Args: { p_preferences: Json }; Returns: undefined };
+      save_member_matching_preferences: { Args: { p_owner:string; p_preferences: Json }; Returns: undefined };
       read_member_workout_playback: { Args: { p_owner: string; p_video: string }; Returns: Json };
       save_member_workout_playback: { Args: { p_owner: string; p_video: string; p_position: number; p_completed: boolean }; Returns: undefined };
       clear_member_workout_playback: { Args: { p_owner: string; p_video: string }; Returns: undefined };
-      read_member_matching_preferences: { Args: never; Returns: Json };
+      read_member_matching_preferences: { Args: { p_owner:string }; Returns: Json };
       save_member_biography: {
         Args: { p_biography: string; p_share_with_friends: boolean };
         Returns: undefined;

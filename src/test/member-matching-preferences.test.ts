@@ -10,12 +10,14 @@ it("stores only allowed voluntary answers and never exposes another member's pre
   try {
     await db.query("INSERT INTO auth.users(id,email) VALUES ($1,'a@fixture.invalid'),($2,'b@fixture.invalid'),($3,'t@fixture.invalid')", [a,b,trainer]);
     await db.query("UPDATE profiles SET role='trainer' WHERE id=$1", [trainer]);
-    const save = (id: string, value: unknown) => asUser(db,id,"SELECT save_member_matching_preferences($1::jsonb)",[JSON.stringify(value)]);
-    const read = async (id: string) => (await asUser(db,id,"SELECT read_member_matching_preferences() AS result")).rows;
+    const save = (id: string, value: unknown) => asUser(db,id,"SELECT save_member_matching_preferences($1,$2::jsonb)",[id,JSON.stringify(value)]);
+    const read = async (id: string) => (await asUser(db,id,"SELECT read_member_matching_preferences($1) AS result",[id])).rows;
     expect(await read(a)).toEqual([{result:null}]);
     await save(a,{fitness_interests:" Walking ",gender:"",availability:"Evenings"});
     expect(await read(a)).toEqual([{result:{fitness_interests:"Walking",availability:"Evenings"}}]);
     expect(await read(b)).toEqual([{result:null}]);
+    expect((await asUser(db,b,"SELECT read_member_matching_preferences($1) AS result",[a])).rows).toEqual([{result:null}]);
+    await expect(asUser(db,b,"SELECT save_member_matching_preferences($1,$2::jsonb)",[a,"{}"])).rejects.toThrow(/Member account required/);
     await expect(asUser(db,b,"SELECT * FROM member_matching_preferences")).rejects.toThrow(/permission denied/);
     await expect(save(b,{user_id:a})).rejects.toThrow(/Invalid preference/);
     await expect(save(b,{lifestyle:42})).rejects.toThrow(/Invalid preference/);
@@ -25,7 +27,7 @@ it("stores only allowed voluntary answers and never exposes another member's pre
     expect(await read(a)).toEqual([{result:null}]);
     await db.exec("SET ROLE anon");
     try {
-      await expect(db.query("SELECT read_member_matching_preferences()")).rejects.toThrow(/permission denied/);
+      await expect(db.query("SELECT read_member_matching_preferences($1)",[a])).rejects.toThrow(/permission denied/);
     } finally { await db.exec("RESET ROLE"); }
   } finally { await db.close(); }
 }, 60_000);

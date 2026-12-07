@@ -7,14 +7,14 @@ CREATE TABLE public.member_matching_preferences (
 ALTER TABLE public.member_matching_preferences ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.member_matching_preferences FROM PUBLIC, anon, authenticated;
 
-CREATE FUNCTION public.save_member_matching_preferences(p_preferences jsonb)
+CREATE FUNCTION public.save_member_matching_preferences(p_owner uuid,p_preferences jsonb)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   actor uuid := auth.uid();
   item record;
   cleaned jsonb := '{}'::jsonb;
 BEGIN
-  IF actor IS NULL OR NOT public.account_can_act(actor, false)
+  IF actor IS NULL OR actor IS DISTINCT FROM p_owner OR NOT public.account_can_act(actor, false)
     OR NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = actor AND role = 'member')
   THEN RAISE EXCEPTION 'Member account required' USING ERRCODE = '42501'; END IF;
   IF p_preferences IS NULL OR jsonb_typeof(p_preferences) <> 'object'
@@ -39,12 +39,12 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.read_member_matching_preferences()
+CREATE FUNCTION public.read_member_matching_preferences(p_owner uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT preferences FROM public.member_matching_preferences
-  WHERE user_id = auth.uid() AND public.account_can_act(auth.uid(), false)
+  WHERE user_id = p_owner AND p_owner = auth.uid() AND public.account_can_act(auth.uid(), false)
     AND EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'member');
 $$;
-REVOKE ALL ON FUNCTION public.save_member_matching_preferences(jsonb), public.read_member_matching_preferences() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.save_member_matching_preferences(jsonb), public.read_member_matching_preferences() TO authenticated;
+REVOKE ALL ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_member_matching_preferences(uuid,jsonb), public.read_member_matching_preferences() TO authenticated;
 COMMIT;

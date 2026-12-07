@@ -27,7 +27,7 @@ function Editor({ userId }: { userId: string }) {
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
-      const { data, error } = await supabase.rpc("read_member_matching_preferences").abortSignal(signal);
+      const { data, error } = await supabase.rpc("read_member_matching_preferences",{p_owner:userId}).abortSignal(signal);
       if (error) throw error;
       return (data ?? {}) as Preferences;
     },
@@ -40,11 +40,17 @@ function Editor({ userId }: { userId: string }) {
     setFailed(false);
     setMessage("");
     try {
-      const { error } = await supabase.rpc("save_member_matching_preferences", { p_preferences: preferences });
+      const cleaned: Preferences = {};
+      for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
+        const value=preferences[key]?.trim();
+        if(value) cleaned[key]=value;
+      }
+      const { error } = await supabase.rpc("save_member_matching_preferences", { p_owner:userId,p_preferences: cleaned });
       if (error) throw error;
-      await query.refetch();
-      setDraft(preferences);
-      setMessage(Object.values(preferences).some(v => v.trim()) ? "Preferences saved privately." : "Preferences removed.");
+      const refreshed=await query.refetch();
+      if(refreshed.isError) throw refreshed.error;
+      setDraft(cleaned);
+      setMessage(Object.keys(cleaned).length>0 ? "Preferences saved privately." : "Preferences removed.");
     } catch {
       setFailed(true);
     } finally {

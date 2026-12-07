@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -23,10 +24,10 @@ it("allows optional private preferences and explicit removal", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save private preferences" }));
   await screen.findByText("Preferences saved privately.");
   expect(fixtures.rpc).toHaveBeenCalledWith("save_member_matching_preferences", {
-    p_preferences: { fitness_interests: "Walking" },
+    p_owner:"member-a",p_preferences: { fitness_interests: "Walking" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Remove all preferences" }));
   await screen.findByText("Preferences removed.");
-  expect(fixtures.rpc).toHaveBeenCalledWith("save_member_matching_preferences", { p_preferences: {} });
+  expect(fixtures.rpc).toHaveBeenCalledWith("save_member_matching_preferences", { p_owner:"member-a",p_preferences: {} });
   await waitFor(() => expect(interest).toHaveValue(""));
 });
