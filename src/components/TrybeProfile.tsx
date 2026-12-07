@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { parseTrybeContentLink, contentId } from "@/lib/trybe-content-reference";
+import { TrybeContentLink } from "./TrybeContentLink";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import family from "@/assets/thumb-family.jpg";
@@ -18,7 +20,15 @@ const covers = [
 
 export function TrybeMessageBody({ text }: { text: string }) {
   const id = /^\/trybes\?t=([A-Za-z0-9_-]{1,150})$/.exec(text)?.[1];
-  return id ? <Link className="underline" to="/trybes" search={{ t: id }}>Open shared Trybe</Link> : text;
+  if (id) return <Link className="underline" to="/trybes" search={{ t: id }}>Open shared Trybe</Link>;
+  // Only exact internal reference messages are linkified. No private preview data.
+  if (text.startsWith("/") && !text.startsWith("//")) {
+    const reference = parseTrybeContentLink(text, "https://tryumph.invalid");
+    if (reference) return <TrybeContentLink {...reference} />;
+    const trainer = /^\\/trainers\\/([a-f0-9-]{36})$/i.exec(text)?.[1];
+    if (trainer && contentId.safeParse(trainer).success) return <Link className="underline" to="/trainers/$id" params={{ id: trainer }}>View shared trainer</Link>;
+  }
+  return text;
 }
 
 function TrybeProfileEditor({ trybe, rules, cover, onSaved }: {
