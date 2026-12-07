@@ -1,3 +1,4 @@
+import { MemberWorkoutPlaybackProgress } from "./MemberWorkoutPlaybackProgress";
 import { WorkoutComments } from "./WorkoutComments";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkoutFeedback } from "./WorkoutFeedback";
@@ -24,6 +25,7 @@ type OnDemandPlayerProps = {
     modification_notes?: string | null;
   };
   initialUrl?: string;
+  memberOwner?: string;
   synchronization?: {
     elapsed: number;
     paused: boolean;
@@ -34,19 +36,21 @@ type OnDemandPlayerProps = {
 };
 
 export function OnDemandPlayer(props: OnDemandPlayerProps) {
-  return <WorkoutPlayback key={props.video.id} {...props} />;
+  return <WorkoutPlayback key={`${props.memberOwner ?? "guest"}:${props.video.id}`} {...props} />;
 }
 
 function WorkoutPlayback({
   video,
   onClose,
   initialUrl,
+  memberOwner,
   synchronization,
 }: OnDemandPlayerProps) {
   const titleId = useId();
   const synchronizationRef = useRef(synchronization);
   synchronizationRef.current = synchronization;
   const [url, setUrl] = useState<string | null>(null);
+  const [mediaReady,setMediaReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [ad, setAd] = useState(0);
@@ -81,6 +85,15 @@ function WorkoutPlayback({
       ),
     [url],
   );
+  const seekPlayback = (seconds: number) => {
+    if (!mediaReady || ad > 0 || synchronization || !Number.isFinite(seconds)) return;
+    const position = Math.max(0,Math.min(seconds,Math.max(0,video.minutes*60-1)));
+    previous.current = position;
+    setSoon(false);
+    setDone(old=>new Set([...old,...(video.breaks??[]).filter(marker=>marker<=position)]));
+    if (bunny && url) frameRef.current?.contentWindow?.postMessage({context:"player.js",version:"0.0.11",method:"setCurrentTime",value:position},new URL(url).origin);
+    else if (ref.current) ref.current.currentTime = position;
+  };
   const resume = () => {
     setAd(0);
     setActiveBreak(null);
@@ -200,6 +213,7 @@ function WorkoutPlayback({
     setActiveBreak(null);
     setSoon(false);
     setUrl(null);
+    setMediaReady(false);
     setLoadFailed(false);
     (initialUrl
       ? Promise.resolve(initialUrl)
@@ -233,6 +247,7 @@ function WorkoutPlayback({
             })()
           : event.data;
       if (msg?.context !== "player.js") return;
+      if (msg.event === "ready") setMediaReady(true);
       if (msg.event === "play") synchronizationRef.current?.onPlay();
       if (msg.event === "pause") synchronizationRef.current?.onPause();
       if (msg.event === "ready" && synchronizationRef.current) {
@@ -346,7 +361,9 @@ function WorkoutPlayback({
             aria-label={video.title}
             playsInline
             autoPlay
+            onLoadedMetadata={() => setMediaReady(true)}
             onError={() => {
+              setMediaReady(false);
               setUrl(null);
               setLoadFailed(true);
             }}
@@ -426,6 +443,7 @@ function WorkoutPlayback({
         recovery and individual health needs vary. Seek appropriate professional
         guidance and do not assume exercising while holding a baby is safe.
       </p>
+      {memberOwner && !synchronization && <MemberWorkoutPlaybackProgress key={`${memberOwner}:${video.id}`} owner={memberOwner} videoId={video.id} duration={video.minutes*60} getPosition={()=>previous.current} seek={seekPlayback} ready={mediaReady && ad===0} />}
       <WorkoutFeedback videoId={video.id} eligible={feedbackEligible} />
       <WorkoutComments videoId={video.id} />
     </section>
