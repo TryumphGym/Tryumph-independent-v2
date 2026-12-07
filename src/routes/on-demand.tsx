@@ -80,7 +80,7 @@ function OnDemand() {
   const {trainer}=Route.useSearch();
   return <OnDemandForViewer key={`${viewer??"signed-out"}:${trainer??""}`} viewer={viewer} initialTrainer={trainer} />;
 }
-function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTrainer?:string}) {
+function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTrainer:string|undefined}) {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
   const [focus, setFocus] = useState<string[]>([]);

@@ -50,7 +50,7 @@ function Live() {
   const { classId,trainer } = Route.useSearch();
   return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}:${trainer??""}`} classId={classId} initialTrainer={classId?undefined:trainer} />;
 }
-function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefined;initialTrainer?:string }) {
+function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefined;initialTrainer:string|undefined }) {
   const { s, reserve } = useStore();
   const navigate = useNavigate();
   const [room, setRoom] = useState<
