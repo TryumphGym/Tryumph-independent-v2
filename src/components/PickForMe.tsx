@@ -14,7 +14,7 @@ import { DiscoveryFilters } from "./DiscoveryFilters";
 import { OnDemandPlayer } from "./OnDemandPlayer";
 import { type CommunityTags } from "@/lib/workout-feedback";
 import { CommunityTagBadges } from "./WorkoutFeedback";
-export function PickForMe({memberOwner}: {memberOwner?:string} = {}) {
+export function PickForMe({memberOwner}: {memberOwner?: string | undefined} = {}) {
   const [p, setP] = useState<PickPreferences>(DEFAULT_PICK),
     [picked, setPicked] = useState<PickWorkout | null>(null),
     [seen, setSeen] = useState<string[]>([]),
@@ -279,7 +279,7 @@ export function PickForMe({memberOwner}: {memberOwner?:string} = {}) {
     </section>
   );
 }
-function PickedPlayer({ id, onClose, memberOwner }: { id: string; onClose: () => void; memberOwner?: string }) {
+function PickedPlayer({ id, onClose, memberOwner }: { id: string; onClose: () => void; memberOwner?: string | undefined }) {
   const [state, setState] = useState<{
     id: string;
     title: string;

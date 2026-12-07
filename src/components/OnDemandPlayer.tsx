@@ -25,7 +25,7 @@ type OnDemandPlayerProps = {
     modification_notes?: string | null;
   };
   initialUrl?: string;
-  memberOwner?: string;
+  memberOwner?: string | undefined;
   synchronization?: {
     elapsed: number;
     paused: boolean;

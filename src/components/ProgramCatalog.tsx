@@ -15,11 +15,11 @@ type Filters = { query:string; format:string; access:string; minPrice:string; ma
 const defaults:Filters = {query:"",format:"all",access:"all",minPrice:"",maxPrice:"",difficulty:"all",goals:[],equipment:"",weeks:"52",daily:"0",category:"all",trainer:"",sort:"relevance"};
 const levels=["Beginner","Intermediate","Advanced","All levels"];
 const formats:Record<string,string>={pdf:"PDF only",video:"Video only",mixed:"PDF + video",other:"Structured program"};
-export function ProgramCatalog({trainerId}:{trainerId?:string}={}) {
+export function ProgramCatalog({trainerId}:{trainerId?: string | undefined}={}) {
   const me=useUserId();
   return <ProgramCatalogForAccount key={`${me??"guest"}:${trainerId??"all"}`} me={me} trainerId={trainerId}/>;
 }
-function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?:string}) {
+function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?: string | undefined}) {
   const [view,setView]=useState<"browse"|"library">("browse");
   return <section className="space-y-4" aria-label="Programs marketplace">
     <h2 className="text-2xl font-bold">{trainerId?"Trainer programs":"Discover Programs"}</h2>
@@ -30,7 +30,7 @@ function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?:stri
     {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} signedIn={!!me}/>}
   </section>;
 }
-function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
+function Directory({trainerId,signedIn}:{trainerId?: string | undefined;signedIn:boolean}) {
   const [f,setF]=useState<Filters>(defaults);
   const [query,setQuery]=useState("");
   const [personal,setPersonal]=useState(false);
