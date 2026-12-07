@@ -1276,3 +1276,16 @@ describe("member program discovery directory", () => {
     expect(await actor(stranger,"SELECT id FROM discoverable_programs")).toEqual([]);
   });
 });
+
+
+it("lists suggested program calendar activities only for the enrolled member and honors current entitlement",async()=>{
+  const p=await published(document());
+  await actor(member,"SELECT enroll_fitness_program($1)",[p.id]);
+  const query="SELECT edition_id,step_id,program_title,completed FROM list_member_program_calendar($1,(now() AT TIME ZONE 'UTC')::date-1,(now() AT TIME ZONE 'UTC')::date+40)";
+  expect(await actor(member,query,[member])).toMatchObject([{edition_id:p.edition,step_id:p.document.weeks[0]!.days[0]!.workouts[0]!.id,program_title:p.document.title,completed:false}]);
+  expect(await actor(stranger,query,[stranger])).toEqual([]);
+  await expect(actor(stranger,query,[member])).rejects.toThrow(/Member and bounded date range required/);
+  await expect(actor(trainer,query,[trainer])).rejects.toThrow(/Member and bounded date range required/);
+  await owner("UPDATE program_enrollments SET expires_at=now()-interval '1 day' WHERE user_id=$1 AND edition_id=$2",[member,p.edition]);
+  expect(await actor(member,query,[member])).toEqual([]);
+});
