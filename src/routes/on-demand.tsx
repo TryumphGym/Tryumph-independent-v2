@@ -1,3 +1,4 @@
+import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { contentId } from "@/lib/trybe-content-reference";
 import { trackDiscoveryDemand } from "@/lib/demand";
 import { PickForMe } from "@/components/PickForMe";
@@ -295,7 +296,7 @@ function OnDemand() {
                 <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                   <span>{(x.required_equipment ?? gearOf(x.equipment)).join(", ") || "No equipment"}</span>
-                  <span>· {x.breaks?.length ? `${x.breaks.length} water breaks` : "Ad-free"}</span>
+                  <span>· {eligibleWaterBreakCount(x.breaks, x.minutes) ? `${eligibleWaterBreakCount(x.breaks, x.minutes)} water breaks` : "Ad-free"}</span>
                 </div>
                 <CommunityTagBadges value={communityTags[x.id]} />
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
