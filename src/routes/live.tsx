@@ -2,6 +2,7 @@ import { z } from "zod";
 import { contentId } from "@/lib/trybe-content-reference";
 import { useUserId } from "@/lib/community";
 import { trackDiscoveryDemand } from "@/lib/demand";
+import { TrainerDiscoveryFilter } from "@/components/TrainerDiscoveryFilter";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import {
@@ -64,6 +65,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   >(null);
   const [subscribed, setSubscribed] = useState<Set<string>>(new Set());
   const [focus, setFocus] = useState<string[]>([]);
+  const [selectedTrainer, setSelectedTrainer] = useState("");
   const [search, setSearch] = useState("");
   const [classDay, setClassDay] = useState("");
   const [needTokens, setNeedTokens] = useState<LiveClass | null>(null);
@@ -141,6 +143,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
       query = query.eq("id", classId).eq("session_type", "scheduled");
     } else {
       query = query.gte("starts_at", since);
+      if (selectedTrainer) query = query.eq("trainer_id", selectedTrainer);
       if (focus.length) query = query.contains("discovery_focus_tags", focus);
       if (classDay) {
         const start = new Date(`${classDay}T00:00:00`);
@@ -242,7 +245,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
       );
     });
     return () => { current = false; };
-  }, [focus, classId, classDay, s.signedIn]);
+  }, [focus, classId, classDay, selectedTrainer, s.signedIn]);
   const matchText = search.trim().toLocaleLowerCase();
   const dayStart = classDay ? new Date(`${classDay}T00:00:00`) : null;
   const dayEnd = dayStart ? new Date(dayStart) : null;
@@ -252,6 +255,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
     : coachLives.filter((live) => {
         const startsAt = new Date(live.startsAt);
         return (
+          (!selectedTrainer || live.trainerId === selectedTrainer) &&
           (!dayStart || !dayEnd || (startsAt >= dayStart && startsAt < dayEnd)) &&
           (!matchText ||
             [live.title, live.hostName, live.category].some((value) =>
@@ -312,11 +316,13 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
               <input type="date" className="field" value={classDay} onChange={(event) => setClassDay(event.target.value)} />
             </label>
           </div>
+          <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
           <DiscoveryFilters value={focus} onChange={setFocus} />
-          {(search || classDay || focus.length > 0) && (
+          {(search || classDay || selectedTrainer || focus.length > 0) && (
             <button type="button" className="btn btn-outline mb-4" onClick={() => {
               setSearch("");
               setClassDay("");
+              setSelectedTrainer("");
               setFocus([]);
             }}>
               Clear live class filters
