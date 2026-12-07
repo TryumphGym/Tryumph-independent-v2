@@ -3,6 +3,7 @@ export type SessionSummary = {
   liveAttendances: number;
   liveClassesCancelled: number;
   repeatLiveAttendees: number | null;
+  repeatPrivateClients?: number | null;
   privateBooked: number;
   privateDelivered: number;
   privateCancelled: number;
@@ -27,6 +28,7 @@ export function CreatorSessionSummary({
             ? "Insufficient data"
             : `At least ${summary.repeatLiveAttendees}`,
         ],
+        ["Repeat private clients", summary.repeatPrivateClients == null ? "Insufficient data" : `At least ${summary.repeatPrivateClients}`],
         ["Current private bookings", summary.privateBooked],
         ["Verified private deliveries", summary.privateDelivered],
         ["Private bookings marked cancelled", summary.privateCancelled],
@@ -54,7 +56,7 @@ export function CreatorSessionSummary({
             registrations include entries recorded at admission and exclude
             cancelled classes. Withdrawn reservations can disappear from the
             records. Repeat attendance counts different classes and is grouped
-            in tens for privacy.
+            in tens for privacy. Repeat private clients have verified deliveries at two or more distinct scheduled times during the period, with the same privacy threshold.
           </p>
         </>
       ) : (
