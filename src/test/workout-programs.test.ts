@@ -1267,6 +1267,9 @@ describe("member program discovery directory", () => {
     const popular = await actor<{popularity_floor:number|null}>(stranger,"SELECT popularity_floor FROM search_program_directory(p_sort=>'popularity')");
     expect(popular).toEqual([{popularity_floor:null},{popularity_floor:null}]);
     await expect(actor(stranger,"SELECT * FROM search_program_directory(p_preferred_goal=>'postpartum')")).rejects.toThrow(/Invalid discovery filters/);
+    for (const invalid of ["p_page=>NULL", "p_format=>NULL", "p_max_price=>NULL", "p_goals=>NULL", "p_goals=>ARRAY['strength',NULL]","p_preferred_goal=>NULL","p_sort=>NULL"]) {
+      await expect(actor(stranger,`SELECT id FROM search_program_directory(${invalid})`)).rejects.toThrow(/Invalid discovery filters/);
+    }
     await db.exec("SET ROLE anon");
     try {
       expect((await db.query("SELECT id FROM search_program_directory(p_query=>'Strength discovery fixture')")).rows).toEqual([{id:a.id}]);
