@@ -292,12 +292,12 @@
   "Immediately revoke shared calendar access when a partnership ends or consent is withdrawn": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Manual-plan scope implemented",
-    "backend": "Manual plans revoke on consent, block or relationship end",
-    "local": "Locally verified in part",
+    "frontend": "Manual-plan scope retained; live reservation veto added",
+    "backend": "0146 strengthens partner reservation projection with account eligibility and per-reservation veto",
+    "local": "Existing manual-plan evidence retained; new calendar fixtures authored, execution pending",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted withdrawal and partner and block revocation passed for manual plans and invitations. Other sharing surfaces remain open."
+    "remaining": "Hosted manual-plan/invitation revocation previously passed. Verify reservation veto, block and relationship changes; other audience paths remain."
   },
   "Accepted-friend messaging": {
     "origin": "Existing",
@@ -6193,12 +6193,12 @@
   "Provide an optional discovery feature for members seeking accountability partners": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trybes suggests visible eligible authors; no voluntary matching profile or explicit seeking toggle",
-    "backend": "Existing visible post discovery and accepted friendship requests; no matchmaking service",
-    "local": "No focused automated evidence for this requirement",
+    "frontend": "Trybes voluntary directory with explicit join, search, interest selection, friend request and withdrawal",
+    "backend": "0147 restricts results to opted-in members, excludes blocked, already connected and pending relationships",
+    "local": "member-partner-discovery fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add opt-in discovery with individual controls, data minimization and privacy-negative tests."
+    "remaining": "Verify two-account opt-in, withdrawal, paging, request refresh and browser privacy; no automatic partnership creation."
   },
   "Gender": {
     "origin": "Newly requested",
@@ -6263,22 +6263,22 @@
   "Protect member privacy": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Partner suggestions expose only visible author name and originating Trybe; MemberAccountability lists goals/workouts privately",
-    "backend": "Owner-only wellness RLS plus reciprocal friendship and message permissions",
-    "local": "launch-completion admin privacy and participant access regressions",
+    "frontend": "Voluntary directory exposes display name and one explicitly shared general interest; matching answers remain private",
+    "backend": "0133 owner-bound requests and 0147 separate minimal public-to-volunteers projection",
+    "local": "Matching preference and partner directory privacy fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Preserve these protections when adding voluntary matching and authorized content sharing."
+    "remaining": "Verify owner switching, restricted roles, blocked users and no reappearance after withdrawal; broader sharing review remains."
   },
   "Do not expose exact locations, private health information or sensitive personal details": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trybes suggestions expose name and originating eligible Trybe, and private Account surfaces are separate",
-    "backend": "Owner-only wellness tables and allowlisted moderation profile directory; no matching projection exists",
-    "local": "launch-completion tests admin directory excludes private wellness",
+    "frontend": "Voluntary directory does not read private goals, demographics, health information or location",
+    "backend": "0147 fixed interest allowlist and minimal result fields; no private matching table access in discovery",
+    "local": "member-partner-discovery negative authorization fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify new matching APIs omit exact locations and sensitive details, including to peers and outsiders."
+    "remaining": "Verify all directory and legacy suggestion paths and ensure no sensitive telemetry."
   },
   "Matching preferences must not automatically make underlying private information publicly visible": {
     "origin": "Newly requested",
@@ -6373,22 +6373,22 @@
   "Nobody, if the member chooses to keep the reservation private": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Account-wide sharing is private by default; no per-reservation privacy control when global sharing is on",
-    "backend": "0052 excludes partners without explicit sender sharing and receiver consent",
-    "local": "member-fitness-calendar private by default tests and launch-completion mutual opt-in",
+    "frontend": "Member calendar per-reservation private checkbox overrides account-wide sharing",
+    "backend": "0146 owner-scoped veto enforced by existing partner_reservations projection",
+    "local": "Calendar SQL and component regression fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Support per-reservation private choice and verify it overrides broader consent."
+    "remaining": "Verify hosted partner feed and calendar revocation; friends and Trybe sharing audiences still require separate review."
   },
   "Allow members to change sharing preferences after making reservations": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Changing Account live activity sharing affects existing reservations; no per-reservation edit",
-    "backend": "0052 partner_reservations evaluates current opt-in and current partnership on each request",
-    "local": "member-fitness-calendar and launch-completion check consent-based changes",
+    "frontend": "Calendar privacy can be changed after booking without modifying the reservation",
+    "backend": "0146 retains consent, mutual relationship and block checks when removing a veto",
+    "local": "Calendar SQL and component regression fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add per-reservation audience controls and verify immediate withdrawal across all sharing surfaces."
+    "remaining": "Verify immediate partner withdrawal, restoration only with broader consent and account switches; complete other audience paths."
   },
   "Preserve the existing three-tier membership architecture": {
     "origin": "Existing",

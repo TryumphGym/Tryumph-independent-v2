@@ -69,3 +69,17 @@ New rows:
 - F19-1cd8ad3964
 
 Regression additions: ProgramCatalog UI tests, workout-programs SQL filters/eligibility/guest tests and Creator Studio PDF/mixed listing tests. Daily time is derived from the longest scheduled training day or reviewed PDF-only estimate. Popularity uses thresholded distinct active-state and subscription enrollments, not sales. Explicit recommendation choices are not sent to the demand analytics endpoint. No actual test execution, hosted migration, checkout, media delivery, or production changes performed.
+
+
+## Batch 3 — partner discovery and reservation privacy; integration repairs
+
+Six additional existing tracker requirements have candidate changes (67 original-scope candidates in total, plus the 10 separately tracked new Program directory requirements). No status colors advanced. Migrations 0146–0147 add a member-owned per-reservation privacy veto and opt-in member directory. The veto applies to existing partner calendar/reservation projections; it cannot grant access alone. The voluntary directory shows display name and an explicitly shared allowlisted general interest, never private matching preferences, sensitive fitness goals or demographic fields. Existing friend-request acceptance remains required; there is no automatic partnership or private activity disclosure. Matching preferences now have an explicit owner parameter, including the private fitness-goal answer. Registration preference is wired into the Studio workout focus editor. Program calendar refresh is explicit instead of adding another five-second poll. All changes are source-only and regression execution remains outstanding.
+
+- F10-0082c28a64: Trybes voluntary directory with explicit join, search, interest selection, friend request and withdrawal
+- F10-09508af101: Voluntary directory exposes display name and one explicitly shared general interest; matching answers remain private
+- F10-ae757dfed6: Voluntary directory does not read private goals, demographics, health information or location
+- F11-aad75546d0: Member calendar per-reservation private checkbox overrides account-wide sharing
+- F11-df884281f1: Calendar privacy can be changed after booking without modifying the reservation
+- F11-e34c070acb: Manual-plan scope retained; live reservation veto added
+
+Integration: check migration signatures/types for 0133, 0141, 0146–0147 and regenerate; verify account-switch races, reservation veto, partner block/withdrawal, no financial or attendance mutations, and all new owner-only RPCs. Full demographic matching is not implemented. Explicit friends/Trybe reservation audience controls remain outstanding. Re-run generated tracker consistency check and tests before advancing colors.
