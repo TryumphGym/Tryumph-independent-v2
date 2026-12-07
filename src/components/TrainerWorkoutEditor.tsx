@@ -1,5 +1,5 @@
 import { PrivateVideoPreview } from "./PrivateVideoPreview";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
 import { parseBreaks, validateBreaks } from "@/lib/adBreaks";
@@ -31,8 +31,15 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
   const locked = useRef(false);
   const original = useRef<Tables<"trainer_videos"> | null>(null);
   const [status,setStatus]=useState("");
+  const opening=useRef(false);
+  const active=useRef(true);
+  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   const open = async () => {
+    if(opening.current||locked.current)return;
+    opening.current=true;setBusy(true);setStatus("Loading workout details…");
+    try {
     const auth = await supabase.auth.getUser();
+    if(!active.current)return;
     if (auth.error || auth.data.user?.id !== owner) return void setStatus("Sign in again to edit this workout.");
     const result = await supabase
       .from("trainer_videos")
@@ -40,7 +47,8 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
       .eq("id", id)
       .eq("user_id", owner)
       .single();
-    if (result.error) return void setStatus("Unable to load workout.");
+    if(!active.current)return;
+    if (result.error || !result.data) return void setStatus("Unable to load workout.");
     setStatus("");
     setRequired(
       result.data.required_equipment ?? gearOf(result.data.equipment),
@@ -55,9 +63,11 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
         .map((n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`)
         .join(", "),
     );
+    }catch{if(active.current)setStatus("Unable to load workout.");}
+    finally{opening.current=false;if(active.current)setBusy(false);}
   };
   const save = async () => {
-    if (!video || !original.current || locked.current) return;
+    if (!video || !original.current || locked.current || opening.current) return;
     const previous=original.current;
     if (!video.title.trim() || !Number.isInteger(video.minutes) || video.minutes<1 || video.minutes>300) return void setStatus("Enter a title and a whole duration from 1 to 300 minutes.");
     const breaks = parseBreaks(timestamps);
@@ -75,6 +85,7 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
     setStatus("");
     try {
     const auth=await supabase.auth.getUser();
+    if(!active.current)return;
     if(auth.error||auth.data.user?.id!==owner)throw new Error("Sign in again to edit this workout.");
     let query = supabase
       .from("trainer_videos")
@@ -108,12 +119,13 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
     query=previous.required_equipment===null?query.is("required_equipment",null):query.contains("required_equipment",previous.required_equipment).containedBy("required_equipment",previous.required_equipment);
     query=previous.optional_equipment===null?query.is("optional_equipment",null):query.contains("optional_equipment",previous.optional_equipment).containedBy("optional_equipment",previous.optional_equipment);
     const result=await query.select("id,review_status");
+    if(!active.current)return;
     if (result.error || !result.data?.length) throw new Error("Workout changed or could not be saved. Reopen it before retrying.");
     setStatus(result.data[0]?.review_status==="pending"?"Changes saved and pending independent review.":"Workout changes saved.");
     setVideo(null);
     onSaved?.();
-    } catch(e) { setStatus(e instanceof Error?e.message:"Could not save workout."); }
-    finally {locked.current=false;setBusy(false);}
+    } catch(e) { if(active.current)setStatus(e instanceof Error?e.message:"Could not save workout."); }
+    finally {locked.current=false;if(active.current)setBusy(false);}
   };
   return (
     <div>
@@ -253,6 +265,7 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
             Editing a published workout sends it back for approval.
           </p>
           <button
+            type="button"
             className="btn btn-primary"
             disabled={busy || !video.title.trim()}
             onClick={() => void save()}

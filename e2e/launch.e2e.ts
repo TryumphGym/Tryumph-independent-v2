@@ -406,3 +406,27 @@ test("keyboard users can bypass navigation and dismiss the mobile menu", async (
     await expect(menu).toHaveAttribute("aria-expanded", "false");
   }
 });
+
+test("compact discovery quick filters are keyboard-operable and reset without horizontal overflow",async({page})=>{
+ const paths=[
+  {path:"/on-demand",group:"Quick workout filters",choice:"15 min or less",reset:"Clear workout filters",defaultChoice:"Any length"},
+  {path:"/live",group:"Quick live filters",choice:"Live now",reset:"Clear live class filters",defaultChoice:"All classes"},
+  {path:"/programs",group:"Quick program filters",choice:"Free",reset:"Clear program filters",defaultChoice:"All programs"},
+  {path:"/trainers",group:"Quick trainer filters",choice:"Coaching",reset:"Clear filters",defaultChoice:"All services"},
+ ];
+ for(const row of paths){
+  await page.goto(row.path);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+  const group=page.getByRole("group",{name:row.group});
+  await expect(group).toBeVisible();
+  expect(await group.getByRole("button").count()).toBeLessThanOrEqual(4);
+  const chosen=group.getByRole("button",{name:row.choice,exact:true});
+  await chosen.focus();
+  await page.keyboard.press("Enter");
+  await expect(chosen).toHaveAttribute("aria-pressed","true");
+  const reset=page.getByRole("button",{name:row.reset,exact:true}).first();
+  await reset.click();
+  await expect(group.getByRole("button",{name:row.defaultChoice,exact:true})).toHaveAttribute("aria-pressed","true");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+ }
+});

@@ -49,10 +49,10 @@ beforeEach(() => {
   api.filters.length = 0;
 });
 
-function openEditor() {
+function openEditor(onSaved?:()=>void) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <WorkoutFocusEditor id="video" />
+      <WorkoutFocusEditor id="video" {...(onSaved?{onSaved}:{})} />
     </QueryClientProvider>,
   );
   const details = screen
@@ -67,7 +67,8 @@ it("only saves a loaded changed draft using the trainer and previous notes as wr
     data: { ...update, review_status: "pending" },
     error: null,
   }));
-  openEditor();
+  const onSaved=vi.fn();
+  openEditor(onSaved);
   expect(
     screen.queryByRole("button", { name: "Save workout labels" }),
   ).not.toBeInTheDocument();
@@ -95,6 +96,7 @@ it("only saves a loaded changed draft using the trainer and previous notes as wr
     original.modification_notes,
   ]);
   expect(save).toBeDisabled();
+  expect(onSaved).toHaveBeenCalledOnce();
 });
 
 it("requires a reload when the reviewed workout changed before saving", async () => {

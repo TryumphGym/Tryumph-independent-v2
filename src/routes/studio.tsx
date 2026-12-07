@@ -1739,7 +1739,7 @@ function Uploads() {
                 <p className="text-xs">Review status: {v.reviewStatus || "Not available"}</p>
                 {v.reviewNote && <p className="text-xs break-words">Reviewer feedback: {v.reviewNote}</p>}
                 <TrainerWorkoutEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
-                <WorkoutFocusEditor id={v.id} />
+                <WorkoutFocusEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
               </div>
             </li>
           ))}

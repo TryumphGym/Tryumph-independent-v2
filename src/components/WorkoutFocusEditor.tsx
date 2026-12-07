@@ -14,7 +14,7 @@ type WorkoutFocus = {
   registration_required: boolean;
 };
 
-export function WorkoutFocusEditor({ id }: { id: string }) {
+export function WorkoutFocusEditor({ id,onSaved }: { id: string;onSaved?:()=>void }) {
   const me = useUserId();
   const [open, setOpen] = useState(false);
   const query = useQuery({
@@ -61,6 +61,7 @@ export function WorkoutFocusEditor({ id }: { id: string }) {
           id={id}
           owner={me}
           initial={query.data}
+          onSaved={onSaved}
           reload={async () => {
             const latest = await query.refetch();
             if (latest.isError || !latest.data)
@@ -82,11 +83,13 @@ function WorkoutFocusFields({
   owner,
   initial,
   reload,
+  onSaved,
 }: {
   id: string;
   owner: string;
   initial: WorkoutFocus;
   reload: () => Promise<WorkoutFocus>;
+  onSaved: (()=>void)|undefined;
 }) {
   const client = useQueryClient();
   const [baseline, setBaseline] = useState(initial);
@@ -150,6 +153,7 @@ function WorkoutFocusFields({
           ? "Workout updates saved and pending review."
           : "Workout updates saved.",
       );
+      onSaved?.();
     } catch (error) {
       setStatus(
         error &&
