@@ -81,6 +81,7 @@ it("aborts an in-flight private export on account change and never downloads the
     expect(signal?.aborted).toBe(true);
     await act(async()=>{resolve({data:{goals:[{title:"Old account private data"}]},error:null});});
     expect(create).not.toHaveBeenCalled();
+    expect(api.getUser).not.toHaveBeenCalled();
     expect(screen.queryByText("Your download was started.")).toBeNull();
     expect(screen.getByRole("button",{name:"Download fitness data"})).toBeTruthy();
   } finally {
