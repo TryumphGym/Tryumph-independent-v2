@@ -3,6 +3,7 @@ name: Independent feature validation
 on:
   push:
     branches: [chatgpt/feature-completion]
+    paths-ignore: ['docs/**']
   workflow_dispatch:
 
 permissions:
@@ -12,20 +13,20 @@ concurrency:
   group: independent-feature-validation-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI: "true"
+  TRYUMPH_LOCAL_QA: "1"
+  VITE_SUPABASE_URL: "http://127.0.0.1:43179"
+  VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_qa"
+  VITE_POSTHOG_KEY: ""
+  VITE_STRIPE_PUBLISHABLE_KEY: ""
+
 jobs:
-  isolated:
-    # Standard GitHub-hosted runners are free on public repositories.
-    # Do not run if visibility changes or from any other branch.
+  schema-and-types:
+    # No provider secrets, deployment, artifact uploads or private-repository runs.
     if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      CI: "true"
-      TRYUMPH_LOCAL_QA: "1"
-      VITE_SUPABASE_URL: "http://127.0.0.1:43179"
-      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_qa"
-      VITE_POSTHOG_KEY: ""
-      VITE_STRIPE_PUBLISHABLE_KEY: ""
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,9 +43,39 @@ jobs:
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
+  regression:
+    # No provider secrets, deployment, artifact uploads or private-repository runs.
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install locked dependencies
+        id: install
+        run: npm ci
       - name: Unit and regression tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm test
+  lint:
+    # No provider secrets, deployment, artifact uploads or private-repository runs.
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install locked dependencies
+        id: install
+        run: npm ci
       - name: Lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
