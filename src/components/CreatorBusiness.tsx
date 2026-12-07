@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { discoveryLabels } from "@/lib/discovery";
 import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
+import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
   toast.error(e instanceof Error ? e.message : "Action unavailable");
@@ -229,6 +230,7 @@ export function CreatorAnalytics() {
 }
 
 function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
+  const [sessionSummary, setSessionSummary] = useState<SessionSummary | "unavailable" | null>(null);
   const [period, setPeriod] = useState("30"),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
@@ -238,6 +240,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
   useEffect(() => {
     let active = true;
     setMetrics(null);
+    setSessionSummary(null);
     setError("");
     const until =
       period === "custom" ? new Date(`${end}T00:00:00`) : new Date();
@@ -254,17 +257,21 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
       setError("Choose a valid start and end date.");
       return;
     }
+    const range = { p_start: since.toISOString(), p_end: until.toISOString() };
     void supabase
-      .rpc("creator_business_metrics_with_viewers", {
-        p_start: since.toISOString(),
-        p_end: until.toISOString(),
-      })
+      .rpc("creator_business_metrics_with_viewers", range)
       .then((r) => {
         if (active) {
           if (r.error) setError(r.error.message);
           else setMetrics(r.data as unknown as BusinessMetrics);
         }
       });
+    void supabase.rpc("creator_session_summary", range).then((result) => {
+      if (active)
+        setSessionSummary(
+          result.error ? "unavailable" : (result.data as SessionSummary),
+        );
+    });
     return () => {
       active = false;
     };
@@ -363,6 +370,10 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
             accountId={accountId}
             firstDay={period === "custom" ? start : firstUtcDay.toISOString().slice(0, 10)}
             lastDay={period === "custom" ? end : utcToday.toISOString().slice(0, 10)}
+          />
+          <CreatorSessionSummary
+            summary={sessionSummary === "unavailable" ? null : sessionSummary}
+            failed={sessionSummary === "unavailable"}
           />
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">

@@ -161,3 +161,7 @@ The gate-off QA candidate combines workout discovery recovery, trainer report ac
 ### December 7 discovery and workout totals rollout
 
 QA serves `aeacb86` at Worker version `4f533335-029a-475c-8f2b-4278312e73d5` through migration `0121`. Desktop and mobile verified live date filters, reduced motion and workout totals refresh. Exact synthetic artifacts and the prior hosted attachment and education fixtures were cleaned. [Rollout and test evidence](QA_INTEGRATED_CANDIDATE.md#consolidated-live-discovery-body-area-filters-and-private-workout-totals)
+
+### Trainer attendance and booking analytics follow-up
+
+Migration `0122` and the Trainer Studio attendance and bookings report are local follow-up work. The report deduplicates live access across payment and membership paths, counts verified attendance, and suppresses repeat-attendance cohorts below ten. The reporting query is limited to the signed-in trainer. Private booking status totals and verified deliveries are shown separately. Local SQL and Studio tests and ordered migration replay passed. Hosted acceptance requires a subsequent pinned rollout. Withdrawn reservations and historical reschedules remain reporting gaps. [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)

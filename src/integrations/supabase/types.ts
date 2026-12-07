@@ -4435,6 +4435,10 @@ export type Database = {
         Args: { p_user_id: string; p_session_id: string };
         Returns: undefined;
       };
+      creator_session_summary: {
+        Args: { p_start: string; p_end: string };
+        Returns: Json;
+      };
       creator_business_metrics_with_viewers: {
         Args: { p_end: string; p_start: string };
         Returns: Json;

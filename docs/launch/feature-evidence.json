@@ -7143,22 +7143,22 @@
   "Live attendance patterns": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio can view attended registrants for an individual live class.",
-    "backend": "Signed attendance and recorded timestamps exist and are isolated from general analytics.",
-    "local": "Source reviewed",
+    "frontend": "Trainer Studio shows period-level attendance, registrations and repeat attendance.",
+    "backend": "Migration 0122 uses verified attendance and suppresses small repeat cohorts.",
+    "local": "Session summary SQL and Creator Business regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Surface an owner-scoped trend report and verify safe cohort aggregation."
+    "remaining": "Trend breakdowns and hosted verification remain open."
   },
   "Live reservations": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Class Manager can list registrations.",
-    "backend": "Session management reads trainer-scoped access across eligible classes.",
-    "local": "Source reviewed",
+    "frontend": "Trainer Studio shows recorded registrations for the selected date range.",
+    "backend": "Migration 0122 combines paid and membership access without double-counting and excludes cancelled classes.",
+    "local": "Session summary SQL and Creator Business regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add a period-level metric and verify paid, subscriber and cancelled classifications."
+    "remaining": "Historical counts for withdrawn reservations still require a durable reservation lifecycle."
   },
   "Live attendance": {
     "origin": "Existing",
@@ -7682,23 +7682,23 @@
   },
   "Repeat attendees": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Trainer Studio shows total live attendance and average attendees per class.",
-    "backend": "trainer_attendance_count reports combined verified admissions for the trainer, with no repeat-attendee cohort or period repeat denominator.",
-    "local": "Studio overview, payouts.functions.ts and trainer_attendance_count source review.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio shows repeat attendance alongside verified attendance totals.",
+    "backend": "Migration 0122 counts distinct attended classes per member in the trainer’s selected date range. Cohorts below ten are suppressed and larger cohorts are rounded down to tens.",
+    "local": "Session summary SQL and Creator Business regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add trainer-scoped repeat counts for separately verified classes and enforce audience privacy thresholds."
+    "remaining": "Verify trainer and other-trainer views in hosted QA after approval."
   },
   "Private training bookings": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer Studio displays paid/delivered private session count and lists booked sessions and calendar conflicts.",
-    "backend": "getPayoutStatus counts paid legacy or delivered v2 sessions; booking access is participant-scoped. Reporting has no period totals for deposited/upcoming, rescheduled or cancelled bookings.",
-    "local": "payouts.functions.ts, MemberSessions.tsx and Studio calendar reviewed.",
+    "frontend": "Trainer Studio distinguishes current bookings, verified delivery, cancellation and refund counts.",
+    "backend": "Migration 0122 reports scoped booking states by scheduled date.",
+    "local": "Session summary SQL and Creator Business regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Create a verified booking lifecycle report whose confirmed bookings and delivered sessions remain distinct."
+    "remaining": "Verify in hosted QA and cover historical reschedules separately."
   },
   "Repeat clients": {
     "origin": "Existing",
