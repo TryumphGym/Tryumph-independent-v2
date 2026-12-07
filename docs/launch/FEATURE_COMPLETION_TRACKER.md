@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 809/809. Documented implementation: 677/809 (83.7%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
+**Reviewed rows: 809/809. Documented implementation: 678/809 (83.8%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 677 | 124 | 7 | 0 | 1 |
+| Implementation | 678 | 123 | 7 | 0 | 1 |
 | Testing | 61 | 747 | 0 | 0 | 1 |
 | Production | 0 | 800 | 8 | 0 | 1 |
 
@@ -44,7 +44,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Creator Studio | 38/38 | 33/38 | 0/38 |
 | Trainer Storefronts And Affiliate Links | 13/13 | 10/13 | 1/13 |
 | Spotlight Promotions | 14/14 | 3/14 | 0/14 |
-| Analytics And Demand Intelligence | 59/59 | 48/59 | 3/59 |
+| Analytics And Demand Intelligence | 59/59 | 49/59 | 3/59 |
 | Founder Hq And Business Intelligence | 40/40 | 32/40 | 0/40 |
 | Financial Rules And Compensation | 27/27 | 25/27 | 0/27 |
 | Stripe Connect Accounts V2 | 16/16 | 8/16 | 1/16 |
@@ -738,7 +738,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F25-18a9bf16ad | Audit existing event collection, demand intelligence, creator metrics and founder analytics before adding new infrastructure | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Studio demand, business and program analytics surfaces and Founder HQ were examined. | 0068, 0069, 0071 and 0118 cover separate event and reporting paths. | Source reviewed | Pending hosted acceptance | Pending release | Finish scanning analytics emitters, data retention and founder-level conversion measures. |
 | F25-3db6dba6dc | Analytics should help trainers understand what members want, identify content gaps and build successful businesses | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Creator Studio business analytics and audience demand insights present period totals, insufficient-data states and actionable content supply gaps | Existing 0068/0069/0071 plus 0143 thresholded allowlisted aggregate demand, approved supply and creator metrics | founder-operational-insights, demand, creator-session-summary, CreatorBusiness and workout-programs passed in isolated CI 47849906366 | Pending hosted acceptance | Pending release | Hosted report review; additional conversion, cancellation history and monetization metrics remain separately tracked. |
 | F25-07f8f72d6d | Collect useful first-party analytics, including — Search categories and terms | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout, live and program discovery submit allowed selections to demand reporting | Normalized allowlisted discovery dimensions enter aggregated demand reporting | demand.test and Creator Studio demand regressions | Pending hosted acceptance | Pending release | Hosted reporting with threshold-qualified synthetic use. |
-| F25-8ddfff745b | Collect useful first-party analytics, including — Searches producing no results | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Studio Content Gaps tab displays aggregate demand relative to matching published supply | Thresholded demand and supply comparison; exact per-search result counts are not sent | Studio content gaps and aggregation threshold regressions | Pending hosted acceptance | Pending release | Verify distinction between sparse supply and zero-result sessions and repeated unmet intent. |
+| F25-8ddfff745b | Collect useful first-party analytics, including — Searches producing no results | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout, program and live discovery record eligible explicit first-page outcome buckets after successful results; Founder HQ distinguishes zero, sparse and larger observed results from existing estimated matching supply | 0179 validates expected member identity and source/outcome allowlists, excludes admins, deduplicates daily source/outcome/member, retains only salted pseudonym, date and bucket; service-role aggregate suppresses small cohorts, rounds counts, uses complete UTC days and existing 90-day purge | Database regression and client allowlist/bucket regression authored; pending isolated integration validation. Previous lint and type failures fixed in be463c4, with revalidation pending. | Pending hosted acceptance | Pending release | Hosted verified result matrix, small-cohort suppression, retention scheduling and privacy review. Observations exclude personalized/sensitive filters, incomplete pages and unsupported search terms; browser-reported buckets are not authoritative counts or topic-specific conversion attribution. |
 | F25-c5dfd30cc4 | Collect useful first-party analytics, including — Selected filters | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout, live and program discovery submit allowed selections to demand reporting | Normalized allowlisted discovery dimensions enter aggregated demand reporting | demand.test and Creator Studio demand regressions | Pending hosted acceptance | Pending release | Hosted reporting with threshold-qualified synthetic use. |
 | F25-7fd2854581 | Collect useful first-party analytics, including — Preferred workout durations | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout, live and program discovery submit allowed selections to demand reporting | Normalized allowlisted discovery dimensions enter aggregated demand reporting | demand.test and Creator Studio demand regressions | Pending hosted acceptance | Pending release | Hosted reporting with threshold-qualified synthetic use. |
 | F25-4daef5d4b7 | Collect useful first-party analytics, including — Equipment preferences | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Workout, live and program discovery submit allowed selections to demand reporting | Normalized allowlisted discovery dimensions enter aggregated demand reporting | demand.test and Creator Studio demand regressions | Pending hosted acceptance | Pending release | Hosted reporting with threshold-qualified synthetic use. |

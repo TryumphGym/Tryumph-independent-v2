@@ -2562,13 +2562,13 @@
   },
   "Searches producing no results": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
-    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
-    "local": "Studio content gaps and aggregation threshold regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, program and live discovery record eligible explicit first-page outcome buckets after successful results; Founder HQ distinguishes zero, sparse and larger observed results from existing estimated matching supply",
+    "backend": "0179 validates expected member identity and source/outcome allowlists, excludes admins, deduplicates daily source/outcome/member, retains only salted pseudonym, date and bucket; service-role aggregate suppresses small cohorts, rounds counts, uses complete UTC days and existing 90-day purge",
+    "local": "Database regression and client allowlist/bucket regression authored; pending isolated integration validation. Previous lint and type failures fixed in be463c4, with revalidation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+    "remaining": "Hosted verified result matrix, small-cohort suppression, retention scheduling and privacy review. Observations exclude personalized/sensitive filters, incomplete pages and unsupported search terms; browser-reported buckets are not authoritative counts or topic-specific conversion attribution."
   },
   "Repeated unmet searches": {
     "origin": "Existing",
