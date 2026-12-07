@@ -97,6 +97,7 @@ it("opens a newly authorized PDF inline, leaves completion untouched, and closes
     data: { editionId: "edition", assetId: "first", disposition: "view" },
   });
   expect(fixture.complete).not.toHaveBeenCalled();
+  expect(screen.getByText(/print it from your device/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Close PDF viewer" }));
   expect(screen.queryByTitle("Program PDF guide 1")).toBeNull();
 });

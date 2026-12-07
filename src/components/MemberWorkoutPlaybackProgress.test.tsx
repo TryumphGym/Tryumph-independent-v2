@@ -11,6 +11,7 @@ it("resumes only on request, saves a private position, and labels completion as 
   let data: {position:number;completed:boolean}|null={position:90,completed:false};
   fixture.rpc.mockImplementation((method:string,args:Record<string,unknown>)=>{
     if(method==="read_member_workout_playback") return {abortSignal:async()=>({data,error:null})};
+    if(method==="my_workout_completion_metric_consent")return {abortSignal:async()=>({data:false,error:null})};
     if(method==="clear_member_workout_playback") data=null;
     else data={position:Number(args["p_position"]),completed:Boolean(args["p_completed"])};
     return Promise.resolve({error:null});
@@ -61,4 +62,24 @@ it("clears saved progress without reading an unavailable player and rejects inva
   await screen.findByText("Saved progress removed.");
   expect(getPosition).not.toHaveBeenCalled();
   expect(fixture.rpc).toHaveBeenCalledWith("clear_member_workout_playback",{p_owner:"member-a",p_video:"video-a"});
+});
+
+it("does not contribute a private completion unless the member explicitly opts in and allows withdrawal",async()=>{
+ let shared=false;
+ fixture.rpc.mockImplementation((method:string,args:Record<string,unknown>)=>{
+  if(method==="read_member_workout_playback")return {abortSignal:async()=>({data:{position:600,completed:true},error:null})};
+  if(method==="my_workout_completion_metric_consent")return {abortSignal:async()=>({data:shared,error:null})};
+  if(method==="set_workout_completion_metric_consent"){shared=Boolean(args["p_share"]);return Promise.resolve({data:shared,error:null});}
+  throw new Error("Unexpected operation "+method);
+ });
+ render(<QueryClientProvider client={new QueryClient()}><MemberWorkoutPlaybackProgress owner="member-a" videoId="video-a" duration={600} getPosition={()=>600} seek={vi.fn()} ready/></QueryClientProvider>);
+ const checkbox=await screen.findByRole("checkbox",{name:"Include this completion in aggregate trainer analytics"});
+ expect(checkbox).not.toBeChecked();
+ expect(fixture.rpc.mock.calls.some(([name])=>name==="set_workout_completion_metric_consent")).toBe(false);
+ fireEvent.click(checkbox);
+ await waitFor(()=>expect(checkbox).toBeChecked());
+ expect(fixture.rpc).toHaveBeenCalledWith("set_workout_completion_metric_consent",{p_owner:"member-a",p_video:"video-a",p_share:true});
+ fireEvent.click(checkbox);
+ await waitFor(()=>expect(checkbox).not.toBeChecked());
+ expect(fixture.rpc).toHaveBeenCalledWith("set_workout_completion_metric_consent",{p_owner:"member-a",p_video:"video-a",p_share:false});
 });

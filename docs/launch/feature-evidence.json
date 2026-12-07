@@ -6822,13 +6822,13 @@
   },
   "Workout completion": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program analytics shows lesson completions.",
-    "backend": "0071 aggregates program checkpoints. General workout completion is not included in 0069 business analytics.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio has a separately labeled self-reported completion report; member workout progress offers an explicit, default-off, per-workout aggregate contribution option and withdrawal",
+    "backend": "0180 uses separate service-only consent rows bound to current completion marks, only approved public workout eligibility, account-bound opt-in, verified trainer ownership, ten-member threshold and rounded count; clearing or withdrawing removes contribution",
+    "local": "Database and member component regressions authored; new integration CI pending. Existing playback progress regressions passed in 821/821 baseline.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add or verify general workout completion across approved player sources."
+    "remaining": "Hosted consent, actual player sources and creator cohort reporting require acceptance. This measures opt-in retained marks, not verified exercise or a completion rate."
   },
   "Program sales": {
     "origin": "Existing",
@@ -7052,13 +7052,13 @@
   },
   "Support printable worksheets and workout logs where appropriate": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program builder can add protected PDF assets.",
-    "backend": "PDF entitlements and independent review exist.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Program builder explicitly supports printable PDF worksheets and workout logs; member guide panel offers authorized view/download and explains printing via device PDF viewer without marking completion",
+    "backend": "Existing immutable exact-file scan and independent review workflow, edition entitlement and private storage short-link delivery retained; no new delivery or payment gate activation",
+    "local": "Existing ProgramDownloads component and program asset authorization tests passed in 821/821 baseline; explicit print instructions assertion added, current CI pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify worksheet delivery and printable access in the approved scan/download window."
+    "remaining": "Hosted verified PDF delivery and printer/device acceptance remain gated. No claim of actual printing in hosted QA."
   },
   "Trainer concerns": {
     "origin": "Existing",
