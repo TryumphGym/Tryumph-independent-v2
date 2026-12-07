@@ -25,7 +25,7 @@ export function TrybeMessageBody({ text }: { text: string }) {
   if (text.startsWith("/") && !text.startsWith("//")) {
     const reference = parseTrybeContentLink(text, "https://tryumph.invalid");
     if (reference) return <TrybeContentLink {...reference} />;
-    const trainer = /^\\/trainers\\/([a-f0-9-]{36})$/i.exec(text)?.[1];
+    const trainer = /^\/trainers\/([a-f0-9-]{36})$/i.exec(text)?.[1];
     if (trainer && contentId.safeParse(trainer).success) return <Link className="underline" to="/trainers/$id" params={{ id: trainer }}>View shared trainer</Link>;
   }
   return text;
