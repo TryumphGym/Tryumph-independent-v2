@@ -7652,13 +7652,13 @@
   },
   "Profile visits": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Public trainer profiles open from discovery and owner reporting shows follows and storefront clicks.",
-    "backend": "Trainer profile retrieval, follow events and 0116 storefront clicks do not record a trainer-profile visit.",
-    "local": "trainers.$id.tsx, CreatorBusiness.tsx, 0069 and 0116 source review.",
+    "implementation": "Partially implemented",
+    "frontend": "Public trainer profiles register a visit from a signed-in nonowner in a visible tab. Studio shows the scoped aggregate.",
+    "backend": "Migration 0126 stores only trainer and UTC daily counts. Private reporting suppresses small totals and rounds larger totals. No visitor identifiers are persisted.",
+    "local": "Focused React and database tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add purpose-limited profile impressions/visits with repeat handling and a separate owner report."
+    "remaining": "Hosted acceptance is pending. The existing aggregate covers approximate signed-in visits and excludes anonymous traffic."
   },
   "Discovery conversion": {
     "origin": "Existing",

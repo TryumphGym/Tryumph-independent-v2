@@ -4452,6 +4452,14 @@ export type Database = {
         Args: { p_item: string };
         Returns: undefined;
       };
+      record_trainer_profile_visit: {
+        Args: { p_trainer: string };
+        Returns: undefined;
+      };
+      my_trainer_profile_visits: {
+        Args: { p_first_day: string; p_last_day: string };
+        Returns: number | null;
+      };
       my_trainer_store_clicks: {
         Args: { p_first_day: string; p_last_day: string };
         Returns: number;

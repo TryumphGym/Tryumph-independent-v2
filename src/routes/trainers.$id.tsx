@@ -16,6 +16,7 @@ import { useStore } from "@/lib/store";
 import { TrainerMessages } from "@/components/TrainerMessages";
 import { TrainerReviews } from "@/components/TrainerReviews";
 import { TrainerAchievementBadges } from "@/components/TrainerAchievementBadges";
+import { TrainerProfileVisit } from "@/components/TrainerProfileVisit";
 
 export const Route = createFileRoute("/trainers/$id")({
   head: () => ({ meta: [{ title: "Trainer Profile — Tryumph Gym" }] }),
@@ -60,6 +61,10 @@ function TrainerProfile() {
       {!loading && !error && !trainer && (
         <p className="card p-8">Trainer not found or not currently verified.</p>
       )}
+      {!loading && !error && trainer?.id === id && s.signedIn &&
+        s.accountId && s.accountId !== trainer.id && (
+          <TrainerProfileVisit key={trainer.id} trainerId={trainer.id} />
+        )}
       {trainer && (
         <section className="card flex flex-wrap items-center gap-6 p-6">
           {trainer.avatarUrl ? (

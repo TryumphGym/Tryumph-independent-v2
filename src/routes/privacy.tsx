@@ -75,6 +75,12 @@ function Privacy() {
           aggregates. This information is not sold to advertisers or used to
           guarantee content performance.
         </p>
+        <p>
+          When signed in, opening a public trainer profile can count toward
+          that trainer’s aggregate visit report. The counter stores only the
+          trainer, UTC day and total visits. It does not store visitor IDs,
+          referrers or browsing histories.
+        </p>
       </Section>
       <Section title="2. Why we use information">
         <p>

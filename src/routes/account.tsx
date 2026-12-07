@@ -616,7 +616,7 @@ function SignedInAccount() {
         </>
       )}
       {s.role === "member" && s.accountId && (
-        <MemberBiographyEditor key={s.accountId} memberId={s.accountId} />
+        <MemberBiographyEditor memberId={s.accountId} />
       )}
       {s.signedIn && s.accountId && (
         <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />

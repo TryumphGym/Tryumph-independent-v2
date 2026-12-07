@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { discoveryLabels } from "@/lib/discovery";
 import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
+import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
 import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
 import type { Tables } from "@/integrations/supabase/types";
@@ -312,6 +313,10 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
   if (period !== "custom") {
     firstUtcDay.setUTCDate(firstUtcDay.getUTCDate() - Number(period) + 1);
   }
+  const reportingDays = {
+    firstDay: period === "custom" ? start : firstUtcDay.toISOString().slice(0, 10),
+    lastDay: period === "custom" ? end : utcToday.toISOString().slice(0, 10),
+  };
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">Business analytics</h2>
@@ -370,11 +375,10 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
               </div>
             ))}
           </div>
-          <StorefrontClicksMetric
-            accountId={accountId}
-            firstDay={period === "custom" ? start : firstUtcDay.toISOString().slice(0, 10)}
-            lastDay={period === "custom" ? end : utcToday.toISOString().slice(0, 10)}
-          />
+          <div className="grid gap-3 md:grid-cols-2">
+            <StorefrontClicksMetric accountId={accountId} {...reportingDays} />
+            <TrainerProfileVisitsMetric accountId={accountId} {...reportingDays} />
+          </div>
           <CreatorSessionSummary
             summary={sessionSummary === "unavailable" ? null : sessionSummary}
             failed={sessionSummary === "unavailable"}
