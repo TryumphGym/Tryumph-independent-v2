@@ -33,7 +33,11 @@ export function useMyModeratedTrybes(accountId: string | null) {
   return groups.isSuccess ? groups.data : [];
 }
 
-export function TrybeDirectory() {
+export function TrybeDirectory({ accountId }: { accountId: string | null }) {
+  return <TrybeDirectoryForViewer key={accountId ?? "signed-out"} accountId={accountId} />;
+}
+
+function TrybeDirectoryForViewer({ accountId }: { accountId: string | null }) {
   const [search,setSearch] = useState("");
   const [admission,setAdmission] = useState("all");
   const [sort,setSort] = useState("name");
@@ -41,7 +45,8 @@ export function TrybeDirectory() {
   const normalized = search.trim().replace(/[%_]/g, "");
   const clear=()=>{setSearch("");setAdmission("all");setSort("name");setPage(0);};
   const groups = useQuery({
-    queryKey: ["trybe-directory",normalized,admission,sort,page],
+    queryKey: ["trybe-directory",accountId,normalized,admission,sort,page],
+    gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
       let request = supabase
@@ -82,7 +87,7 @@ export function TrybeDirectory() {
           {group.name}
         </Link>
       ))}</div>
-      <nav className="flex flex-wrap gap-2" aria-label="Trybe directory pages"><button type="button" className="btn btn-outline" disabled={page===0||groups.isPending} onClick={()=>setPage(n=>n-1)}>Previous</button><button type="button" className="btn btn-outline" disabled={groups.isPending||!groups.data||groups.data.length<=20} onClick={()=>setPage(n=>n+1)}>Next</button></nav>
+      <nav className="flex flex-wrap gap-2" aria-label="Trybe directory pages"><button type="button" className="btn btn-outline" disabled={page===0||groups.isPending} onClick={()=>setPage(n=>n-1)}>Previous</button><button type="button" className="btn btn-outline" disabled={groups.isPending||groups.isError||!groups.data||groups.data.length<=20} onClick={()=>setPage(n=>n+1)}>Next</button></nav>
     </section>
   );
 }

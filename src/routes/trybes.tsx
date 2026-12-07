@@ -753,7 +753,7 @@ function Trybes() {
           <details className="card mb-6 p-4">
             <summary className="cursor-pointer font-semibold">Find more Trybes to join <span className="text-sm font-normal text-muted-foreground">· Browse trainers and goals</span></summary>
             <div className="mt-4 flex flex-wrap gap-2">
-            <TrybeDirectory />
+            <TrybeDirectory accountId={me} />
             {coaches.map((c) => (
               <Button key={c.id} asChild variant="outline">
                 <Link to="/trybes" search={{ t: c.id }}>
