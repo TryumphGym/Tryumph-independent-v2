@@ -36,13 +36,13 @@ BEFORE INSERT OR UPDATE OF kind, visibility, audience, official, trybe, author_i
 ON public.posts FOR EACH ROW EXECUTE FUNCTION public.guard_trybe_member_celebration();
 -- Achievement messages must not acquire photos through an alternate API.
 CREATE FUNCTION public.guard_achievement_post_photo()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM public.posts p WHERE p.id=NEW.post_id AND p.kind='Achievement')
   THEN RAISE EXCEPTION 'Generic achievement posts cannot include photos'; END IF;
   RETURN NEW;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.guard_achievement_post_photo() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER guard_achievement_post_photo
 BEFORE INSERT OR UPDATE OF post_id ON public.post_photos
