@@ -412,7 +412,7 @@ test("compact discovery quick filters are keyboard-operable and reset without ho
   {path:"/on-demand",group:"Quick workout filters",choice:"15 min or less",reset:"Clear workout filters",defaultChoice:"Any length"},
   {path:"/live",group:"Quick live filters",choice:"Live now",reset:"Clear live class filters",defaultChoice:"All classes"},
   {path:"/programs",group:"Quick program filters",choice:"Free",reset:"Clear program filters",defaultChoice:"All programs"},
-  {path:"/trainers",group:"Quick trainer filters",choice:"Coaching",reset:"Clear filters",defaultChoice:"All services"},
+  {path:"/trainers",group:"Quick trainer filters",choice:"Coaching",reset:"Clear all filters",defaultChoice:"All services"},
  ];
  for(const row of paths){
   await page.goto(row.path);

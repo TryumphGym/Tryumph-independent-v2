@@ -21,6 +21,8 @@ function VisibilityEditor({owner}:{owner:string}){
    const r=await supabase.rpc("set_my_trybe_visibility",{p_owner:owner,p_trybe:id,p_share:share});
    if(r.error)throw r.error;
    await client.invalidateQueries({queryKey:key});
+   const refreshed=await q.refetch();
+   if(refreshed.isError||!refreshed.data?.some(row=>row.trybe_id===id&&row.shared===share))throw new Error("Setting not confirmed");
    setStatus(share?"Affiliation shared with accepted friends.":"Affiliation hidden from friend profiles.");
   }catch{setStatus("Could not confirm your setting. Refresh and retry.");}
   finally{lock.current=false;setBusy(false);}

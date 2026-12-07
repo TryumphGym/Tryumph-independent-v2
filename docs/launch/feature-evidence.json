@@ -1642,13 +1642,13 @@
   },
   "A limited number of frequently used quick-filter chips": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live, trainer, Programs and member Trybe directories share one wrapping accessible chip control with three or four high-use choices; remaining options stay in advanced disclosures",
+    "backend": "Chips change the existing catalog-specific filters without broadening eligibility or adding personal telemetry",
+    "local": "QuickDiscoveryFilters.test.tsx, TrybeDirectory and ProgramCatalog regressions passed run 47899122660; build, schema/types, lint and isolated browser matrix passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Additional keyboard/reset browser matrix authored; authenticated hosted visual parity still pending."
   },
   "Collapsible advanced filters": {
     "origin": "Existing",
@@ -1702,13 +1702,13 @@
   },
   "Appropriate sorting": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Workout match groups sort by duration or title without removing safety groups; live directory uses chronological server ordering, Programs supports relevance/newness/price/popularity, trainer sorting places unknown rates last, Trybes sort by name",
+    "backend": "Existing eligibility predicates and server-side pagination stay intact; popularity is thresholded, not a fabricated sales ranking",
+    "local": "discovery-sort.test.ts 2/2, live-directory-search, program discovery and TrybeDirectory regressions passed run 47899122660; build/typecheck/browser passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted acceptance for all five directories, including sort/reset and narrow layouts."
   },
   "Use a consistent, clean, responsive, mobile-friendly filtering design": {
     "origin": "Existing",
