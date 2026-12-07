@@ -17,22 +17,25 @@ it("reports distinct existing platform activity with no foreign member records",
     await db.query("INSERT INTO live_room_access(session_id,user_id,status,first_joined_at) VALUES($1,$2,'paid',now()-interval '2 days'),($1,$3,'pending',null)",[live,a,b]);
     await db.query("INSERT INTO subscriber_live_access(session_id,user_id,reserved_at,attended_at) VALUES($1,$2,now()-interval '3 days',now()-interval '2 days')",[live,a]);
     await db.query("INSERT INTO private_session_access(checkout_id,trainer_id,member_id,day,time,starts_at,status,delivered_at) VALUES('summary-delivered',$1,$2,current_date::text,'10:00',now()-interval '10 days','paid',now()-interval '10 days'),('summary-pending',$1,$3,current_date::text,'10:00',now(),'deposit_paid',null)",[t,a,b]);
-    const query = "SELECT * FROM my_platform_activity_summary()";
-    expect((await asUser(db,a,query)).rows).toEqual([
+    const query = "SELECT * FROM my_platform_activity_summary($1)";
+    expect((await asUser(db,a,query,[a])).rows).toEqual([
       {kind:"live_attendance",week_count:1,month_count:1,lifetime_count:1},
       {kind:"private_delivery",week_count:0,month_count:1,lifetime_count:1},
       {kind:"program_completion",week_count:0,month_count:0,lifetime_count:0},
       {kind:"workout_viewing",week_count:0,month_count:0,lifetime_count:0},
     ]);
-    expect((await asUser(db,b,query)).rows).toEqual([
+    expect((await asUser(db,b,query,[b])).rows).toEqual([
       {kind:"live_attendance",week_count:0,month_count:0,lifetime_count:0},
       {kind:"private_delivery",week_count:0,month_count:0,lifetime_count:0},
       {kind:"program_completion",week_count:0,month_count:0,lifetime_count:0},
       {kind:"workout_viewing",week_count:0,month_count:0,lifetime_count:0},
     ]);
-    await expect(asUser(db,t,query)).rejects.toThrow(/Member account required/);
+    await expect(asUser(db,t,query,[t])).rejects.toThrow(/Member account required/);
+    await expect(asUser(db,a,query,[b])).rejects.toThrow(/Member account required/);
+    await expect(asUser(db,b,query,[a])).rejects.toThrow(/Member account required/);
+    await expect(asUser(db,a,query,[null])).rejects.toThrow(/Member account required/);
     await db.exec("SET ROLE anon");
-    try { await expect(db.query(query)).rejects.toThrow(/permission denied/); }
+    try { await expect(db.query(query,[a])).rejects.toThrow(/permission denied/); }
     finally { await db.exec("RESET ROLE"); }
   } finally { await db.close(); }
 },60_000);
