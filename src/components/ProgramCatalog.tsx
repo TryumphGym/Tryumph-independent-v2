@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { trackDiscoveryDemand } from "@/lib/demand";
+import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DISCOVERY } from "@/lib/discovery";
 import { EQUIPMENT } from "@/lib/data";
 import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
@@ -77,8 +78,8 @@ function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
         <label>Category<select className="field" value={f.category} onChange={e=>change("category",e.target.value)}><option value="all">All categories</option>{["Strength","Cardio","Mobility","Yoga","Pilates","Recovery","General Fitness"].map(v=><option key={v}>{v}</option>)}</select></label>
         {!trainerId&&<TrainerDiscoveryFilter value={f.trainer} onChange={v=>change("trainer",v)}/>}
       </div>
-      <fieldset className="mt-3 space-y-2"><legend>Fitness goal filters</legend><div className="flex flex-wrap gap-3">{DISCOVERY.goal.map(([id,label])=><label key={id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.goals.includes(id)} onChange={e=>change("goals",e.target.checked?[...f.goals,id]:f.goals.filter(v=>v!==id))}/>{label}</label>)}</div></fieldset>
-      <p className="text-xs text-muted-foreground">Price filters use known one-time prices; external and membership pricing is not comparable. Daily time is the longest scheduled training day with known durations. Unknown durations are excluded when a time limit is selected.</p>
+      <DiscoveryFilters value={f.goals} onChange={v=>change("goals",v)}/>
+      <p className="text-xs text-muted-foreground">Price filters use known one-time prices; external and membership pricing is not comparable. Daily time is the longest scheduled training day with known durations, or the reviewed PDF-only estimate. Unknown durations are excluded when a time limit is selected.</p>
     </details>
     <label className="block">Sort programs<select className="field" value={f.sort} onChange={e=>{if(e.target.value!=="relevance")setPersonal(false);change("sort",e.target.value);}}><option value="relevance">Relevance</option><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option><option value="popularity">Popularity (where data is sufficient)</option></select></label>
     <details className="card p-4"><summary className="cursor-pointer font-semibold">Optional recommendations</summary>
@@ -86,7 +87,7 @@ function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
       {personal&&<div className="mt-2 grid gap-3 sm:grid-cols-2"><label>Preferred fitness focus<select className="field" value={preferredGoal} onChange={e=>{setPreferredGoal(e.target.value);setPage(0);}}><option value="">Any</option>{DISCOVERY.goal.filter(([id])=>id!=="weight_loss").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Preferred difficulty<select className="field" value={preferredDifficulty} onChange={e=>{setPreferredDifficulty(e.target.value);setPage(0);}}><option value="all">Any</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label></div>}
       <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking. Ordinary non-personalized searches may contribute to existing allowlisted aggregate demand metrics; recommendation choices are never sent to that analytics endpoint.</p>
     </details>
-    <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}{f.goals.map(g=><button key={g} type="button" className="chip chip-active" onClick={()=>change("goals",f.goals.filter(v=>v!==g))}>{DISCOVERY.goal.find(([id])=>id===g)?.[1]??g} ×</button>)}</div>
+    <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}</div>
     <button type="button" className="btn btn-outline" onClick={reset}>Clear program filters</button>
     {!valid?<p role="alert">Choose a valid price range.</p>:loading?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
@@ -100,7 +101,7 @@ function DirectoryCard({row}:{row:Row}) {
     <Link className="text-sm underline" to="/trainers/$id" params={{id:row.trainer_id}}>{row.trainer_name}</Link>
     <p className="line-clamp-3 text-sm text-muted-foreground">{row.description}</p>
     <p className="text-sm">{formats[row.media_format]??"Program"} · {row.duration_weeks} weeks · {row.difficulty}</p>
-    <p className="text-sm">{row.daily_minutes==null?"Daily time not specified":`Up to ${row.daily_minutes} minutes per scheduled training day`}</p>
+    <p className="text-sm">{row.daily_minutes==null?"Daily time not specified":row.media_format==="pdf"?`Trainer estimate: ${row.daily_minutes} minutes per day`:`Up to ${row.daily_minutes} minutes per scheduled training day`}</p>
     <p className="font-semibold">{row.access_mode==="free"?"Free enrollment":row.access_mode==="members"?"Membership required":row.access_mode==="external"?"External seller · confirm price":`$${(row.price_cents/100).toFixed(2)} · one-time purchase`}</p>
     <p className="text-xs">{row.access_mode==="members"?"Access depends on eligible membership":row.access_period==="lifetime"?"Lifetime access":`${row.access_period} days from confirmation`}</p>
     <Link className="btn btn-outline" to="/programs/$id" params={{id:row.id}}>View program</Link>
