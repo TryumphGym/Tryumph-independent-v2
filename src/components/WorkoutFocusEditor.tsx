@@ -1,16 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 
 const focusColumns =
-  "discovery_tags,intensity,modification_notes,review_status";
+  "discovery_tags,intensity,modification_notes,review_status,registration_required";
 type WorkoutFocus = {
   discovery_tags: string[];
   intensity: string;
   modification_notes: string;
   review_status: string;
+  registration_required: boolean;
 };
 
 export function WorkoutFocusEditor({ id }: { id: string }) {
@@ -92,12 +93,15 @@ function WorkoutFocusFields({
   const [tags, setTags] = useState(initial.discovery_tags);
   const [intensity, setIntensity] = useState(initial.intensity);
   const [notes, setNotes] = useState(initial.modification_notes);
+  const [registration,setRegistration]=useState(initial.registration_required);
+  const updating=useRef(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
   const dirty =
     notes.trim() !== baseline.modification_notes.trim() ||
     intensity !== baseline.intensity ||
+    registration !== baseline.registration_required ||
     !sameTags(tags, baseline.discovery_tags);
 
   function loadFields(row: WorkoutFocus) {
@@ -105,10 +109,12 @@ function WorkoutFocusFields({
     setTags(row.discovery_tags);
     setIntensity(row.intensity);
     setNotes(row.modification_notes);
+    setRegistration(row.registration_required);
   }
 
   async function save() {
-    if (!dirty || busy || conflict) return;
+    if (!dirty || updating.current || conflict) return;
+    updating.current=true;
     setBusy(true);
     setStatus("");
     try {
@@ -118,11 +124,13 @@ function WorkoutFocusFields({
           discovery_tags: tags,
           intensity,
           modification_notes: notes.trim(),
+          registration_required: registration,
         })
         .eq("id", id)
         .eq("user_id", owner)
         .eq("modification_notes", baseline.modification_notes)
         .eq("intensity", baseline.intensity)
+        .eq("registration_required",baseline.registration_required)
         .contains("discovery_tags", baseline.discovery_tags)
         .containedBy("discovery_tags", baseline.discovery_tags)
         .select(focusColumns)
@@ -152,6 +160,7 @@ function WorkoutFocusFields({
           : "Could not save workout updates.",
       );
     } finally {
+      updating.current=false;
       setBusy(false);
     }
   }
@@ -191,6 +200,8 @@ function WorkoutFocusFields({
             onChange={(event) => setNotes(event.target.value)}
           />
         </label>
+        <label className="flex items-start gap-2"><input type="checkbox" checked={registration} onChange={e=>setRegistration(e.currentTarget.checked)}/>Require a free Tryumph account to play this workout when publicly released</label>
+        <p className="text-xs">No payment or subscription is required. Existing signed links remain valid until expiration.</p>
         <button type="submit" className="btn btn-outline" disabled={!dirty}>
           Save workout labels
         </button>

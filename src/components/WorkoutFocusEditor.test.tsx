@@ -40,6 +40,7 @@ const original = {
   intensity: "gentle",
   modification_notes: "Use a wall for balance.",
   review_status: "approved",
+  registration_required:false,
 };
 
 beforeEach(() => {
@@ -86,6 +87,7 @@ it("only saves a loaded changed draft using the trainer and previous notes as wr
     discovery_tags: ["low_impact"],
     intensity: "gentle",
     modification_notes: "Chair variation available.",
+    registration_required:false,
   });
   expect(api.filters).toContainEqual(["user_id", "trainer"]);
   expect(api.filters).toContainEqual([
@@ -116,4 +118,15 @@ it("requires a reload when the reviewed workout changed before saving", async ()
   fireEvent.click(reload);
   await waitFor(() => expect(notes).toHaveValue("Newer edit"));
   expect(api.write).toHaveBeenCalledTimes(1);
+});
+
+
+it("saves a free registration requirement using the prior setting as an ownership and conflict predicate",async()=>{
+  api.write.mockImplementation(async update=>({data:{...update,review_status:"pending"},error:null}));
+  openEditor();
+  fireEvent.click(await screen.findByLabelText("Require a free Tryumph account to play this workout when publicly released"));
+  fireEvent.click(screen.getByRole("button",{name:"Save workout labels"}));
+  await screen.findByText("Workout updates saved and pending review.");
+  expect(api.write).toHaveBeenCalledWith(expect.objectContaining({registration_required:true}));
+  expect(api.filters).toContainEqual(["registration_required",false]);
 });
