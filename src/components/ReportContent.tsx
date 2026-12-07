@@ -1,54 +1,66 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const db = supabase;
 export type ReportTarget =
   "trainer" | "user" | "post" | "comment" | "message" | "trainer_review";
-export function ReportContent({
-  targetType,
-  targetId,
-  label = "Report",
-}: {
+type ReportProps = {
   targetType: ReportTarget;
   targetId: string;
   label?: string;
-}) {
+};
+export function ReportContent(props: ReportProps) {
+  const owner = useUserId();
+  return <ReportEditor key={JSON.stringify([owner,props.targetType,props.targetId])} {...props} owner={owner}/>;
+}
+function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & {owner:string|null}) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("inappropriate_content");
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const submit = async () => {
+    if (lock.current) return;
+    if (!owner) { toast.error("Please sign in to report content."); return; }
+    lock.current = true;
     setBusy(true);
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      toast.error("Please sign in to report content.");
-      setBusy(false);
-      return;
+    try {
+      const {data:{user},error:authError} = await supabase.auth.getUser();
+      if (!mounted.current) return;
+      if (authError || user?.id !== owner) throw new Error("Account changed");
+      const {error} = await db.from("content_reports").insert({
+        reporter_id: owner,
+        target_type: targetType,
+        target_id: targetId,
+        reason,
+        details: details.trim().slice(0,2000),
+      });
+      if (!mounted.current) return;
+      if (error) throw error;
+      toast.success("Report sent to Tryumph's safety review queue.");
+      setOpen(false);
+      setReason("inappropriate_content");
+      setDetails("");
+    } catch {
+      if (mounted.current) toast.error("Report could not be submitted. Please try again.");
+    } finally {
+      lock.current = false;
+      if (mounted.current) setBusy(false);
     }
-    const { error } = await db.from("content_reports").insert({
-      reporter_id: user.id,
-      target_type: targetType,
-      target_id: targetId,
-      reason,
-      details: details.trim().slice(0, 2000),
-    });
-    setBusy(false);
-    if (error)
-      return void toast.error(
-        "Report could not be submitted. Please try again.",
-      );
-    toast.success("Report sent to Tryumph's safety review queue.");
-    setOpen(false);
-    setDetails("");
   };
   return (
     <span className="inline-block">
       <button
         type="button"
         className="text-xs text-muted-foreground underline"
+        disabled={busy}
         onClick={() => setOpen(!open)}
       >
         {label}
@@ -60,6 +72,7 @@ export function ReportContent({
             <select
               className="field mt-1"
               value={reason}
+              disabled={busy}
               onChange={(e) => setReason(e.target.value)}
             >
               <option value="inappropriate_content">
@@ -78,7 +91,9 @@ export function ReportContent({
           </label>
           <textarea
             className="field mt-2"
+            aria-label="Optional report details"
             placeholder="Optional details for our review team"
+            disabled={busy}
             maxLength={2000}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
@@ -95,6 +110,7 @@ export function ReportContent({
             <button
               className="btn btn-ghost"
               type="button"
+              disabled={busy}
               onClick={() => setOpen(false)}
             >
               Cancel
