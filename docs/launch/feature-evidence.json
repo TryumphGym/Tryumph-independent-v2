@@ -521,13 +521,13 @@
   },
   "Exact-file review and scan attestations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Private PDF review queue exposes current scan state and exact clean-file review with protected preview",
+    "backend": "0084/0092 and scan bridge bind evidence and independent approval to exact object version and digest; replacement or rejected scan closes new delivery",
+    "local": "Program asset authorization and scanner/bridge regressions documented; program-assets.functions review-access tests passed in isolated integration run 47907103172",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+    "remaining": "Trusted hosted runner, actual private acquisition, independent reviewer and approved delivery remain gate-off."
   },
   "Provide authenticated in-platform PDF viewing and authorized downloading": {
     "origin": "Existing",
@@ -621,13 +621,13 @@
   },
   "Billing Portal": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Sandbox configuration bound",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Member payment-method management invokes authenticated billing portal; cancellation separately controlled",
+    "backend": "creatorBillingPortal requires current user's mapped Stripe customer and explicit portal configuration; payment-method-only flow, not new checkout",
+    "local": "creator-payments.server test verifies mapped customer, configured portal and missing configuration denial; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authorized hosted portal session and cancellation."
+    "remaining": "Authorized hosted sandbox portal, cancellation and provider lifecycle acceptance remain required; no paid activation."
   },
   "Accounts v2 migration requirements": {
     "origin": "Newly requested",
@@ -1892,13 +1892,13 @@
   },
   "Require explicit consent before recording member audio or video": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Recording notices and trainer Studio controls",
-    "backend": "Recorded community classes are host-publish only. Private sessions are excluded from automatic Egress.",
-    "local": "Recording control source and provider isolation tests",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer-only recording controls; no member recording option exposed",
+    "backend": "startTrainerRecording targets only the exact connected publishing trainer via participant Egress; rejects composite, attendee, foreign identity and screenshare capture; QA attendance-only mode denies recording",
+    "local": "recording-capture.server tests cover identity, capture scope, private destination and denial; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Member recording remains disabled as a product path. Implement trainer-only provider capture before activating any classroom recording. Member capture would additionally need explicit consent and withdrawal."
+    "remaining": "Approved hosted trainer-only recording verification. Member capture remains unsupported; any future member capture requires explicit revocable consent."
   },
   "Live recording workflows": {
     "origin": "Existing",
@@ -4432,13 +4432,13 @@
   },
   "Member acquisition sources": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ registered profile, waitlist and approval cards",
-    "backend": "Profile roles, credential and waitlist records are available",
-    "local": "Founder HQ snapshot source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Optional owner-only source selector; Founder HQ shows mature signup cohorts, source and first-week core action aggregates",
+    "backend": "0174 restricts sources to six broad categories, permits withdrawal, denies foreign reads/writes, and exposes only a service-role aggregate with small-group suppression",
+    "local": "member-acquisition-sources tests cover owner isolation, invalid input, withdrawal and threshold suppression; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+    "remaining": "Hosted account and founder report acceptance; actual marketing attribution and CAC remain separate."
   },
   "Member activation": {
     "origin": "Existing",
@@ -4802,13 +4802,13 @@
   },
   "Do not use private progress photos for advertising, AI training or promotional purposes without separate explicit consent": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Progress photos remain private, with no promotion action",
-    "backend": "Private owner-only gallery and protected Storage access",
-    "local": "Progress photo route and private gallery tests",
+    "implementation": "Fully implemented",
+    "frontend": "Private member gallery has owner-only view, upload and deletion; no reuse or promotion action",
+    "backend": "0096 and member-progress-photos.functions enforce owner-only private inline reads and no-store; no public sharing or advertising/AI export; gallery remains gate-off",
+    "local": "member-progress-photos.functions tests deny foreign and trainer access and verify owner-only read/write; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Design and verify explicit, revocable sharing. Keep reuse and advertising closed."
+    "remaining": "Hosted owner access remains independently gated; future sharing or reuse requires separate explicit consent and review."
   },
   "Fitness goals": {
     "origin": "Existing",
@@ -6592,13 +6592,13 @@
   },
   "Health-related educational content must be evidence-based and subject to appropriate qualified review before publication": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Admin education desk requires sources and distinct review/publication steps.",
-    "backend": "0117 checks trusted scope attestation, approved revision, reviewer independence and revocation.",
-    "local": "Isolated education lifecycle and authorization regression",
+    "implementation": "Fully implemented",
+    "frontend": "Separate member library, editor and reviewer actions",
+    "backend": "0117 requires evidence URLs, trusted scope-matched qualifications, independent review of current revision, separate publisher and revocation; core content requires clinical scope",
+    "local": "member-education tests cover evidence, reviewer qualifications, self-review, revision changes and revocation; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Real reviewer credentials, evidence and qualified content approval remain open."
+    "remaining": "No actual clinical advice approved by this engineering work. Real evidence evaluation, reviewer credentials and publication remain human approvals."
   },
   "Optional biography": {
     "origin": "Existing",
@@ -7462,23 +7462,23 @@
   },
   "Do not assume an unverified migration is safe or necessary": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
-    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
-    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "implementation": "Fully implemented",
+    "frontend": "Studio retains existing verified onboarding; Stripe v2 plan makes cutover conditional",
+    "backend": "Default-off QA-only thin adapter and observation journal preserve current route, account IDs and ledgers; provider parity is not assumed",
+    "local": "stripe-connect-v2-webhook and stripe-connect-v2.server tests deny foreign mode/context and confirm isolation; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+    "remaining": "Real sandbox parity, migration and rollback rehearsal still required before cutover."
   },
   "Do not modify production Stripe accounts, live settings or financial gates without explicit approval": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
-    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
-    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "implementation": "Fully implemented",
+    "frontend": "FD-007 and Stripe v2 plan require explicit approval; no new production controls",
+    "backend": "v2 handler denies non-QA origin/database, live mode, auto-reconciliation or absent opt-in before provider access; observation-only journal",
+    "local": "stripe-connect-v2-webhook tests reject production origin, live mode and automatic reconciliation before provider call; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+    "remaining": "Separate founder approval and hosted sandbox verification; no production writes or financial activation authorized."
   },
   "Preserve existing verified sandbox behavior and avoid regressing working payment functionality": {
     "origin": "Existing",
@@ -7622,23 +7622,23 @@
   },
   "Do not target sensitive personal or health information": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "TryumphSpotlight labels commercial placement and records drafts without activating paid campaigns.",
-    "backend": "No active paid targeting or new approved universal price in the reviewed path. Private health profile fields are not used in the draft.",
-    "local": "TryumphSpotlight.tsx, Studio campaign code, FD-005 and sponsor approval packet.",
+    "implementation": "Fully implemented",
+    "frontend": "Spotlight drafts describe public content context, not private member attributes; no paid audience selector or placement exists",
+    "backend": "0070/0167 allow only bounded public fitness-context tags on owner-bound drafts; no member health profile or campaign delivery API; active campaign status prohibited",
+    "local": "Creator Studio tests deny unauthorized drafts and activation; 0167 validation reviewed; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review contextual targeting, privacy and exact pricing with founder before provider or campaign activation."
+    "remaining": "Actual future placement targeting, contextual categories and consent need separate approval; no targeting or paid placement enabled."
   },
   "Do not invent or independently approve consequential advertising pricing models": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "TryumphSpotlight labels commercial placement and records drafts without activating paid campaigns.",
-    "backend": "No active paid targeting or new approved universal price in the reviewed path. Private health profile fields are not used in the draft.",
-    "local": "TryumphSpotlight.tsx, Studio campaign code, FD-005 and sponsor approval packet.",
+    "implementation": "Fully implemented",
+    "frontend": "Spotlight package amounts explicitly labeled test planning amounts, not for sale; FD-005 reserves real terms and pricing for approval",
+    "backend": "0070 restricts campaign state to draft or cancelled; 0167 prevents browser activation or charge; no paid checkout contract exists",
+    "local": "Creator Studio tests confirm drafts cannot activate or charge; Passed isolated integration validation at b94f51a, run 47907103172",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review contextual targeting, privacy and exact pricing with founder before provider or campaign activation."
+    "remaining": "Founder approval of commercial terms, pricing, payment/placement/refund design and hosted evidence remains required."
   },
   "Treat analytics as a dedicated product and engineering workstream": {
     "origin": "Existing",
