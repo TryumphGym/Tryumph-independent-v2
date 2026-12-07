@@ -251,6 +251,8 @@ describe("creator membership SQL authority and independent paid periods", () => 
       ),
     ).rejects.toThrow("inaccessible");
     await receipt(await order());
+    await q("DELETE FROM trybe_memberships WHERE user_id=$1 AND trybe_id=$2",[member,"coach-"+trainer]);
+    expect(await as(member,"SELECT text FROM posts WHERE audience='subscribers' AND id=$1",[post])).toEqual([{text:"Private subscriber instructions"}]);
     expect(
       await as(member, "SELECT text FROM posts WHERE id=$1", [post]),
     ).toEqual([{ text: "Private subscriber instructions" }]);

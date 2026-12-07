@@ -66,6 +66,12 @@ it("combines joined groups and followed authors in one paginated RLS query", asy
   );
   await waitFor(() => expect(result.current.posts).toHaveLength(1));
   expect(queries.find((query) => query.table === "posts")?.filters).toEqual([
-    ["or", `trybe.in.("group-members","official"),and(author_id.in.(${trainer}),official.eq.false)`],
+    ["or", `trybe.in.("group-members","official"),and(author_id.in.(${trainer}),official.eq.false),audience.eq.subscribers`],
   ]);
+});
+
+it("includes subscriber posts through the same RLS query even without a follow or joined group",async()=>{
+ const {result}=renderHook(()=>usePosts(viewer,"all",[]));
+ await waitFor(()=>expect(result.current.posts).toHaveLength(1));
+ expect(queries.find(q=>q.table==="posts")?.filters).toEqual([["or",'trybe.in.("official"),audience.eq.subscribers']]);
 });

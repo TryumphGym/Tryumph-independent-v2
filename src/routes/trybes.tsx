@@ -300,14 +300,14 @@ function Trybes() {
     all.filter((p) => p.kind === "Poll").map((p) => p.id),
   );
   const visible = all.filter(
-    (p) => !p.is_hidden && (p.official === true || canSee(p.trybe)),
+    (p) => !p.is_hidden && (p.official === true || canSee(p.trybe) || (trybe==="all" && !!me && p.audience==="subscribers")),
   );
   const filtered = visible.filter((p) =>
     followingFeed
       ? isFromFollowedTrainer(p, followed)
       : trybe === "discover"
         ? p.visibility === "public"
-        : (trybe === "all" && (p.official === true || isFromFollowedTrainer(p, followed))) ||
+        : (trybe === "all" && (p.official === true || isFromFollowedTrainer(p, followed) || (!!me && p.audience==="subscribers"))) ||
           inTrybeFeed(p.trybe, trybe, effectiveMemberships),
   );
   const audienceFiltered =
@@ -680,7 +680,7 @@ function Trybes() {
         }
         sub={
           trybe === "all"
-            ? "Updates from your Trybes and the trainers you follow."
+            ? "Updates from your Trybes, followed trainers and subscriber posts you can access."
             : followingFeed
               ? "Updates you can access from trainers you follow."
               : (groupDescription ?? "Classes, tips and encouragement with your coach.")

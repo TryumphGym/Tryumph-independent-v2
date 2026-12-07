@@ -149,12 +149,14 @@ export function usePosts(
         if (selected === "following")
           query = query.in("author_id", followedAuthors).eq("official", false);
         else if (selected === "discover") query = query.eq("visibility", "public");
-        else if (selected === "all" && followedAuthors.length) {
+        else if (selected === "all" && (followedAuthors.length || me)) {
           const groupList = groups.map((id) => '"' + id.replace(/["\\]/g, "\\$&") + '"').join(",");
           const trainerList = followedAuthors.join(",");
-          query = query.or(
-            `trybe.in.(${groupList}),and(author_id.in.(${trainerList}),official.eq.false)`,
-          );
+          const branches=[`trybe.in.(${groupList})`];
+          if(trainerList)branches.push(`and(author_id.in.(${trainerList}),official.eq.false)`);
+          // RLS independently checks current subscriber-post entitlement; no new grants.
+          if(me)branches.push("audience.eq.subscribers");
+          query = query.or(branches.join(","));
         } else if (selected === "all") query = query.in("trybe", groups);
         else query = query.eq("trybe", selected);
         if (audience === "public") query = query.eq("visibility", "public");
