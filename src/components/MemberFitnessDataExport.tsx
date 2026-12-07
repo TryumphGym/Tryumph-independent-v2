@@ -60,7 +60,7 @@ function FitnessDataExport({userId}:{userId:string}) {
       </h2>
       <p className="text-sm text-muted-foreground">
         Save a JSON copy of your private goals, manual workout log, progress
-        entries, core observations, saved playback, personal calendar plans and reminders, matching answers, your volunteer listing, your own shared goal summaries and notification preferences. The file may contain sensitive information. Store it somewhere private. This is a fitness and preferences export, not a complete account or payment archive.
+        entries, core observations, earned Tryumphs, saved playback, personal calendar plans and reminders, matching answers, your volunteer listing, your own shared goal summaries and notification preferences. The file may contain sensitive information. Store it somewhere private. This is a fitness and preferences export, not a complete account or payment archive.
       </p>
       <button
         type="button"

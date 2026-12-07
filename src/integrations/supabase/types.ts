@@ -4136,6 +4136,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      my_earned_tryumphs: { Args: { p_owner: string }; Returns: { achievement:string; earned_at:string }[] };
       founder_operating_snapshot: { Args: { p_owner: string; p_month: string }; Returns: Json };
       save_founder_operating_cost: { Args: { p_owner:string; p_id:string; p_month:string; p_category:string; p_label:string; p_basis:string; p_cents:number }; Returns: undefined };
       remove_founder_operating_cost: { Args: { p_owner:string; p_id:string }; Returns: undefined };
