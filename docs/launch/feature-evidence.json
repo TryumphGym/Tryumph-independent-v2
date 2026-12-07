@@ -537,7 +537,7 @@
     "local": "Focused component, PDF admin and server entitlement tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted playback and download need separately approved scanned PDF fixture and activation."
+    "remaining": "Entitled desktop and outsider mobile had no signed URL with the gate disabled. Live PDF viewing and downloading need separate authorized fixture testing."
   },
   "Secure PDF delivery": {
     "origin": "Existing",
@@ -5796,9 +5796,9 @@
     "frontend": "Eligible trainer and independent Trybe owners can post a labeled announcement for group members.",
     "backend": "Migration 0123 enforces ownership, eligibility and member audience, with all existing post read rules retained. Official platform announcements remain separate.",
     "local": "Focused SQL and moderation regressions passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify eligible owner, admitted member, nonowner and outsider experiences in hosted QA."
+    "remaining": "Desktop and mobile verified owner publishing in independent and trainer Trybes, member visibility and outsider denial."
   },
   "Reporting": {
     "origin": "Existing",
@@ -6606,9 +6606,9 @@
     "frontend": "Members edit or remove their biography in Account and can explicitly share it with accepted friends. Friends can open it from Trybes.",
     "backend": "Migration 0124 uses a private table and scoped functions. The read checks reciprocal friendship and blocks in either direction.",
     "local": "Database and React tests covered private defaults, sharing, revocation, blocks, roles and switching accounts.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Run desktop and mobile hosted acceptance."
+    "remaining": "Desktop and mobile verified defaults, save, reload, opt-in and account switching. Desktop verified the friend view. Hosted SQL verified blocks and friendship revocation."
   },
   "Member-controlled achievement visibility": {
     "origin": "Existing",
@@ -7156,9 +7156,9 @@
     "frontend": "Trainer Studio shows recorded registrations for the selected date range.",
     "backend": "Migration 0122 combines paid and membership access without double-counting and excludes cancelled classes.",
     "local": "Session summary SQL and Creator Business regression tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Historical counts for withdrawn reservations still require a durable reservation lifecycle."
+    "remaining": "Hosted SQL verified deduplication across paid and subscriber access. Historical withdrawn reservations remain open."
   },
   "Live attendance": {
     "origin": "Existing",
@@ -7656,9 +7656,9 @@
     "frontend": "Public trainer profiles register a visit from a signed-in nonowner in a visible tab. Studio shows the scoped aggregate.",
     "backend": "Migration 0126 stores only trainer and UTC daily counts. Private reporting suppresses small totals and rounds larger totals. No visitor identifiers are persisted.",
     "local": "Focused React and database tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted acceptance is pending. The existing aggregate covers approximate signed-in visits and excludes anonymous traffic."
+    "remaining": "Hosted SQL verified approximate signed-in visit counts, owner scope and suppression. Studio rendered the metric for two synthetic trainer accounts. Anonymous traffic remains outside coverage."
   },
   "Discovery conversion": {
     "origin": "Existing",
@@ -7686,9 +7686,9 @@
     "frontend": "Trainer Studio shows repeat attendance alongside verified attendance totals.",
     "backend": "Migration 0122 counts distinct attended classes per member in the trainer’s selected date range. Cohorts below ten are suppressed and larger cohorts are rounded down to tens.",
     "local": "Session summary SQL and Creator Business regression tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify trainer and other-trainer views in hosted QA after approval."
+    "remaining": "Hosted SQL verified distinct-class counting, deduplicated access, small-cohort suppression, rounded totals and trainer isolation. Studio rendered the report for two synthetic trainer accounts."
   },
   "Private training bookings": {
     "origin": "Existing",
@@ -7696,9 +7696,9 @@
     "frontend": "Trainer Studio distinguishes current bookings, verified delivery, cancellation and refund counts.",
     "backend": "Migration 0122 reports scoped booking states by scheduled date.",
     "local": "Session summary SQL and Creator Business regression tests passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify in hosted QA and cover historical reschedules separately."
+    "remaining": "Hosted SQL verified distinct current bookings, delivery, cancellation and refund counts. Historical reschedules remain open."
   },
   "Repeat clients": {
     "origin": "Existing",
@@ -7736,9 +7736,9 @@
     "frontend": "Trainer Studio reports aggregate commenters, participants and poll ballots in the trainer’s canonical Trybe.",
     "backend": "Migration 0125 suppresses small cohorts and withholds member identities and poll choices.",
     "local": "Focused SQL regressions passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Time-bounded reaction reporting remains open because stored reactions lack event timestamps."
+    "remaining": "Hosted SQL verified rounded eligible participation, comments and ballots and hidden exclusions. Time-bounded reactions remain open."
   },
   "Poll participation": {
     "origin": "Existing",
@@ -7746,9 +7746,9 @@
     "frontend": "Trainer Studio shows period-level poll participation and describes what is counted.",
     "backend": "Migration 0125 counts current ballots by last update, excludes the owner and suppresses small cohorts.",
     "local": "Focused SQL regressions passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify owner reporting, suppressed cohorts and cross-trainer isolation in hosted QA."
+    "remaining": "Hosted SQL verified rounded eligible ballot counts, hidden exclusions and trainer scope. Studio rendered the report for two synthetic trainer accounts."
   },
   "Trainer retention": {
     "origin": "Existing",

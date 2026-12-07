@@ -169,3 +169,5 @@ Migration `0122` and the Trainer Studio attendance and bookings report are local
 ### Consolidated Trybe, member biography, and trainer reporting follow-up
 
 Candidate application `15367b8` includes migrations `0122`–`0126`. Owner-led Trybe announcements, friend-only optional biographies, aggregate poll participation and the authenticated in-program PDF viewer advance four requirements to implementation green. Signed-in trainer profile visits are approximate and move from missing to partial. Hosted and production statuses remain separate. The retained QA environment still serves `aeacb86` through `0121`. [Consolidated packet](QA_INTEGRATED_CANDIDATE.md#consolidated-trybe-member-biography-and-trainer-reporting-candidate) · [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)
+
+The approved gate-off application `15367b8` is hosted on Worker version `12f2d133-81d1-4e40-be47-556b2c8dc101` through migration `0126`. Hosted acceptance and fixture cleanup are recorded in the rollout packet. [QA evidence](QA_INTEGRATED_CANDIDATE.md#consolidated-trybe-member-biography-and-trainer-reporting-candidate)
