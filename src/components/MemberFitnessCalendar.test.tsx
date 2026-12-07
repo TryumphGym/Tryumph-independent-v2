@@ -18,8 +18,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, hash }: { children: ReactNode; to: string; hash?: string }) => (
-    <a href={hash ? `${to}#${hash}` : to}>{children}</a>
+  Link: ({ children, to, hash, search }: { children: ReactNode; to: string; hash?: string; search?: Record<string,string> }) => (
+    <a href={to + (search ? "?" + new URLSearchParams(search).toString() : "") + (hash ? "#" + hash : "")}>{children}</a>
   ),
 }));
 import { MemberFitnessCalendar } from "./MemberFitnessCalendar";
@@ -268,4 +268,21 @@ it("sets and cancels a private per-plan reminder without sharing or booking",asy
   await waitFor(()=>expect(select).not.toBeDisabled());fireEvent.change(select,{target:{value:"0"}});
   await waitFor(()=>expect(select).toHaveValue("0"));
   expect(fixtures.rpc).not.toHaveBeenCalledWith("share_member_calendar_plan",expect.anything());
+});
+
+
+it("links to the exact authorized upcoming live class without triggering any reservation action",async()=>{
+  const upcoming=new Date(Date.now()+600000).toISOString();
+  const past=new Date(Date.now()-600000).toISOString();
+  fixtures.activities=[
+    {id:"partner-class",kind:"partner_live",title:"Partner class",starts_at:upcoming,status:"scheduled",owner_name:"Partner",shared_with:[]},
+    {id:"own-class",kind:"live",title:"Own class",starts_at:upcoming,status:"scheduled",owner_name:null,shared_with:[]},
+    {id:"cancelled-class",kind:"partner_live",title:"Cancelled class",starts_at:upcoming,status:"cancelled",owner_name:"Partner",shared_with:[]},
+    {id:"past-class",kind:"partner_live",title:"Past class",starts_at:past,status:"scheduled",owner_name:"Partner",shared_with:[]},
+  ];
+  fixtures.rpc.mockImplementation((method:string)=>({abortSignal:async()=>({data:method==="list_member_calendar"?fixtures.activities:[],error:null})}));
+  render(<QueryClientProvider client={new QueryClient()}><MemberFitnessCalendar userId="member"/></QueryClientProvider>);
+  expect(await screen.findByRole("link",{name:"View this live class"})).toHaveAttribute("href","/live?classId=partner-class");
+  expect(screen.getByRole("link",{name:"View your reserved class"})).toHaveAttribute("href","/live?classId=own-class");
+  expect(fixtures.rpc.mock.calls.every(([method])=>["list_member_calendar","member_calendar_partners","list_member_program_calendar","list_member_calendar_reminders","my_live_privacy_overrides"].includes(method))).toBe(true);
 });
