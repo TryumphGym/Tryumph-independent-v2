@@ -919,6 +919,19 @@ Do not weaken independent scanning or approval requirements.
 
 Preserve the 90% trainer and 10% Tryumph program revenue split after applicable transaction fees and before hosting costs.
 
+### Dedicated program directory expansion
+
+- Provide a dedicated searchable Programs discovery directory separate from the personal enrolled-program library.
+- Filter program discovery by PDF-only, video-only and mixed media, free, paid and members-only access, and known price range.
+- Filter program discovery by difficulty, fitness goals, equipment, program duration and daily time commitment.
+- Sort programs by relevance, newest, known price and popularity where sufficient data exists.
+- Offer opt-in program recommendations based only on explicitly chosen browsing preferences and a non-personalized browsing option.
+- Show program cards with trainer, cover image, media format, duration, difficulty, price and access requirements.
+- Reuse Trainer Studio program editing and independent review to manage discovery metadata including PDF-only daily time estimates.
+- Cross-link eligible program discovery with trainer profiles, workouts, coaching, live classes and Trybes through existing routes.
+- Limit program discovery to currently eligible verified trainers and approved published editions with approved media and current PDF scan readiness.
+- Keep private fitness goals and sensitive health information out of program recommendations and analytics while preserving gated paid access, PDF security and established program compensation.
+
 ## 20. TRAINER MEMBERSHIPS
 
 Preserve the existing three-tier membership architecture.

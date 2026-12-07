@@ -7989,5 +7989,105 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Maintain the design pattern as the remaining workflows are completed."
+  },
+  "Provide a dedicated searchable Programs discovery directory separate from the personal enrolled-program library": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "ProgramCatalog separates browsing and account-keyed library sections",
+    "backend": "Existing enrollment RLS remains authoritative; directory returns curated public card metadata",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify signed-out browsing and signed-in account switching, library retry and pagination."
+  },
+  "Filter program discovery by PDF-only, video-only and mixed media, free, paid and members-only access, and known price range": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Format, access chips and price inputs",
+    "backend": "0145 derives media format from reviewed edition links and applies access/price filters before pagination",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all nine combinations, external and membership price handling and unknown prices."
+  },
+  "Filter program discovery by difficulty, fitness goals, equipment, program duration and daily time commitment": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Advanced filters reuse shared public focus labels and duration controls",
+    "backend": "0145 filters approved metadata and calculates scheduled daily duration or reviewed PDF estimate",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify all filter combinations, legacy metadata, time boundaries and unspecified equipment."
+  },
+  "Sort programs by relevance, newest, known price and popularity where sufficient data exists": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Sort controls and honest insufficient-data explanation",
+    "backend": "0145 ranks exact matches, selected preference relevance, price, creation date and thresholded distinct enrollments",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify stable paging, popularity suppression and ordering, and price ties."
+  },
+  "Offer opt-in program recommendations based only on explicitly chosen browsing preferences and a non-personalized browsing option": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Optional session-scoped recommendation controls default off",
+    "backend": "0145 accepts only allowed non-sensitive recommendation dimensions; private profile and goal tables are not read",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify default off, account switches, reset, deterministic ranking and opt-out."
+  },
+  "Show program cards with trainer, cover image, media format, duration, difficulty, price and access requirements": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "DirectoryCard renders curated metadata and links to existing trainer and program detail",
+    "backend": "0145 returns public listing fields without protected documents, asset identifiers or media paths",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify card rendering, inaccessible images, unknown metadata and external/member pricing."
+  },
+  "Reuse Trainer Studio program editing and independent review to manage discovery metadata including PDF-only daily time estimates": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Existing builder fields and discovery preview with optional PDF estimate",
+    "backend": "Validated edition document field and database constraints; metadata derives from approved edition",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify draft save, submit, independent review, updates, invalid values and immutable purchased editions."
+  },
+  "Cross-link eligible program discovery with trainer profiles, workouts, coaching, live classes and Trybes through existing routes": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "On-demand links to existing directory; program cards and details link to trainer profile and existing Trybe, workout, coaching and live sections",
+    "backend": "No new content entitlement or booking capability",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify navigation both ways, appropriate trainer association and access denial."
+  },
+  "Limit program discovery to currently eligible verified trainers and approved published editions with approved media and current PDF scan readiness": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Shared public catalog and directory use the same eligibility boundary",
+    "backend": "0145 strengthens existing public projection helper without changing private enrollment authorization",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify expired/restricted trainers, blocked or unpublished programs, rejected media, stale scans and retained purchased access."
+  },
+  "Keep private fitness goals and sensitive health information out of program recommendations and analytics while preserving gated paid access, PDF security and established program compensation": {
+    "origin": "New",
+    "implementation": "Partially implemented",
+    "frontend": "Explicit browsing choices only; no private-goal or matching-preference lookup; existing library and checkout controls retained",
+    "backend": "Directory RPC read-only; no financial, storage, scanner or provider activation; recommendation choices excluded from demand telemetry",
+    "local": "Regression fixtures authored; execution pending",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Run negative authorization, telemetry, protected PDF, immutable edition and gated payment regressions; keep production untouched."
   }
 }

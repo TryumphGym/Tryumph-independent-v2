@@ -50,3 +50,22 @@ GitHub source commits are available, but this chat runtime has no working reposi
 | F22-9800a289c1, F22-2ee817900e, F22-a0d1a9e94f | 0144, CreatorContentSchedule, Studio dashboard | Read-only owner-scoped month view for live classes, early public workout releases and scheduled Trybe posts; no new scheduling action or program release scheduling. Verify all three sources, cancelled/pending states, account changes, date bounds, timezones and existing management links. |
 
 Additional regression fixtures: founder-operational-insights, creator-content-schedule, contact delivery category and trainer welcome guides. These tests have not been executed. Contact form changed-payload retry IDs and synchronous submission guard require browser verification. Category counts are delivery metadata, not actual open support cases. No delivery retries, publishing or paid operations initiated by the new dashboards.
+
+
+## New founder-approved scope — Programs discovery directory
+
+Audit found the existing /programs route and ProgramCatalog with embedded private library, title search, partial filters, pagination and trainer builder metadata. Extended those components rather than creating a new catalog. Migration 0145 adds curated server-side search, filters and ranking; preserves current public view eligibility across older consumers; adds validated optional reviewed PDF daily minutes. Existing payment and PDF delivery gates, account isolation, private media access and compensation code are unchanged. The master specification, evidence file and tracker add ten distinct requirement rows, increasing the original 799 baseline to 809. All ten are marked partial pending isolated replay, type generation, regression execution and hosted acceptance. Prior independent 61 candidate mappings remain unverified; do not credit them automatically. Run the tracker generator with --check and reconcile against any concurrent QA scope changes.
+
+New rows:
+- F19-37ce7876b6
+- F19-790b86cfb7
+- F19-15b7278f96
+- F19-fe8fb3612f
+- F19-eee0c93ff2
+- F19-5917a46517
+- F19-589016b4ac
+- F19-b8d0c414d8
+- F19-fce0f7eb6b
+- F19-1cd8ad3964
+
+Regression additions: ProgramCatalog UI tests, workout-programs SQL filters/eligibility/guest tests and Creator Studio PDF/mixed listing tests. Daily time is derived from the longest scheduled training day or reviewed PDF-only estimate. Popularity uses thresholded distinct active-state and subscription enrollments, not sales. Explicit recommendation choices are not sent to the demand analytics endpoint. No actual test execution, hosted migration, checkout, media delivery, or production changes performed.
