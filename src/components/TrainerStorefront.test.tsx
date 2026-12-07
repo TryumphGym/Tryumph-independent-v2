@@ -108,3 +108,19 @@ it("shows affiliate commission disclosure next to eligible outbound links and is
   result.rerender(view("second"));
   expect(screen.queryByText("Resistance band")).not.toBeInTheDocument();
 });
+
+
+it("distinguishes a failed storefront request from an empty store and retries", async () => {
+  api.fetch.mockReset();
+  api.fetch.mockResolvedValueOnce({data:null,error:new Error("offline")});
+  api.fetch.mockResolvedValueOnce({data:[{
+    id:"recovered", title:"Recovered listing", description:"", price_cents:0,
+    item_type:"product", external_url:"https://seller.example/recovered", image_url:null,
+  }],error:null});
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><TrainerStorefront trainerId="retry-owner" /></QueryClientProvider>);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Trainer store unavailable");
+  fireEvent.click(screen.getByRole("button",{name:"Retry store"}));
+  expect(await screen.findByRole("link",{name:/Recovered listing/})).toBeInTheDocument();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});

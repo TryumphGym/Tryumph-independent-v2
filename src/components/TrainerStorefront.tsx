@@ -32,7 +32,9 @@ export function TrainerStorefront({ trainerId }: { trainerId: string }) {
       return result.data.filter((item) => safeExternalUrl(item.external_url));
     },
   });
-  if (!storefront.isSuccess || !storefront.data.length) return null;
+  if (storefront.isPending) return <p role="status" className="my-6 text-sm text-muted-foreground">Loading trainer store…</p>;
+  if (storefront.isError) return <section className="card my-6 p-5" aria-label="Trainer store"><p role="alert">Trainer store unavailable.</p><button type="button" className="btn btn-outline" onClick={()=>void storefront.refetch()} disabled={storefront.isFetching}>Retry store</button></section>;
+  if (!storefront.data?.length) return null;
   return (
     <section className="card my-6 p-5">
       <h2 className="text-xl font-bold">Trainer’s Trybe Store</h2>

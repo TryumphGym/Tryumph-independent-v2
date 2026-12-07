@@ -19,10 +19,13 @@ function SpotlightForOwner({me}:{me:string}) {
       { id: string; type: string; title: string }[]
     >([]);
   const [loading,setLoading]=useState(true);
+  const [reloadKey,setReloadKey]=useState(0);
   const lock=useRef(false);
   const load = async () => {
     if (!me) return;
     setLoading(true);
+    setError("");
+    try {
     const [p, c, programs, lives,workouts] = await Promise.all([
       supabase.from("spotlight_packages").select("*").order("days"),
       supabase
@@ -43,8 +46,7 @@ function SpotlightForOwner({me}:{me:string}) {
         .gt("starts_at", new Date().toISOString()),
       supabase.from("public_workout_catalog").select("id,title").eq("user_id",me),
     ]);
-    setError(p.error || c.error || programs.error || lives.error || workouts.error ? "Spotlight planning unavailable" : "");
-    setLoading(false);
+    if (p.error || c.error || programs.error || lives.error || workouts.error) throw new Error("Spotlight planning unavailable");
     setTargets([
       { id: me, type: "profile", title: "My trainer profile" },
       ...(programs.data ?? []).flatMap(p=>p.id&&p.title?[{id:p.id,title:p.title,type:"program"}]:[]),
@@ -53,11 +55,19 @@ function SpotlightForOwner({me}:{me:string}) {
     ]);
     setPackages(p.data ?? []);
     setCampaigns(c.data ?? []);
+    setReloadKey(v=>v+1);
+    } catch {
+      setError("Spotlight planning unavailable");
+    } finally {
+      setLoading(false);
+    }
   };
   useEffect(() => {
     void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
   const current = campaigns.find((c) => c.id === selected);
+  const unavailableTarget = !!current && !targets.some(t=>t.id===current.target_id&&t.type===current.target_type);
+  const unavailablePackage = !!current && !packages.some(p=>p.id===current.package_id);
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">Tryumph Spotlight</h2>
@@ -82,6 +92,9 @@ function SpotlightForOwner({me}:{me:string}) {
           </div>
         ))}
       </div>
+      {!loading&&!error&&!campaigns.some(c=>c.status==="draft")&&<p>No campaign drafts yet. Create one below without making a payment.</p>}
+      {!loading&&!error&&packages.length===0&&<p role="status">No test packages are configured. Draft creation is unavailable.</p>}
+      {(unavailableTarget||unavailablePackage)&&<p role="status">This draft has unavailable content or a package. Choose an eligible replacement before saving, or cancel the draft.</p>}
       <label>
         Campaign draft
         <select
@@ -105,15 +118,16 @@ function SpotlightForOwner({me}:{me:string}) {
         </select>
       </label>
       <form
-        key={selected}
+        key={`${selected}:${reloadKey}`}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!me||lock.current||loading||error) return;
+          if (!me||lock.current||loading||error||packages.length===0) return;
           lock.current=true;
           const f = new FormData(e.currentTarget);
           setBusy(true);
           try {
-            const [type, target] = String(f.get("target")).split(":");
+            const [type, target] = String(f.get("target")??"").split(":");
+            if (!targets.some(t=>t.type===type&&t.id===target)||!packages.some(p=>p.id===f.get("package"))) throw new Error("Choose eligible content and a test package");
             const r = await supabase.rpc("save_spotlight_draft_for_account", {
               p_owner:me,
               p_type: type!,
@@ -142,7 +156,7 @@ function SpotlightForOwner({me}:{me:string}) {
         }}
         className="card p-5 space-y-3"
       >
-        <fieldset disabled={busy||loading||!!error} className="grid gap-3">
+        <fieldset disabled={busy||loading||!!error||packages.length===0} className="grid gap-3">
           <label>
             Promote
             <select
@@ -150,13 +164,14 @@ function SpotlightForOwner({me}:{me:string}) {
               className="field"
               defaultValue={
                 current
-                  ? `${current.target_type}:${current.target_id}`
+                  ? unavailableTarget ? "" : `${current.target_type}:${current.target_id}`
                   : `profile:${me}`
               }
               required
             >
+              {unavailableTarget&&<option value="" disabled>Choose replacement content</option>}
               {targets.map((t) => (
-                <option key={t.id} value={`${t.type}:${t.id}`}>
+                <option key={`${t.type}:${t.id}`} value={`${t.type}:${t.id}`}>
                   {t.type} · {t.title}
                 </option>
               ))}
@@ -167,9 +182,10 @@ function SpotlightForOwner({me}:{me:string}) {
             <select
               name="package"
               className="field"
-              defaultValue={current?.package_id}
+              defaultValue={unavailablePackage?"":current?.package_id}
               required
             >
+              {unavailablePackage&&<option value="" disabled>Choose replacement package</option>}
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.days} days — ${(p.price_cents / 100).toFixed(2)}
@@ -215,7 +231,7 @@ function SpotlightForOwner({me}:{me:string}) {
           <button className="btn btn-primary">Save draft — no charge</button>
         </fieldset>
       </form>
-      {current&&<button type="button" className="btn btn-outline" disabled={busy||loading} onClick={async()=>{if(lock.current||!window.confirm("Cancel this draft? No payment or placement exists."))return;lock.current=true;setBusy(true);try{const r=await supabase.rpc("save_spotlight_draft_for_account",{p_owner:me,p_type:current.target_type,p_target:current.target_id,p_package:current.package_id,p_budget:current.budget_cents,p_tags:current.tags,p_id:current.id,p_cancel:true});if(r.error)throw r.error;setSelected("");setTags([]);await load();toast.success("Draft cancelled. No payment was made.");}catch{toast.error("Could not cancel draft. Refresh and retry.");}finally{lock.current=false;setBusy(false);}}}>Cancel selected draft</button>}
+      {current&&<button type="button" className="btn btn-outline" disabled={busy||loading||!!error} onClick={async()=>{if(lock.current||loading||error||!window.confirm("Cancel this draft? No payment or placement exists."))return;lock.current=true;setBusy(true);try{const r=await supabase.rpc("save_spotlight_draft_for_account",{p_owner:me,p_type:current.target_type,p_target:current.target_id,p_package:current.package_id,p_budget:current.budget_cents,p_tags:current.tags,p_id:current.id,p_cancel:true});if(r.error)throw r.error;setSelected("");setTags([]);await load();toast.success("Draft cancelled. No payment was made.");}catch{toast.error("Could not cancel draft. Refresh and retry.");}finally{lock.current=false;setBusy(false);}}}>Cancel selected draft</button>}
       <h3 className="text-xl font-bold">Campaign performance</h3>
       <p>
         No placements have been fulfilled. No campaign impressions, clicks or
