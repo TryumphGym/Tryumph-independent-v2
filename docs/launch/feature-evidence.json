@@ -2472,13 +2472,13 @@
   },
   "Launch readiness": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
-    "backend": "Owner-only counts plus independent creator demand reporting",
-    "local": "Source reviewed in FounderHQ and demand tests",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ displays the generated build snapshot, implementation, hosted acceptance, release-ready counts and per-area progress, with unavailable state",
+    "backend": "Configured founder-only server function parses and validates aggregate counts against the area inventory; no gate mutation",
+    "local": "launch-readiness-summary.test.ts 2/2 passed in run 47897048528; strict typecheck, build, lint and browser jobs passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+    "remaining": "Hosted Founder HQ acceptance and deployment-health integration remain separate; this is a build snapshot, not live provider status."
   },
   "Do not fabricate financial or operating metrics": {
     "origin": "Existing",
@@ -3042,13 +3042,13 @@
   },
   "Eligible workout advertising: 50% trainer, 50% Tryumph": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Player tags eligible water breaks and Studio lists earnings",
-    "backend": "Ad measurement protects impressions but a recognized payable sponsor receipt still needs acceptance",
-    "local": "AdBreak and launch security regressions for adverse cases.",
+    "implementation": "Fully implemented",
+    "frontend": "Eligible workout ads and trainer earnings retain documented split after processing fees",
+    "backend": "Verified settlement enforces 50% trainer allocation, idempotent event credit and client-write denial; recognized receipt not impression",
+    "local": "Existing 50% recognized-settlement regression passed in run 47897048528, including odd-cent allocation and duplicate rejection; separate invalid legacy marker fixture failed setup and has been repaired",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify recognized and reconciled ad receipts under authorized financial scope."
+    "remaining": "Hosted signed recognized ad settlement and reconciliation remain separately gated; no ad provider activation."
   },
   "Preserve existing agreements, contractual pricing and transaction-specific compensation rules": {
     "origin": "Existing",
@@ -4422,13 +4422,13 @@
   },
   "Do not misrepresent gross marketplace transaction volume as Tryumph revenue": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ receipt reporting explicitly separates gross receipts, refunds and known processing fees and labels recognized revenue, profit, cash flow and obligations unavailable",
+    "backend": "Service-only source-specific aggregates; no cross-source total or inferred revenue; unknown fees remain incomplete",
+    "local": "founder-marketplace-receipts.test.ts passed in run 47897048528; schema/typecheck and build passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Reconcile provider statements and liabilities before adding recognized revenue or total marketplace volume; hosted acceptance pending."
   },
   "Member acquisition sources": {
     "origin": "Existing",
@@ -7202,13 +7202,13 @@
   },
   "Support requests": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ surfaces pending contact delivery count.",
-    "backend": "Contact queue records support actions, with provider delivery bounded by existing rules.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ shows pending, failed, stale and urgent unconfirmed contact delivery counts by allowlisted support category, and prioritized review navigation",
+    "backend": "Service-only aggregate from categorized contact delivery records; no email content or automatic retry",
+    "local": "founder-operational-insights.test.ts 2/2 and FounderOperationalAlerts tests passed in run 47897048528; configured founder server boundary reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify support categories and operational follow-up metrics without sending real mail."
+    "remaining": "Hosted delivery acceptance; unresolved case and response-time tracking require a separate support inbox integration."
   },
   "Outstanding technical issues": {
     "origin": "Existing",

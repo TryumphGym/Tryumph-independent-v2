@@ -386,7 +386,13 @@ it("credits one 50% workout share on recognized settlement after fees and denies
 
 it("refuses settlement on legacy marker sets that the player treats as ad-free",async()=>{
  const id="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";
- await q("INSERT INTO trainer_videos(id,user_id,title,path,minutes,review_status,breaks,break_seconds) VALUES($1,$2,'Legacy fixture','fixture.mp4',20,'approved',ARRAY[180,200],15)",[id,trainer]);
+ const insert="INSERT INTO trainer_videos(id,user_id,title,path,minutes,review_status,breaks,break_seconds) VALUES($1,$2,'Legacy fixture','fixture.mp4',20,'approved',ARRAY[180,200],15)";
+ // Confirm the normal write guard first. Seed a historical invalid row ONLY
+ // in the disposable local transaction, restoring triggers before testing.
+ await expect(q(insert,[id,trainer])).rejects.toThrow(/Invalid water break/);
+ await db.exec("ALTER TABLE public.trainer_videos DISABLE TRIGGER USER");
+ try{await q(insert,[id,trainer]);}
+ finally{await db.exec("ALTER TABLE public.trainer_videos ENABLE TRIGGER USER");}
  const apply="SELECT apply_verified_ad_settlement('fixture','legacy-invalid',$1,$2,180,1000,100,450)";
  await db.exec("SET ROLE service_role");
  try{await expect(q(apply,[id,trainer])).rejects.toThrow(/Ineligible workout\/break/);}
