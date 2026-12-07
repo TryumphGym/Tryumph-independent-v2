@@ -47,7 +47,7 @@ function PartnerDirectory({owner,onRequest}:{owner:string;onRequest:(id:string,n
       if(result.error)throw result.error;
       await client.cancelQueries({queryKey:["partner-discovery-candidates",owner]});
       client.setQueryData(["partner-discovery-profile",owner],enabled?{interest}:null);
-      client.removeQueries({queryKey:["partner-discovery-candidates",owner]});
+      if(!enabled)client.removeQueries({queryKey:["partner-discovery-candidates",owner]});
       setDraft(null);setPage(0);
       setMessage(enabled?"Your voluntary listing is saved.":"Your listing has been removed from discovery.");
       if(enabled)await client.invalidateQueries({queryKey:["partner-discovery-candidates",owner]});
@@ -58,6 +58,7 @@ function PartnerDirectory({owner,onRequest}:{owner:string;onRequest:(id:string,n
     if(lock.current)return;
     lock.current=true;setBusy(true);
     try{await onRequest(id,name);await candidates.refetch();}
+    catch{setMessage("Could not refresh friend request status. Retry the directory before sending again.");}
     finally{lock.current=false;setBusy(false);}
   }
   return <details className="card p-5" onToggle={e=>setOpen(e.currentTarget.open)}>
