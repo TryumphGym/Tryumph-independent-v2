@@ -1254,6 +1254,7 @@ function Trybes() {
                     <UserPlus className="h-3 w-3" />
                     Add
                   </button>
+                  {me && u.id !== me && <ReportContent targetType="user" targetId={u.id} label="Report user"/>}
                 </li>
               ))}
             </ul>
@@ -1275,6 +1276,7 @@ function Trybes() {
                   className="flex flex-wrap items-center gap-2 text-sm"
                 >
                   <span className="flex-1">{request.requester_name}</span>
+                  {me && request.requester_id !== me && <ReportContent targetType="user" targetId={request.requester_id} label="Report requester"/>}
                   <button
                     className="btn btn-primary"
                     onClick={() =>
