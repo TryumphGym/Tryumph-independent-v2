@@ -211,13 +211,13 @@
   },
   "Subscriber-exclusive posts where the member has the necessary entitlement": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Trybe has a Subscribers tab; main joined feed has no explicit entitled subscription aggregation",
-    "backend": "0080 creator_subscriber_post_access and post policies preserve tier permission",
-    "local": "creator-marketplace tests exercise subscriber access",
+    "implementation": "Fully implemented",
+    "frontend": "Main feed includes subscriber posts accessible to the signed-in member without requiring a follow or group membership",
+    "backend": "Existing RLS and creator_subscriber_post_access retain authority; feed query adds subscriber audience branch without granting entitlement",
+    "local": "trybe-following-feed and creator-marketplace tests passed integrated run 47890125799",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify hosted eligible and ineligible members in main and trainer feeds and close aggregation gaps."
+    "remaining": "Hosted eligible, expired and ineligible member main-feed checks with approved synthetic entitlements."
   },
   "Provide multi-Trybe publishing within Creator Studio": {
     "origin": "Newly requested",
@@ -1632,13 +1632,13 @@
   },
   "Prominent search": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Dedicated labeled search fields in workout, live, trainer, program and member Trybe directories",
+    "backend": "Existing authorized catalog queries; Trybe search applies name matching and public or approval admission scope",
+    "local": "Integrated run 47890125799 passed; all five directory search controls and request bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted authenticated and anonymous search and mobile accessibility checks."
   },
   "A limited number of frequently used quick-filter chips": {
     "origin": "Existing",
@@ -4812,13 +4812,13 @@
   },
   "Fitness goals": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member and Studio coaching surfaces show separately granted scopes. Core observations stay private.",
-    "backend": "Owner, active approved relationship, explicit scope, audited read and revocation checks",
-    "local": "Coaching progress and private member activity test suites",
+    "implementation": "Fully implemented",
+    "frontend": "Account grants separate explicit permission for current and future goal titles and completion marks; trainer panel displays the permitted collection only",
+    "backend": "0165 enforces owner-bound active relationship and explicit scope, audited reads, revocation on block or relationship end; legacy consent does not grant multi-goal access",
+    "local": "coaching-multi-goal-consent and existing coaching regression suites passed integrated run 47890125799",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted exercise of additional scopes beyond weight, and policy review for any core sharing."
+    "remaining": "Hosted two-account permission and revocation acceptance; metrics and core observations remain excluded."
   },
   "Diastasis recti information": {
     "origin": "Existing",
