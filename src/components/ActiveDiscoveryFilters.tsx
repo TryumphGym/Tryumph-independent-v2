@@ -1,3 +1,5 @@
+import { DISCOVERY } from "@/lib/discovery";
+
 export type ActiveFilter={id:string;label:string;remove:()=>void};
 /** Shared, keyboard-accessible filter summary. No search or data collection here. */
 export function ActiveDiscoveryFilters({filters,clear,label="Active filters",clearLabel="Clear all filters"}:{filters:ActiveFilter[];clear:()=>void;label?:string;clearLabel?:string}){
@@ -11,4 +13,15 @@ export function ActiveDiscoveryFilters({filters,clear,label="Active filters",cle
    <button className="chip chip-active max-w-full whitespace-normal break-words text-left" type="button" aria-label={"Remove "+f.label+" filter"} onClick={f.remove}>{f.label} <span aria-hidden="true">×</span></button>
   </li>)}</ul>
  </div>;
+}
+
+/** Keep the visible summary aligned with each actual selected focus value. */
+export function activeFocusFilters(values: readonly string[], remove: (id: string) => void): ActiveFilter[] {
+  return Object.values(DISCOVERY).flatMap(items =>
+    items.filter(([id]) => values.includes(id)).map(([id, label]) => ({
+      id: "focus:" + id,
+      label,
+      remove: () => remove(id),
+    })),
+  );
 }

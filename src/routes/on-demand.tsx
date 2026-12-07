@@ -1,4 +1,4 @@
-import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
+import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { useUserId } from "@/lib/community";
 import { contentId } from "@/lib/trybe-content-reference";
@@ -347,7 +347,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         <span className="text-xs text-muted-foreground">Only approved trainer workouts are shown</span>
       </div>
       <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
-      <DiscoveryFilters value={focus} onChange={setFocus} />
+      <DiscoveryFilters value={focus} onChange={setFocus} showActive={false} />
       <PickForMe memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined} />
       <EverydayTryumphs />
 
@@ -433,12 +433,12 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       <ActiveDiscoveryFilters clearLabel="Clear workout filters" label="Active workout filters" clear={clearFilters} filters={[
         ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
         ...(selectedTrainer?[{id:"trainer",label:"Selected trainer",remove:()=>setSelectedTrainer("")}]:[]),
-        ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>setFocus([])}]:[]),
+        ...activeFocusFilters(focus, id => setFocus(old => old.filter(value => value !== id))),
         ...(lvl!=="All levels"?[{id:"level",label:lvl,remove:()=>setLvl("All levels")}]:[]),
         ...(dur!=="Any length"?[{id:"time",label:dur,remove:()=>setDur("Any length")}]:[]),
         ...cat.map(v=>({id:"style:"+v,label:v,remove:()=>setCat(old=>old.filter(x=>x!==v))})),
         ...eq.map(v=>({id:"gear:"+v,label:v,remove:()=>setEq(old=>old.filter(x=>x!==v))})),
-        ...(needs.length?[{id:"safety",label:needs.length+" safety preferences",remove:()=>setNeeds([])}]:[])
+        ...needs.map(value => ({id:"safety:"+value,label:value,remove:()=>setNeeds(old=>old.filter(item=>item!==value))}))
       ]}/>
       {tab === "programs" ? (
         <>
@@ -456,6 +456,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         </div>
       ) : (
         <>
+          {tab === "all" && !best.length && !close.length && !explore.length && (
+            <div className="card mb-4 p-4"><p>No approved workouts match your current preferences.</p><p className="text-sm text-muted-foreground">Review your filters or browse again after resetting them. Safety preferences are never automatically relaxed.</p><button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset workout filters</button></div>
+          )}
           {renderGroup(
             "Best Matches",
             "Meets your workout and safety preferences.",

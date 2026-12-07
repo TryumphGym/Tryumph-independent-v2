@@ -1,4 +1,4 @@
-import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
+import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Avatar, PageHeader } from "@/components/Avatar";
@@ -127,7 +127,7 @@ function Trainers() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      <DiscoveryFilters value={focus} onChange={setFocus} />
+      <DiscoveryFilters value={focus} onChange={setFocus} showActive={false} />
       <label className="block my-3">
         Services available
         <select
@@ -192,7 +192,7 @@ function Trainers() {
         ...(spec!=="All"?[{id:"specialty",label:spec,remove:()=>setSpec("All")}]:[]),
         ...(price!=="Any price"?[{id:"price",label:price,remove:()=>setPrice("Any price")}]:[]),
         ...(sort!=="name"?[{id:"sort",label:sort==="low"?"Price: low to high":"Price: high to low",remove:()=>setSort("name")}]:[]),
-        ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>setFocus([])}]:[])
+        ...activeFocusFilters(focus, id => setFocus(old => old.filter(value => value !== id)))
       ]}/>
       {loading && (
         <p className="card p-8 text-center">Loading verified trainers…</p>

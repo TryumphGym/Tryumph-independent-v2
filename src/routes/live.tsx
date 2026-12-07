@@ -1,4 +1,4 @@
-import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
+import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { z } from "zod";
 import { contentId } from "@/lib/trybe-content-reference";
 import { useUserId } from "@/lib/community";
@@ -69,6 +69,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
   const [search, setSearch] = useState("");
   const [classDay, setClassDay] = useState("");
   const [classState,setClassState]=useState("all");
+  const clearFilters = () => {setPage(0);setClassState("all");setMaxMinutes(0);setSearch("");setClassDay("");setSelectedTrainer("");setFocus([]);};
   const [maxMinutes,setMaxMinutes]=useState(0);
   const [page,setPage]=useState(0);
   const [attempt,setAttempt]=useState(0);
@@ -301,14 +302,14 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
           </div>
           <div className="grid gap-3 sm:grid-cols-2"><label>Class status<select className="field" value={classState} onChange={event=>{setPage(0);setClassState(event.target.value);}}><option value="all">Upcoming and live now</option><option value="scheduled">Scheduled</option><option value="live">Live now</option></select></label><label>Maximum duration<select className="field" value={maxMinutes} onChange={event=>{setPage(0);setMaxMinutes(Number(event.target.value));}}><option value={0}>Any duration</option>{[15,30,45,60].map(minutes=><option key={minutes} value={minutes}>{minutes} minutes or less</option>)}</select></label></div>
           <TrainerDiscoveryFilter value={selectedTrainer} onChange={value=>{setPage(0);setSelectedTrainer(value);}} />
-          <DiscoveryFilters value={focus} onChange={value=>{setPage(0);setFocus(value);}} />
-          <ActiveDiscoveryFilters clearLabel="Clear live class filters" label="Active live class filters" clear={()=>{setPage(0);setClassState("all");setMaxMinutes(0);setSearch("");setClassDay("");setSelectedTrainer("");setFocus([]);}} filters={[
+          <DiscoveryFilters value={focus} onChange={value=>{setPage(0);setFocus(value);}} showActive={false} />
+          <ActiveDiscoveryFilters clearLabel="Clear live class filters" label="Active live class filters" clear={clearFilters} filters={[
             ...(search.trim()?[{id:"search",label:"Search: "+search,remove:()=>{setPage(0);setSearch("");}}]:[]),
             ...(classDay?[{id:"date",label:"Date: "+classDay,remove:()=>{setPage(0);setClassDay("");}}]:[]),
             ...(classState!=="all"?[{id:"status",label:classState==="live"?"Live now":"Scheduled",remove:()=>{setPage(0);setClassState("all");}}]:[]),
             ...(maxMinutes?[{id:"duration",label:"Up to "+maxMinutes+" minutes",remove:()=>{setPage(0);setMaxMinutes(0);}}]:[]),
             ...(selectedTrainer?[{id:"trainer",label:"Selected trainer",remove:()=>{setPage(0);setSelectedTrainer("");}}]:[]),
-            ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>{setPage(0);setFocus([]);}}]:[])
+            ...activeFocusFilters(focus, id => { setPage(0); setFocus(old => old.filter(value => value !== id)); })
           ]}/>
         </>
       )}
@@ -328,7 +329,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
       {listLoading&&<p role="status">Loading live classes…</p>}
       {listError&&<p role="alert">Live classes unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry classes</button></p>}
-      {!listLoading&&!listError&&!visibleLives.length&&<p>{classId?"This class is not currently listed or available.":"No live classes match these filters."}</p>}
+      {!listLoading&&!listError&&!visibleLives.length&&<div className="card p-4"><p>{classId?"This class is not currently listed or available.":"No live classes match these filters."}</p>{!classId&&<button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset live class filters</button>}</div>}
       <div className="grid gap-4 md:grid-cols-2">
         {visibleLives.map((l) => {
             const t = {
