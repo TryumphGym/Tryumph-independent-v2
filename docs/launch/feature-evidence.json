@@ -1672,13 +1672,13 @@
   },
   "Individual filter removal": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "All five directories expose removable selected filters; workout safety choices and individual focus labels no longer require clearing their entire group",
+    "backend": "Individual removal updates only the selected control and uses existing authorized catalog searches; paginated directories reset to page one",
+    "local": "ActiveDiscoveryFilters, TrybeDirectory and ProgramCatalog regressions and the complete isolated CI run 47893345971 passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted keyboard/mobile checks of individual filter removal in each directory."
   },
   "Clear-all functionality": {
     "origin": "Existing",
@@ -1692,13 +1692,13 @@
   },
   "Useful empty states": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Workout, live, program, trainer and member Trybe directories show contextual no-results messages and explicit reset controls; unavailable focused live listings have a separate message",
+    "backend": "No-result states remain distinct from loading and request failures; workout safety constraints are not automatically broadened",
+    "local": "Complete isolated regression, browser, migration, strict typecheck, lint and build passed run 47893345971; five route empty-state bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Hosted empty, filtered, denied and provider-error fixtures across all five directories."
   },
   "Appropriate sorting": {
     "origin": "Existing",
