@@ -64,3 +64,18 @@ it("personalization is opt-in and is not sent to analytics or private profile ta
  fireEvent.click(screen.getByLabelText("Rank programs by preferences I choose here"));
  await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_preferred_goal:"",p_preferred_difficulty:"all"})));
 });
+
+it("does not request or log the previous search while a new query is pending",async()=>{
+ setup();
+ render(<ProgramCatalog/>);
+ await screen.findByText(/No published programs match these filters yet/);
+ f.rpc.mockClear();
+ f.demand.mockClear();
+ fireEvent.change(screen.getByLabelText("Search programs"),{target:{value:"strength"}});
+ fireEvent.click(screen.getByRole("button",{name:"Free",exact:true}));
+ expect(screen.getByRole("status")).toBeTruthy();
+ expect(f.rpc).not.toHaveBeenCalled();
+ expect(f.demand).not.toHaveBeenCalled();
+ await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_query:"strength",p_access:"free",p_page:0})));
+ await waitFor(()=>expect(f.demand).toHaveBeenCalledWith(expect.objectContaining({query:"strength"})));
+});
