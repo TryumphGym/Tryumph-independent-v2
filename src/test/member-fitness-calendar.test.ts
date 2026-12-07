@@ -244,6 +244,16 @@ describe("member calendar privacy boundary", () => {
       { kind: "partner_live", title: "Live workout" },
     ]);
     expect(await calendar(admin)).toEqual([]);
+    const privacy="SELECT set_my_live_reservation_private($1,$2,$3)";
+    await expect(as(partner,privacy,[member,live!.id,true])).rejects.toThrow(/Own upcoming reservation/);
+    await expect(as(outsider,privacy,[outsider,live!.id,true])).rejects.toThrow(/Own upcoming reservation/);
+    await as(member,privacy,[member,live!.id,true]);
+    expect(await calendar(partner)).toEqual([]);
+    expect(await calendar(member)).toMatchObject([{kind:"live"},{kind:"private"}]);
+    expect(await as(member,"SELECT * FROM my_live_privacy_overrides($1)",[member])).toEqual([{session_id:live!.id}]);
+    expect(await as(partner,"SELECT * FROM my_live_privacy_overrides($1)",[member])).toEqual([]);
+    await as(member,privacy,[member,live!.id,false]);
+    expect(await calendar(partner)).toMatchObject([{kind:"partner_live"}]);
     await as(
       member,
       "UPDATE notification_preferences SET share_live_activity=false WHERE user_id=$1",

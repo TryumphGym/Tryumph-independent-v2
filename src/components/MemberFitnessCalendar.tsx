@@ -47,10 +47,17 @@ function FitnessCalendar({ userId }: { userId: string }) {
     queryKey: ["private-program-calendar", userId, programFrom, programUntil],
     gcTime: 0,
     retry: false,
-    refetchInterval: 5000,
     queryFn: async ({ signal }) => {
       const result = await supabase.rpc("list_member_program_calendar", { p_from: programFrom, p_until: programUntil }).abortSignal(signal);
       if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  const privacy = useQuery({
+    queryKey:["member-live-privacy",userId],gcTime:0,retry:false,
+    queryFn:async({signal})=>{
+      const result=await supabase.rpc("my_live_privacy_overrides",{p_owner:userId}).abortSignal(signal);
+      if(result.error)throw result.error;
       return result.data;
     },
   });
@@ -104,6 +111,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
       await queryClient.cancelQueries(selection);
       success?.();
       await queryClient.invalidateQueries(selection);
+      await queryClient.invalidateQueries({queryKey:["member-live-privacy",userId]});
     } catch {
       toast.error("Could not update this calendar activity.");
     } finally {
@@ -283,7 +291,8 @@ function FitnessCalendar({ userId }: { userId: string }) {
             </li>
           ))}</ul>
         ) : <p>No program activities scheduled for this month.</p>)}
-        <Link to="/on-demand" className="btn btn-outline">Browse workouts and programs</Link>
+        <Link to="/programs" className="btn btn-outline">Open Programs directory and library</Link>
+        <button type="button" className="btn btn-outline" disabled={programCalendar.isFetching} onClick={()=>void programCalendar.refetch()}>Refresh program activities</button>
       </section>
       {calendar.isPending && <p role="status">Loading calendar…</p>}
       {calendar.isError && (
@@ -332,6 +341,12 @@ function FitnessCalendar({ userId }: { userId: string }) {
               <Link to="/live" className="btn btn-outline">
                 Browse live classes
               </Link>
+            )}
+            {entry.kind === "live" && entry.status !== "cancelled" && new Date(entry.starts_at).getTime()>=Date.now() && (
+              <div className="space-y-2 rounded border p-3 text-sm">
+                {privacy.isPending?<p role="status">Loading reservation privacy…</p>:privacy.isError?<p role="alert">Reservation privacy unavailable. <button type="button" className="underline" onClick={()=>void privacy.refetch()}>Retry privacy</button></p>:<label className="flex items-start gap-2"><input type="checkbox" disabled={busy} checked={privacy.data.some(row=>row.session_id===entry.id)} onChange={e=>{const value=e.currentTarget.checked;void update(()=>supabase.rpc("set_my_live_reservation_private",{p_owner:userId,p_session:entry.id,p_private:value}));}}/>Keep this reservation private</label>}
+                <p className="text-xs text-muted-foreground">This overrides account-wide partner sharing for this class. Unchecking restores your existing sharing preferences; it does not grant access by itself.</p>
+              </div>
             )}
             {entry.kind === "plan" && (
               <>

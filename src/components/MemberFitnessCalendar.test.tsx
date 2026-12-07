@@ -40,6 +40,7 @@ it("uses a private planning RPC and requires an explicit separate share action",
           abortSignal: async () => ({ data: fixtures.activities, error: null }),
         };
       }
+      if (method === "list_member_program_calendar" || method === "my_live_privacy_overrides") return {abortSignal:async()=>({data:[],error:null})};
       if (method === "member_calendar_partners") {
         return {
           abortSignal: async () => ({
@@ -230,4 +231,22 @@ it("preserves the selected wall-clock time across a daylight-saving boundary", (
     "2027-03-21T13:20",
   ]);
   expect(weeklyCalendarDates("2027-03-07T13:20", 13)).toBeNull();
+});
+
+
+it("offers an explicit per-reservation privacy override without changing attendance or booking",async()=>{
+  const id="live-fixture";let privateRows:{session_id:string}[]=[];
+  fixtures.rpc.mockImplementation((name:string,args?:Record<string,unknown>)=>{
+    if(name==="list_member_calendar")return {abortSignal:async()=>({data:[{id,kind:"live",title:"Future class",starts_at:new Date(Date.now()+600000).toISOString(),status:"scheduled",owner_name:null,shared_with:[]}],error:null})};
+    if(name==="my_live_privacy_overrides")return {abortSignal:async()=>({data:privateRows,error:null})};
+    if(name==="set_my_live_reservation_private"){privateRows=args?.p_private?[{session_id:id}]:[];return Promise.resolve({error:null});}
+    return {abortSignal:async()=>({data:[],error:null})};
+  });
+  render(<QueryClientProvider client={new QueryClient()}><MemberFitnessCalendar userId="member"/></QueryClientProvider>);
+  const control=await screen.findByLabelText("Keep this reservation private");
+  expect(control).not.toBeChecked();fireEvent.click(control);
+  await waitFor(()=>expect(control).toBeChecked());
+  expect(fixtures.rpc).toHaveBeenCalledWith("set_my_live_reservation_private",{p_owner:"member",p_session:id,p_private:true});
+  fireEvent.click(control);await waitFor(()=>expect(control).not.toBeChecked());
+  expect(fixtures.rpc).toHaveBeenCalledWith("set_my_live_reservation_private",{p_owner:"member",p_session:id,p_private:false});
 });
