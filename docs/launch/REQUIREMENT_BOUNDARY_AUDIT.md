@@ -1,0 +1,21 @@
+# Implementation boundary audit — December 7, 2026
+
+This records narrower implementation requirements separately from provider acceptance, commercial activation and legal review. No production changes, provider calls, financial operations or activation are authorized by this record.
+
+## Retained product decisions
+
+- **Merchandise (F23-e2fbe08b47):** The previously established future Tryumph-sourced merchandise compensation remains 50% trainer / 50% Tryumph of net profit after directly attributable costs. Independent storefront and affiliate earnings remain 100% trainer. The historical marketplace implementation report and Master QA Mission retain this distinction. Both centralized merchandise and trainer-sourced merchandise flags remain false in future-features.ts. No central checkout or new payout path is implemented or approved.
+- **Insurance (F21-49e4deceee, F21-7ae1475d5c):** Professional liability insurance is an approved product direction in master section 21, not an approved mandatory coverage policy. Existing credential rules remain unchanged. Coverage amounts, jurisdictions, acceptable evidence, affordability, exemptions and effective dates must be assessed and approved by the founder with qualified review before enforcement. No insurance attestation or invented legal obligation has been introduced.
+- **Legal verification (F30-b455dcaa47):** The External Review Packet and FD-003/005/007 distinguish engineering evidence from independent legal, clinical and commercial approval. No legal-compliance conclusion is being made. Preserve the open approval gate.
+- **Provider costs (F29-3859d30093):** FD-007 and Provider Acceptance Approvals require verified allowance, scoped existing resources, auto-recharge off, no unapproved upgrades and stop-on-drift before any provider window. Founder Operating Records maintains explicitly manual credit and usage observations, not authoritative live balances. No new provider activation or spending is part of this branch. Fresh balance/expiry evidence is required before each approved run.
+
+## Existing technical boundaries
+
+- **Independent PDF scanning (F19-3c23afcad0):** The independent ClamAV/qpdf scanner and exact-byte private acquisition/attestation bridge are implemented in scripts/scan-program-pdf.py and scripts/attest-program-pdf.py; the review queue fails closed on missing or stale evidence. Trusted runner setup, current signatures, real private object acquisition, independent review and delivery are separate acceptance gates.
+- **Stripe webhook implications (F28-d8522040c2):** Existing snapshot webhooks are preserved; the isolated candidate thin-event adapter, distinct signature/context/allowlist checks and durable observation journal are built. The gate-off endpoint remains closed. Hosted sandbox thin delivery, actual provider parity and routing approval remain outstanding.
+- **Recording notices (F17-72ea55de0f):** The LiveRoom visibly explains trainer-only recording and private-session exclusion; server capture rejects composite/member capture. Camera/microphone controls and account/disconnect cleanup are present. Hosted media and actual recording verification remain pending.
+- **Community moderation (F09-28c8926777, F30-68acc1c0d2):** Original community photos stay private, undergo bounded processing and specialist moderation, and only approved derivatives are rendered. Pending/rejected media cannot publish. Existing post reporting and administrator review are supplemented by a clearly labeled photo/post report entry point that uses the same post safety queue. The report is attached to the enclosing post rather than a separate photo-specific report entity. Actual provider moderation, specialist policy, hosted review/report workflow and gated acceptance remain open.
+
+## Evidence
+
+The isolated integration run 47912227754 at 8185330 passed before the subsequent local UI changes. The CommunityPostPhotos and LiveRoom changes have newly authored regression cases; their latest workflow results must be checked before claiming local acceptance. No hosted or production readiness credits are added here. The separate requirement for final insurance policy assessment remains open, as do the broad financial and privacy inventories.

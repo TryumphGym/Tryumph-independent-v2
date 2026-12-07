@@ -6,6 +6,7 @@ const api=vi.hoisted(()=>({viewer:"member" as string|null,privateRead:vi.fn(),pu
 vi.mock("@/lib/community",()=>({useUserId:()=>api.viewer}));
 vi.mock("@/lib/community-media.functions",()=>({getCommunityPhoto:api.privateRead,getPublicCommunityPhoto:api.publicRead,communityPhotoAvailability:api.availability,prepareCommunityPhoto:vi.fn(),finishCommunityPhoto:vi.fn()}));
 vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc:api.rpc}}));
+vi.mock("./ReportContent",()=>({ReportContent:({targetType,targetId,label}:{targetType:string;targetId:string;label:string})=><button data-target={targetType+":"+targetId}>{label}</button>}));
 vi.mock("sonner",()=>({toast:{success:vi.fn(),error:vi.fn()}}));
 const image=(alt:string)=>({alt,url:"https://fixture.invalid/full",thumbnail:"https://fixture.invalid/thumb"});
 beforeEach(()=>{api.viewer="member";api.privateRead.mockReset();api.publicRead.mockReset();api.rpc.mockReset();api.availability.mockReset().mockResolvedValue(false);});
@@ -37,4 +38,18 @@ it("shows a retryable post-photo listing failure and locks upload while the resu
  fireEvent.click(screen.getByRole("button",{name:"Retry photos"}));
  await waitFor(()=>expect(screen.queryByRole("alert")).not.toBeInTheDocument());
  expect(api.rpc).toHaveBeenCalledWith("read_post_photos",{p_posts:["post"]});
+});
+
+it("routes visible photo reports to the existing post safety queue, without offering anonymous or pending reports",async()=>{
+ api.privateRead.mockResolvedValue(image("Visible photo"));
+ api.rpc.mockResolvedValue({data:[{id:"photo",postId:"post",alt:"Visible photo",status:"approved"}],error:null});
+ const view=render(<CommunityPostPhotos postId="post" canEdit={false} onChange={()=>{}}/>);
+ expect(await screen.findByRole("button",{name:"Report photo or post"})).toHaveAttribute("data-target","post:post");
+ api.viewer=null;api.publicRead.mockResolvedValue(image("Visible photo"));
+ view.rerender(<CommunityPostPhotos postId="post" canEdit={false} onChange={()=>{}}/>);
+ expect(screen.queryByRole("button",{name:"Report photo or post"})).not.toBeInTheDocument();
+ api.viewer="other";api.rpc.mockResolvedValue({data:[{id:"pending",postId:"post",status:"pending",alt:"Pending"}],error:null});
+ view.rerender(<CommunityPostPhotos postId="post" canEdit={false} onChange={()=>{}}/>);
+ await screen.findByText(/Your post stays private/);
+ expect(screen.queryByRole("button",{name:"Report photo or post"})).not.toBeInTheDocument();
 });

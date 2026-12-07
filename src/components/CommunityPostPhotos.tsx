@@ -10,6 +10,7 @@ import {
   getPublicCommunityPhoto,
 } from "@/lib/community-media.functions";
 import { inspectCommunityImage } from "@/lib/community-images";
+import { ReportContent } from "./ReportContent";
 type Photo = { id: string; postId: string; alt: string; status: string };
 export function CommunityPostPhotos({
   postId,
@@ -21,9 +22,9 @@ export function CommunityPostPhotos({
   onChange: () => void;
 }) {
   const me=useUserId();
-  return <PostPhotoList key={`${me??"guest"}:${postId}`} postId={postId} canEdit={!!me&&canEdit} onChange={onChange}/>;
+  return <PostPhotoList key={`${me??"guest"}:${postId}`} postId={postId} canEdit={!!me&&canEdit} viewer={me} onChange={onChange}/>;
 }
-function PostPhotoList({postId,canEdit,onChange}:{postId:string;canEdit:boolean;onChange:()=>void}) {
+function PostPhotoList({postId,canEdit,viewer,onChange}:{postId:string;canEdit:boolean;viewer:string|null;onChange:()=>void}) {
   const lock=useRef(false);
   const mounted=useRef(true);
   const [photos, setPhotos] = useState<Photo[]>([]),
@@ -155,6 +156,7 @@ function PostPhotoList({postId,canEdit,onChange}:{postId:string;canEdit:boolean;
           </figure>
         ))}
       </div>
+      {viewer&&!canEdit&&!loadError&&photos.some(p=>p.status==="approved")&&<ReportContent targetType="post" targetId={postId} label="Report photo or post"/>}
       {canEdit && enabled && (
         <details>
           <summary className="cursor-pointer text-sm font-semibold">
