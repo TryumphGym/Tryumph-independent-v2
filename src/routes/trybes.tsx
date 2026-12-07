@@ -88,6 +88,9 @@ export const Route = createFileRoute("/trybes")({
 });
 
 const announcementKind = "Trybe announcement";
+const memberChallengeKind = "Challenge";
+const memberAchievementKind = "Achievement";
+const achievementMessage = "I reached a personal fitness milestone!";
 
 function Trybes() {
   const { t, poll: focusedPoll } = Route.useSearch();
@@ -424,7 +427,11 @@ function Trybes() {
     void changeMembership(trybe, true);
   };
   const post = async () => {
-    if (needAuth("post") || (!text.trim() && !(privatePost && sharedLink.trim()))) return;
+    const achievement = privatePost && kind === memberAchievementKind;
+    const challenge = privatePost && kind === memberChallengeKind;
+    if (needAuth("post") || (!achievement && !text.trim() && !(privatePost && sharedLink.trim()))) return;
+    if (challenge && !text.trim()) { toast.error("Describe your challenge."); return; }
+    if (achievement && !window.confirm("Share a generic milestone celebration with this Trybe? No private goal details will be included.")) return;
     if (!canPost || !target) {
       toast.error("Join this Trybe to post.");
       return;
@@ -445,8 +452,8 @@ function Trybes() {
       }
       return;
     }
-    const reference = sharedLink.trim() ? parseTrybeContentLink(sharedLink, window.location.origin) : null;
-    if (sharedLink.trim() && !reference) {
+    const reference = !achievement && sharedLink.trim() ? parseTrybeContentLink(sharedLink, window.location.origin) : null;
+    if (!achievement && sharedLink.trim() && !reference) {
       toast.error("Enter a link to a Tryumph workout, program or live class.");
       return;
     }
@@ -455,7 +462,7 @@ function Trybes() {
       author_name: s.name,
       trybe: target,
       kind: kind === announcementKind && !isAnnouncement ? "Goal" : kind,
-      text: text.trim(),
+      text: achievement ? achievementMessage : text.trim(),
       visibility: "private",
       ...(reference && { shared_content_kind: reference.kind, shared_content_id: reference.id }),
     });
@@ -902,14 +909,17 @@ function Trybes() {
                 <Avatar size="sm" initials={s.name.slice(0,2).toUpperCase()} />
                 <div><p className="font-semibold">Share with your Trybe</p><p className="text-xs text-muted-foreground">Share a goal, a small win or ask for encouragement.</p></div>
               </div>
-              <textarea
+              {privatePost && kind === memberAchievementKind ? (
+                <p role="status">{achievementMessage} Only this generic message will be shared.</p>
+              ) : <textarea
+                aria-label="Trybe post message"
                 className="field min-h-20"
                 placeholder={isAnnouncement ? "Write an announcement for your Trybe…" : "Share a goal, win or fail…"}
                 maxLength={isAnnouncement ? 2000 : undefined}
                 value={text}
                 onChange={(ev) => setText(ev.target.value)}
-              />
-              {privatePost && (
+              />}
+              {privatePost && kind !== memberAchievementKind && (
                 <label className="block text-sm">
                   Tryumph content link (optional)
                   <input type="text" className="field" maxLength={500} value={sharedLink}
@@ -918,7 +928,7 @@ function Trybes() {
                 </label>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                {["Goal", "Win", "Fail", ...(canAnnounce ? [announcementKind] : [])].map((k) => (
+                {["Goal", "Win", "Fail", ...(privatePost ? [memberChallengeKind, memberAchievementKind] : []), ...(canAnnounce ? [announcementKind] : [])].map((k) => (
                   <button
                     key={k}
                     type="button"
@@ -937,7 +947,7 @@ function Trybes() {
                     onChange={(event) => {
                       const next = event.currentTarget.value as typeof postVisibility;
                       setPostVisibility(next);
-                      if (next !== "private" && kind === announcementKind) setKind("Goal");
+                      if (next !== "private" && [announcementKind, memberChallengeKind, memberAchievementKind].includes(kind)) setKind("Goal");
                     }}
                   >
                     <option value="private">Trybe members only</option>
