@@ -15,7 +15,8 @@ it("earns private durable milestones from real records, not ranking or financial
   await asUser(db,a,"INSERT INTO member_workout_log(id,title,activity_on,duration_minutes) VALUES($1,'Private walk',(now() AT TIME ZONE 'UTC')::date+2,60)",[w]);
   expect((await own()).rows).toEqual([]);
   await asUser(db,a,"UPDATE member_workout_log SET activity_on=(now() AT TIME ZONE 'UTC')::date WHERE id=$1",[w]);
-  await asUser(db,a,"INSERT INTO member_fitness_goals(id,title,completed) VALUES($1,'Private goal',true)",[g]);
+  await asUser(db,a,"INSERT INTO member_fitness_goals(id,title) VALUES($1,'Private goal')",[g]);
+  await asUser(db,a,"UPDATE member_fitness_goals SET completed=true WHERE id=$1",[g]);
   await db.query("INSERT INTO account_activity_days(user_id,day,time_zone) SELECT $1,current_date-n,'UTC' FROM generate_series(20,14,-1) n",[a]);
   await db.query("INSERT INTO account_activity_days(user_id,day,time_zone) VALUES($1,current_date,'UTC')",[a]);
   const expected=["first_goal","first_step","fresh_start","making_time","showing_up"].map(achievement=>({achievement}));
