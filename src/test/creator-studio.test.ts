@@ -71,6 +71,7 @@ async function program(
   mode: "free" | "members" | "native" = "members",
   included = false,
   format: "video" | "pdf" | "mixed" = "video",
+  pdfMinutes?: number,
 ) {
   const doc = newProgram();
   doc.title = "Fixture program";
@@ -100,6 +101,7 @@ async function program(
     doc.downloads = [asset];
     if (format === "pdf") {
       doc.product_type = "download";
+      if(pdfMinutes!==undefined)doc.pdf_daily_minutes=pdfMinutes;
       doc.weeks[0]!.days[0]!.workouts = [];
     }
   }
@@ -1218,4 +1220,21 @@ it("uses the approved trainer's explicit body area tags without inferring from w
   await q("UPDATE trainer_videos SET discovery_tags=ARRAY['body_upper'] WHERE id=$1", [video]);
   expect((await read())[0]?.["tags"]).toContain("body_upper");
   expect((await read())[0]?.["tags"]).not.toContain("body_lower");
+});
+
+
+it("distinguishes PDF, video and mixed listings without granting media access or revealing protected files",async()=>{
+  const pdf=await program("free",false,"pdf",15);
+  const mixed=await program("native",false,"mixed");
+  const exclusive=await program("members",false,"video");
+  expect(await as(null,"SELECT id,media_format,daily_minutes FROM search_program_directory(p_format=>'pdf',p_max_daily_minutes=>15)")).toEqual([{id:pdf.id,media_format:"pdf",daily_minutes:15}]);
+  expect(await as(null,"SELECT id FROM search_program_directory(p_format=>'mixed',p_access=>'paid')")).toEqual([{id:mixed.id}]);
+  expect(await as(null,"SELECT id FROM search_program_directory(p_format=>'video',p_access=>'members')")).toEqual([{id:exclusive.id}]);
+  expect(await as(null,"SELECT id FROM search_program_directory(p_format=>'pdf',p_max_daily_minutes=>14)")).toEqual([]);
+  const cards=await as(null,"SELECT * FROM search_program_directory()");
+  expect(JSON.stringify(cards)).not.toContain(pdf.doc.downloads[0]);
+  expect(JSON.stringify(cards)).not.toContain("bunny:");
+  await expect(q("SELECT path FROM program_asset_access($1,$2,$3)",[member,pdf.edition,pdf.doc.downloads[0]])).rejects.toThrow(/access denied/i);
+  await as(admin,"SELECT review_program_asset($1,'rejected')",[pdf.doc.downloads[0]]);
+  expect(await as(null,"SELECT id FROM search_program_directory(p_format=>'pdf')")).toEqual([]);
 });
