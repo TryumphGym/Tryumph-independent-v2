@@ -348,9 +348,10 @@ function FitnessCalendar({ userId }: { userId: string }) {
                 Open workout
               </Link>
             )}
-            {entry.kind === "partner_live" && (
-              <Link to="/live" className="btn btn-outline">
-                Browse live classes
+            {(entry.kind === "partner_live" || entry.kind === "live") &&
+              entry.status !== "cancelled" && Date.parse(entry.starts_at) > Date.now() && (
+              <Link to="/live" search={{ classId: entry.id }} className="btn btn-outline">
+                {entry.kind === "partner_live" ? "View this live class" : "View your reserved class"}
               </Link>
             )}
             {entry.kind === "live" && entry.status !== "cancelled" && new Date(entry.starts_at).getTime()>=Date.now() && (
