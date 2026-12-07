@@ -55,6 +55,9 @@ BEGIN
  IF TG_OP='DELETE' OR (OLD.partner AND NOT NEW.partner) THEN
    DELETE FROM public.member_calendar_shares
    WHERE (member_id=OLD.user_id AND partner_id=OLD.friend_id) OR (member_id=OLD.friend_id AND partner_id=OLD.user_id);
+   UPDATE public.member_workout_invitations SET state='withdrawn'
+   WHERE state<>'withdrawn' AND ((sender_id=OLD.user_id AND recipient_id=OLD.friend_id)
+   OR (sender_id=OLD.friend_id AND recipient_id=OLD.user_id));
    DELETE FROM public.member_partner_goal_shares
    WHERE (member_id=OLD.user_id AND partner_id=OLD.friend_id) OR (member_id=OLD.friend_id AND partner_id=OLD.user_id);
  END IF;
@@ -70,6 +73,9 @@ BEGIN
    ORDER BY user_id,friend_id FOR UPDATE;
    DELETE FROM public.member_calendar_shares
    WHERE (member_id=NEW.user_id AND partner_id=NEW.other_id) OR (member_id=NEW.other_id AND partner_id=NEW.user_id);
+   UPDATE public.member_workout_invitations SET state='withdrawn'
+   WHERE state<>'withdrawn' AND ((sender_id=NEW.user_id AND recipient_id=NEW.other_id)
+   OR (sender_id=NEW.other_id AND recipient_id=NEW.user_id));
    DELETE FROM public.member_partner_goal_shares
    WHERE (member_id=NEW.user_id AND partner_id=NEW.other_id) OR (member_id=NEW.other_id AND partner_id=NEW.user_id);
  END IF;
