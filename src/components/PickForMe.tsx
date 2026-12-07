@@ -14,7 +14,7 @@ import { DiscoveryFilters } from "./DiscoveryFilters";
 import { OnDemandPlayer } from "./OnDemandPlayer";
 import { type CommunityTags } from "@/lib/workout-feedback";
 import { CommunityTagBadges } from "./WorkoutFeedback";
-export function PickForMe() {
+export function PickForMe({memberOwner}: {memberOwner?:string} = {}) {
   const [p, setP] = useState<PickPreferences>(DEFAULT_PICK),
     [picked, setPicked] = useState<PickWorkout | null>(null),
     [seen, setSeen] = useState<string[]>([]),
@@ -272,13 +272,14 @@ export function PickForMe() {
         <PickedPlayer
           key={picked.id}
           id={picked.id}
+          memberOwner={memberOwner}
           onClose={() => setPlaying(false)}
         />
       )}
     </section>
   );
 }
-function PickedPlayer({ id, onClose }: { id: string; onClose: () => void }) {
+function PickedPlayer({ id, onClose, memberOwner }: { id: string; onClose: () => void; memberOwner?: string }) {
   const [state, setState] = useState<{
     id: string;
     title: string;
@@ -315,7 +316,7 @@ function PickedPlayer({ id, onClose }: { id: string; onClose: () => void }) {
   return error ? (
     <p role="alert">Workout unavailable. Please pick again.</p>
   ) : state ? (
-    <OnDemandPlayer video={state} onClose={onClose} />
+    <OnDemandPlayer video={state} memberOwner={memberOwner} onClose={onClose} />
   ) : (
     <p role="status">Opening approved workout…</p>
   );
