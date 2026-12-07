@@ -2903,9 +2903,9 @@
   "Accessible interface controls": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Discovery filters accessibility regression and source review",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -2913,9 +2913,9 @@
   "Appropriate keyboard navigation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Discovery filters accessibility regression and source review",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -5643,9 +5643,9 @@
   "Accessible playback controls": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
+    "frontend": "Named player and native controls, native error retry, and inactive background media during water breaks.",
     "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
-    "local": "On-demand and program playback source reviewed",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."

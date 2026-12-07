@@ -300,3 +300,20 @@ it("reports incremental viewing from the trusted frame and excludes forward seek
     rpc.mock.calls.filter(([name]) => name === "report_creator_playback"),
   ).toHaveLength(1);
 });
+
+it("names the native playback region and recovers from a media error", async () => {
+  render(
+    <OnDemandPlayer
+      video={{ id: "native", title: "Native workout", minutes: 10, breaks: [], break_seconds: 0 }}
+      initialUrl="https://fixture.invalid/workout.mp4"
+      onClose={() => {}}
+    />,
+  );
+  const player = await screen.findByLabelText("Native workout", { selector: "video" });
+  expect(screen.getByRole("region", { name: "Native workout" })).toContainElement(player);
+  expect(player).toHaveAttribute("playsinline");
+  fireEvent.error(player);
+  expect(screen.getByRole("alert")).toHaveTextContent("Unable to open this workout");
+  fireEvent.click(screen.getByRole("button", { name: "Retry playback" }));
+  expect(await screen.findByLabelText("Native workout", { selector: "video" })).toBeInTheDocument();
+});

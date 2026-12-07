@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Coins, Menu, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { ReminderWatcher } from "@/components/ReminderWatcher";
 import { Avatar } from "@/components/Avatar";
@@ -23,9 +23,18 @@ const secondaryNav = [
   { to: "/about", label: "About Tryumph" },
 ] as const;
 
+function SkipToMain() {
+  return (
+    <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:p-3">
+      Skip to main content
+    </a>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { s } = useStore();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const userId = useUserId();
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
@@ -64,6 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (loc.pathname === "/studio")
     return (
       <div className="min-h-screen">
+        <SkipToMain />
         <ReminderWatcher />
         <header className="border-b p-4 flex flex-wrap items-center justify-between gap-3">
           <Link to="/studio" className="font-display text-xl font-bold">
@@ -93,13 +103,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-6">{children}</main>
       </div>
     );
   return (
     <div className="min-h-screen">
+      <SkipToMain />
       <ReminderWatcher />
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !open) return;
+          event.preventDefault();
+          setOpen(false);
+          menuButton.current?.focus();
+        }}>
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
           <Link
             to="/"
@@ -107,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             TRY<span className="text-gradient">UMPH</span>
           </Link>
-          <nav className="hidden flex-1 items-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="hidden flex-1 items-center gap-1 lg:flex">
             {primaryNav.map((n) => (
               <Link
                 key={n.to}
@@ -177,16 +194,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             <button
+              ref={menuButton}
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
               className="btn btn-ghost lg:hidden"
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpen((current) => !current)}
               aria-label="Menu"
             >
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
-        {open && (
-          <nav className="grid gap-1 border-t px-4 py-3 lg:hidden">
+        <nav id="mobile-navigation" aria-label="Main navigation" className={open ? "grid gap-1 border-t px-4 py-3 lg:hidden" : "hidden"}>
             {!(s.signedIn && s.role === "trainer") && (
               <Link
                 to="/for-trainers"
@@ -228,7 +248,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             <GetAppButton className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm" />
           </nav>
-        )}
       </header>
       {showNudge && (
         <div className="border-b bg-secondary">
@@ -253,7 +272,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-8">{children}</main>
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <p>© 2026 Tryumph Gym — bring the gym home.</p>

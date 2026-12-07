@@ -379,3 +379,25 @@ test("shared transitions respect reduced motion", async ({ page }) => {
   });
   expect(duration).toBe("0.001s");
 });
+
+test("keyboard users can bypass navigation and dismiss the mobile menu", async ({ page }) => {
+  await page.goto("/on-demand");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) {
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Become a Trainer" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+  }
+});

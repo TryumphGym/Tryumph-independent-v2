@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -42,6 +43,7 @@ function WorkoutPlayback({
   initialUrl,
   synchronization,
 }: OnDemandPlayerProps) {
+  const titleId = useId();
   const synchronizationRef = useRef(synchronization);
   synchronizationRef.current = synchronization;
   const [url, setUrl] = useState<string | null>(null);
@@ -323,7 +325,7 @@ function WorkoutPlayback({
     return () => clearTimeout(timeout);
   }, [ad, bunny, url, command]);
   return (
-    <div className="card mb-6 overflow-hidden">
+    <section className="card mb-6 overflow-hidden" aria-labelledby={titleId}>
       <div className="relative bg-secondary">
         {bunny ? (
           <iframe
@@ -332,6 +334,7 @@ function WorkoutPlayback({
             title={video.title}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
+            inert={ad > 0}
             className="aspect-video w-full"
           />
         ) : url ? (
@@ -339,7 +342,14 @@ function WorkoutPlayback({
             ref={ref}
             src={url}
             controls={ad === 0}
+            inert={ad > 0}
+            aria-label={video.title}
+            playsInline
             autoPlay
+            onError={() => {
+              setUrl(null);
+              setLoadFailed(true);
+            }}
             onPlay={() => synchronizationRef.current?.onPlay()}
             onPause={() => synchronizationRef.current?.onPause()}
             onTimeUpdate={(e) => progress(e.currentTarget.currentTime)}
@@ -368,7 +378,7 @@ function WorkoutPlayback({
           <div className="absolute inset-0 grid place-items-center bg-background/95 text-center">
             <div>
               <Droplets className="mx-auto h-10 w-10 text-primary" />
-              <p className="mt-3 font-display text-2xl font-bold">
+              <p role="status" className="mt-3 font-display text-2xl font-bold">
                 Water break 💧
               </p>
               <p className="text-muted-foreground">
@@ -393,14 +403,15 @@ function WorkoutPlayback({
           </div>
         )}
         <button
+          type="button"
           onClick={onClose}
           className="btn btn-ghost absolute right-3 top-3"
-          aria-label="Close"
+          aria-label="Close workout player"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
-      <p className="p-4 font-semibold">{video.title}</p>
+      <h2 id={titleId} className="p-4 font-semibold">{video.title}</h2>
       {video.modification_notes?.trim() && (
         <details className="px-4 text-sm">
           <summary className="cursor-pointer font-medium">
@@ -416,6 +427,6 @@ function WorkoutPlayback({
       </p>
       <WorkoutFeedback videoId={video.id} eligible={feedbackEligible} />
       <WorkoutComments videoId={video.id} />
-    </div>
+    </section>
   );
 }
