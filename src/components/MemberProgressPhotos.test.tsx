@@ -186,3 +186,15 @@ it("discards comparison responses that arrive after closing the private gallery"
   result.unmount();
   client.clear();
 });
+
+
+it("does not report deletion success when the refreshed private list still includes that photo",async()=>{
+  photos.listProgressPhotos.mockResolvedValue({enabled:true,photos:[older]});
+  photos.deleteProgressPhoto.mockResolvedValue(true);
+  vi.spyOn(window,"confirm").mockReturnValue(true);
+  const {client,result}=galleryView("owner");
+  fireEvent.click(await screen.findByRole("button",{name:"Delete photo"}));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm the photo operation");
+  expect(screen.queryByText("Photo deleted.")).not.toBeInTheDocument();
+  result.unmount();client.clear();
+});

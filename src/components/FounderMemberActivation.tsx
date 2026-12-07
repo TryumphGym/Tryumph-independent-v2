@@ -10,7 +10,7 @@ export function FounderMemberActivation({activity}:{activity:Activation}){
    {!activity.cohort?<p>At least 10 current member signups are needed for cohort reporting.</p>:<dl className="grid gap-3 sm:grid-cols-2">
     <div className="rounded border p-3"><dt>Member signups</dt><dd className="text-xl font-semibold">{activity.cohort.signups}</dd></div>
     <div className="rounded border p-3"><dt>Core action in first week</dt><dd className="text-xl font-semibold">{percent(activity.cohort.activated,activity.cohort.signups)}</dd><p>{activity.cohort.activated} of {activity.cohort.signups}</p></div>
-    <div className="rounded border p-3"><dt>Recorded visit followed by first-week core action</dt><dd className="text-xl font-semibold">{activity.cohort.visitedThenActivated}</dd><p>Of {activity.cohort.signups} signups</p></div>
+    <div className="rounded border p-3"><dt>Recorded visit followed by first-week core action</dt><dd className="text-xl font-semibold">{percent(activity.cohort.visitedThenActivated,activity.cohort.signups)}</dd><p>{activity.cohort.visitedThenActivated} of {activity.cohort.signups} signups</p><p className="text-xs text-muted-foreground">Ordered visit-to-action signal; not paid conversion.</p></div>
     <div className="rounded border p-3"><dt>Another core action in second week</dt><dd className="text-xl font-semibold">{activity.cohort.returned===null?"Insufficient data":percent(activity.cohort.returned,activity.cohort.activated)}</dd>{activity.cohort.returned!==null&&<p>{activity.cohort.returned} of {activity.cohort.activated} first-week users</p>}</div>
    </dl>}
   </>}

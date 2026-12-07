@@ -60,6 +60,9 @@ async function webpFor(file: File) {
 }
 
 export function MemberProgressPhotos({ userId }: { userId: string }) {
+  return <PhotoGallery key={userId} userId={userId}/>;
+}
+function PhotoGallery({userId}:{userId:string}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -72,6 +75,7 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
     images: [LoadedPhoto, LoadedPhoto];
   }>();
   const imageRequest = useRef<AbortController | null>(null);
+  const mutationLock=useRef(false);
   useEffect(() => {
     setFirst("");
     setSecond("");
@@ -88,7 +92,8 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
       listProgressPhotos({ data: { owner: userId }, signal }),
   });
   async function change(run: () => Promise<void>) {
-    if (busy) return;
+    if (mutationLock.current) return;
+    mutationLock.current=true;
     setBusy(true);
     setNotice("");
     setFailed(false);
@@ -97,6 +102,7 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
     } catch {
       setFailed(true);
     } finally {
+      mutationLock.current=false;
       setBusy(false);
     }
   }
@@ -154,7 +160,8 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
       if (first === key) setFirst("");
       if (second === key) setSecond("");
       await deleteProgressPhoto({ data: { ...photo, owner: userId } });
-      await gallery.refetch();
+      const result=await gallery.refetch();
+      if(result.isError||result.data?.photos.some(item=>progressPhotoKey(item)===key))throw new Error("Deletion not confirmed");
       setNotice("Photo deleted.");
     });
   }
@@ -210,7 +217,8 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
                   data: { ...photo, owner: userId, webp },
                 });
                 form.reset();
-                await gallery.refetch();
+                const result=await gallery.refetch();
+                if(result.isError)throw new Error("Photo list unavailable");
                 setNotice("Photo saved.");
               });
             }}
@@ -399,7 +407,7 @@ export function MemberProgressPhotos({ userId }: { userId: string }) {
       {open && notice && <p role="status">{notice}</p>}
       {open && failed && (
         <p role="alert">
-          Could not update the photo. Choose a valid photo and try again.
+          Could not confirm the photo operation. Refresh the gallery before retrying.
         </p>
       )}
     </details>
