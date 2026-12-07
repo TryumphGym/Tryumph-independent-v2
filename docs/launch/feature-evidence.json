@@ -4442,13 +4442,13 @@
   },
   "Member activation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
-    "backend": "A first-week recorded visit is available as an activation indicator. Meaningful product-action activation remains open.",
-    "local": "Five focused SQL and UI tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ shows mature signup cohorts, first-week recorded core-action activation and second-week repeat usage, with explicit denominators and unavailable states",
+    "backend": "0157 service-only aggregate based on existing playback, enrollment, live entry and private delivery records; excludes administrators and small cohorts",
+    "local": "founder-member-activation passed in fully green CI 47871819444 and 47872313957 (716/716)",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete meaningful product-action activation and hosted verification."
+    "remaining": "Hosted owner-only report acceptance. Does not establish acquisition source, paid conversion or verified exercise."
   },
   "Trainer recruitment": {
     "origin": "Existing",
@@ -6372,23 +6372,23 @@
   },
   "Nobody, if the member chooses to keep the reservation private": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member calendar per-reservation private checkbox overrides account-wide sharing",
-    "backend": "0146 owner-scoped veto enforced by existing partner_reservations projection",
-    "local": "Calendar SQL and component regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Member calendar provides a per-reservation privacy override after booking and supports removal of that override without changing payment or reservation status",
+    "backend": "0146 owner-bound veto supersedes existing partner activity consent; withdrawing veto retains mutual relationship, receiving consent and block checks",
+    "local": "member-fitness-calendar and MemberFitnessCalendar passed in fully green CI 47872313957; source fixture verifies foreign denial, hide, restore, and account-wide consent withdrawal",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted partner feed and calendar revocation; friends and Trybe sharing audiences still require separate review."
+    "remaining": "Hosted two-account privacy acceptance. Friend and Trybe audiences are still separate unfinished requirements."
   },
   "Allow members to change sharing preferences after making reservations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Calendar privacy can be changed after booking without modifying the reservation",
-    "backend": "0146 retains consent, mutual relationship and block checks when removing a veto",
-    "local": "Calendar SQL and component regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Member calendar provides a per-reservation privacy override after booking and supports removal of that override without changing payment or reservation status",
+    "backend": "0146 owner-bound veto supersedes existing partner activity consent; withdrawing veto retains mutual relationship, receiving consent and block checks",
+    "local": "member-fitness-calendar and MemberFitnessCalendar passed in fully green CI 47872313957; source fixture verifies foreign denial, hide, restore, and account-wide consent withdrawal",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify immediate partner withdrawal, restoration only with broader consent and account switches; complete other audience paths."
+    "remaining": "Hosted two-account privacy acceptance. Friend and Trybe audiences are still separate unfinished requirements."
   },
   "Preserve the existing three-tier membership architecture": {
     "origin": "Existing",
@@ -6812,13 +6812,13 @@
   },
   "Audience retention": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio reports average workout viewing in sampled sessions alongside program progress.",
-    "backend": "0118 aggregates authorized playback checkpoints, suppresses under 10 checkpoint viewers and rounds down to five percentage points.",
-    "local": "Player and database regression",
+    "implementation": "Fully implemented",
+    "frontend": "Creator analytics shows sampled average workout viewing and the rounded proportion of positive-checkpoint sessions reaching at least 90% of recorded video duration",
+    "backend": "0118 and 0158 aggregate authorized playback checkpoints, exclude trainer self-playback in outcomes and suppress cohorts below ten distinct signed-in viewers",
+    "local": "creator-content-outcomes and creator unique-viewer regression passed in fully green CI 47872313957; prior hosted partial evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted SQL verified the sampled watch aggregate. Verify real protected playback checkpoints under separate approval."
+    "remaining": "Hosted protected playback checkpoint acceptance. Position-based viewing is not exact elapsed watch time or proof of exercise."
   },
   "Workout completion": {
     "origin": "Existing",
@@ -6832,13 +6832,13 @@
   },
   "Program sales": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program earnings and program progress are displayed in Studio.",
-    "backend": "0069 aggregates program earnings, and 0071 reports enrollments independently.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorContentOutcomes reports selected-period native paid program orders, full/partial refunds, dispute flags and remaining paid orders",
+    "backend": "0158 account-bound, trainer-scoped native order and refund/dispute aggregation; excludes free, external and membership enrollments",
+    "local": "creator-content-outcomes passed in fully green CI 47872313957",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Distinguish individually purchased sales counts from free and membership enrollments."
+    "remaining": "Hosted payment-sandbox reconciliation and reporting acceptance. Counts are not revenue, bank deposits or profit."
   },
   "Membership growth": {
     "origin": "Existing",
