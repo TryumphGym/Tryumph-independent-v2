@@ -24,7 +24,11 @@ export const Route = createFileRoute("/trainers/$id")({
 });
 function TrainerProfile() {
   const { id } = Route.useParams();
+  return <TrainerProfileContent key={id} id={id} />;
+}
+function TrainerProfileContent({ id }: { id: string }) {
   const { s } = useStore();
+  const [attempt, setAttempt] = useState(0);
   const [trainer, setTrainer] = useState<PublicTrainer | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -32,12 +36,16 @@ function TrainerProfile() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setError(false);
+    setTrainer(null);
+    setShowMessages(false);
     fetch("/api/public/trainers", { signal: controller.signal })
       .then(async (r) => {
         if (!r.ok) throw new Error("Directory unavailable");
         return r.json() as Promise<{ trainers: PublicTrainer[] }>;
       })
       .then((r) => {
+        if (controller.signal.aborted) return;
         setTrainer(r.trainers.find((t) => t.id === id) ?? null);
         setError(false);
       })
@@ -48,7 +56,7 @@ function TrainerProfile() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [id]);
+  }, [id, attempt]);
   return (
     <div className="space-y-6">
       <Link to="/trainers" className="text-sm text-muted-foreground">
@@ -56,7 +64,7 @@ function TrainerProfile() {
       </Link>
       {loading && <p className="card p-8">Loading trainer…</p>}
       {error && (
-        <p className="card p-8">Unable to load this profile right now.</p>
+        <div className="card p-8" role="alert">Unable to load this profile right now. <button type="button" className="btn btn-outline" onClick={() => setAttempt(n => n + 1)}>Retry profile</button></div>
       )}
       {!loading && !error && !trainer && (
         <p className="card p-8">Trainer not found or not currently verified.</p>
@@ -65,7 +73,7 @@ function TrainerProfile() {
         s.accountId && s.accountId !== trainer.id && (
           <TrainerProfileVisit key={trainer.id} trainerId={trainer.id} />
         )}
-      {trainer && (
+      {!loading && !error && trainer && (
         <section className="card flex flex-wrap items-center gap-6 p-6">
           {trainer.avatarUrl ? (
             <img
