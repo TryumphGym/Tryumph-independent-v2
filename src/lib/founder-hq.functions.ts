@@ -60,6 +60,9 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     if (ownerId !== context.userId)
       throw new Error("Founder-only access required");
 
+    const { parseLaunchReadiness } = await import("./launch-readiness-summary");
+    const { default: tracker } = await import("../../docs/launch/FEATURE_COMPLETION_TRACKER.md?raw");
+    const launchReadiness=parseLaunchReadiness(tracker);
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const now = new Date();
@@ -169,6 +172,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
 
     return {
       fetchedAt: now.toISOString(),
+      launchReadiness,
       marketplaceReceipts:receipts.error||!receiptReport.success?null:receiptReport.data,
       pendingCredentials: counts[0]!,
       pendingVideos: counts[1]!,
