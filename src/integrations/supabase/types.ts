@@ -445,6 +445,7 @@ export type Database = {
           request_id: string;
           requester_hash: string;
           payload_hash: string;
+          topic: string | null;
           status: string;
           attempts: number;
           lease_until: string;
@@ -456,6 +457,7 @@ export type Database = {
           request_id: string;
           requester_hash: string;
           payload_hash: string;
+          topic?: string | null;
           status?: string;
           attempts?: number;
           lease_until?: string;
@@ -467,6 +469,7 @@ export type Database = {
           request_id?: string;
           requester_hash?: string;
           payload_hash?: string;
+          topic?: string | null;
           status?: string;
           attempts?: number;
           lease_until?: string;
@@ -4398,6 +4401,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      claim_categorized_contact_delivery: { Args: { p_request: string; p_requester_hash: string; p_payload_hash: string; p_topic: string }; Returns: string };
+      founder_support_delivery_summary: { Args: never; Returns: Json };
       claim_contact_delivery: {
         Args: {
           p_request: string;
