@@ -32,7 +32,12 @@ CREATE FUNCTION public.search_program_directory(
  price_cents integer,access_period text,daily_minutes integer,popularity_floor bigint)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- IF p_query IS NULL OR char_length(p_query)>120 OR p_format NOT IN ('all','pdf','video','mixed')
+ -- Explicit SQL NULL values bypass ordinary NOT IN/range predicates. Only the optional trainer may be NULL.
+ IF p_query IS NULL OR p_format IS NULL OR p_access IS NULL OR p_min_price IS NULL OR p_max_price IS NULL
+ OR p_difficulty IS NULL OR p_goals IS NULL OR array_position(p_goals,NULL::text) IS NOT NULL
+ OR p_equipment IS NULL OR p_max_weeks IS NULL OR p_max_daily_minutes IS NULL OR p_category IS NULL
+ OR p_sort IS NULL OR p_preferred_goal IS NULL OR p_preferred_difficulty IS NULL OR p_page IS NULL
+ OR char_length(p_query)>120 OR p_format NOT IN ('all','pdf','video','mixed')
  OR p_access NOT IN ('all','free','paid','members','native','external')
  OR p_min_price NOT BETWEEN 0 AND 1000000 OR p_max_price NOT BETWEEN p_min_price AND 1000000
  OR p_difficulty NOT IN ('all','Beginner','Intermediate','Advanced','All levels')
