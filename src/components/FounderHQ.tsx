@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 import { FounderDeletionReview } from "./FounderDeletionReview";
+import { discoveryLabels } from "@/lib/discovery";
 import { FounderMemberActivity } from "./FounderMemberActivity";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
@@ -235,6 +236,18 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               retrying anything.
             </p>
           )}
+          <section className="rounded-lg border p-4 space-y-3" aria-label="Marketplace demand gaps">
+            <h3 className="font-semibold">Marketplace demand gaps</h3>
+            <p className="text-xs text-muted-foreground">Last 30 complete UTC days of allowlisted, signed-in discovery activity. Only sufficiently large groups are displayed. Counts are rounded down; no private searches or member identities are shown.</p>
+            {!snapshot.demand ? <p>Demand insights unavailable. Refresh to retry.</p> : !snapshot.demand.sufficient || !snapshot.demand.rows.length ? <p>Insufficient data for privacy-protected marketplace insights.</p> : <div className="space-y-2">{snapshot.demand.rows.map((row,index)=><article key={index} className="rounded border p-3 text-sm">
+              <h4 className="font-semibold break-words">{[row.topic.term,...(row.topic.categories??[]),...discoveryLabels(row.topic.tags),...row.topic.equipment,row.topic.minutes?`${row.topic.minutes} minute limit`:"",row.topic.difficulty].filter(Boolean).join(" · ")||"Fitness discovery"}</h4>
+              <p>{row.source} · At least {row.members} members · Average matching supply: {row.averageSupply}</p>
+              {row.zeroResults!==null&&<p>At least {row.zeroResults} members with zero matching supply.</p>}
+              {row.lowResults!==null&&<p>At least {row.lowResults} members with three or fewer matching items.</p>}
+              {row.repeatUnmetMembers!==null&&<p>At least {row.repeatUnmetMembers} members with zero matching supply on multiple distinct days.</p>}
+            </article>)}</div>}
+            <p className="text-xs text-muted-foreground">These are matching-supply estimates, not tracked impressions, sales forecasts or actual search-to-purchase conversion. Use them to investigate content gaps.</p>
+          </section>
           <section className="rounded-lg border p-4 space-y-3" aria-label="Support delivery operations">
             <h3 className="font-semibold">Support delivery operations</h3>
             {snapshot.supportDelivery ? <>
