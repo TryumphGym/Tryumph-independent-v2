@@ -16,6 +16,7 @@ export function MemberGoalMilestones({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  const updating = useRef(false);
   const pending = useRef<{ id: string; title: string } | null>(null);
   const milestones = useQuery({
     queryKey: ["member-goal-milestones", userId, goalId],
@@ -40,7 +41,8 @@ export function MemberGoalMilestones({
     success: string,
     onSaved?: () => void,
   ) {
-    if (busy) return;
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
     setMessage("");
     setFailed(false);
@@ -53,6 +55,7 @@ export function MemberGoalMilestones({
     } catch {
       setFailed(true);
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
