@@ -70,7 +70,8 @@ export function MemberProgressHistory({
   const [location, setLocation] = useState<BodyLocation>("waist");
   const [series, setSeries] = useState("");
   const [busy, setBusy] = useState(false);
-  const retryId = useRef<string | null>(null);
+  const retryId = useRef<{ fingerprint: string; id: string } | null>(null);
+  const updating = useRef(false);
   const today = asLocalCalendarInput(new Date().toISOString()).slice(0, 10);
   const measurement = metricDisplay(metric, units);
   const history = useQuery({
@@ -121,7 +122,8 @@ export function MemberProgressHistory({
     run: () => PromiseLike<{ error: unknown }>,
     onSaved?: () => void,
   ) {
-    if (busy) return;
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
     try {
       const { error } = await run();
@@ -135,11 +137,13 @@ export function MemberProgressHistory({
     } catch {
       toast.error("Could not save the change to your progress history.");
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
 
   function save() {
+    if (updating.current) return;
     if (!date || date > today) {
       toast.error("Choose today or an earlier date.");
       return;
@@ -160,8 +164,6 @@ export function MemberProgressHistory({
       toast.error("Complete the details for this entry.");
       return;
     }
-    const id = retryId.current ?? crypto.randomUUID();
-    retryId.current = id;
     const label =
       metric === "strength"
         ? exercise.trim()
@@ -170,8 +172,7 @@ export function MemberProgressHistory({
           : metric === "victory"
             ? detail.trim()
             : "";
-    const values = {
-      p_id: id,
+    const payload = {
       p_metric: metric,
       p_measured_on: date,
       p_label: label,
@@ -181,6 +182,12 @@ export function MemberProgressHistory({
       ...(metric === "strength" ? { p_repetitions: secondary } : {}),
       ...(metric === "endurance" ? { p_minutes: secondary } : {}),
     };
+    const fingerprint = JSON.stringify([userId, goal?.id ?? null, payload]);
+    const id = retryId.current?.fingerprint === fingerprint
+      ? retryId.current.id
+      : crypto.randomUUID();
+    retryId.current = { fingerprint, id };
+    const values = { ...payload, p_id: id };
     void modify(
       () =>
         goal
@@ -421,7 +428,7 @@ export function MemberProgressHistory({
                 {entry.minutes !== null && ` · ${entry.minutes} min`}
                 {metric === "endurance" &&
                   entry.minutes !== null &&
-                  entry.value !== null &&
+                  entry.value !== null && entry.value > 0 &&
                   ` · ${numberFormat.format((entry.minutes * measurement.factor) / entry.value)} min/${measurement.unit}`}
               </p>
               <button
