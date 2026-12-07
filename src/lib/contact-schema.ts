@@ -2,6 +2,11 @@ import { z } from "zod";
 export const contactTopics = [
   "General question",
   "Support request",
+  "Billing question",
+  "Technical problem",
+  "Trainer concern",
+  "Account access",
+  "Content concern",
   "Refund request",
   "Feature request",
   "Trainer onboarding",
