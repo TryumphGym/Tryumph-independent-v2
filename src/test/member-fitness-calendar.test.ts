@@ -446,3 +446,30 @@ it("creates weekly plans atomically without sharing, duplicates, or overwriting 
     { id: plan, title: "Updated first occurrence" },
   ]);
 });
+
+
+it("queues opted-in private plan notices once, honors quiet hours and stops after cancellation",async()=>{
+  await pair();
+  const reminder="SELECT set_member_calendar_reminder($1,$2,$3)";
+  const queue="SELECT queue_private_calendar_reminders($1::timestamptz) AS n";
+  await as(member,"SELECT save_member_calendar_plan($1,$2,now()+interval '1 hour')",[plan,"Sensitive plan title never in notice"]);
+  const due=(await db.query<{due:string}>("SELECT (now()+interval '45 minutes')::text AS due")).rows[0]!.due;
+  expect((await db.query(queue,[due])).rows).toEqual([{n:0}]);
+  await expect(as(partner,reminder,[member,plan,30])).rejects.toThrow(/Member and valid reminder/);
+  await as(member,reminder,[member,plan,30]);
+  expect(await as(partner,"SELECT * FROM list_member_calendar_reminders($1)",[member])).toEqual([]);
+  const minute=(await db.query<{minute:number}>("SELECT (extract(hour FROM $1::timestamptz AT TIME ZONE 'UTC')*60+extract(minute FROM $1::timestamptz AT TIME ZONE 'UTC'))::int AS minute",[due])).rows[0]!.minute;
+  await db.query("INSERT INTO notification_preferences(user_id,quiet_start,quiet_end,quiet_timezone) VALUES($1,$2,$3,'UTC')",[member,minute,(minute+1)%1440]);
+  expect((await db.query(queue,[due])).rows).toEqual([{n:0}]);
+  await db.query("UPDATE notification_preferences SET quiet_start=null,quiet_end=null,quiet_timezone=null WHERE user_id=$1",[member]);
+  expect((await db.query(queue,[due])).rows).toEqual([{n:1}]);
+  expect((await db.query(queue,[due])).rows).toEqual([{n:0}]);
+  const notices=await db.query("SELECT user_id,body FROM account_notifications WHERE event_key LIKE 'calendar-plan:%'");
+  expect(notices.rows).toEqual([{user_id:member,body:"You have an upcoming personal fitness plan. Open your private calendar to review it."}]);
+  await as(member,reminder,[member,plan,0]);
+  expect(await as(member,"SELECT * FROM list_member_calendar_reminders($1)",[member])).toEqual([]);
+  await as(member,reminder,[member,plan,15]);
+  await as(member,"SELECT delete_member_calendar_plan($1)",[plan]);
+  expect((await db.query("SELECT count(*)::int AS n FROM member_calendar_reminders")).rows).toEqual([{n:0}]);
+  await expect(as(member,queue,[due])).rejects.toThrow(/permission denied/);
+});

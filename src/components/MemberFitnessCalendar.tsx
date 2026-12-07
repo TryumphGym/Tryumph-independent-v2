@@ -53,6 +53,14 @@ function FitnessCalendar({ userId }: { userId: string }) {
       return result.data;
     },
   });
+  const reminders = useQuery({
+    queryKey:["member-calendar-reminders",userId],gcTime:0,retry:false,
+    queryFn:async({signal})=>{
+      const result=await supabase.rpc("list_member_calendar_reminders",{p_owner:userId}).abortSignal(signal);
+      if(result.error)throw result.error;
+      return result.data;
+    },
+  });
   const privacy = useQuery({
     queryKey:["member-live-privacy",userId],gcTime:0,retry:false,
     queryFn:async({signal})=>{
@@ -112,6 +120,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
       success?.();
       await queryClient.invalidateQueries(selection);
       await queryClient.invalidateQueries({queryKey:["member-live-privacy",userId]});
+      await queryClient.invalidateQueries({queryKey:["member-calendar-reminders",userId]});
     } catch {
       toast.error("Could not update this calendar activity.");
     } finally {
@@ -120,7 +129,7 @@ function FitnessCalendar({ userId }: { userId: string }) {
     }
   }
   function save() {
-    if (!time || !title.trim() || busy) return;
+    if (!time || !title.trim() || updating.current) return;
     const dates = weeklyCalendarDates(time, editing ? 1 : occurrences);
     if (!dates) {
       toast.error("Choose a local time that exists on every planned date.");
@@ -388,6 +397,10 @@ function FitnessCalendar({ userId }: { userId: string }) {
                     Delete plan
                   </button>
                 </div>
+                {new Date(entry.starts_at).getTime()>Date.now() && <div className="space-y-1">
+                  {reminders.isPending?<p role="status">Loading reminder settings…</p>:reminders.isError?<p role="alert">Reminders unavailable. <button type="button" className="underline" onClick={()=>void reminders.refetch()}>Retry reminders</button></p>:<label className="block text-sm">Private inbox reminder<select className="field" disabled={busy} value={reminders.data.find(r=>r.plan_id===entry.id)?.lead_minutes??0} onChange={e=>{const minutes=Number(e.currentTarget.value);void update(()=>supabase.rpc("set_member_calendar_reminder",{p_owner:userId,p_plan:entry.id,p_minutes:minutes}));}}>{[[0,"Off"],[15,"15 minutes before"],[30,"30 minutes before"],[60,"1 hour before"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>}
+                  <p className="text-xs text-muted-foreground">Optional, private in-app reminder. Quiet hours apply; reminders may arrive later within the selected window or be skipped. No email or push notification is sent.</p>
+                </div>}
                 {partners.isSuccess && partners.data.length > 0 && (
                   <fieldset className="space-y-1" disabled={busy}>
                     <legend className="text-sm font-medium">

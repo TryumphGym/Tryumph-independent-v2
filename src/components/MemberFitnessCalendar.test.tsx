@@ -40,7 +40,7 @@ it("uses a private planning RPC and requires an explicit separate share action",
           abortSignal: async () => ({ data: fixtures.activities, error: null }),
         };
       }
-      if (method === "list_member_program_calendar" || method === "my_live_privacy_overrides") return {abortSignal:async()=>({data:[],error:null})};
+      if (method === "list_member_program_calendar" || method === "my_live_privacy_overrides" || method === "list_member_calendar_reminders") return {abortSignal:async()=>({data:[],error:null})};
       if (method === "member_calendar_partners") {
         return {
           abortSignal: async () => ({
@@ -249,4 +249,23 @@ it("offers an explicit per-reservation privacy override without changing attenda
   expect(fixtures.rpc).toHaveBeenCalledWith("set_my_live_reservation_private",{p_owner:"member",p_session:id,p_private:true});
   fireEvent.click(control);await waitFor(()=>expect(control).not.toBeChecked());
   expect(fixtures.rpc).toHaveBeenCalledWith("set_my_live_reservation_private",{p_owner:"member",p_session:id,p_private:false});
+});
+
+
+it("sets and cancels a private per-plan reminder without sharing or booking",async()=>{
+  let rows:{plan_id:string;lead_minutes:number}[]=[];
+  fixtures.rpc.mockImplementation((method:string,args?:Record<string,unknown>)=>{
+    if(method==="list_member_calendar")return {abortSignal:async()=>({data:[{id:"plan-fixture",kind:"plan",title:"Future private walk",starts_at:new Date(Date.now()+3600000).toISOString(),status:"scheduled",owner_name:null,shared_with:[]}],error:null})};
+    if(method==="list_member_calendar_reminders")return {abortSignal:async()=>({data:rows,error:null})};
+    if(method==="set_member_calendar_reminder"){rows=args?.p_minutes?[{plan_id:"plan-fixture",lead_minutes:Number(args.p_minutes)}]:[];return Promise.resolve({error:null});}
+    return {abortSignal:async()=>({data:[],error:null})};
+  });
+  render(<QueryClientProvider client={new QueryClient()}><MemberFitnessCalendar userId="member"/></QueryClientProvider>);
+  const select=await screen.findByLabelText("Private inbox reminder");
+  expect(select).toHaveValue("0");fireEvent.change(select,{target:{value:"30"}});
+  await waitFor(()=>expect(select).toHaveValue("30"));
+  expect(fixtures.rpc).toHaveBeenCalledWith("set_member_calendar_reminder",{p_owner:"member",p_plan:"plan-fixture",p_minutes:30});
+  await waitFor(()=>expect(select).not.toBeDisabled());fireEvent.change(select,{target:{value:"0"}});
+  await waitFor(()=>expect(select).toHaveValue("0"));
+  expect(fixtures.rpc).not.toHaveBeenCalledWith("share_member_calendar_plan",expect.anything());
 });
