@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { MemberPlatformActivityHistory } from "./MemberPlatformActivityHistory";
 
 const labels: Record<string,string> = {
   workout_viewing: "Workouts with at least 90% reported viewing",
@@ -21,6 +22,7 @@ export function MemberPlatformActivity({userId}:{userId:string}) {
   return <section className="card mb-6 space-y-3 p-5" aria-label="Private platform activity">
     <h2 className="text-lg font-semibold">Activity on Tryumph</h2>
     <p className="text-sm text-muted-foreground">These records are private and separate from your manually logged workouts.</p>
+    <MemberPlatformActivityHistory owner={userId} />
     {summary.isPending && <p role="status">Loading platform activity…</p>}
     {summary.isError && <p role="alert">Platform activity is unavailable. <button type="button" className="underline" onClick={()=>void summary.refetch()}>Retry activity</button></p>}
     {summary.isSuccess && <div className="space-y-3">

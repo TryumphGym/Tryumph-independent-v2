@@ -4725,6 +4725,7 @@ export type Database = {
         Args: { p_query?: string; p_state?: string; p_max_minutes?: number; p_tags?: string[]; p_trainer?: string; p_from?: string; p_until?: string; p_class?: string; p_page?: number };
         Returns: Database["public"]["Tables"]["discoverable_lives"]["Row"][];
       };
+      my_platform_activity_days: { Args: { p_owner:string; p_before?:string }; Returns: { activity_day:string; workouts:number; live_entries:number; private_deliveries:number; program_steps:number; program_downloads:number }[] };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {
         Args: never;
