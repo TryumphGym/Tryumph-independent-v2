@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type {
   Room as LKRoom,
-  RemoteParticipant,
-  RemoteTrackPublication,
+  RemoteTrack,
 } from "livekit-client";
 import { getLiveKitToken } from "@/lib/livekit.functions";
 import { startClassRecording } from "@/lib/recordings.functions";
@@ -14,24 +13,24 @@ import { LiveClassChat } from "./LiveClassChat";
 import { Avatar } from "@/components/Avatar";
 
 // Real LiveKit video room. Loaded only on the client (dynamic import from the route).
-export default function LiveRoom({
-  roomId,
-  title,
-  hostName,
-  onLeave,
-  isHost = false,
-}: {
+type RoomProps = {
   roomId: string;
   title: string;
   hostName: string;
   onLeave: () => void;
   isHost?: boolean;
-}) {
-  const { s } = useStore();
+};
+export default function LiveRoom(props: RoomProps) {
+  const {s}=useStore();
+  return <ConnectedLiveRoom key={`${s.accountId ?? "guest"}:${props.roomId}`} {...props}/>;
+}
+function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
+  const {s}=useStore();
+  const [attempt,setAttempt]=useState(0);
   const [status, setStatus] = useState<"connecting" | "live" | "error">(
     "connecting",
   );
-  const [participants, setParticipants] = useState<string[]>([]);
+  const [participants, setParticipants] = useState<{id:string;name:string}[]>([]);
   const [authorizedHost, setAuthorizedHost] = useState(false),
     [canPublish, setCanPublish] = useState(false);
   const [classroomChat, setClassroomChat] = useState(false);
@@ -40,13 +39,19 @@ export default function LiveRoom({
   const [mic, setMic] = useState(false);
   const roomRef = useRef<LKRoom | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLDivElement>(null);
+  const mediaLock=useRef(false);
+  const [mediaBusy,setMediaBusy]=useState(false);
   const selfRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
     let room: LKRoom | null = null;
+    setStatus("connecting");setParticipants([]);setAuthorizedHost(false);setCanPublish(false);setCam(false);setMic(false);setMediaBusy(false);mediaLock.current=false;
     setClassroomChat(false);
     setCanSubscribe(false);
+    const attached=new Map<RemoteTrack,HTMLElement>();
+    const clearTracks=()=>{for(const [track,element] of attached){track.detach(element);element.remove();}attached.clear();};
     (async () => {
       try {
         const {
@@ -61,19 +66,21 @@ export default function LiveRoom({
         setAuthorizedHost(serverHost);
         setCanPublish(!waiting && (serverHost || isPrivate));
         setClassroomChat(chatGrant);
-        const { Room, RoomEvent, Track } = await import("livekit-client");
+        const { Room, RoomEvent } = await import("livekit-client");
+        if(cancelled)return;
         room = new Room();
         roomRef.current = room;
 
         const refreshNames = () => {
-          if (!room) return;
+          if (!room||cancelled) return;
           setParticipants(
             [...room.remoteParticipants.values()].map(
-              (p: RemoteParticipant) => p.name || p.identity,
+              p => ({id:p.identity,name:p.name||p.identity}),
             ),
           );
         };
         room.on(RoomEvent.ParticipantPermissionsChanged, () => {
+          if(cancelled)return;
           setCanPublish(
             Boolean(room?.localParticipant.permissions?.canPublish),
           );
@@ -82,37 +89,29 @@ export default function LiveRoom({
           );
         });
         room.on(RoomEvent.Disconnected, () => {
-          if (!cancelled) setCanSubscribe(false);
+          if (!cancelled) {clearTracks();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setStatus("error");}
         });
         room.on(RoomEvent.ParticipantConnected, refreshNames);
         room.on(RoomEvent.ParticipantDisconnected, refreshNames);
 
-        const attach = (
-          pub: RemoteTrackPublication,
-          participant: RemoteParticipant,
-        ) => {
-          const track = pub.track;
-          if (!track || pub.kind !== "video" || !stageRef.current) return;
-          const el = track.attach();
-          el.className = "absolute inset-0 h-full w-full object-cover";
-          stageRef.current.innerHTML = "";
-          stageRef.current.appendChild(el);
-          void participant;
+        const attach = (track:RemoteTrack) => {
+          if(cancelled||attached.has(track))return;
+          const container=track.kind==="video"?stageRef.current:track.kind==="audio"?audioRef.current:null;
+          if(!container)return;
+          const element=track.attach();
+          if(track.kind==="video")element.className="absolute inset-0 h-full w-full object-cover";
+          attached.set(track,element);
+          container.appendChild(element);
         };
-        room.on(RoomEvent.TrackSubscribed, (track, pub, participant) => {
-          if (track.kind === "video") attach(pub, participant);
-          if (track.kind === "audio") {
-            const element = track.attach();
-            stageRef.current?.appendChild(element);
-          }
+        room.on(RoomEvent.TrackSubscribed, track=>attach(track));
+        room.on(RoomEvent.TrackUnsubscribed, track=>{
+          const element=attached.get(track);
+          if(element){track.detach(element);element.remove();attached.delete(track);}
         });
-        room.on(RoomEvent.TrackUnsubscribed, (track) =>
-          track.detach().forEach((el) => el.remove()),
-        );
 
         room.on(RoomEvent.LocalTrackPublished, (pub) => {
           const t = pub.track;
-          if (!t || t.kind !== "video" || !selfRef.current) return;
+          if (cancelled || !t || t.kind !== "video" || !selfRef.current) return;
           const el = t.attach();
           el.className = "h-full w-full object-cover -scale-x-100";
           selfRef.current.innerHTML = "";
@@ -134,7 +133,7 @@ export default function LiveRoom({
         refreshNames();
         // Attach video already published before we joined.
         room.remoteParticipants.forEach((p) =>
-          p.trackPublications.forEach((pub) => attach(pub, p)),
+          p.trackPublications.forEach(pub=>{if(pub.track)attach(pub.track);}),
         );
         if (serverHost && !waiting) {
           const match = /^live-([0-9a-f-]{36})$/i.exec(roomId);
@@ -147,20 +146,22 @@ export default function LiveRoom({
             );
           try {
             await room.localParticipant.setCameraEnabled(true);
-            setCam(true);
+            if(!cancelled)setCam(true);
           } catch {
             toast.error("Allow camera access to broadcast.");
           }
+          if(cancelled)return;
           try {
             await room.localParticipant.setMicrophoneEnabled(true);
-            setMic(true);
+            if(!cancelled)setMic(true);
           } catch {
             toast.error("Allow microphone access to broadcast.");
           }
         }
       } catch (err) {
         if (!cancelled) {
-          setStatus("error");
+          clearTracks();setCanPublish(false);setCanSubscribe(false);setStatus("error");
+          if(room)void room.disconnect();
           toast.error(
             err instanceof Error
               ? err.message
@@ -171,37 +172,41 @@ export default function LiveRoom({
     })();
     return () => {
       cancelled = true;
+      clearTracks();
+      if(selfRef.current)selfRef.current.replaceChildren();
       room?.disconnect();
       roomRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId, s.accountId]);
+  }, [roomId, s.accountId,attempt]);
 
   const toggleCam = async () => {
     const room = roomRef.current;
-    if (!room) return;
+    if (!room||status!=="live"||!canPublish||mediaLock.current) return;
+    mediaLock.current=true;setMediaBusy(true);
     const next = !cam;
     try {
       await room.localParticipant.setCameraEnabled(next);
-      setCam(next);
+      if(roomRef.current===room)setCam(next);
     } catch {
       toast.error(
         "Camera access was blocked. Allow camera permission and try again.",
       );
-    }
+    } finally {if(roomRef.current===room){mediaLock.current=false;setMediaBusy(false);}}
   };
   const toggleMic = async () => {
     const room = roomRef.current;
-    if (!room) return;
+    if (!room||status!=="live"||!canPublish||mediaLock.current) return;
+    mediaLock.current=true;setMediaBusy(true);
     const next = !mic;
     try {
       await room.localParticipant.setMicrophoneEnabled(next);
-      setMic(next);
+      if(roomRef.current===room)setMic(next);
     } catch {
       toast.error(
         "Microphone access was blocked. Allow mic permission and try again.",
       );
-    }
+    } finally {if(roomRef.current===room){mediaLock.current=false;setMediaBusy(false);}}
   };
 
   const chatSession = /^live-([0-9a-f-]{36})$/.exec(roomId)?.[1];
@@ -209,10 +214,9 @@ export default function LiveRoom({
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
       <div className="card overflow-hidden">
         <div className="relative aspect-video bg-secondary">
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">
-            ● LIVE
-          </span>
+          {status==="live"&&<span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">● LIVE</span>}
           <div ref={stageRef} className="absolute inset-0" />
+          <div ref={audioRef} aria-hidden="true" />
           <div
             ref={selfRef}
             className={`absolute bottom-3 right-3 z-10 aspect-video w-1/4 min-w-28 overflow-hidden rounded-lg border-2 border-background bg-muted shadow-lg ${cam ? "" : "hidden"}`}
@@ -220,14 +224,13 @@ export default function LiveRoom({
           />
           {status === "connecting" && (
             <div className="absolute inset-0 grid place-items-center">
-              <p className="text-muted-foreground">Connecting to the room…</p>
+              <p role="status" className="text-muted-foreground">Connecting to the room…</p>
             </div>
           )}
           {status === "error" && (
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
-              <p className="text-muted-foreground">
-                Couldn't connect. Check your connection and try again.
-              </p>
+              <div className="space-y-2"><p role="alert" className="text-muted-foreground">Room connection unavailable. Check your connection and try again.</p>
+                <button type="button" className="btn btn-outline relative z-10" onClick={()=>setAttempt(n=>n+1)}>Retry connection</button></div>
             </div>
           )}
           {status === "live" && participants.length === 0 && authorizedHost && (
@@ -259,15 +262,16 @@ export default function LiveRoom({
         </div>
         {roomId.startsWith("live-") && (
           <p className="px-4 text-xs text-muted-foreground">
-            Community classes may be recorded for the reviewed workout library.
-            Private sessions are not recorded automatically.
+            When a class is recorded, the recording is limited to the trainer’s camera and microphone. Member audio and video are not included. Recordings require review before publication.
           </p>
         )}
+        {roomId.startsWith("oneonone-")&&<p className="px-4 text-xs text-muted-foreground">Private coaching sessions are not recorded automatically. You control your camera and microphone.</p>}
         <div className="flex flex-wrap gap-2 p-4">
           <button
             className="btn btn-ghost"
+            type="button" aria-pressed={cam}
             onClick={toggleCam}
-            disabled={status !== "live" || !canPublish}
+            disabled={status !== "live" || !canPublish || mediaBusy}
           >
             {cam ? (
               <Video className="h-4 w-4" />
@@ -278,8 +282,9 @@ export default function LiveRoom({
           </button>
           <button
             className="btn btn-ghost"
+            type="button" aria-pressed={mic}
             onClick={toggleMic}
-            disabled={status !== "live" || !canPublish}
+            disabled={status !== "live" || !canPublish || mediaBusy}
           >
             {mic ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
             Mic {mic ? "on" : "off"}
@@ -310,14 +315,14 @@ export default function LiveRoom({
               {s.name}{" "}
               <span className="text-xs text-muted-foreground">(you)</span>
             </li>
-            {participants.map((n) => (
-              <li key={n} className="flex items-center gap-2 text-sm">
-                <Avatar size="sm" initials={n.slice(0, 2).toUpperCase()} />
-                {n}
+            {participants.map(({id,name}) => (
+              <li key={id} className="flex items-center gap-2 text-sm">
+                <Avatar size="sm" initials={name.slice(0, 2).toUpperCase()} />
+                {name}
               </li>
             ))}
           </ul>
-          {participants.length === 0 && (
+          {status==="live" && participants.length === 0 && (
             <p className="mt-3 text-xs text-muted-foreground">
               You're the first one here — others will appear as they join.
             </p>
