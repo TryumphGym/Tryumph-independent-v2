@@ -1,4 +1,21 @@
 BEGIN;
+-- Apply the same eligibility boundary to the older public catalog consumers,
+-- including dashboard suggestions. Private library and entitlement functions
+-- do not use this public projection to authorize existing purchases.
+CREATE OR REPLACE FUNCTION tryumph_internal.public_program_edition_approved(p_program_id uuid,p_edition_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $
+ SELECT EXISTS(
+  SELECT 1 FROM public.program_editions e JOIN public.trainer_programs p ON p.id=e.program_id
+  WHERE e.id=p_edition_id AND p.id=p_program_id AND p.current_edition=e.id
+    AND e.review_status='approved' AND p.builder_version=2 AND p.published AND NOT p.blocked
+    AND public.trainer_is_eligible(p.trainer_id,false)
+    AND public.program_edition_pdfs_ready(e.id)
+    AND NOT EXISTS(SELECT 1 FROM public.program_edition_videos x JOIN public.trainer_videos v ON v.id=x.video_id WHERE x.edition_id=e.id AND v.review_status<>'approved')
+    AND NOT EXISTS(SELECT 1 FROM public.program_edition_images x JOIN public.program_images i ON i.id=x.image_id WHERE x.edition_id=e.id AND i.review_status<>'approved')
+ );
+$;
+REVOKE ALL ON FUNCTION tryumph_internal.public_program_edition_approved(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tryumph_internal.public_program_edition_approved(uuid,uuid) TO anon,authenticated,service_role;
 -- Public discovery returns only curated card metadata, never edition documents,
 -- protected media paths, asset IDs, enrollment identities or member preferences.
 CREATE FUNCTION public.search_program_directory(
@@ -43,17 +60,17 @@ BEGIN
      (SELECT CASE WHEN count(*)>0 AND bool_and(d.known) THEN ceil(max(d.seconds)/60.0)::integer END FROM (
        SELECT sum((w.value->>'duration_seconds')::integer) AS seconds,
          bool_and(coalesce((w.value->>'duration_seconds')::integer,0)>0) AS known
-       FROM jsonb_array_elements(coalesce(e.s->'included_schedule','[]'::jsonb)) wk
-       CROSS JOIN LATERAL jsonb_array_elements(coalesce(wk->'days','[]'::jsonb)) day
-       CROSS JOIN LATERAL jsonb_array_elements(coalesce(day->'workouts','[]'::jsonb)) w(value)
-       GROUP BY wk,day
+       FROM jsonb_array_elements(coalesce(e.s->'included_schedule','[]'::jsonb)) WITH ORDINALITY wk(value,week_no)
+       CROSS JOIN LATERAL jsonb_array_elements(coalesce(wk.value->'days','[]'::jsonb)) WITH ORDINALITY day(value,day_no)
+       CROSS JOIN LATERAL jsonb_array_elements(coalesce(day.value->'workouts','[]'::jsonb)) w(value)
+       GROUP BY wk.week_no,day.day_no
      ) d) AS daily
    FROM eligible e
  ), filtered AS (
    SELECT m.*,
      CASE WHEN p_sort='popularity' THEN (SELECT CASE WHEN count(*)>=10 THEN count(*)/10*10 END FROM (
-       SELECT n.user_id FROM public.program_enrollments n WHERE n.program_id=m.pid AND n.state='active'
-       UNION SELECT n.user_id FROM public.program_subscription_enrollments n WHERE n.program_id=m.pid
+       SELECT n.user_id FROM public.program_enrollments n WHERE n.program_id=m.pid AND n.state='active' AND n.user_id<>m.tid
+       UNION SELECT n.user_id FROM public.program_subscription_enrollments n WHERE n.program_id=m.pid AND n.user_id<>m.tid
      ) people) END AS popular,
      (CASE WHEN p_query<>'' AND lower(m.name)=lower(p_query) THEN 4 WHEN p_query<>'' AND strpos(lower(m.name),lower(p_query))>0 THEN 2 ELSE 0 END
       + CASE WHEN p_preferred_goal<>'' AND p_preferred_goal=ANY(m.tags) THEN 2 ELSE 0 END
