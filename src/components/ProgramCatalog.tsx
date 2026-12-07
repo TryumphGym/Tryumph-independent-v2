@@ -46,10 +46,12 @@ function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
   useEffect(()=>{const timer=window.setTimeout(()=>{setQuery(f.query.trim());setPage(0);},300);return()=>window.clearTimeout(timer);},[f.query]);
   const min=Math.round(Number(f.minPrice||0)*100),max=Math.round(Number(f.maxPrice||10000)*100);
   const valid=Number.isSafeInteger(min)&&Number.isSafeInteger(max)&&min>=0&&max>=min&&max<=1000000;
+  const queryPending=f.query.trim()!==query;
   useEffect(()=>{
     let active=true;setRows([]);setHasNext(false);setError(false);
     if(!valid){setLoading(false);return;}
     setLoading(true);
+    if(queryPending)return;
     void supabase.rpc("search_program_directory",{
       p_query:query,p_format:f.format,p_access:f.access,p_min_price:min,p_max_price:max,p_difficulty:f.difficulty,
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
@@ -57,7 +59,7 @@ function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
     }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
     return()=>{active=false;};
-  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,personal,preferredGoal,preferredDifficulty,page,attempt,valid]);
+  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
   return <section className="space-y-4" aria-label="Program discovery directory">
     <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>
@@ -89,9 +91,9 @@ function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
     </details>
     <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}</div>
     <button type="button" className="btn btn-outline" onClick={reset}>Clear program filters</button>
-    {!valid?<p role="alert">Choose a valid price range.</p>:loading?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
+    {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
-    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
+    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
   </section>;
 }
 function DirectoryCard({row}:{row:Row}) {
