@@ -169,7 +169,7 @@ it("adds, completes and removes a private milestone within its selected goal", a
           return { error: new Error("Unexpected scope") };
         }
         if (operation === "delete") row = undefined;
-        if (operation === "update") row.completed = completed;
+        else if (operation === "update") row.completed = completed;
         return { error: null };
       },
       abortSignal: async () => ({
