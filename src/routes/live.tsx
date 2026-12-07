@@ -140,6 +140,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   >([]);
   useEffect(() => {
     const controller=new AbortController();
+    setLoadedKey("");setFailedKey("");setHasNext(false);
     const args = {p_query:search.trim(),p_state:classState,p_max_minutes:maxMinutes,p_tags:focus,p_page:page,
       ...(selectedTrainer?{p_trainer:selectedTrainer}:{}),...(classId?{p_class:classId}:{})};
     const start=classDay?new Date(classDay+"T00:00:00"):null;
@@ -234,6 +235,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
             }),
           })),
       );
+      setFailedKey("");
       setLoadedKey(requestKey);
     })().catch(()=>{
       if(!controller.signal.aborted)setFailedKey(requestKey);
