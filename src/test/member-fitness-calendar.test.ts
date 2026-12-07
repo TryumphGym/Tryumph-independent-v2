@@ -499,3 +499,21 @@ it("shares only a deliberately written goal summary with a mutual partner and do
   expect(await as(partner,read,[partner])).toEqual([]);
   await expect(as(outsider,"SELECT * FROM member_partner_goal_shares")).rejects.toThrow(/permission denied/);
 });
+
+
+it("includes only the owner's new fitness data in the extended download",async()=>{
+  await pair();
+  await as(member,"SELECT save_member_matching_preferences($1,$2::jsonb)",[member,JSON.stringify({fitness_interests:"Walking"})]);
+  await as(partner,"SELECT save_member_matching_preferences($1,$2::jsonb)",[partner,JSON.stringify({fitness_interests:"Partner private answers"})]);
+  await as(member,"SELECT save_member_calendar_plan($1,$2,now()+interval '1 day')",[plan,"Own private plan"]);
+  await as(member,"SELECT set_member_calendar_reminder($1,$2,30)",[member,plan]);
+  await as(member,"SELECT set_member_partner_goal($1,$2,$3)",[member,partner,"My deliberately shared summary"]);
+  await as(partner,"SELECT set_member_partner_goal($1,$2,$3)",[partner,member,"Partner incoming summary"]);
+  const result=await as(member,"SELECT export_my_fitness_data($1) AS export",[member]);
+  expect(result).toMatchObject([{export:{format_version:2,matching_preferences:{fitness_interests:"Walking"},calendar_plans:[{id:plan,title:"Own private plan",reminder_minutes:30}],own_shared_goal_summaries:[{summary:"My deliberately shared summary"}],workout_playback_progress:[],live_privacy_overrides:[]}}]);
+  expect(JSON.stringify(result)).not.toContain("Partner private answers");
+  expect(JSON.stringify(result)).not.toContain("Partner incoming summary");
+  await expect(as(partner,"SELECT export_my_fitness_extensions($1)",[member])).rejects.toThrow(/Member account access required/);
+  await expect(as(null,"SELECT export_my_fitness_extensions($1)",[member])).rejects.toThrow(/permission denied/);
+  await expect(as(trainer,"SELECT export_my_fitness_extensions($1)",[trainer])).rejects.toThrow(/Member account access required/);
+});

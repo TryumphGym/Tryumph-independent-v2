@@ -1,15 +1,21 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export function MemberFitnessDataExport({ userId }: { userId: string }) {
+  return <FitnessDataExport key={userId} userId={userId}/>;
+}
+function FitnessDataExport({userId}:{userId:string}) {
   const heading = useId();
+  const active = useRef<AbortController|null>(null);
   const [request, setRequest] = useState<AbortController>();
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
 
-  useEffect(() => () => request?.abort(), [request]);
+  useEffect(() => () => active.current?.abort(), []);
 
   async function download() {
+    if(active.current)return;
     const controller = new AbortController();
+    active.current=controller;
     setRequest(controller);
     setStatus("idle");
     try {
@@ -41,6 +47,7 @@ export function MemberFitnessDataExport({ userId }: { userId: string }) {
     } catch {
       if (!controller.signal.aborted) setStatus("error");
     } finally {
+      if (active.current===controller) active.current=null;
       if (!controller.signal.aborted) setRequest(undefined);
     }
   }
@@ -52,8 +59,7 @@ export function MemberFitnessDataExport({ userId }: { userId: string }) {
       </h2>
       <p className="text-sm text-muted-foreground">
         Save a JSON copy of your private goals, manual workout log, progress
-        entries and core observations. The file may contain sensitive
-        information. Store it somewhere private.
+        entries, core observations, saved playback, personal calendar plans and reminders, matching answers, your volunteer listing, your own shared goal summaries and notification preferences. The file may contain sensitive information. Store it somewhere private. This is a fitness and preferences export, not a complete account or payment archive.
       </p>
       <button
         type="button"

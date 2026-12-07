@@ -4841,6 +4841,7 @@ export type Database = {
       };
       queue_optional_member_notices: { Args: { p_now?: string }; Returns: number };
       purge_live_class_chat: { Args: Record<never, never>; Returns: undefined };
+      export_my_fitness_extensions: { Args:{p_account:string}; Returns:Json };
       export_my_fitness_data: {
         Args: { p_account: string };
         Returns: Json;
