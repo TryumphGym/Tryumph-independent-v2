@@ -212,3 +212,10 @@ describe("Resend contact delivery with mocked provider", () => {
     expect(send.mock.calls[0]![1].body).toBe(send.mock.calls[1]![1].body);
   });
 });
+
+it("passes only the validated category into the existing idempotent delivery claim",async()=>{
+  await deliverContactMessage({...data(),topic:"Billing question"},"192.0.2.1");
+  expect(f.rpc).toHaveBeenCalledWith("claim_categorized_contact_delivery",expect.objectContaining({p_topic:"Billing question",p_request:data().requestId}));
+  expect(JSON.stringify(f.rpc.mock.calls)).not.toContain(data().email);
+  expect(JSON.stringify(f.rpc.mock.calls)).not.toContain(data().message);
+});
