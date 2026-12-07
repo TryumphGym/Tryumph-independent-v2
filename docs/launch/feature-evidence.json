@@ -1312,33 +1312,33 @@
   },
   "Technical problems": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "General support intake available",
-    "backend": "Validated contact topic set",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Contact form offers explicit billing, technical, trainer, account access and content concern categories",
+    "backend": "Validated contact schema and categorized idempotent support delivery claim in 0142",
+    "local": "contact (11 tests) and founder-operational-insights (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Explicit technical category and controlled delivery."
+    "remaining": "Controlled hosted support delivery and routing acceptance; no real email sent by CI."
   },
   "Account access": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "General support intake and password recovery",
-    "backend": "Supabase recovery plus Contact Us",
-    "local": "Hosted reset; contact delivery still pending",
+    "implementation": "Fully implemented",
+    "frontend": "Contact form offers explicit billing, technical, trainer, account access and content concern categories",
+    "backend": "Validated contact schema and categorized idempotent support delivery claim in 0142",
+    "local": "contact (11 tests) and founder-operational-insights (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Explicit access issue intake and hosted support acceptance."
+    "remaining": "Controlled hosted support delivery and routing acceptance; no real email sent by CI."
   },
   "Billing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Refund request and general support intake",
-    "backend": "Authenticated refund inquiry handling",
-    "local": "Contact workflow tests",
+    "implementation": "Fully implemented",
+    "frontend": "Contact form offers explicit billing, technical, trainer, account access and content concern categories",
+    "backend": "Validated contact schema and categorized idempotent support delivery claim in 0142",
+    "local": "contact (11 tests) and founder-operational-insights (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Dedicated billing topic and hosted delivery."
+    "remaining": "Controlled hosted support delivery and routing acceptance; no real email sent by CI."
   },
   "Ownership transfers must respect applicable limits": {
     "origin": "Existing",
@@ -3332,43 +3332,43 @@
   },
   "Content creation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
-    "backend": "Published School resource catalog supports reviewed training materials",
-    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "implementation": "Fully implemented",
+    "frontend": "Searchable TrainerWelcomeGuides lessons with actionable content creation, marketing, pricing and business management guidance",
+    "backend": "Static educational resource content and existing Studio section navigation; no additional service required",
+    "local": "TrainerWelcomeGuides (6 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review the full Academy curriculum and specific educational depth."
+    "remaining": "Hosted lesson search, navigation and curriculum review. Additional advanced lessons may be added separately."
   },
   "Marketing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
-    "backend": "Published School resource catalog supports reviewed training materials",
-    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "implementation": "Fully implemented",
+    "frontend": "Searchable TrainerWelcomeGuides lessons with actionable content creation, marketing, pricing and business management guidance",
+    "backend": "Static educational resource content and existing Studio section navigation; no additional service required",
+    "local": "TrainerWelcomeGuides (6 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review the full Academy curriculum and specific educational depth."
+    "remaining": "Hosted lesson search, navigation and curriculum review. Additional advanced lessons may be added separately."
   },
   "Pricing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
-    "backend": "Published School resource catalog supports reviewed training materials",
-    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "implementation": "Fully implemented",
+    "frontend": "Searchable TrainerWelcomeGuides lessons with actionable content creation, marketing, pricing and business management guidance",
+    "backend": "Static educational resource content and existing Studio section navigation; no additional service required",
+    "local": "TrainerWelcomeGuides (6 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review the full Academy curriculum and specific educational depth."
+    "remaining": "Hosted lesson search, navigation and curriculum review. Additional advanced lessons may be added separately."
   },
   "Business management": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Welcome guides cover onboarding, content, financial rules and working with members",
-    "backend": "Published School resource catalog supports reviewed training materials",
-    "local": "TrainerWelcomeGuides and Creator Studio resource tests",
+    "implementation": "Fully implemented",
+    "frontend": "Searchable TrainerWelcomeGuides lessons with actionable content creation, marketing, pricing and business management guidance",
+    "backend": "Static educational resource content and existing Studio section navigation; no additional service required",
+    "local": "TrainerWelcomeGuides (6 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review the full Academy curriculum and specific educational depth."
+    "remaining": "Hosted lesson search, navigation and curriculum review. Additional advanced lessons may be added separately."
   },
   "Trainer achievements": {
     "origin": "Existing",
@@ -4102,13 +4102,13 @@
   },
   "User reporting": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "ReportContent supports user reporting in community suggestions, friend requests and partner discovery",
+    "backend": "Existing content report authorization, account-bound submission and admin safety review queue",
+    "local": "ReportContent (3 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted user report submission, moderator triage and alternative entry paths."
   },
   "Trybe moderator tools": {
     "origin": "Existing",
@@ -5582,13 +5582,13 @@
   },
   "Content concerns": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "In-product reports and Safety Center",
-    "backend": "Server checks target visibility before accepting report evidence",
-    "local": "Launch completion inaccessible and unrelated report tests",
+    "implementation": "Fully implemented",
+    "frontend": "Contact form offers explicit billing, technical, trainer, account access and content concern categories",
+    "backend": "Validated contact schema and categorized idempotent support delivery claim in 0142",
+    "local": "contact (11 tests) and founder-operational-insights (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted dashboard triage and escalation under synthetic cases."
+    "remaining": "Controlled hosted support delivery and routing acceptance; no real email sent by CI."
   },
   "Preserve free public on-demand workouts as a core Tryumph offering": {
     "origin": "Existing",
@@ -5762,13 +5762,13 @@
   },
   "Available workouts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public trainer profile links to the catalog and upcoming lives or coaching",
-    "backend": "Verified public trainer projection and approved catalog filters",
-    "local": "Trainer profile and public catalog reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "TrainerPublicWorkouts approved public workout section with paging, retry and individual playback links",
+    "backend": "Public workout catalog eligibility and trainer, approval and access-scope filters",
+    "local": "TrainerPublicWorkouts (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify per-trainer filtered workouts and full booking availability on hosted QA."
+    "remaining": "Hosted populated trainer profile navigation and playback acceptance."
   },
   "Clear error messages": {
     "origin": "Existing",
@@ -6192,73 +6192,73 @@
   },
   "Provide an optional discovery feature for members seeking accountability partners": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes voluntary directory with explicit join, search, interest selection, friend request and withdrawal",
-    "backend": "0147 restricts results to opted-in members, excludes blocked, already connected and pending relationships",
-    "local": "member-partner-discovery fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Opt-in MemberPartnerDiscovery directory, interest selection, search, paging, friend requests and withdrawal",
+    "backend": "0147 minimal volunteer projection with role, mutual eligibility and block checks",
+    "local": "member-partner-discovery passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify two-account opt-in, withdrawal, paging, request refresh and browser privacy; no automatic partnership creation."
+    "remaining": "Hosted two-account opt-in, request, withdrawal and paging acceptance."
   },
   "Gender": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in gender matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary gender matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Age range": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in age range matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary age range matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Lifestyle": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in lifestyle matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary lifestyle matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Availability": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in availability matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary availability matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Fitness ability": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in fitness ability matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary fitness ability matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Fitness interests": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No opt-in fitness interests matching field in Trybes or Account",
-    "backend": "No matchmaking schema or public projection; unrelated private wellness fields are separate",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add voluntary fitness interests matching input with a non-public projection and test omission and withdrawal."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Protect member privacy": {
     "origin": "Existing",
@@ -6282,13 +6282,13 @@
   },
   "Matching preferences must not automatically make underlying private information publicly visible": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "No voluntary matching form to evaluate",
-    "backend": "No current matching data is collected or projected",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Optional private MemberMatchingPreferences editor with removal and account-keyed state",
+    "backend": "0133 owner-bound matching preference RPCs, validated optional fields, no public projection",
+    "local": "member-matching-preferences and MemberMatchingPreferences passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Validate future opt-in matching without publishing the underlying answers."
+    "remaining": "Hosted privacy, omission, editing and withdrawal acceptance. Actual demographic matching remains a separate feature."
   },
   "Sharing eligible workouts, programs, live classes, profiles and Trybes through messages": {
     "origin": "Existing",
@@ -6322,13 +6322,13 @@
   },
   "Program activities": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Calendar labels and renders plans, live reservations, private bookings and partner items; no program entries",
-    "backend": "0087 list_member_calendar omits program activities and progress",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "MemberFitnessCalendar lists suggested program training activities with completion state",
+    "backend": "0137 expected-owner and current-enrollment entitlement checks",
+    "local": "workout-programs (34 tests) and MemberFitnessCalendar (7 tests) passed in isolated CI run 47847178535",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Project authorized program activities into the owner calendar while honoring entitlement changes."
+    "remaining": "Hosted program calendar, expired enrollment and date-boundary acceptance."
   },
   "Optional recurring plans": {
     "origin": "Newly requested",
@@ -6662,13 +6662,13 @@
   },
   "Trainers may choose to require free registration for individual on-demand workouts": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "On-demand catalog supports generic sign-in gates, with no per-workout trainer registration toggle found.",
-    "backend": "Existing protected scopes handle program/subscriber eligibility. A trainer-configured free-registration requirement was not found.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "TrainerWorkoutEditor exposes per-workout free registration requirement; player explains sign-in requirement",
+    "backend": "0141 and workout-registration server authorization enforce the trainer setting before signed playback issuance",
+    "local": "workout-registration.server passed in isolated CI run 47847178535; migration replay and typecheck passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add per-workout access setting shared by editor and playback authorization."
+    "remaining": "Hosted signer and raw media denial matrix, editor persistence and legacy signed URL expiry."
   },
   "$5 paid live drop-ins": {
     "origin": "Existing",
@@ -7062,13 +7062,13 @@
   },
   "Trainer concerns": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Safety and contact surfaces can receive trainer issues.",
-    "backend": "Content reports support trainer targets.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Contact form offers explicit billing, technical, trainer, account access and content concern categories",
+    "backend": "Validated contact schema and categorized idempotent support delivery claim in 0142",
+    "local": "contact (11 tests) and founder-operational-insights (2 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify categorized support routing and escalation for operational trainer concerns."
+    "remaining": "Controlled hosted support delivery and routing acceptance; no real email sent by CI."
   },
   "Independent trainer storefront revenue remains 100% trainer": {
     "origin": "Existing",
@@ -7702,13 +7702,13 @@
   },
   "Repeat clients": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Studio has member-specific coaching tools and private session counts, without a repeat-client report.",
-    "backend": "Participant booking data can support a repeated-booking definition, but current metrics expose no repeat-client aggregate.",
-    "local": "private_session_access, payouts.functions.ts, MemberSessions and CreatorBusiness reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorSessionSummary displays distinct repeat private clients with insufficient-data state",
+    "backend": "0135 counts members with two distinct delivered appointments and suppresses cohorts below ten",
+    "local": "creator-session-summary (3 tests) passed in isolated CI run 47847178535",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define repeat clients from distinct completed or paid bookings and suppress small groups."
+    "remaining": "Hosted aggregate acceptance; does not assert payment or historical client acquisition."
   },
   "Renewals": {
     "origin": "Existing",
@@ -7842,13 +7842,13 @@
   },
   "Trainers may require free account registration for individual workouts": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Generic sign-in gates exist, with no per-workout free registration toggle found.",
-    "backend": "Current catalog access scopes separate public and protected program/member playback.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "TrainerWorkoutEditor exposes per-workout free registration requirement; player explains sign-in requirement",
+    "backend": "0141 and workout-registration server authorization enforce the trainer setting before signed playback issuance",
+    "local": "workout-registration.server passed in isolated CI run 47847178535; migration replay and typecheck passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an explicit trainer-controlled registration requirement with server playback enforcement."
+    "remaining": "Hosted signer and raw media denial matrix, editor persistence and legacy signed URL expiry."
   },
   "Preserve appropriate subscriber-exclusive content and scheduled releases": {
     "origin": "Existing",
@@ -7992,63 +7992,63 @@
   },
   "Provide a dedicated searchable Programs discovery directory separate from the personal enrolled-program library": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "ProgramCatalog separates browsing and account-keyed library sections",
-    "backend": "Existing enrollment RLS remains authoritative; directory returns curated public card metadata",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify signed-out browsing and signed-in account switching, library retry and pagination."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Filter program discovery by PDF-only, video-only and mixed media, free, paid and members-only access, and known price range": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Format, access chips and price inputs",
-    "backend": "0145 derives media format from reviewed edition links and applies access/price filters before pagination",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify all nine combinations, external and membership price handling and unknown prices."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Filter program discovery by difficulty, fitness goals, equipment, program duration and daily time commitment": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Advanced filters reuse shared public focus labels and duration controls",
-    "backend": "0145 filters approved metadata and calculates scheduled daily duration or reviewed PDF estimate",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify all filter combinations, legacy metadata, time boundaries and unspecified equipment."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Sort programs by relevance, newest, known price and popularity where sufficient data exists": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Sort controls and honest insufficient-data explanation",
-    "backend": "0145 ranks exact matches, selected preference relevance, price, creation date and thresholded distinct enrollments",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify stable paging, popularity suppression and ordering, and price ties."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Offer opt-in program recommendations based only on explicitly chosen browsing preferences and a non-personalized browsing option": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Optional session-scoped recommendation controls default off",
-    "backend": "0145 accepts only allowed non-sensitive recommendation dimensions; private profile and goal tables are not read",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify default off, account switches, reset, deterministic ranking and opt-out."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Show program cards with trainer, cover image, media format, duration, difficulty, price and access requirements": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "DirectoryCard renders curated metadata and links to existing trainer and program detail",
-    "backend": "0145 returns public listing fields without protected documents, asset identifiers or media paths",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify card rendering, inaccessible images, unknown metadata and external/member pricing."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Reuse Trainer Studio program editing and independent review to manage discovery metadata including PDF-only daily time estimates": {
     "origin": "New",
@@ -8072,13 +8072,13 @@
   },
   "Limit program discovery to currently eligible verified trainers and approved published editions with approved media and current PDF scan readiness": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Shared public catalog and directory use the same eligibility boundary",
-    "backend": "0145 strengthens existing public projection helper without changing private enrollment authorization",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
+    "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
+    "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify expired/restricted trainers, blocked or unpublished programs, rejected media, stale scans and retained purchased access."
+    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
   },
   "Keep private fitness goals and sensitive health information out of program recommendations and analytics while preserving gated paid access, PDF security and established program compensation": {
     "origin": "New",
