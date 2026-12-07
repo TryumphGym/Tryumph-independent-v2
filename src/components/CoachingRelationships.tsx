@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { CoachSharedPhotos } from "./PrivatePhotoSharing";
 import { CoachingFeedbackComposer } from "./CoachingFeedback";
 
 const journalScopes = [
@@ -189,7 +190,7 @@ function CoachingAccessHistory({ userId }: { userId: string }) {
               >
                 {history.data.map((row) => (
                   <li key={row.id}>
-                    {labels[row.scope as Scope] ?? "Shared progress"} viewed on{" "}
+                    {row.scope==="progress_photo"?"Shared progress photo":labels[row.scope as Scope] ?? "Shared progress"} viewed on{" "}
                     <time dateTime={row.accessed_at}>
                       {new Date(row.accessed_at).toLocaleString()}
                     </time>
@@ -386,6 +387,7 @@ function RelationshipPanel({
                 : "End relationship"}
             </button>
           </div>
+          {trainer && row.state === "active" && <CoachSharedPhotos trainer={userId} member={row.other_id}/>}
           {trainer && row.state === "active" && (
             <CoachingFeedbackComposer
               key={`${userId}:${row.other_id}`}

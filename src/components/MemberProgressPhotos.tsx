@@ -20,6 +20,8 @@ import {
   saveProgressPhotoAnnotation,
 } from "@/lib/member-progress-photos.functions";
 
+import { PrivatePhotoSharing } from "./PrivatePhotoSharing";
+
 type LoadedPhoto = {
   photo: ProgressPhotoIdentity;
   base64: string;
@@ -72,6 +74,7 @@ function PhotoGallery({userId}:{userId:string}) {
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
   const [preview, setPreview] = useState<LoadedPhoto & { owner: string }>();
+  const [sharingKey,setSharingKey]=useState<string|null>(null);
   const [annotationKey,setAnnotationKey]=useState<string|null>(null);
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
@@ -128,6 +131,7 @@ function PhotoGallery({userId}:{userId:string}) {
     setPreview(undefined);
     setComparison(undefined);
     setAnnotationKey(null);
+    setSharingKey(null);
   }
 
   function loadImages<Result>(
@@ -203,7 +207,7 @@ function PhotoGallery({userId}:{userId:string}) {
       )}
       {open && gallery.isSuccess && gallery.data.enabled && (
         <>
-          <p className="text-sm">Only your account can view these photos.</p>
+          <p className="text-sm">Your photos are private unless you explicitly share an individual photo with a trainer.</p>
           <form
             className="grid gap-2"
             onSubmit={(event) => {
@@ -406,6 +410,8 @@ function PhotoGallery({userId}:{userId:string}) {
                 </div>
                 <button type="button" className="btn btn-outline" disabled={busy} onClick={()=>setAnnotationKey(old=>old===key?null:key)}>{annotationKey===key?"Close private notes":"Private notes and measurement"}</button>
                 {annotationKey===key&&<PhotoAnnotation key={key} owner={userId} photo={photo}/>}
+                <button type="button" className="btn btn-outline" onClick={()=>setSharingKey(old=>old===key?null:key)}>{sharingKey===key?"Close sharing":"Manage photo sharing"}</button>
+                {sharingKey===key&&<PrivatePhotoSharing key={key} owner={userId} photo={photo}/>}
                 {visiblePreview && <PrivatePhotoImage {...visiblePreview} />}
               </div>
             );

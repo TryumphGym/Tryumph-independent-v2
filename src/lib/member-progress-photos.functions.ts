@@ -136,3 +136,53 @@ export const saveProgressPhotoAnnotation=createServerFn({method:"POST"})
   if(result.error)throw new Error("Could not save private photo notes");
   return true;
  });
+
+async function sharingEnabled(){
+ const {runtimeEnv}=await import("./runtime-env.server");
+ return await enabled()&&runtimeEnv("MEMBER_PROGRESS_PHOTO_SHARING_ENABLED")==="true";
+}
+export const listProgressPhotoGrants=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(identity)
+.handler(async({data,context})=>{
+ setResponseHeader("Cache-Control","private, no-store");
+ await ownedPhotos(context.userId,data.owner);
+ if(!await sharingEnabled())return {enabled:false,grants:[]};
+ const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const r=await supabaseAdmin.rpc("list_private_photo_grants",{p_member:context.userId,p_key:progressPhotoKey(data)});
+ if(r.error)throw new Error("Photo sharing unavailable");
+ return {enabled:true,grants:r.data??[]};
+});
+export const setProgressPhotoGrant=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(identity.extend({trainer:z.uuid(),share:z.boolean()}))
+.handler(async({data,context})=>{
+ setResponseHeader("Cache-Control","private, no-store");
+ await ownedPhotos(context.userId,data.owner);
+ if(data.share&&!await sharingEnabled())throw new Error("Photo sharing unavailable");
+ const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const r=await supabaseAdmin.rpc("set_private_photo_grant",{p_member:context.userId,p_trainer:data.trainer,p_key:progressPhotoKey(data),p_enabled:data.share});
+ if(r.error)throw new Error("Photo permission could not be changed");
+ return true;
+});
+const coachPhotoOwner=z.object({trainer:z.uuid(),member:z.uuid()});
+export const listCoachProgressPhotos=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(coachPhotoOwner)
+.handler(async({data,context})=>{
+ setResponseHeader("Cache-Control","private, no-store");
+ if(context.userId!==data.trainer||!await sharingEnabled())return {enabled:false,photos:[]};
+ const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const r=await supabaseAdmin.rpc("list_coach_private_photos",{p_trainer:context.userId,p_member:data.member});
+ if(r.error)throw new Error("Shared photos unavailable");
+ return {enabled:true,photos:(r.data??[]).flatMap(row=>{const p=parseProgressPhotoKey(row.photo_key);return p?[p]:[];})};
+});
+export const readCoachProgressPhoto=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(progressPhotoIdentity.extend({trainer:z.uuid(),member:z.uuid()}))
+.handler(async({data,context})=>{
+ setResponseHeader("Cache-Control","private, no-store");
+ if(context.userId!==data.trainer||!await sharingEnabled())throw new Error("Private photo access denied");
+ const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+ const key=progressPhotoKey(data),args={p_trainer:context.userId,p_member:data.member,p_key:key};
+ const before=await supabaseAdmin.rpc("authorize_coach_private_photo",{...args,p_audit:false});
+ if(before.error||!before.data)throw new Error("Private photo access denied");
+ const r=await supabaseAdmin.storage.from(bucketName).download(data.member+"/"+key);
+ if(r.error||r.data.size>progressPhotoStoredLimit)throw new Error("Shared photo unavailable");
+ const bytes=Buffer.from(await r.data.arrayBuffer()).toString("base64");
+ const after=await supabaseAdmin.rpc("authorize_coach_private_photo",{...args,p_audit:true});
+ if(after.error||after.data!==before.data||!await sharingEnabled())throw new Error("Private photo access denied");
+ return bytes;
+});

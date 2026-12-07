@@ -4145,6 +4145,10 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      set_private_photo_grant:{Args:{p_member:string;p_trainer:string;p_key:string;p_enabled:boolean};Returns:undefined};
+      list_private_photo_grants:{Args:{p_member:string;p_key:string};Returns:{trainer_id:string;trainer_name:string;shared:boolean}[]};
+      list_coach_private_photos:{Args:{p_trainer:string;p_member:string};Returns:{photo_key:string}[]};
+      authorize_coach_private_photo:{Args:{p_trainer:string;p_member:string;p_key:string;p_audit:boolean};Returns:string};
       save_private_progress_photo_annotation:{Args:{p_owner:string;p_photo_key:string;p_note:string;p_kind:string|null;p_value:number|null};Returns:undefined};
       my_earned_tryumph_share_options: { Args: { p_owner: string }; Returns: Json };
       share_my_earned_tryumph: {
