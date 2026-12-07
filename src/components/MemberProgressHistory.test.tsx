@@ -152,3 +152,31 @@ it("limits progress types and records to the selected goal", async () => {
   );
   expect(fixtures.filters).toContainEqual(["goal_id", "walk"]);
 });
+
+it("reuses an identifier only for an unchanged failed progress save", async () => {
+  fixtures.rows = [];
+  fixtures.rpc.mockReset();
+  fixtures.rpc.mockResolvedValue({ error: new Error("temporary failure") });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemberProgressHistory userId="fixture-member" units="metric" />
+    </QueryClientProvider>,
+  );
+  const input = screen.getByLabelText(/Energy rating/);
+  const save = screen.getByRole("button", { name: "Save private entry" });
+  fireEvent.change(input, { target: { value: "2" } });
+  fireEvent.click(save);
+  await waitFor(() => expect(fixtures.rpc).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(save).toBeEnabled());
+  fireEvent.click(save);
+  await waitFor(() => expect(fixtures.rpc).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(save).toBeEnabled());
+  fireEvent.change(input, { target: { value: "4" } });
+  fireEvent.click(save);
+  await waitFor(() => expect(fixtures.rpc).toHaveBeenCalledTimes(3));
+  await waitFor(() => expect(save).toBeEnabled());
+  const calls = fixtures.rpc.mock.calls;
+  expect(calls[0][1].p_id).toBe(calls[1][1].p_id);
+  expect(calls[2][1].p_id).not.toBe(calls[0][1].p_id);
+  expect(calls[2][1].p_value).toBe(4);
+});
