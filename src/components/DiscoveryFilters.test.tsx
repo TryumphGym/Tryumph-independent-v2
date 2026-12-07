@@ -52,3 +52,13 @@ it("shows public curated everyday suggestions, accessible controls, modification
   ).not.toBeInTheDocument();
   expect(screen.getByText(/carrying a baby/)).toBeInTheDocument();
 });
+
+it("removes an active focus without reopening advanced filters", () => {
+  render(<Filters />);
+  fireEvent.click(screen.getByLabelText("Core strength"));
+  fireEvent.click(screen.getByLabelText("Postpartum recovery"));
+  fireEvent.click(screen.getByRole("button", { name: "Remove Core strength filter" }));
+  expect(screen.getByRole("status").textContent).toBe("postpartum");
+  expect(screen.queryByRole("button", {name:"Remove Core strength filter"})).toBeNull();
+  expect(screen.getByRole("button", {name:"Remove Postpartum recovery filter"})).toBeInTheDocument();
+});
