@@ -54,7 +54,7 @@ import {
 import { TrybeReply } from "@/components/TrybeReply";
 import { TrybeReaction } from "@/components/TrybeReaction";
 import { TrybeContentLink } from "@/components/TrybeContentLink";
-import { parseTrybeContentLink } from "@/lib/trybe-content-reference";
+import { parseTrybeContentLink, canonicalMessageContentLink } from "@/lib/trybe-content-reference";
 import { TrybeMessageBody, TrybeProfile } from "@/components/TrybeProfile";
 import { hiddenTrybePostsKey, TrybeModeration } from "@/components/TrybeModeration";
 import { TrybeMemberRoster } from "@/components/TrybeMemberRoster";
@@ -1434,6 +1434,21 @@ function Trybes() {
                       </div>
                     </div>
                   )}
+                  <details className="mt-3 space-y-2">
+                    <summary className="cursor-pointer font-medium">Share a workout, program, class or trainer</summary>
+                    <form className="flex flex-wrap items-end gap-2" onSubmit={event => {
+                      event.preventDefault();
+                      const value = new FormData(event.currentTarget).get("contentLink");
+                      const reference = typeof value === "string" ? canonicalMessageContentLink(value, window.location.origin) : null;
+                      if (!reference) { toast.error("Choose a valid Tryumph content link."); return; }
+                      setMsg(reference);
+                      event.currentTarget.reset();
+                    }}>
+                      <label className="grid gap-1">Tryumph content link<input className="field" name="contentLink" maxLength={500} required /></label>
+                      <button type="submit" className="btn btn-outline">Prepare link</button>
+                    </form>
+                    <p className="text-xs text-muted-foreground">Review the link and choose Send. A shared link does not grant access, enroll anyone or reserve a class.</p>
+                  </details>
                   <div className="mt-3 flex gap-2">
                     <input
                       className="field"
