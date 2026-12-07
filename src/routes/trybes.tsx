@@ -68,6 +68,7 @@ export const Route = createFileRoute("/trybes")({
   validateSearch: z.object({
     t: z.string().optional(),
     poll: z.string().uuid().optional(),
+    member: z.string().uuid().optional(),
   }),
   head: () => ({
     meta: [
@@ -96,7 +97,7 @@ const memberAchievementKind = "Achievement";
 const achievementMessage = "I reached a personal fitness milestone!";
 
 function Trybes() {
-  const { t, poll: focusedPoll } = Route.useSearch();
+  const { t, poll: focusedPoll, member:focusedMember } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { s, setExtra, saveProfile } = useStore();
@@ -1226,7 +1227,7 @@ function Trybes() {
           )}
         </section>
         <aside className="space-y-4">
-          {me && s.signedIn && s.role==="member" && s.accountId===me && <MemberPartnerDiscovery owner={me} onRequest={addFriend}/>}
+          {me && s.signedIn && s.role==="member" && s.accountId===me && <MemberPartnerDiscovery owner={me} onRequest={addFriend} focusedMember={focusedMember}/>}
           <div className="card p-5">
             <p className="eyebrow">Discover public community connections</p>
             {!me && (
