@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const count = z.number().int().nonnegative();
+const supportSummarySchema = z.object({ pending: count, failed: count, urgentUnconfirmed: count, stalePending: count, sentLast7Days: count, byTopic: z.array(z.object({topic:z.string(),pending:count,failed:count})) });
 const trainerActivitySchema = z.object({
   registeredTrainers: count,
   activeTrainers30d: count,
@@ -60,9 +61,10 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     ).toISOString();
 
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, ...queries] = await Promise.all([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
+      supabaseAdmin.rpc("founder_support_delivery_summary"),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -113,6 +115,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const counts = queries.map((result) => result.count as number);
     const activity = memberActivitySchema.safeParse(memberActivity.data);
     const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
+    const support = supportSummarySchema.safeParse(supportDelivery.data);
 
     const settings = await Promise.all([
       supabaseAdmin
@@ -154,6 +157,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
         memberActivity.error || !activity.success ? null : activity.data,
       trainerActivity: trainerActivity.error || !trainerVisits.success ? null : trainerVisits.data,
       approvedVideos: counts[10]!,
+      supportDelivery: supportDelivery.error || !support.success ? null : support.data,
       settings: {
         creatorMembershipsEnabled: settings[0]!.data!.enabled,
         nativeProgramPaymentsEnabled: settings[1]!.data!.enabled,
