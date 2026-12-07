@@ -12,6 +12,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
+vi.mock("./TrainerDiscoveryFilter", () => ({ TrainerDiscoveryFilter: ({value,onChange}:{value:string;onChange:(id:string)=>void}) => <label>Trainer<select value={value} onChange={e=>onChange(e.target.value)}><option value="">All trainers</option><option value="fixture-trainer">Fixture trainer</option></select></label> }));
 vi.mock("@/lib/community", () => ({ useUserId: () => fixture.userId }));
 vi.mock("@/lib/demand", () => ({ trackDiscoveryDemand: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -86,9 +87,10 @@ it("clears program filters and can recover from a catalog error", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Retry programs" }));
   await screen.findByText("No published programs match these filters yet.");
 
-  const search = screen.getByRole("textbox", {
+  const search = screen.getByRole("searchbox", {
     name: "Search programs",
   }) as HTMLInputElement;
+  fireEvent.click(screen.getByText("More program filters"));
   const access = screen.getByRole("combobox", {
     name: "Access",
   }) as HTMLSelectElement;
