@@ -145,6 +145,26 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           </div>
 
           <FounderMemberActivity activity={snapshot.memberActivity} />
+          <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer recruitment and readiness">
+            <h3 className="font-semibold">Trainer recruitment and readiness</h3>
+            {snapshot.trainerReadiness ? (
+              <>
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  {([
+                    ["Current trainer profiles",snapshot.trainerReadiness.registered],
+                    ["New trainer profiles · last 30 days",snapshot.trainerReadiness.registeredLast30Days],
+                    ["Trainers with credential records",snapshot.trainerReadiness.credentialRecords],
+                    ["Trainers with pending credential review",snapshot.trainerReadiness.pendingCredentialReview],
+                    ["Currently verified trainers",snapshot.trainerReadiness.currentlyVerified],
+                    ["Verified trainers with discoverable listings",snapshot.trainerReadiness.verifiedWithListings],
+                    ["Verified trainers visiting · last 30 days",snapshot.trainerReadiness.verifiedRecentVisitors],
+                    ["Verified trainers with listings and recent visits",snapshot.trainerReadiness.verifiedListedRecentVisitors],
+                  ] as const).map(([label,value])=><div key={label} className="rounded border p-3"><dt className="text-sm">{label}</dt><dd className="text-xl font-semibold tabular-nums">{value}</dd></div>)}
+                </dl>
+                <p className="text-xs text-muted-foreground">Current status counts, not historical conversions. A visit does not mean a class was delivered or a sale occurred. Recruitment source attribution is not available here.</p>
+              </>
+            ) : <p role="status">Trainer readiness metrics unavailable. Refresh to try again.</p>}
+          </section>
           <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer visit retention">
             <h3 className="font-semibold">Trainer visit retention</h3>
             {snapshot.trainerActivity ? (

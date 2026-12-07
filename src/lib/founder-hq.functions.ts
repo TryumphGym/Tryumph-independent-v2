@@ -12,6 +12,11 @@ const trainerActivitySchema = z.object({
   cohortEnd: z.string(),
   cohort: z.object({ signups: count, activated: count, returned: count.nullable() }).nullable(),
 });
+const trainerReadinessSchema = z.object({
+  registered:count, registeredLast30Days:count, credentialRecords:count,
+  pendingCredentialReview:count, currentlyVerified:count, verifiedWithListings:count,
+  verifiedRecentVisitors:count, verifiedListedRecentVisitors:count,
+});
 const memberActivitySchema = z.object({
   registeredMembers: count,
   dailyActiveMembers: count,
@@ -62,11 +67,12 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     ).toISOString();
 
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, ...queries] = await Promise.all([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_support_delivery_summary"),
       supabaseAdmin.rpc("founder_demand_snapshot",{p_days:30}),
+      supabaseAdmin.rpc("founder_trainer_readiness_snapshot"),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -119,6 +125,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
     const support = supportSummarySchema.safeParse(supportDelivery.data);
     const demand = demandSchema.safeParse(demandSnapshot.data);
+    const readiness = trainerReadinessSchema.safeParse(trainerReadiness.data);
 
     const settings = await Promise.all([
       supabaseAdmin
@@ -158,6 +165,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       registeredProfiles: counts[9]!,
       memberActivity:
         memberActivity.error || !activity.success ? null : activity.data,
+      trainerReadiness: trainerReadiness.error || !readiness.success ? null : readiness.data,
       trainerActivity: trainerActivity.error || !trainerVisits.success ? null : trainerVisits.data,
       approvedVideos: counts[10]!,
       supportDelivery: supportDelivery.error || !support.success ? null : support.data,
