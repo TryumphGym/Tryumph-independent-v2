@@ -95,3 +95,8 @@ Four additional existing tracker IDs have candidate changes: 71 original-scope c
 - F30-13f3284cd3: Private coaching and calendar controls retained; explicit partner goal summaries can be withdrawn
 
 Run full migration replay, generated types, tracker generator checks, calendar, invitation, optional-notice, inbox and preference tests before integration. New tests are authored, not executed. No deployments, production or QA mutations, provider changes, spending or restricted-gate activation performed.
+
+
+## Batch 5 — expanded personal fitness export and replay repairs
+
+One additional original-scope requirement (F30-35247673e7 personal data access) has candidate changes, bringing the mapping to 72 existing plus 10 new Programs requirements. 0150 adds owner-only export extensions for private matching answers, volunteer interest, calendar plans/reminders, playback position, own goal summaries, reservation privacy vetoes and notification settings. No incoming partner summaries or partner identifiers are exported in these extensions. Existing private goal/workout/progress export retains its invoker RLS boundary. Format version advances to 2. This is not a comprehensive account archive. Account-switch and duplicate download guards updated. Corrected 0133 function grants to match the new explicit-owner signature (the previous no-argument grants would fail migration replay). 0137 program calendar now binds requests to the expected owner and has entitlement-expiry regression coverage. Tests and generated type reconciliation still outstanding; check any existing format-version assertions. No status colors advanced. No hosted database changes, production, spending or gate activation.

@@ -1132,12 +1132,12 @@
   "Personal data access": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Account fitness data download",
-    "backend": "Caller-bound RLS export of private fitness records",
-    "local": "Locally verified",
+    "frontend": "Existing account fitness download expanded to private matching answers, calendar plans/reminders, own shared summaries, playback and notification settings; download cancels on account change",
+    "backend": "0150 preserves original invoker RLS export and adds explicitly owner-bound private table projection, excluding incoming partner summaries",
+    "local": "Prior owner export evidence retained; expanded export isolation fixtures authored, execution pending",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop and mobile owner fitness download and same-browser isolation passed. A delayed response did not download after switching accounts. Trainer and admin denial passed. Broader personal data access and account deletion remain open."
+    "remaining": "Previously hosted fitness download and account-switch denial passed. Verify expanded export, broader personal data access and separate deletion fulfillment; not a full account or payment archive."
   },
   "Account deletion": {
     "origin": "Newly requested",
