@@ -25,7 +25,7 @@ The table maps 36 distinct tracker IDs to candidate changes or partial work. It 
 
 ## Integration order
 
-1. Compare latest branches; reconcile all numbered migrations (0133–0141 on this branch), including any parallel work and generated types. Do not overwrite the QA branch or blindly re-number files.
+1. Compare latest branches; reconcile all numbered migrations (0133–0144 on this branch), including any parallel work and generated types. Do not overwrite the QA branch or blindly re-number files.
 2. Use the repository's isolated database replay and regenerate types from ordered migrations; inspect account deletion/export handling for the new private playback and preference tables. Check SQL functions, privileges and all fixtures.
 3. Run typecheck, unit tests, migration replay, lint and build; fix actual failures before crediting any tracker row. Run browser tests for public browsing, two-account isolation, role transitions and protected access. No test command has been executed on this branch by ChatGPT.
 4. Review registration raw storage/CDN and alternative signer matrix and existing token TTLs; do not activate media providers or commercial features without separate founder approval.
@@ -34,3 +34,19 @@ The table maps 36 distinct tracker IDs to candidate changes or partial work. It 
 ## Known blockers
 
 GitHub source commits are available, but this chat runtime has no working repository clone (GitHub DNS resolution failed). No isolated dependency installation or CI run was performed. The added tests and types are provisional; build, migration replay and hosted browser checks are outstanding. No production or QA database mutation, provider activation, deployment, merge, or spending was performed.
+
+
+## Batch 2 — support, demand, education and scheduling
+
+25 additional distinct tracker IDs have candidate implementation changes (61 mapped in total, not 61 verified completions).
+
+| Tracker requirement IDs | Candidate change | Remaining acceptance |
+| --- | --- | --- |
+| F30-0c95c7ece1, F30-ed5d4f2eaf, F30-8d755e5bcb, F30-0c0ffe8e9d, F30-c7a0844287 | Contact schema and contact form now include billing, technical, trainer, account access and content categories | Verify actual routing and approved hosted delivery; account-access requests can be submitted signed out. |
+| F30-cdeef53c76, F30-22e58e92bd, F26-6e7e1c48c6, F26-2b66ffd9f2, F30-4a86c9528f | 0142, categorized contact claim and FounderHQ support delivery dashboard | Shows delivery failures/pending leases and priority safety/payment delivery issues; not a full case management queue. Existing idempotency/rate limits preserved. Confirm no real email in isolated tests; controlled provider acceptance separately approved. |
+| F25-8ddfff745b, F25-5f0d2bb80e, F25-da26af203b, F25-5ad8c1b6d8, F25-3db6dba6dc | 0143, CreatorBusiness demand report | Separates zero catalog supply, low supply and repeated zero supply on distinct days; existing cohort thresholds maintained. Not observed page impressions or conversion. |
+| F26-73faa50458, F26-e012891f93, F26-64af34c9a6 | 0143 founder demand snapshot and FounderHQ | Owner-only complete-day aggregate with minimum cohort sizes; verify suppression and no raw search/identity disclosure. HQ remains incomplete. |
+| F22-c8909b77ca, F22-e2a530e251, F22-1e2ea6d9b7, F22-a5586f07fb | Four practical TrainerWelcomeGuides lessons and regression fixture | Review content and correct membership split wording (90/10 without included lives, 80/20 with included lives), verify navigation and search. |
+| F22-9800a289c1, F22-2ee817900e, F22-a0d1a9e94f | 0144, CreatorContentSchedule, Studio dashboard | Read-only owner-scoped month view for live classes, early public workout releases and scheduled Trybe posts; no new scheduling action or program release scheduling. Verify all three sources, cancelled/pending states, account changes, date bounds, timezones and existing management links. |
+
+Additional regression fixtures: founder-operational-insights, creator-content-schedule, contact delivery category and trainer welcome guides. These tests have not been executed. Contact form changed-payload retry IDs and synchronous submission guard require browser verification. Category counts are delivery metadata, not actual open support cases. No delivery retries, publishing or paid operations initiated by the new dashboards.
