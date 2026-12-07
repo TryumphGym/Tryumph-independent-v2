@@ -66,6 +66,7 @@ export const programDraftSchema = z
       .default([])
       .transform((ids) => [...new Set(ids.map((id) => id.toLowerCase()))]),
     discovery_tags: z.array(z.string()).max(24).default([]),
+    pdf_daily_minutes: z.number().int().min(1).max(300).optional(),
     intensity: z.enum(["", "gentle", "moderate", "challenging"]).default(""),
     title: z.string().trim().min(1).max(160),
     description: text(4000),
