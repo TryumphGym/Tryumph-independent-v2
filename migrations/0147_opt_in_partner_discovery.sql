@@ -31,6 +31,7 @@ CREATE FUNCTION public.read_member_partner_discovery(p_owner uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $directory$
  SELECT jsonb_build_object('interest',d.interest) FROM public.member_partner_discovery d
  WHERE d.user_id=p_owner AND p_owner=auth.uid() AND public.account_can_act(p_owner,false)
+ AND EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=p_owner AND p.role='member')
 $directory$;
 CREATE FUNCTION public.list_member_partner_candidates(p_owner uuid,p_query text DEFAULT '',p_page integer DEFAULT 0)
 RETURNS TABLE(member_id uuid,display_name text,interest text)
