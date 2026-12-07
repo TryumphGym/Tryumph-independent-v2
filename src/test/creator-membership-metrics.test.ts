@@ -1,4 +1,5 @@
 // @vitest-environment node
+import {readFile} from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { asUser, createTestDatabase } from "./database";
@@ -66,6 +67,7 @@ beforeAll(async () => {
       END LOOP;
     END $$;
   `);
+  await db.exec(await readFile(new URL("../../migrations/0170_creator_membership_growth.sql",import.meta.url),"utf8"));
 }, 60_000);
 
 afterAll(() => db?.close());
@@ -104,4 +106,14 @@ it("holds back small cohorts and prevents shared report access", async () => {
       "SELECT creator_business_metrics_with_viewers_v125(now()-interval '20 days',now())",
     ),
   ).rejects.toThrow(/permission denied/);
+});
+
+it("reports deduplicated retained paid coverage and hides small or foreign growth cohorts",async()=>{
+ const query="SELECT creator_membership_growth($1,now()-interval '20 days',now()) AS report";
+ expect((await asUser(db,trainer,query,[trainer])).rows).toMatchObject([{report:{startingMembers:20,endingMembers:10,firstRetainedPayers:null,coverageGained:null,coverageLost:10}}]);
+ expect((await asUser(db,outsider,query,[outsider])).rows).toMatchObject([{report:{startingMembers:null,endingMembers:null,firstRetainedPayers:null,coverageGained:null,coverageLost:null}}]);
+ await expect(asUser(db,outsider,query,[trainer])).rejects.toThrow(/Trainer and valid/);
+ await expect(asUser(db,member,query,[member])).rejects.toThrow(/Trainer and valid/);
+ await expect(asUser(db,trainer,"SELECT creator_membership_growth($1,now()-interval '367 days',now())",[trainer])).rejects.toThrow(/Trainer and valid/);
+ expect((await asUser(db,trainer,"SELECT creator_membership_growth($1,now()+interval '1 day',now()+interval '2 days') AS report",[trainer])).rows).toMatchObject([{report:{startingMembers:null,endingMembers:null,firstRetainedPayers:null,coverageGained:null,coverageLost:null}}]);
 });

@@ -10,7 +10,7 @@ import { discoveryLabels } from "@/lib/discovery";
 import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
 import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
-import { CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
+import { CreatorMembershipGrowth, type MembershipGrowth, CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
 import { CreatorSessionSummary, type SessionComparison } from "./CreatorSessionSummary";
 import { CreatorContentOutcomes, type ContentOutcomes } from "./CreatorContentOutcomes";
 import type { Tables } from "@/integrations/supabase/types";
@@ -239,6 +239,7 @@ export function CreatorAnalytics() {
 }
 
 function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
+  const [growth,setGrowth]=useState<MembershipGrowth|"unavailable"|null>(null);
   const [contentOutcomes,setContentOutcomes]=useState<ContentOutcomes|"unavailable"|null>(null);
   const [sessionSummary, setSessionSummary] = useState<SessionComparison | "unavailable" | null>(null);
   const [period, setPeriod] = useState("30"),
@@ -252,6 +253,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
     setMetrics(null);
     setSessionSummary(null);
     setContentOutcomes(null);
+    setGrowth(null);
     setError("");
     const until =
       period === "custom" ? new Date(`${end}T00:00:00`) : new Date();
@@ -277,6 +279,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
           else setMetrics(r.data as unknown as BusinessMetrics);
         }
       });
+    void supabase.rpc("creator_membership_growth",range).then(result=>{if(active)setGrowth(result.error||!result.data?"unavailable":result.data as unknown as MembershipGrowth);},()=>{if(active)setGrowth("unavailable");});
     void supabase.rpc("creator_content_outcomes",range).then(result=>{if(active)setContentOutcomes(result.error?"unavailable":result.data as unknown as ContentOutcomes);});
     void supabase.rpc("creator_session_comparison", range).then((result) => {
       if (active)
@@ -405,6 +408,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
               coverageLoss={metrics.paidCoverageLossPercent ?? null}
             />
           )}
+          <CreatorMembershipGrowth report={growth==="unavailable"?null:growth} failed={growth==="unavailable"}/>
           <CreatorContentOutcomes report={contentOutcomes==="unavailable"?null:contentOutcomes} failed={contentOutcomes==="unavailable"}/>
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
