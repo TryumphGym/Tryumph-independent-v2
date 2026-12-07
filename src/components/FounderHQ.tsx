@@ -235,6 +235,21 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               retrying anything.
             </p>
           )}
+          <section className="rounded-lg border p-4 space-y-3" aria-label="Support delivery operations">
+            <h3 className="font-semibold">Support delivery operations</h3>
+            {snapshot.supportDelivery ? <>
+              <p className="text-xs text-muted-foreground">Delivery metadata only, not a count of unresolved support cases. A sent message may still need a response.</p>
+              {snapshot.supportDelivery.urgentUnconfirmed > 0 && <p role="status" className="rounded border border-destructive p-3">{snapshot.supportDelivery.urgentUnconfirmed} safety or payment-related requests have unconfirmed email delivery. Review these first.</p>}
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt>Pending delivery</dt><dd>{snapshot.supportDelivery.pending}</dd></div>
+                <div><dt>Failed delivery</dt><dd>{snapshot.supportDelivery.failed}</dd></div>
+                <div><dt>Pending past lease</dt><dd>{snapshot.supportDelivery.stalePending}</dd></div>
+                <div><dt>Sent requests created in last 7 days</dt><dd>{snapshot.supportDelivery.sentLast7Days}</dd></div>
+              </dl>
+              {snapshot.supportDelivery.byTopic.length ? <ul className="space-y-2">{snapshot.supportDelivery.byTopic.map(row=><li key={row.topic} className="flex flex-wrap justify-between gap-2 border-b py-2"><span>{row.topic}</span><span className="text-sm">{row.pending} pending · {row.failed} failed</span></li>)}</ul> : <p>No unconfirmed delivery requests.</p>}
+              <p className="text-xs text-muted-foreground">No message content or contact details are stored in these metrics. No email is retried automatically from this panel.</p>
+            </> : <p>Support delivery details unavailable. Refresh to retry.</p>}
+          </section>
           <FounderDeletionReview />
           <p className="text-xs text-muted-foreground">
             Last checked: {new Date(snapshot.fetchedAt).toLocaleString()}.
