@@ -51,14 +51,15 @@ function WorkoutPlayback({
   const [fullscreen,setFullscreen]=useState(false);
   const [fullscreenFailed,setFullscreenFailed]=useState(false);
   useEffect(()=>{
-    const change=()=>setFullscreen(document.fullscreenElement===surface.current);
+    const element=surface.current;
+    const change=()=>setFullscreen(!!element&&document.fullscreenElement===element);
     document.addEventListener("fullscreenchange",change);
-    return()=>document.removeEventListener("fullscreenchange",change);
+    return()=>{document.removeEventListener("fullscreenchange",change);if(element&&document.fullscreenElement===element&&document.exitFullscreen)void document.exitFullscreen().catch(()=>{});};
   },[]);
   async function toggleFullscreen(){
     setFullscreenFailed(false);
     try{
-      if(document.fullscreenElement===surface.current)await document.exitFullscreen();
+      if(surface.current&&document.fullscreenElement===surface.current)await document.exitFullscreen();
       else if(surface.current?.requestFullscreen)await surface.current.requestFullscreen();
       else setFullscreenFailed(true);
     }catch{setFullscreenFailed(true);}
@@ -111,6 +112,14 @@ function WorkoutPlayback({
     if (bunny && url) frameRef.current?.contentWindow?.postMessage({context:"player.js",version:"0.0.11",method:"setCurrentTime",value:position},new URL(url).origin);
     else if (ref.current) ref.current.currentTime = position;
   };
+  const [controlError,setControlError]=useState("");
+  function playbackControl(method:"play"|"pause"){
+    if(!mediaReady||ad>0||synchronization)return;
+    setControlError("");
+    if(bunny)command(method);
+    else if(method==="pause")ref.current?.pause();
+    else void ref.current?.play().catch(()=>setControlError("Playback could not start. Try the player’s own controls."));
+  }
   const resume = () => {
     setAd(0);
     setActiveBreak(null);
@@ -391,7 +400,7 @@ function WorkoutPlayback({
             onPlay={() => synchronizationRef.current?.onPlay()}
             onPause={() => synchronizationRef.current?.onPause()}
             onTimeUpdate={(e) => progress(e.currentTarget.currentTime)}
-            className="aspect-video w-full"
+            className={`aspect-video w-full ${fullscreen?"max-h-screen object-contain":""}`}
           />
         ) : loadFailed ? (
           <div className="grid aspect-video place-content-center gap-3 p-4 text-center">
@@ -453,6 +462,7 @@ function WorkoutPlayback({
         </button>
       </div>
       <h2 id={titleId} className="p-4 font-semibold">{video.title}</h2>
+      {url&&!synchronization&&<div role="group" aria-label="Workout playback controls" className="flex flex-wrap gap-2 px-4 pb-3"><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("play")}>Play workout</button><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("pause")}>Pause workout</button><p className="basis-full text-xs text-muted-foreground">Use the embedded player’s captions control when available. Caption availability depends on the uploaded media.</p>{controlError&&<p role="status">{controlError}</p>}</div>}
       {eligibleWaterBreakCount(video.breaks, video.minutes) === 0 && <p className="px-4 text-sm text-muted-foreground">Ad-free workout</p>}
       {video.modification_notes?.trim() && (
         <details className="px-4 text-sm">

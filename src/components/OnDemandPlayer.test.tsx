@@ -325,3 +325,44 @@ it("keeps fullscreen requests on the player surface and offers a fallback when u
  await screen.findByText(/Fullscreen is unavailable in this browser/);
  expect(button).toHaveAttribute("aria-pressed","false");
 });
+
+it("enters and exits the containing fullscreen surface with named control and keeps the water-break overlay inside",async()=>{
+ let current:Element|null=null;
+ const before=Object.getOwnPropertyDescriptor(document,"fullscreenElement");
+ const beforeExit=Object.getOwnPropertyDescriptor(document,"exitFullscreen");
+ Object.defineProperty(document,"fullscreenElement",{configurable:true,get:()=>current});
+ const exit=vi.fn(async()=>{current=null;document.dispatchEvent(new Event("fullscreenchange"));});
+ Object.defineProperty(document,"exitFullscreen",{configurable:true,value:exit});
+ const close=vi.fn();
+ const r=render(<OnDemandPlayer video={{id:"fullscreen-success",title:"Fullscreen success fixture",minutes:20,breaks:[180],break_seconds:15}} initialUrl="https://iframe.mediadelivery.net/embed/999/fullscreen-fixture" onClose={close}/>);
+ try{
+  const frame=await screen.findByTitle<HTMLIFrameElement>("Fullscreen success fixture");
+  const button=screen.getByRole("button",{name:"Fullscreen workout"});
+  const surface=button.parentElement!;
+  const enter=vi.fn(async()=>{current=surface;document.dispatchEvent(new Event("fullscreenchange"));});
+  Object.defineProperty(surface,"requestFullscreen",{configurable:true,value:enter});
+  await act(async()=>{fireEvent.click(button);});
+  expect(enter).toHaveBeenCalledOnce();
+  expect(current).toBe(surface);
+  expect(screen.getByRole("button",{name:"Exit fullscreen"})).toHaveAttribute("aria-pressed","true");
+  for(const seconds of [177,179,180])act(()=>window.dispatchEvent(new MessageEvent("message",{origin:"https://iframe.mediadelivery.net",source:frame.contentWindow,data:{context:"player.js",event:"timeupdate",value:{seconds}}})));
+  expect(surface).toContainElement(screen.getByText("Water break 💧"));
+  await act(async()=>{fireEvent.click(screen.getByRole("button",{name:"Exit fullscreen"}));});
+  expect(exit).toHaveBeenCalledOnce();
+  expect(screen.getByRole("button",{name:"Fullscreen workout"})).toHaveAttribute("aria-pressed","false");
+ }finally{r.unmount();if(before)Object.defineProperty(document,"fullscreenElement",before);else Reflect.deleteProperty(document,"fullscreenElement");if(beforeExit)Object.defineProperty(document,"exitFullscreen",beforeExit);else Reflect.deleteProperty(document,"exitFullscreen");}
+});
+it("exposes keyboard-accessible play and pause buttons, disabled until the trusted player is ready",async()=>{
+ render(<OnDemandPlayer video={{id:"accessible-playback",title:"Accessible fixture",minutes:20,breaks:[],break_seconds:0}} initialUrl="https://iframe.mediadelivery.net/embed/999/accessible-fixture" onClose={()=>{}}/>);
+ const frame=await screen.findByTitle<HTMLIFrameElement>("Accessible fixture");
+ const play=screen.getByRole("button",{name:"Play workout"}),pause=screen.getByRole("button",{name:"Pause workout"});
+ expect(play).toBeDisabled();
+ expect(pause).toBeDisabled();
+ const send=vi.spyOn(frame.contentWindow!,"postMessage");
+ act(()=>window.dispatchEvent(new MessageEvent("message",{origin:"https://iframe.mediadelivery.net",source:frame.contentWindow,data:{context:"player.js",event:"ready"}})));
+ expect(play).toBeEnabled();
+ expect(pause).toBeEnabled();
+ fireEvent.click(play);fireEvent.click(pause);
+ expect(send).toHaveBeenCalledWith(expect.objectContaining({method:"play"}),"https://iframe.mediadelivery.net");
+ expect(send).toHaveBeenCalledWith(expect.objectContaining({method:"pause"}),"https://iframe.mediadelivery.net");
+});

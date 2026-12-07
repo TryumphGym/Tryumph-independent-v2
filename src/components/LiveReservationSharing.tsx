@@ -8,7 +8,7 @@ export function LiveReservationSharing({owner,session,privateReservation}:{owner
 function ShareEditor({owner,session,privateReservation}:{owner:string;session:string;privateReservation:boolean}){
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  const lock=useRef(false);
- const q=useQuery({queryKey:["live-share-options",owner,session],enabled:open&&!privateReservation,gcTime:0,retry:false,queryFn:async({signal})=>{
+ const q=useQuery({queryKey:["live-share-options",owner,session],enabled:open&&!privateReservation,gcTime:0,retry:false,refetchOnWindowFocus:"always",queryFn:async({signal})=>{
   const r=await supabase.rpc("my_live_share_options",{p_owner:owner,p_session:session}).abortSignal(signal);if(r.error)throw r.error;return r.data;
  }});
  async function change(audience:string,target:string,share:boolean){
@@ -36,7 +36,7 @@ export function SharedLiveReservations({viewer,trybe}:{viewer:string;trybe?:stri
 }
 function SharedReservations({viewer,trybe}:{viewer:string;trybe?:string}){
  const [open,setOpen]=useState(false);
- const q=useQuery({queryKey:["shared-live-reservations",viewer,trybe??null],enabled:open,gcTime:0,retry:false,refetchInterval:5000,queryFn:async({signal})=>{
+ const q=useQuery({queryKey:["shared-live-reservations",viewer,trybe??null],enabled:open,gcTime:0,retry:false,refetchInterval:5000,refetchOnWindowFocus:"always",queryFn:async({signal})=>{
   const r=await supabase.rpc("read_shared_live_reservations",{p_viewer:viewer,...(trybe?{p_trybe:trybe}:{})}).abortSignal(signal);if(r.error)throw r.error;return r.data;
  }});
  return <details className="card p-4 space-y-2" onToggle={e=>setOpen(e.currentTarget.open)}>

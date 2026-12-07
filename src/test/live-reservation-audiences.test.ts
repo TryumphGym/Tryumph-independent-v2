@@ -31,6 +31,18 @@ it("shares upcoming public reservations only with selected friends and joined me
   await asUser(db,a,"SELECT set_my_live_reservation_private($1,$2,false)",[a,id]);
   expect((await asUser(db,b,read,[b,null])).rows).toEqual([]);
   await asUser(db,a,save,[a,id,"friend",b,true]);
+  await asUser(db,a,save,[a,id,"trybe",group,true]);
+  await db.query("UPDATE live_sessions SET starts_at=starts_at+interval '1 hour' WHERE id=$1",[id]);
+  expect((await asUser(db,b,read,[b,null])).rows).toEqual([]);
+  expect((await asUser(db,b,read,[b,group])).rows).toEqual([]);
+  await asUser(db,a,save,[a,id,"friend",b,true]);
+  await asUser(db,a,save,[a,id,"trybe",group,true]);
+  await db.query("INSERT INTO message_controls(user_id,other_id,blocked) VALUES($1,$2,true)",[b,a]);
+  expect((await asUser(db,b,read,[b,null])).rows).toEqual([]);
+  expect((await asUser(db,b,read,[b,group])).rows).toEqual([]);
+  await db.query("DELETE FROM message_controls WHERE user_id=$1 AND other_id=$2",[b,a]);
+  expect((await asUser(db,b,read,[b,null])).rows).toEqual([]);
+  await asUser(db,a,save,[a,id,"friend",b,true]);
   await db.query("UPDATE live_room_access SET status='cancelled' WHERE user_id=$1 AND session_id=$2",[a,id]);
   expect((await asUser(db,b,read,[b,null])).rows).toEqual([]);
   expect((await db.query("SELECT count(*)::int AS n FROM live_room_access")).rows).toEqual([{n:1}]);
