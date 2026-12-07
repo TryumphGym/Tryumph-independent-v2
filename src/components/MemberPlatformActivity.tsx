@@ -13,7 +13,7 @@ export function MemberPlatformActivity({userId}:{userId:string}) {
     queryKey: ["private-platform-activity",userId],
     gcTime:0, retry:false,
     queryFn: async ({signal}) => {
-      const result = await supabase.rpc("my_platform_activity_summary").abortSignal(signal);
+      const result = await supabase.rpc("my_platform_activity_summary",{p_owner:userId}).abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
     },
