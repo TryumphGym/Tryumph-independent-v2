@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
+import { trackDiscoveryDemand } from "@/lib/demand";
 import { DISCOVERY } from "@/lib/discovery";
 import { EQUIPMENT } from "@/lib/data";
 import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
@@ -25,10 +26,10 @@ function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?:stri
       <button type="button" className={`chip ${view==="browse"?"chip-active":""}`} aria-pressed={view==="browse"} onClick={()=>setView("browse")}>Discover programs</button>
       {me&&<button type="button" className={`chip ${view==="library"?"chip-active":""}`} aria-pressed={view==="library"} onClick={()=>setView("library")}>My program library</button>}
     </nav>}
-    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId}/>}
+    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} signedIn={!!me}/>}
   </section>;
 }
-function Directory({trainerId}:{trainerId?:string}) {
+function Directory({trainerId,signedIn}:{trainerId?:string;signedIn:boolean}) {
   const [f,setF]=useState<Filters>(defaults);
   const [query,setQuery]=useState("");
   const [personal,setPersonal]=useState(false);
@@ -53,9 +54,9 @@ function Directory({trainerId}:{trainerId?:string}) {
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
       p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
-    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
+    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
     return()=>{active=false;};
-  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,personal,preferredGoal,preferredDifficulty,page,attempt,valid]);
+  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,personal,preferredGoal,preferredDifficulty,page,attempt,valid]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
   return <section className="space-y-4" aria-label="Program discovery directory">
     <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>
@@ -79,11 +80,11 @@ function Directory({trainerId}:{trainerId?:string}) {
       <fieldset className="mt-3 space-y-2"><legend>Fitness goal filters</legend><div className="flex flex-wrap gap-3">{DISCOVERY.goal.map(([id,label])=><label key={id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.goals.includes(id)} onChange={e=>change("goals",e.target.checked?[...f.goals,id]:f.goals.filter(v=>v!==id))}/>{label}</label>)}</div></fieldset>
       <p className="text-xs text-muted-foreground">Price filters use known one-time prices; external and membership pricing is not comparable. Daily time is the longest scheduled training day with known durations. Unknown durations are excluded when a time limit is selected.</p>
     </details>
-    <label className="block">Sort programs<select className="field" value={f.sort} onChange={e=>change("sort",e.target.value)}><option value="relevance">Relevance</option><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option><option value="popularity">Popularity (where data is sufficient)</option></select></label>
+    <label className="block">Sort programs<select className="field" value={f.sort} onChange={e=>{if(e.target.value!=="relevance")setPersonal(false);change("sort",e.target.value);}}><option value="relevance">Relevance</option><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option><option value="popularity">Popularity (where data is sufficient)</option></select></label>
     <details className="card p-4"><summary className="cursor-pointer font-semibold">Optional recommendations</summary>
       <label className="flex gap-2 mt-3"><input type="checkbox" checked={personal} onChange={e=>{setPersonal(e.target.checked);change("sort","relevance");}}/>Rank programs by preferences I choose here</label>
       {personal&&<div className="mt-2 grid gap-3 sm:grid-cols-2"><label>Preferred fitness focus<select className="field" value={preferredGoal} onChange={e=>{setPreferredGoal(e.target.value);setPage(0);}}><option value="">Any</option>{DISCOVERY.goal.filter(([id])=>id!=="weight_loss").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Preferred difficulty<select className="field" value={preferredDifficulty} onChange={e=>{setPreferredDifficulty(e.target.value);setPage(0);}}><option value="all">Any</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label></div>}
-      <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking.</p>
+      <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking. Ordinary non-personalized searches may contribute to existing allowlisted aggregate demand metrics; recommendation choices are never sent to that analytics endpoint.</p>
     </details>
     <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}{f.goals.map(g=><button key={g} type="button" className="chip chip-active" onClick={()=>change("goals",f.goals.filter(v=>v!==g))}>{DISCOVERY.goal.find(([id])=>id===g)?.[1]??g} ×</button>)}</div>
     <button type="button" className="btn btn-outline" onClick={reset}>Clear program filters</button>
