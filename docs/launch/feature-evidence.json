@@ -1121,13 +1121,13 @@
   },
   "Private progress photos": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Owner-only dated gallery, upload, inline view and deletion",
-    "backend": "Private Storage and authenticated owner-scoped server access",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Owner-only dated gallery supports upload, inline viewing, comparison and deletion; current-account isolation and confirmation of deletion are improved in c56548f",
+    "backend": "0096 and member-progress-photos.functions enforce private owner-scoped storage, still-image validation, metadata removal, authenticated reads and no-store responses",
+    "local": "member-progress-photos.functions and MemberProgressPhotos regressions passed in integrated run 47912227754; additional deletion confirmation test in c56548f is pending CI",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted gate-off denial passed on desktop and mobile. Side-by-side comparison is implemented and locally tested. Photo upload/view, photo notes and explicit sharing remain open."
+    "remaining": "Actual hosted uploads, viewing and deletion require separate photo gate approval. Notes/measurements and granular trainer sharing remain separate unfinished requirements."
   },
   "Personal data access": {
     "origin": "Newly requested",
@@ -5342,13 +5342,13 @@
   },
   "Photo uploads": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Community photo UI and safety workflow are gated",
-    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
-    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "implementation": "Fully implemented",
+    "frontend": "CommunityPostPhotos offers up to four described images per post, pending state, removal and review retry; identity isolation and failure recovery improved in 50776f7",
+    "backend": "0064 and community-media.functions enforce authorized immutable original uploads, gated processing, independent moderation and approved derivative access",
+    "local": "community-media-and-ads and community-photos.server regressions passed in integrated run 47912227754; new component tests in 50776f7 await CI",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+    "remaining": "Hosted specialist moderation and provider gate-on acceptance remain separate. No community photo gate activated."
   },
   "Implement appropriate photo moderation, reporting and abuse safeguards": {
     "origin": "Existing",
@@ -7762,13 +7762,13 @@
   },
   "Conversion funnels": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Founder HQ shows waitlist and profile totals independently; there is no reported conversion funnel.",
-    "backend": "Exact head counts do not connect acquisition, signup, verification, first meaningful activity and purchase stages in a date cohort.",
-    "local": "founder-hq.functions.ts, FounderHQ.tsx and existing demand recording reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "FounderMemberActivation displays mature signup cohort, first-week core action, visit followed by action, and second-week return with defined denominators; c56548f improves visit-to-action labeling",
+    "backend": "0157 computes ordered visit/action and return cohorts using existing records, excludes admins and pre-signup actions, suppresses small cohorts and permits service-role reads only",
+    "local": "founder-member-activation regression verifies ordered stages, distinct counts, cohort suppression, admin/browser denial and pre-signup exclusion; integrated run 47912227754 passed; additional UI regression pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define aggregate ordered stages, denominators and minimally identifying attribution."
+    "remaining": "Hosted founder acceptance remains required. This is a product activation funnel, not paid checkout or marketing attribution; revenue and acquisition cost reporting remain separate."
   },
   "Customer acquisition costs where measurable": {
     "origin": "Existing",
