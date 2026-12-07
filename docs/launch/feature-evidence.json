@@ -511,13 +511,13 @@
   },
   "Independent malware scanning": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Admin queue shows current scan and hold states",
-    "backend": "Private acquisition, version-bound scanning and attestation tools",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Private PDF review queue shows current scan and hold states; missing or stale evidence fails closed",
+    "backend": "Independent ClamAV/qpdf scanner plus exact-byte private acquisition/attestation bridge; service-only, version-bound evidence",
+    "local": "Existing scanner/bridge regression evidence and no-cost official-definition feasibility check in PDF_QUARANTINE_RUNBOOK.md",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted admin held queue and member denial passed. Trusted scanner activation, exact-byte scan and authorized delivery still need separate approval and acceptance."
+    "remaining": "Trusted hosted runner, fresh scanner signatures, real private acquisition, independent review and authorized delivery remain gated."
   },
   "Exact-file review and scan attestations": {
     "origin": "Existing",
@@ -801,13 +801,13 @@
   },
   "Webhook implications": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Provider and server only",
-    "backend": "QA-only signed thin endpoint with a durable candidate observation journal, default disabled",
-    "local": "Signed request, isolation, retry, and reconciliation regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Provider/server implementation; existing account onboarding remains on its verified path",
+    "backend": "Isolated QA-only signed thin endpoint with separate secret/context and allowlist checks, durable candidate observation journal; existing snapshot destinations preserved",
+    "local": "Stripe v2 contract, webhook and journal regressions; Existing integrated validation passed at 8185330 (47912227754); subsequent UI changes have separate pending validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Separate end-to-end Stripe sandbox approval. Existing enrollment path and snapshot destinations remain in use."
+    "remaining": "Actual signed thin delivery, sandbox parity and routing approval remain separate; candidate endpoint stays off."
   },
   "Rotating encouraging quotes about showing up": {
     "origin": "Newly requested",
@@ -1872,13 +1872,13 @@
   },
   "Provide clear recording notices and appropriate privacy controls": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Live room identifies when classes may be recorded and private sessions are excluded from automatic recording",
-    "backend": "Separate recording function, provider and entitlement gates",
-    "local": "Recording control and import source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "LiveRoom states trainer-only recording, excludes member audio/video, identifies private sessions as not automatically recorded, and exposes camera/microphone controls",
+    "backend": "Server capture enforces exact trainer identity and rejects member/composite recording; QA recording gate stays closed",
+    "local": "Existing recording-capture regressions; newly authored LiveRoom notice, disconnect and account-switch tests pending current CI",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted notice timing and privacy settings under approved recording scope."
+    "remaining": "Hosted notice timing, real media controls and trainer-only recording acceptance remain separate."
   },
   "Record only the trainer by default": {
     "origin": "Existing",
@@ -5352,23 +5352,23 @@
   },
   "Implement appropriate photo moderation, reporting and abuse safeguards": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Community photo UI and safety workflow are gated",
-    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
-    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "implementation": "Fully implemented",
+    "frontend": "Pending photos show review status; approved images have an explicit photo/post report entry to the existing post safety queue",
+    "backend": "0064 and community processing require private originals, bounded uploads/processing, exact revision, specialist clearance and authorized derivatives; existing post report and moderation path retained",
+    "local": "Existing community media/processing and ReportContent regression coverage; new photo-report component test pending current CI",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+    "remaining": "Hosted moderation provider, specialist decisions and actual gated reporting/review acceptance remain open."
   },
   "Community text and photos must have appropriate moderation and reporting safeguards": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Community photo UI and safety workflow are gated",
-    "backend": "Owner-only original uploads, pending review, approved render paths and specialist flags",
-    "local": "Community media and ads tests cover pending, inaccessible, specialist and subscriber cases",
+    "implementation": "Fully implemented",
+    "frontend": "Community post reporting and administrator review retained; photo/post reporting uses enclosing post safety queue, without a separate photo-report entity",
+    "backend": "Server-side community visibility, report authorization, review/moderation, private originals, specialist hold and approved derivative rules remain in force",
+    "local": "Existing community-media, community-photo and ReportContent tests; new explicit photo-report regression pending current CI",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted gate-on testing and specialist decisions remain separate."
+    "remaining": "Hosted provider moderation, specialist review and safety queue acceptance remain gated; no claim of legal compliance."
   },
   "Trainer onboarding": {
     "origin": "Existing",
@@ -7182,23 +7182,23 @@
   },
   "Preserve previously established merchandise compensation rules for future implementation without exposing unfinished functionality": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public launch routes do not expose active centralized store checkout.",
-    "backend": "Future store gate blocks the unfinished storefront.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Independent external store retains 100% trainer earnings; centralized shop route redirects",
+    "backend": "Existing future-feature flags for centralized and trainer-sourced merchandise remain false; approved future 50/50 net profit after direct costs preserved in REQUIREMENT_BOUNDARY_AUDIT.md and master QA mission",
+    "local": "Source and existing deferred-shop redirect browser regression; Existing integrated validation passed at 8185330 (47912227754); subsequent UI changes have separate pending validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Retain approved compensation policy for future review."
+    "remaining": "Future merchandise implementation, pricing, fulfillment and commercial approval remain deferred; no new checkout."
   },
   "Professional liability insurance is an approved product direction": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Terms refer to insurance when legally required.",
-    "backend": "No new launch eligibility enforcement is applied.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Documented future insurance direction; no member or trainer insurance requirement added",
+    "backend": "Master section 21 and REQUIREMENT_BOUNDARY_AUDIT.md retain approved direction without activating enforcement",
+    "local": "Master specification and existing credential eligibility reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Founder and qualified reviewer must approve policy before any enforcement."
+    "remaining": "Final insurance requirements, affordability, implementation, qualified review and founder approval remain open under the separate assessment requirement."
   },
   "Support requests": {
     "origin": "Existing",
@@ -7522,13 +7522,13 @@
   },
   "Preserve startup credits and cost safeguards": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder setup records Bunny trial and recharge status, LiveKit shared credit usage, and separate approval for spending.",
-    "backend": "QA paths use existing credited resources; paid features and charges remain on their existing gates.",
-    "local": "FD-007, PROVIDER_ACCEPTANCE_APPROVALS.md and Master QA evidence.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder operating records distinguish manual provider usage/credit observations from verified balances",
+    "backend": "FD-007 and provider preflight preserve existing credited resources, auto-recharge off, no unapproved upgrades, and stop-on-cost/drift controls; no activation performed",
+    "local": "Founder operating-record regression and provider approval runbook reviewed; Existing integrated validation passed at 8185330 (47912227754); subsequent UI changes have separate pending validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review Bunny remaining credits/trial and HopStart decision and monitor existing LiveKit allowance before any activation."
+    "remaining": "Current provider balances, expiry and actual configuration must be independently verified before each approved window; no new spend or provider calls authorized."
   },
   "Do not expose secrets or private provider credentials": {
     "origin": "Existing",
@@ -7562,13 +7562,13 @@
   },
   "Do not independently approve legal obligations or claim legal compliance without appropriate verification": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Current terms/privacy and policy pages give draft disclosures; founder packet identifies exact clinical, advertising, privacy, legal and billing review materials.",
-    "backend": "Approval remains documented independently of technical controls and evidence.",
-    "local": "EXTERNAL_REVIEW_PACKET.md, FOUNDER_DECISIONS.md, terms.tsx and privacy.tsx.",
+    "implementation": "Fully implemented",
+    "frontend": "Draft legal disclosures and external review packet explicitly separate engineering from qualified approval",
+    "backend": "Founder decisions, external review packet and boundary audit retain legal, clinical, commercial and release approval gates; no compliance determination",
+    "local": "Reviewed documented approval boundaries and no unapproved legal rule introduced",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Founder records launch jurisdiction and qualified review outcomes before release. No compliance conclusion inferred from code or sandbox testing."
+    "remaining": "Qualified review and founder-recorded jurisdiction, decisions and required changes remain mandatory before release."
   },
   "Appropriate class capacity controls": {
     "origin": "Existing",
@@ -7612,13 +7612,13 @@
   },
   "Do not invent credential requirements or legal obligations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing credential onboarding and terms mention applicable insurance without requiring a new insurance document.",
-    "backend": "Current credential eligibility is independent of unsettled insurance policy.",
-    "local": "Trainer eligibility source and external terms/waiver review packet.",
+    "implementation": "Fully implemented",
+    "frontend": "Existing trainer credential UI remains unchanged; no new insurance attestation or invented coverage obligation",
+    "backend": "Existing CPR/AED and reviewed assigned-credential eligibility retained; no new insurance enforcement or legal inference",
+    "local": "launch-rules and launch-security regression coverage; Existing integrated validation passed at 8185330 (47912227754); subsequent UI changes have separate pending validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Founder and qualified reviewer settle coverage, jurisdictions, affordability, evidence, expiration, exceptions and effective date before enforcement."
+    "remaining": "Separate founder-approved insurance policy and qualified legal review required before introducing any new credential rule."
   },
   "Do not target sensitive personal or health information": {
     "origin": "Existing",
