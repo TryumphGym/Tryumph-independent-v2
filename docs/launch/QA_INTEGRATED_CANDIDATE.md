@@ -405,3 +405,21 @@ The exact candidate's full local regression suite passed **616 tests across 123 
 - Rollback-only analytics verified distinct viewers, small-cohort suppression, a 50% sampled watch aggregate and foreign trainer isolation. Actual provider checkpoint acceptance remains separate.
 - Rollback-only synthetic education verified the independent qualification, refusal of author self-review and reviewer self-publication, editor publication to the member read path, and immediate removal from that read path after qualification revocation. No education account, qualification, article or audit fixture persisted. Browser review desk acceptance remains open.
 - Safety postflight found no synthetic posts or users and zero checkout, private payment, earnings, recording, scan or push delivery rows. Existing QA attendance remained at two.
+
+#### Consolidated live discovery, body-area filters and private workout totals
+
+Application commit `aeacb860fb09b6c6314ccf882ca65fb7671383ae`. This consolidates the undeployed no-jumping tag and live-class date/search controls with explicit body-area tags, private manual workout totals and the shared reduced-motion treatment.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `migrations/0119_no_jumping_discovery.sql` | `7fbaedd075152d78f6ce565973196d7ab14a6ba960b686a8a7f1b59019c9fa3e` |
+| `migrations/0120_body_area_discovery.sql` | `08c2aac162a02026b4bfc7515500ff8cca32a673d07a0a6083cbdb468049ba45` |
+| `migrations/0121_private_workout_summaries.sql` | `3d4a5055c3734c83a8fa4ad81b60a2e57139e89a46f433436cc27da42d75ebb5` |
+| `dist/server/index.js` | `3a30fa1585d9aec70bf5b2b30180dadc87720832dee880559fd4791869889109` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `02307f34ccb94d969fae88edb34290bed9bada1916cbe2d759efcfe97ece8542` |
+
+1. Confirm the prior QA-only Worker `219924b4-5bc6-465e-907d-93810525db98` tagged `81c8674`, 100% active traffic, byte-matching config, five-minute cron, restricted gates, and QA Supabase `nrnivekaxbmkkpvyuwyp` through `0118`. Verify no new tag/constraint/function conflicts, expected ledger counts, both private buckets and independent PDF review protection. Verify every digest before any change and stop on drift.
+2. After explicit approval, apply the exact three migrations in order. Verify new discovery rows, unchanged authorization, private summary invoker rights and no anonymous execute grant. Deploy only the retained application distribution and verify the active tag, traffic, schedule and locked bindings.
+3. On desktop and mobile verify live directory search and local date boundaries without booking. Verify explicit no-jumping and body-area selection and matching using synthetic approved metadata. Low-impact and free text must not grant these explicit tags. Regress public Trybe reference links and discovery reset.
+4. Verify manual workout totals on desktop and mobile. Check dated and legacy entries, future exclusion, create/edit/delete refresh and outsider denial. Confirm reduced-motion preference and keyboard usability. Clean exact fixtures and repeat safety counts. No actual provider activation, education publication, push/email or financial action is covered.

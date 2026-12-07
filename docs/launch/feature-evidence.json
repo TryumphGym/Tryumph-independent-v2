@@ -6048,7 +6048,7 @@
     "local": "Isolated education lifecycle and authorization regression",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted synthetic qualification, independent review, publication and revocation passed in a rollback-only test. Browser editor workflow and qualified real content remain open."
+    "remaining": "Hosted desktop editor and independent mobile reviewer, member visibility, and withdrawal verified. Real qualified subject content remains open."
   },
   "Optional front, side and back views": {
     "origin": "Existing",
@@ -6923,12 +6923,12 @@
   "Provide useful weekly, monthly and lifetime activity summaries": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Account shows activity days and private workouts.",
-    "backend": "Private activity history and day activity are separate.",
-    "local": "Source reviewed",
+    "frontend": "Private workout journal displays last 7 days, last 30 days and all-time manual totals.",
+    "backend": "Owner-scoped invoker aggregate counts explicit activity dates and legacy UTC log dates.",
+    "local": "Owner-only date bucket and cross-account isolated database regression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add viewer-friendly period summaries across verified and manual sources."
+    "remaining": "Verify hosted manual summary refresh and complete verified platform activity summaries."
   },
   "Create an encouraging achievement system called Your Tryumphs": {
     "origin": "Existing",
@@ -7012,13 +7012,13 @@
   },
   "Body area": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Workout discovery has style and focus controls. A dedicated body-area filter was not found.",
-    "backend": "Current workout discovery metadata is geared to style, levels and access safety.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared trainer focus editor and member filter include explicit body areas.",
+    "backend": "0120 registers body-area focus tags and approved catalog filtering uses those explicit tags.",
+    "local": "Isolated published-catalog regression checks explicit tags and no text inference.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add validated body-area tags and a catalog filter without implying treatment."
+    "remaining": "Hosted save, filter and unauthorized-surface checks after approval."
   },
   "Accessibility modifications": {
     "origin": "Existing",
@@ -7339,5 +7339,655 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Post-candidate follow-up. Verify relevant catalog timezones, matching and remaining schedule filter surfaces."
+  },
+  "Do not use sensitive health information for advertising targeting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Water-break and community ads are contextual and marked; privacy copy excludes health-profile targeting.",
+    "backend": "Current sponsor selection endpoints use content/surface selectors and no private journal, body metrics or health-profile fields.",
+    "local": "WaterBreakSponsor, sponsor functions, community-ads.functions.ts and privacy policy source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Validate real creative/provider payloads and privacy configuration before activation."
+  },
+  "Do not use sensitive fitness or health information for advertising targeting": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Water-break and community ads are contextual and marked; privacy copy excludes health-profile targeting.",
+    "backend": "Current sponsor selection endpoints use content/surface selectors and no private journal, body metrics or health-profile fields.",
+    "local": "WaterBreakSponsor, sponsor functions, community-ads.functions.ts and privacy policy source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Validate real creative/provider payloads and privacy configuration before activation."
+  },
+  "Do not introduce unapproved advertising contracts, categories, spending or financially consequential advertising policies": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsor setup remains inactive by default. Approval is required for financially consequential provider or contract changes.",
+    "backend": "Recognized ads require a separate webhook secret; no browser impression can generate earnings. No premium services were activated in this sprint.",
+    "local": "AdminSponsorCampaigns, ads webhook, FD-007 and provider acceptance packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Retain approval controls and check actual billing settings before launch."
+  },
+  "Do not incur new expenses or enable automatic paid upgrades": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsor setup remains inactive by default. Approval is required for financially consequential provider or contract changes.",
+    "backend": "Recognized ads require a separate webhook secret; no browser impression can generate earnings. No premium services were activated in this sprint.",
+    "local": "AdminSponsorCampaigns, ads webhook, FD-007 and provider acceptance packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Retain approval controls and check actual billing settings before launch."
+  },
+  "Preserve the 90% trainer and 10% Tryumph revenue split after applicable transaction fees and before hosting costs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer-facing terms disclose 90% of after-fee private coaching earnings.",
+    "backend": "Private settlement obtains the actual settled processing fees and delegates the 90/10 calculation to split(oneonone).",
+    "local": "payouts.test.ts and private-payments.test.ts cover the split and payment sequencing.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Execute approved 25/75 sandbox scenario across both fee allocations, reconciliation and the trainer earnings surface."
+  },
+  "Do not introduce new financially consequential discounts, packages or cancellation policies without appropriate approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing private booking/rescheduling, payment recovery, dated earnings and contract disclosures preserved.",
+    "backend": "Existing deposit/remainder claims, wallet deductions, source-specific shares and refund/payout controls are untouched by the independent audit.",
+    "local": "FD-005, private-payments.test.ts, payouts.test.ts and stripe-reliability.server.test.ts.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Require explicit approval before any change to economics, refunds, tokens or payouts."
+  },
+  "Do not independently change compensation, refund policies, token pricing, token expiration, financial obligations or payout policies": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Existing private booking/rescheduling, payment recovery, dated earnings and contract disclosures preserved.",
+    "backend": "Existing deposit/remainder claims, wallet deductions, source-specific shares and refund/payout controls are untouched by the independent audit.",
+    "local": "FD-005, private-payments.test.ts, payouts.test.ts and stripe-reliability.server.test.ts.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Require explicit approval before any change to economics, refunds, tokens or payouts."
+  },
+  "Applicable splits occur after transaction fees and before hosting expenses": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership plan and trainer earnings distinguish agreed benefit splits and net processing fees.",
+    "backend": "Paid invoice receipts use Stripe processing fee evidence and the commission snapshot at purchase, including refunds/disputes.",
+    "local": "0080_creator_tier_checkout.sql, creator settlement tests and 0069_creator_business_metrics.sql.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approved subscription checkout, renewal, cancellation, refund and payout acceptance."
+  },
+  "Do not introduce financially consequential trials, discounts, annual billing, pricing changes or new benefits without appropriate approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Creator membership editor offers the allowed monthly tier plans with public checkout gated.",
+    "backend": "Server validates allowed tier price/benefits, and existing subscription contract terms use immutable snapshots.",
+    "local": "0080_creator_tier_checkout.sql and creator payment regressions; FD-005 excludes unapproved commercial changes.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Keep current gates and obtain explicit commercial approval for future trials, annual plans, discount or benefit changes."
+  },
+  "Do not sell personal member data": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Privacy notice describes permitted vendors and excludes sale of identifiable health profiles and messages.",
+    "backend": "Demand and storefront reporting outputs aggregates; no personal-data sales path was identified in the reviewed advertising/demand code.",
+    "local": "privacy.tsx, discovery demand data minimization and 0116 schema source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Founder and privacy reviewer confirm actual provider contract handling and any statutory sale/share definitions before release."
+  },
+  "Prepare recommendations for unresolved consequential financial policies for founder approval": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Founder packet groups paid Spotlight, billing/fee, payout and retention decisions for review.",
+    "backend": "No unapproved activation or pricing change is implied by drafting the policy.",
+    "local": "FOUNDER_DECISIONS.md, EXTERNAL_REVIEW_PACKET.md and PROVIDER_ACCEPTANCE_APPROVALS.md.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Record founder approval and any required qualified review before implementation or activation."
+  },
+  "Migration and rollback risks": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
+    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
+    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+  },
+  "Do not assume an unverified migration is safe or necessary": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
+    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
+    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+  },
+  "Do not modify production Stripe accounts, live settings or financial gates without explicit approval": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
+    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
+    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+  },
+  "Preserve existing verified sandbox behavior and avoid regressing working payment functionality": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
+    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
+    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+  },
+  "Stripe and Stripe Connect": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Sandbox Stripe Express onboarding and existing trainer readiness status previously verified.",
+    "backend": "Separate platform/Connect snapshot destinations and signing bindings, test-mode isolation, strict allowlists, dedupe and bounded replay. V2 candidate is isolated.",
+    "local": "Stripe reliability, reconciliation, creator/private payment and v2 journal regressions.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Complete approval-bound sandbox purchase/attendance/transfer/refund/dispute/portal matrix and separately prove live Connect eligibility."
+  },
+  "LiveKit": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared LiveKit project uses QA prefix, synthetic attendance-only room and disabled media controls.",
+    "backend": "Signature plus room namespace verified before QA ledger; attendance-only mode bypasses payments, recording and production room events.",
+    "local": "qa-livekit.server.test.ts, live token isolation and current LiveKit QA evidence.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Separate approval for private and paid live matrix plus trainer-only recording; use existing project within credit allowance."
+  },
+  "Existing advertising integrations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Marked on-demand sponsor placements and separate community ad configuration exist.",
+    "backend": "Authorized webhooks handle recognized ad settlement when configured; credentials and provider activation remain gated.",
+    "local": "WaterBreakSponsor, ads webhook, ad settlement code and provider packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm approved sponsor/provider contract and privacy design, then exercise signed synthetic recognized revenue."
+  },
+  "Preserve startup credits and cost safeguards": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Founder setup records Bunny trial and recharge status, LiveKit shared credit usage, and separate approval for spending.",
+    "backend": "QA paths use existing credited resources; paid features and charges remain on their existing gates.",
+    "local": "FD-007, PROVIDER_ACCEPTANCE_APPROVALS.md and Master QA evidence.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review Bunny remaining credits/trial and HopStart decision and monitor existing LiveKit allowance before any activation."
+  },
+  "Do not expose secrets or private provider credentials": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public SDK publishable keys are distinct from server secrets.",
+    "backend": "Worker runtime references server-only provider credentials; documented QA/prod isolation and separate signing bindings.",
+    "local": "CONFIGURATION.md, stripe reliability mode tests, LiveKit isolation tests and server-only client modules.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Capture release-candidate secret/bundle/log audit and confirm live credentials are provisioned in production only after approval."
+  },
+  "Server-side authorization": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "UI exposes only account- and role-scoped actions but server checks independently.",
+    "backend": "Money, private media, journals, deletion review and live paths use dedicated role checks, protected RPCs, RLS and provider gates.",
+    "local": "Local denial regressions include QA room foreign room, Stripe unsupported events, private program assets, coaching and deletion review.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Complete candidate-level hosted negative role matrix without relaxing safeguards."
+  },
+  "Do not weaken existing safeguards to make tests pass": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "UI exposes only account- and role-scoped actions but server checks independently.",
+    "backend": "Money, private media, journals, deletion review and live paths use dedicated role checks, protected RPCs, RLS and provider gates.",
+    "local": "Local denial regressions include QA room foreign room, Stripe unsupported events, private program assets, coaching and deletion review.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Complete candidate-level hosted negative role matrix without relaxing safeguards."
+  },
+  "Do not independently approve legal obligations or claim legal compliance without appropriate verification": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Current terms/privacy and policy pages give draft disclosures; founder packet identifies exact clinical, advertising, privacy, legal and billing review materials.",
+    "backend": "Approval remains documented independently of technical controls and evidence.",
+    "local": "EXTERNAL_REVIEW_PACKET.md, FOUNDER_DECISIONS.md, terms.tsx and privacy.tsx.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Founder records launch jurisdiction and qualified review outcomes before release. No compliance conclusion inferred from code or sandbox testing."
+  },
+  "Appropriate class capacity controls": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Class reservations and admission paths exist.",
+    "backend": "Existing guards validate availability window, verified trainer, entitlement and attendance. No configured maximum class capacity or atomic seat quota was found.",
+    "local": "live-booking.functions.ts, live-access.server.ts and migration schema source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Agree the intended capacity control and prove race-safe seat denial and release with concurrent synthetic reservations."
+  },
+  "Provide appropriate trainer hosting functionality and preserve existing classroom capabilities": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "LiveRoom gives hosts camera and microphone controls; attendance-only QA intentionally disables them.",
+    "backend": "Join grants identify hosts and participants server-side; protected chat and trainer-only recording have independent controls.",
+    "local": "live-token.test.ts, qa-livekit.server.test.ts and live-class-chat authorization tests.",
+    "hosted": "Hosted verified in part",
+    "release": "Pending release",
+    "remaining": "Hosted full media/host management and trainer-only recording require a distinct approved QA scenario."
+  },
+  "Optional personalized coaching benefits": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Existing trainer coaching relationships and benefit wording are separate surfaces.",
+    "backend": "Tier checkout entitlement constraints and private coaching admission do not include an enforced personalized coaching membership benefit.",
+    "local": "0080_creator_tier_checkout.sql, src/lib/creators.ts and coaching relationship/private payment source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Approve exact optional benefit terms, entitlement, fulfillment and payment interaction before implementing; do not infer a complimentary session from text."
+  },
+  "Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing credential onboarding and terms mention applicable insurance without requiring a new insurance document.",
+    "backend": "Current credential eligibility is independent of unsettled insurance policy.",
+    "local": "Trainer eligibility source and external terms/waiver review packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Founder and qualified reviewer settle coverage, jurisdictions, affordability, evidence, expiration, exceptions and effective date before enforcement."
+  },
+  "Do not invent credential requirements or legal obligations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing credential onboarding and terms mention applicable insurance without requiring a new insurance document.",
+    "backend": "Current credential eligibility is independent of unsettled insurance policy.",
+    "local": "Trainer eligibility source and external terms/waiver review packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Founder and qualified reviewer settle coverage, jurisdictions, affordability, evidence, expiration, exceptions and effective date before enforcement."
+  },
+  "Do not target sensitive personal or health information": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "TryumphSpotlight labels commercial placement and records drafts without activating paid campaigns.",
+    "backend": "No active paid targeting or new approved universal price in the reviewed path. Private health profile fields are not used in the draft.",
+    "local": "TryumphSpotlight.tsx, Studio campaign code, FD-005 and sponsor approval packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review contextual targeting, privacy and exact pricing with founder before provider or campaign activation."
+  },
+  "Do not invent or independently approve consequential advertising pricing models": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "TryumphSpotlight labels commercial placement and records drafts without activating paid campaigns.",
+    "backend": "No active paid targeting or new approved universal price in the reviewed path. Private health profile fields are not used in the draft.",
+    "local": "TryumphSpotlight.tsx, Studio campaign code, FD-005 and sponsor approval packet.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review contextual targeting, privacy and exact pricing with founder before provider or campaign activation."
+  },
+  "Treat analytics as a dedicated product and engineering workstream": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio has separate business, program and demand reports; Founder HQ has its own operational overview.",
+    "backend": "Dedicated owner-scoped business/program RPCs, aggregate demand reporting and thresholded viewer metrics.",
+    "local": "Studio Analytics, CreatorBusiness, founder-hq.functions.ts, 0069, 0071 and 0118 reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Continue acceptance of each reported metric and track outstanding measures individually."
+  },
+  "Profile visits": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Public trainer profiles open from discovery and owner reporting shows follows and storefront clicks.",
+    "backend": "Trainer profile retrieval, follow events and 0116 storefront clicks do not record a trainer-profile visit.",
+    "local": "trainers.$id.tsx, CreatorBusiness.tsx, 0069 and 0116 source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add purpose-limited profile impressions/visits with repeat handling and a separate owner report."
+  },
+  "Discovery conversion": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Discovery surfaces collect demand inputs. Studio reports playback starts and demand independently.",
+    "backend": "record_discovery_demand and playback data do not establish a reviewed search-to-workout, program or booking conversion numerator and denominator.",
+    "local": "demand.ts, on-demand.tsx, ProgramCatalog.tsx, 0069 and 0118 reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define conversion and consent/minimization, then implement privacy-safe attribution and a result-versus-search report."
+  },
+  "Cancellations": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Appointment and membership interfaces can display individual cancel states; the creator analytics view has no period cancellation metric.",
+    "backend": "Live, private and recurring billing persist operational states, but 0069/0118 do not expose aggregate cancellation counts.",
+    "local": "live booking, private session and creator payment APIs plus CreatorBusiness reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define events for class, reservation, booking and subscription cancellation, separating future cancellation requests from effective cancellation."
+  },
+  "Repeat attendees": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Trainer Studio shows total live attendance and average attendees per class.",
+    "backend": "trainer_attendance_count reports combined verified admissions for the trainer, with no repeat-attendee cohort or period repeat denominator.",
+    "local": "Studio overview, payouts.functions.ts and trainer_attendance_count source review.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add trainer-scoped repeat counts for separately verified classes and enforce audience privacy thresholds."
+  },
+  "Private training bookings": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Studio displays paid/delivered private session count and lists booked sessions and calendar conflicts.",
+    "backend": "getPayoutStatus counts paid legacy or delivered v2 sessions; booking access is participant-scoped. Reporting has no period totals for deposited/upcoming, rescheduled or cancelled bookings.",
+    "local": "payouts.functions.ts, MemberSessions.tsx and Studio calendar reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Create a verified booking lifecycle report whose confirmed bookings and delivered sessions remain distinct."
+  },
+  "Repeat clients": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Studio has member-specific coaching tools and private session counts, without a repeat-client report.",
+    "backend": "Participant booking data can support a repeated-booking definition, but current metrics expose no repeat-client aggregate.",
+    "local": "private_session_access, payouts.functions.ts, MemberSessions and CreatorBusiness reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define repeat clients from distinct completed or paid bookings and suppress small groups."
+  },
+  "Renewals": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Trainer report displays current paying subscribers and subscription earnings.",
+    "backend": "Stripe renewal maintenance and paid invoices support operations but creator_business_metrics has no first-purchase-versus-renewal count.",
+    "local": "creator-payments.server.ts, 0060 and 0069 reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add valid successor-renewal totals and differentiate paid renewal from retry/failure or replacement receipt."
+  },
+  "Churn": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Current active paying subscribers are visible; previous cohort and churn are absent.",
+    "backend": "Creator orders/receipts track status and period, but current reports lack effective terminations and a starting active denominator.",
+    "local": "CreatorMembership, CreatorBusiness, creator-payments.server.ts and 0069 reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Agree churn measure and handle term-end changes, payment failure, refund and dispute without treating pending cancellation as effective churn."
+  },
+  "Community engagement": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Business reports Trybe membership growth and shows unread counts; Trybe surfaces display likes and comments per post.",
+    "backend": "creator_business_metrics reports joins, not reactions, comments or unique participating cohort; those exist as individual interaction data.",
+    "local": "CreatorBusiness and Trybe views, 0069 and community migrations reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add period aggregate engagement counts and report thresholded active participation without private message contents."
+  },
+  "Poll participation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Individual Trybe polls show total voters and authorized answer results. Studio lacks a period-level poll participation report.",
+    "backend": "Authenticated poll APIs and poll_view return derived, visibility-gated poll counts but no Studio cohort metric.",
+    "local": "polls.functions.ts, TrybePoll.tsx, migration 0059 and current poll coverage reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add trainer-period participation without exposing voter identity or bypassing existing result visibility."
+  },
+  "Trainer retention": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Founder HQ reports operational counts, including upcoming classes and approved workouts, without trainer retention.",
+    "backend": "Owner-only snapshot does not form verified trainer cohorts or classify activity at subsequent intervals.",
+    "local": "founder-hq.functions.ts and FounderHQ.tsx reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define meaningful qualifying trainer activity and compare date cohorts with consistent denominators."
+  },
+  "Conversion funnels": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Founder HQ shows waitlist and profile totals independently; there is no reported conversion funnel.",
+    "backend": "Exact head counts do not connect acquisition, signup, verification, first meaningful activity and purchase stages in a date cohort.",
+    "local": "founder-hq.functions.ts, FounderHQ.tsx and existing demand recording reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define aggregate ordered stages, denominators and minimally identifying attribution."
+  },
+  "Customer acquisition costs where measurable": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Founder HQ has no customer acquisition cost report.",
+    "backend": "Operational aggregates do not pair attributable approved ad spend with acquired users in the same period.",
+    "local": "FounderHQ, getFounderHQSnapshot and sponsor/Spotlight draft configuration reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Only report CAC for measured channels and periods with verified costs and attributable acquisition. Keep unavailable otherwise."
+  },
+  "Customer lifetime value where sufficient data exists": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Founder HQ has no customer lifetime value report.",
+    "backend": "Existing actual receipts and payout ledgers do not power an owner-only cohort value computation adjusted for refunds, reversals and platform-only economics.",
+    "local": "FounderHQ, getFounderHQSnapshot and 0069/0081 reviewed.",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Define cash/recognized revenue basis and sufficient cohort threshold. Distinguish actual realized cohort value from forecast lifetime value."
+  },
+  "Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Private progress and milestone views exist, and community posts accept ordinary text.",
+    "backend": "No dedicated sanitized achievement share pathway found. Private data is independently protected.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Add a member-controlled sanitized reference and consent checks."
+  },
+  "Allow personalized coaching to be an optional membership benefit": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Membership tiers and private coaching controls are separate.",
+    "backend": "0080 tier snapshots preserve benefits, but no distinct personalized coaching entitlement was established.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement eligible opt-in entitlement without changing booking prices or obligations."
+  },
+  "Avoid oversized filter panels, excessive visible options, horizontal overflow and inconsistent layouts": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared focus filters use a disclosure and adaptive columns.",
+    "backend": "Filter requests use approved catalog scopes.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify remaining authenticated screens and keyboard/mobile behavior."
+  },
+  "Preserve existing search functionality and business rules": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Workouts, programs and live retain search or date/focus controls.",
+    "backend": "Queries run on approved catalogs. The live filters do not call checkout or grant access.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify matching parity and cross-role access in hosted acceptance."
+  },
+  "Live availability": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Live catalog distinguishes scheduled, live and subscriber class contexts, with new local-date filter.",
+    "backend": "Server projection restricts eligible scheduled/live data. Results do not grant entry.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify availability indicators and actual access in hosted acceptance."
+  },
+  "Trainers may require free account registration for individual workouts": {
+    "origin": "Existing",
+    "implementation": "Not started",
+    "frontend": "Generic sign-in gates exist, with no per-workout free registration toggle found.",
+    "backend": "Current catalog access scopes separate public and protected program/member playback.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Implement an explicit trainer-controlled registration requirement with server playback enforcement."
+  },
+  "Preserve appropriate subscriber-exclusive content and scheduled releases": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Subscriber membership and Creator Studio publication controls exist.",
+    "backend": "Subscriber-aware post/media authorization and scheduling paths are separate by content type.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify scheduled release, expiry and membership changes across each supported product."
+  },
+  "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation.",
+    "backend": "Existing trainer APIs back the visible surfaces.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Validate complete trainer workflows and usability with consistent desktop and mobile navigation."
+  },
+  "Custom thumbnails": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Program builder supports uploaded covers and approved asset display.",
+    "backend": "Program covers have separate storage and review rules. Workout cover workflows vary.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish workout-specific custom thumbnail management and hosted moderation acceptance."
+  },
+  "Appropriate empty states": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states.",
+    "backend": "Fetch state and authorization differ by surface.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify remaining empty and restricted cases with synthetic accounts."
+  },
+  "Community safety": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trybes integrates reporting, block, mute, audience and moderation controls.",
+    "backend": "RLS and RPC checks protect posts, messages and membership, and review data uses restricted workflow.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Finish the cross-feature block and moderation matrix and independent review."
+  },
+  "Consistent navigation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared header and trainer subnavigation cover primary routes.",
+    "backend": "Role route policies remain separate.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify mobile and deep links across all authorized views."
+  },
+  "Oversized filter panels": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared discovery uses an expandable filter panel and responsive columns.",
+    "backend": "Filtering state is scoped to supported approved catalogs.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify small viewports and authenticated variants."
+  },
+  "Excessive visible controls": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Discovery uses disclosures and Studio subnavigation to reduce visible choices.",
+    "backend": "Existing feature flags hide restricted surfaces.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Review remaining large forms and admin routes."
+  },
+  "Inconsistent navigation": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared route headers and role tabs are in use.",
+    "backend": "Role and deep-link guards remain separate where routing requires it.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify page transitions, back navigation and role changes in hosted QA."
+  },
+  "Unnecessary animations": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared styles now respect the operating system reduced-motion setting.",
+    "backend": "Only presentation changes; user actions and permission checks are unchanged.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete hosted reduced-motion and interactive control regression across major routes."
+  },
+  "Cluttered interfaces": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Shared cards and disclosures are used across discovery and Studio.",
+    "backend": "Large workflow blocks still use route-specific presentations.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify the remaining relevant complex screens at narrow widths."
+  },
+  "Placeholder buttons": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Future centralized shop remains gated, and restricted commerce actions indicate availability.",
+    "backend": "Some incomplete feature workflows await provider or policy gates.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Confirm every shipped entry point has working actions or a clear disabled state."
+  },
+  "Unfinished user-facing screens": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Existing product areas expose working subflows, but gated and partial features remain.",
+    "backend": "Provider, financial, education and moderation wiring has separate readiness statuses.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete the remaining tracker requirements and verify hosted routes."
+  },
+  "Use reasonable, reversible design decisions independently within the established Tryumph design direction": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Implementation uses existing responsive components and app terminology.",
+    "backend": "Local changes are versioned, with separate gated rollout approvals.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Maintain the design pattern as the remaining workflows are completed."
   }
 }

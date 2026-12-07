@@ -83,16 +83,17 @@ def render():
         raise ValueError(f"Evidence references unknown requirements: {sorted(missing)}")
     scoped = [(k, s, g, n) for k, s, g, n, _ in inventory if s != 33]
     count = len(scoped)
-    totals = Counter(evidence.get(name, {}).get("implementation", "Unassessed") for _, _, _, name in scoped)
-    implemented = totals["Fully implemented"]
-    assessed = count - totals["Unassessed"]
-    accepted = sum(evidence.get(name, {}).get("hosted") == "Hosted verified" for _, _, _, name in scoped)
-    sample = (f"Among reviewed rows only, implementation is {implemented}/{assessed} ({implemented/assessed:.1%}) and hosted acceptance is {accepted}/{assessed} ({accepted/assessed:.1%}). This non-random review sample does not estimate the rest of the product." if assessed else "No requirements have been reviewed.")
-    ready = sum(evidence.get(name, {}).get("release") == "Release-ready" for _, _, _, name in scoped)
     colors = [Counter() for _ in range(3)]
     for _, section, _, name in scoped:
         for counts, color in zip(colors, readiness_colors(evidence.get(name, {}), section)):
             counts[color] += 1
+    implemented, accepted, ready = (counts["GREEN"] for counts in colors)
+    assessed = count - colors[0]["UNASSESSED"]
+    sample = (
+        f"Among reviewed rows, implementation is {implemented}/{assessed} ({implemented/assessed:.1%}) "
+        f"and hosted acceptance is {accepted}/{assessed} ({accepted/assessed:.1%})."
+        if 0 < assessed < count else ""
+    )
     summaries = [
         f"| {dimension} | " + " | ".join(str(counts[state]) for state in ("GREEN", "YELLOW", "RED", "UNASSESSED", "GRAY")) + " |"
         for dimension, counts in zip(("Implementation", "Testing", "Production"), colors)
@@ -102,19 +103,18 @@ def render():
         "",
         f"**Reviewed rows: {assessed}/{count}. Documented implementation: {implemented}/{count} ({implemented/count:.1%}). Hosted acceptance: {accepted}/{count} ({accepted/count:.1%}). Release-ready: {ready}/{count}.**",
         "",
-        sample,
-        "",
+        *([sample, ""] if sample else []),
         "| Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
         *summaries,
         "",
         "Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.",
         "",
-        "These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded from both percentages. Requirements that touch the same product feature can have separate acceptance conditions.",
+        "These are conservative evidence counts. Unassessed rows remain in the denominator and are not counted as missing code. The unit is one unique requirement statement in product sections 3–31. Bullets are counted individually and standalone requirement paragraphs are counted as one. Illustrative example lists, setup/process sections and the deferred feature bank are excluded. Any explicitly deferred row within the numbered launch inventory remains in the denominator and does not count as green. Requirements that touch the same product feature can have separate acceptance conditions.",
         "",
         "A row is fully implemented only after its applicable frontend and backend behavior is usable. Local tests and hosted checks have separate columns. Hosted verified requires the row’s actual user or provider acceptance, not an adjacent test. Release-ready also needs remaining launch gates and approval. Update the evidence file when a requirement advances and run `python3 scripts/build-feature-tracker.py`. Run with `--check` to verify that the report is current.",
         "",
-        "Unassessed origin means the existing versus new distinction is still being reconciled with branch history. Unassessed does not mean not started. The initial evidence inventory is deliberately partial.",
+        "Unassessed origin means the existing versus new distinction is still being reconciled with branch history. Unassessed does not mean not started.",
         "",
         "[Master specification](MASTER_PRODUCT_REQUIREMENTS.md) · [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md)",
         "",
@@ -129,10 +129,10 @@ def render():
         area = [(group, name) for _, number, group, name in scoped if number == section]
         if not area:
             continue
-        states = [evidence.get(name, {}) for _, name in area]
-        assigned = sum("implementation" in item for item in states)
-        complete = sum(item.get("implementation") == "Fully implemented" for item in states)
-        hosted = sum(item.get("hosted") == "Hosted verified" for item in states)
+        states = [readiness_colors(evidence.get(name, {}), section) for _, name in area]
+        assigned = sum(build != "UNASSESSED" for build, _, _ in states)
+        complete = sum(build == "GREEN" for build, _, _ in states)
+        hosted = sum(testing == "GREEN" for _, testing, _ in states)
         lines.append(f"| {area[0][0]} | {assigned}/{len(area)} | {complete}/{len(area)} | {hosted}/{len(area)} |")
     lines.append("")
     previous = None
