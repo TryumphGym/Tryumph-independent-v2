@@ -1773,6 +1773,7 @@ export type Database = {
         Row: {
           weekly_progress_summary: boolean;
           weekly_motivation: boolean;
+          weekly_partner_checkin: boolean;
           quiet_start: number | null;
           quiet_end: number | null;
           quiet_timezone: string | null;
@@ -1788,6 +1789,7 @@ export type Database = {
         Insert: {
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
+          weekly_partner_checkin?: boolean;
           quiet_start?: number | null;
           quiet_end?: number | null;
           quiet_timezone?: string | null;
@@ -1803,6 +1805,7 @@ export type Database = {
         Update: {
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
+          weekly_partner_checkin?: boolean;
           quiet_start?: number | null;
           quiet_end?: number | null;
           quiet_timezone?: string | null;
