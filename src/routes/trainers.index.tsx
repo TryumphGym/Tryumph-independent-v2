@@ -46,14 +46,20 @@ function Trainers() {
   const [spec, setSpec] = useState("All");
   const [price, setPrice] = useState("Any price");
   const [sort, setSort] = useState("name");
+  const [attempt, setAttempt] = useState(0);
+  function clearFilters() { setFocus([]); setService("all"); setQuery(""); setSpec("All"); setPrice("Any price"); setSort("name"); }
+  const filtersActive = !!(focus.length || service !== "all" || query || spec !== "All" || price !== "Any price" || sort !== "name");
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setError(false);
     fetch("/api/public/trainers", { signal: controller.signal })
       .then(async (r) => {
         if (!r.ok) throw new Error("Directory unavailable");
         return r.json() as Promise<{ trainers: PublicTrainer[] }>;
       })
       .then((r) => {
+        if (controller.signal.aborted) return;
         setTrainers(r.trainers);
         setError(false);
       })
@@ -64,7 +70,7 @@ function Trainers() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
   const max = PRICES.find((p) => p.label === price)!.max;
   const list = trainers
     .filter(
@@ -114,6 +120,7 @@ function Trainers() {
       <label className="block">
         Search trainers
         <input
+          type="search"
           className="field"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -147,6 +154,8 @@ function Trainers() {
           <button
             key={r}
             className={`chip ${spec === r ? "chip-active" : ""}`}
+            type="button"
+            aria-pressed={spec === r}
             onClick={() => setSpec(r)}
           >
             {r === "All" ? "All specialties" : r}
@@ -158,6 +167,8 @@ function Trainers() {
           <button
             key={p.label}
             className={`chip ${price === p.label ? "chip-active" : ""}`}
+            type="button"
+            aria-pressed={price === p.label}
             onClick={() => setPrice(p.label)}
           >
             {p.label}
@@ -174,13 +185,12 @@ function Trainers() {
           <option value="high">Price: high to low</option>
         </select>
       </div>
+      {filtersActive && <button type="button" className="btn btn-outline mb-4" onClick={clearFilters}>Clear trainer filters</button>}
       {loading && (
         <p className="card p-8 text-center">Loading verified trainers…</p>
       )}
       {error && (
-        <p className="card p-8 text-center">
-          Unable to load trainers right now. Please try again.
-        </p>
+        <p role="alert" className="card p-8 text-center">Unable to load trainers right now. <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>Retry trainers</button></p>
       )}
       {!loading && !error && list.length === 0 && (
         <p className="card p-8 text-center text-muted-foreground">
@@ -188,7 +198,7 @@ function Trainers() {
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((t) => (
+        {!loading && !error && list.map((t) => (
           <Link
             key={t.id}
             to="/trainers/$id"
