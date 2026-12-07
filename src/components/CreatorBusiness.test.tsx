@@ -70,7 +70,8 @@ it("includes the entire local through date in the report's exclusive endpoint", 
     target: { value: "2026-12-06" },
   });
   await waitFor(() =>
-    expect(mock.rpc).toHaveBeenCalledWith("creator_business_metrics_with_viewers", {
+    expect(mock.rpc).toHaveBeenCalledWith("creator_business_report_for_account", {
+      p_owner:"trainer-a",
       p_start: new Date(2026, 11, 6).toISOString(),
       p_end: new Date(2026, 11, 7).toISOString(),
     }),

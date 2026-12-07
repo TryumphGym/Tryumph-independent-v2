@@ -4492,6 +4492,8 @@ export type Database = {
         Args: { p_user_id: string; p_session_id: string };
         Returns: undefined;
       };
+      creator_business_report_for_account: { Args: { p_owner:string; p_start:string; p_end:string }; Returns: Json };
+      creator_session_comparison: { Args: { p_owner:string; p_start:string; p_end:string }; Returns: Json };
       creator_session_summary: {
         Args: { p_start: string; p_end: string };
         Returns: Json;

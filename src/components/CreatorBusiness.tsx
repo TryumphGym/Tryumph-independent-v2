@@ -11,7 +11,7 @@ import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
 import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
 import { CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
-import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
+import { CreatorSessionSummary, type SessionComparison } from "./CreatorSessionSummary";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
   toast.error(e instanceof Error ? e.message : "Action unavailable");
@@ -238,7 +238,7 @@ export function CreatorAnalytics() {
 }
 
 function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
-  const [sessionSummary, setSessionSummary] = useState<SessionSummary | "unavailable" | null>(null);
+  const [sessionSummary, setSessionSummary] = useState<SessionComparison | "unavailable" | null>(null);
   const [period, setPeriod] = useState("30"),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
@@ -260,30 +260,30 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
     if (
       !Number.isFinite(since.getTime()) ||
       !Number.isFinite(until.getTime()) ||
-      since >= until
+      since >= until || until.getTime()-since.getTime()>366*86400000
     ) {
       setError("Choose a valid start and end date.");
       return;
     }
-    const range = { p_start: since.toISOString(), p_end: until.toISOString() };
+    const range = { p_owner:accountId, p_start: since.toISOString(), p_end: until.toISOString() };
     void supabase
-      .rpc("creator_business_metrics_with_viewers", range)
+      .rpc("creator_business_report_for_account", range)
       .then((r) => {
         if (active) {
           if (r.error) setError(r.error.message);
           else setMetrics(r.data as unknown as BusinessMetrics);
         }
       });
-    void supabase.rpc("creator_session_summary", range).then((result) => {
+    void supabase.rpc("creator_session_comparison", range).then((result) => {
       if (active)
         setSessionSummary(
-          result.error ? "unavailable" : (result.data as SessionSummary),
+          result.error ? "unavailable" : (result.data as unknown as SessionComparison),
         );
     });
     return () => {
       active = false;
     };
-  }, [period, start, end, attempt]);
+  }, [accountId, period, start, end, attempt]);
   const items = metrics
     ? [
         ["Total followers", metrics.followers],
@@ -383,7 +383,9 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
             <TrainerProfileVisitsMetric accountId={accountId} {...reportingDays} />
           </div>
           <CreatorSessionSummary
-            summary={sessionSummary === "unavailable" ? null : sessionSummary}
+            summary={sessionSummary === "unavailable" ? null : sessionSummary?.current??null}
+            previous={sessionSummary === "unavailable" ? null : sessionSummary?.previous??null}
+            previousRange={sessionSummary === "unavailable" || !sessionSummary ? "" : new Date(sessionSummary.previousStart).toLocaleString()+" to "+new Date(sessionSummary.previousEnd).toLocaleString()+" (exclusive)"}
             failed={sessionSummary === "unavailable"}
           />
           {metrics.trybeParticipants !== undefined && (
