@@ -229,6 +229,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   const explore = visible.filter(
     (x) => !best.includes(x) && !close.includes(x),
   );
+  const publicOutcomeEligible=!!viewer&&viewer===s.accountId&&!preferences.pregnant&&!preferences.postpartum&&!preferences.quiet&&!preferences.needs.length&&!needs.length&&rows.length<250;
   const demandKey = JSON.stringify({ focus, cat, lvl, eq, dur, tab, query, selectedTrainer });
   useEffect(() => {
     if (!catalog.isSuccess || !s.signedIn || tab !== "all" || selectedTrainer) return;
@@ -245,11 +246,12 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         minMinutes: preciseDuration ? 0 : (duration?.min ?? 0),
         exact: preciseDuration?.[1] === "Exactly",
         difficulty: lvl === "All levels" ? "" : lvl,
+        ...(publicOutcomeEligible&&viewer?{observed:{owner:viewer,resultCount:visible.length}}:{}),
       });
     }, 600);
     return () => clearTimeout(timer); // explicit controls only; private profile preferences are excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demandKey, catalog.isSuccess, s.signedIn, tab]);
+  }, [demandKey, catalog.isSuccess, s.signedIn, tab, publicOutcomeEligible, visible.length]);
   const openVideo = (x: Uploaded) => {
     watch(x.id);
     setOpen(x);

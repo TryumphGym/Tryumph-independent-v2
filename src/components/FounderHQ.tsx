@@ -290,6 +290,16 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               retrying anything.
             </p>
           )}
+          <section className="rounded-lg border p-4 space-y-3" aria-label="Observed public search outcomes">
+            <h3 className="font-semibold">Observed public search outcomes</h3>
+            <p className="text-xs text-muted-foreground">Last 30 complete UTC days. Successful allowlisted, explicit public search observations; excludes private safety-filtered workouts and personalized program ranking. Source-level member counts are rounded down and may overlap. These are browser-reported outcome buckets, not independently verified search totals.</p>
+            {!snapshot.searchOutcomes?<p>Search outcomes unavailable. Refresh to retry.</p>:!snapshot.searchOutcomes.rows.length?<p>Insufficient data for privacy-protected search outcomes.</p>:<div className="space-y-2">{snapshot.searchOutcomes.rows.map(row=><article key={row.source} className="rounded border p-3">
+              <h4 className="font-semibold capitalize">{row.source}</h4><p>At least {row.members} members with recorded searches.</p>
+              <p>Zero results: {row.zeroMembers===null?"Not reportable":`At least ${row.zeroMembers} members`}</p>
+              <p>1–3 results: {row.sparseMembers===null?"Not reportable":`At least ${row.sparseMembers} members`}</p>
+              <p>4+ results: {row.manyMembers===null?"Not reportable":`At least ${row.manyMembers} members`}</p>
+            </article>)}</div>}
+          </section>
           <section className="rounded-lg border p-4 space-y-3" aria-label="Marketplace demand gaps">
             <h3 className="font-semibold">Marketplace demand gaps</h3>
             <p className="text-xs text-muted-foreground">Last 30 complete UTC days of allowlisted, signed-in discovery activity. Only sufficiently large groups are displayed. Counts are rounded down; no private searches or member identities are shown.</p>

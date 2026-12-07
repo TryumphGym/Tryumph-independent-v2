@@ -11,6 +11,8 @@ export type DemandSelection = {
   exact?: boolean;
   categories?: string[];
   difficulty?: string;
+  // Only set for a successful, explicit, non-personalized first-page search.
+  observed?: { owner:string; resultCount:number };
 };
 /** Run after results render. No raw telemetry tables are client-readable. Failure never affects search. */
 const terms = new Set([
@@ -59,6 +61,15 @@ export function trackDiscoveryDemand(v: DemandSelection) {
     !["workouts","programs","live"].includes(v.source) || (v.source==="programs"&&(v.minutes??0)!==0) || (v.source==="live"&&(v.equipment??[]).length!==0)
   )
     return;
+  const explicit=!!(term||(v.tags??[]).length||v.category||(v.categories??[]).length||(v.equipment??[]).length||v.minutes||v.difficulty);
+  const observed=v.observed;
+  if(explicit&&observed?.owner&&Number.isSafeInteger(observed.resultCount)&&observed.resultCount>=0
+    &&term!=="weight loss"&&!(v.tags??[]).includes("weight_loss")){
+    void supabase.rpc("record_public_search_outcome",{
+      p_owner:observed.owner,p_source:v.source,
+      p_outcome:observed.resultCount===0?"zero":observed.resultCount<=3?"sparse":"many",
+    }).then(()=>{},()=>{});
+  }
   void supabase
     .rpc("record_discovery_demand", {
       p_source: v.source,

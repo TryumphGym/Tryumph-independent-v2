@@ -194,7 +194,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             p_user_id: id,
             p_live: true,
           });
-          return [id, !result.error && result.data === true] as const;
+          return [id, !result.error && result.data === true, !result.error] as const;
         }),
       );
       const subscriberIds = await Promise.all(
@@ -207,10 +207,11 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
       );
       if (controller.signal.aborted) return;
       setSubscribed(new Set(subscriberIds.filter((id): id is string => !!id)));
-      if (s.signedIn) trackDiscoveryDemand({ source: "live", tags: focus });
+
       const eligibleIds = new Set(
         checks.filter(([, eligible]) => eligible).map(([id]) => id),
       );
+      if(s.signedIn&&!classId&&!selectedTrainer&&page===0)trackDiscoveryDemand({source:"live",query:search,tags:focus,minutes:maxMinutes,...(s.accountId&&checks.every(([,eligible,ok])=>eligible&&ok)&&candidates.length===Math.min((data??[]).length,24)?{observed:{owner:s.accountId,resultCount:(data??[]).length}}:{})});
       setCoachLives(
         candidates
           .filter((r) => eligibleIds.has(r.trainer_id))
@@ -245,7 +246,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     });
     },200);
     return ()=>{window.clearTimeout(timer);controller.abort();};
-  }, [requestKey,focus,classId,classDay,classState,maxMinutes,selectedTrainer,search,page,s.signedIn]);
+  }, [requestKey,focus,classId,classDay,classState,maxMinutes,selectedTrainer,search,page,s.signedIn,s.accountId]);
   const listError=failedKey===requestKey;
   const listLoading=loadedKey!==requestKey&&!listError;
   const visibleLives=listLoading||listError?[]:coachLives;

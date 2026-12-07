@@ -10,6 +10,12 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
     Tables: {
+      public_search_outcomes:{
+        Row:{member_key:string;day:string;source:string;outcome:string};
+        Insert:{member_key:string;day?:string;source:string;outcome:string};
+        Update:{member_key?:string;day?:string;source?:string;outcome?:string};
+        Relationships:[];
+      };
       member_progress_photo_annotations: {
         Row:{owner_id:string;photo_key:string;note:string;measurement_kind:string|null;measurement_value:number|null};
         Insert:{owner_id:string;photo_key:string;note?:string;measurement_kind?:string|null;measurement_value?:number|null};
@@ -4145,6 +4151,8 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      record_public_search_outcome:{Args:{p_owner:string;p_source:string;p_outcome:string};Returns:undefined};
+      founder_public_search_outcomes:{Args:{p_days?:number};Returns:Json};
       save_friend_discovery_profile:{Args:{p_owner:string;p_enabled:boolean;p_interest:string;p_username:string;p_connections:boolean};Returns:undefined};
       read_friend_discovery_profile:{Args:{p_owner:string};Returns:Json};
       list_friend_discovery_candidates:{Args:{p_owner:string;p_query?:string;p_page?:number;p_target?:string};Returns:{member_id:string;display_name:string;interest:string;username:string|null;shared_public_trybe:boolean;mutual_connection:boolean}[]};

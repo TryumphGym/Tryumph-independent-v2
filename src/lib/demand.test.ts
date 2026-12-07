@@ -46,3 +46,19 @@ it("blocks all non-allowlisted analytics fields before transmission",()=>{
  expect(rpc).toHaveBeenCalledOnce();
  expect(rpc).toHaveBeenCalledWith("record_discovery_demand",expect.objectContaining({p_query:"pilates",p_equipment:["Mat"],p_categories:["Pilates"]}));
 });
+
+it("records only bucketed outcomes for explicit allowlisted public searches, without raw search text or result identities",()=>{
+ trackDiscoveryDemand({source:"programs",query:"Pilates",observed:{owner:"member",resultCount:0}});
+ expect(rpc).toHaveBeenCalledWith("record_public_search_outcome",{p_owner:"member",p_source:"programs",p_outcome:"zero"});
+ trackDiscoveryDemand({source:"live",tags:["strength"],observed:{owner:"member",resultCount:3}});
+ expect(rpc).toHaveBeenCalledWith("record_public_search_outcome",{p_owner:"member",p_source:"live",p_outcome:"sparse"});
+ trackDiscoveryDemand({source:"workouts",query:"Yoga",observed:{owner:"member",resultCount:8}});
+ expect(rpc).toHaveBeenCalledWith("record_public_search_outcome",{p_owner:"member",p_source:"workouts",p_outcome:"many"});
+ rpc.mockClear();
+ trackDiscoveryDemand({source:"programs",query:"private medical note",observed:{owner:"member",resultCount:0}});
+ trackDiscoveryDemand({source:"programs",tags:["postpartum"],observed:{owner:"member",resultCount:0}});
+ expect(rpc).not.toHaveBeenCalled();
+ trackDiscoveryDemand({source:"programs",query:"weight loss",observed:{owner:"member",resultCount:0}});
+ trackDiscoveryDemand({source:"programs",observed:{owner:"member",resultCount:0}});
+ expect(rpc.mock.calls.filter(c=>c[0]==="record_public_search_outcome")).toHaveLength(0);
+});

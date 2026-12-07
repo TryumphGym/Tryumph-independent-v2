@@ -29,10 +29,10 @@ function ProgramCatalogForAccount({me,trainerId,initialTrainer}:{me:string|null;
       <button type="button" className={`chip ${view==="browse"?"chip-active":""}`} aria-pressed={view==="browse"} onClick={()=>setView("browse")}>Discover programs</button>
       {me&&<button type="button" className={`chip ${view==="library"?"chip-active":""}`} aria-pressed={view==="library"} onClick={()=>setView("library")}>My program library</button>}
     </nav>}
-    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} initialTrainer={initialTrainer} signedIn={!!me}/>}
+    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId} initialTrainer={initialTrainer} signedIn={!!me} owner={me}/>}
   </section>;
 }
-function Directory({trainerId,initialTrainer,signedIn}:{trainerId?: string | undefined;initialTrainer?: string | undefined;signedIn:boolean}) {
+function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string | undefined;initialTrainer?: string | undefined;signedIn:boolean;owner:string|null}) {
   const [f,setF]=useState<Filters>(()=>({...defaults,trainer:initialTrainer??""}));
   const [query,setQuery]=useState("");
   const [personal,setPersonal]=useState(false);
@@ -59,9 +59,9 @@ function Directory({trainerId,initialTrainer,signedIn}:{trainerId?: string | und
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
       p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
-    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!f.trainer&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment?[f.equipment]:[],category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
+    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!f.trainer&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment?[f.equipment]:[],category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty,...(owner?{observed:{owner,resultCount:result.data.length}}:{})});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
     return()=>{active=false;};
-  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
+  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,owner,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
   return <section className="space-y-4" aria-label="Program discovery directory">
     <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>

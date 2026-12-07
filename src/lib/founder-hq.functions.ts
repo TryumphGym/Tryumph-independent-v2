@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const count = z.number().int().nonnegative().safe();
 const receiptSchema=z.object({from:z.string(),until:z.string(),rows:z.array(z.object({source:z.enum(["checkout","private","programs","memberships","live_checkout","legacy_booking","recognized_ads"]),receipts:count,gross:count,refunds:count,knownFees:count,missingFees:count}))});
+const searchOutcomeSchema=z.object({days:count,rows:z.array(z.object({source:z.enum(["workouts","programs","live"]),members:count,zeroMembers:count.nullable(),sparseMembers:count.nullable(),manyMembers:count.nullable()}))});
 const demandSchema = z.object({ days: count, sufficient:z.boolean(), rows:z.array(z.object({source:z.enum(["workouts","programs","live"]),topic:z.object({term:z.string(),tags:z.array(z.string()),categories:z.array(z.string()).optional(),equipment:z.array(z.string()),minutes:count,difficulty:z.string(),minMinutes:count.optional(),exact:z.boolean().optional()}),members:count,zeroResults:count.nullable(),lowResults:count.nullable(),averageSupply:count,repeatUnmetMembers:count.nullable()})) });
 const supportSummarySchema = z.object({ pending: count, failed: count, urgentUnconfirmed: count, stalePending: count, sentLast7Days: count, byTopic: z.array(z.object({topic:z.string(),pending:count,failed:count})) });
 const trainerActivitySchema = z.object({
@@ -80,7 +81,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const receiptUntil=now.toISOString();
     const receiptFrom=new Date(now.getTime()-30*86400000).toISOString();
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, acquisition, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, acquisition, searchOutcomes, ...queries] = await Promise.all([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_support_delivery_summary"),
@@ -90,6 +91,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       supabaseAdmin.rpc("founder_trainer_product_retention", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_marketplace_receipt_summary",{p_from:receiptFrom,p_until:receiptUntil}),
       supabaseAdmin.rpc("founder_member_acquisition_snapshot",{p_today:now.toISOString().slice(0,10)}),
+      supabaseAdmin.rpc("founder_public_search_outcomes",{p_days:30}),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -143,6 +145,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
     const support = supportSummarySchema.safeParse(supportDelivery.data);
     const demand = demandSchema.safeParse(demandSnapshot.data);
+    const outcomes=searchOutcomeSchema.safeParse(searchOutcomes.data);
     const readiness = trainerReadinessSchema.safeParse(trainerReadiness.data);
     const activation=memberActivationSchema.safeParse(memberActivation.data);
     const receiptReport=receiptSchema.safeParse(receipts.data);
@@ -196,6 +199,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       approvedVideos: counts[10]!,
       supportDelivery: supportDelivery.error || !support.success ? null : support.data,
       demand: demandSnapshot.error || !demand.success ? null : demand.data,
+      searchOutcomes:searchOutcomes.error||!outcomes.success?null:outcomes.data,
       settings: {
         creatorMembershipsEnabled: settings[0]!.data!.enabled,
         nativeProgramPaymentsEnabled: settings[1]!.data!.enabled,
