@@ -117,7 +117,7 @@ it("uses a private planning RPC and requires an explicit separate share action",
 it("requires explicit acceptance before adding an invited workout at a private time", async () => {
   let state = "pending";
   fixtures.rpc.mockImplementation((method: string) => {
-    if (method === "list_member_workout_invitations") {
+    if (method === "member_workout_invitation_inbox") {
       return {
         abortSignal: async () => ({
           data: [
@@ -134,7 +134,7 @@ it("requires explicit acceptance before adding an invited workout at a private t
         }),
       };
     }
-    if (method === "respond_member_workout_invitation") state = "accepted";
+    if (method === "member_workout_invitation_respond") state = "accepted";
     return Promise.resolve({ error: null });
   });
   const onPlanned = vi.fn();
@@ -153,7 +153,7 @@ it("requires explicit acceptance before adding an invited workout at a private t
   fireEvent.click(choose);
   expect(onPlanned).not.toHaveBeenCalled();
   expect(fixtures.rpc).not.toHaveBeenCalledWith(
-    "respond_member_workout_invitation",
+    "member_workout_invitation_respond",
     expect.anything(),
   );
   const date = new Date();
@@ -166,9 +166,12 @@ it("requires explicit acceptance before adding an invited workout at a private t
     screen.getByRole("button", { name: "Accept and add to calendar" }),
   );
   await waitFor(() => expect(onPlanned).toHaveBeenCalledWith(date));
+  expect(fixtures.rpc).toHaveBeenCalledWith("member_workout_invitation_inbox",{p_owner:"member"});
+  expect(fixtures.rpc.mock.calls.filter(([name])=>name==="member_workout_invitation_respond")).toHaveLength(1);
   expect(fixtures.rpc).toHaveBeenCalledWith(
-    "respond_member_workout_invitation",
+    "member_workout_invitation_respond",
     {
+      p_owner: "member",
       p_invite: "invitation",
       p_accept: true,
       p_starts_at: date.toISOString(),
