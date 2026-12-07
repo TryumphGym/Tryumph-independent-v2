@@ -1,3 +1,4 @@
+import { CATEGORIES, EQUIPMENT } from "./data";
 import { supabase } from "@/integrations/supabase/client";
 export type DemandSelection = {
   source: "workouts" | "programs" | "live";
@@ -37,13 +38,25 @@ const nonSensitiveGoals = new Set([
   "running",
   "wellness",
 ]);
+const categorySet:ReadonlySet<string>=new Set(CATEGORIES);
+const equipmentSet:ReadonlySet<string>=new Set(EQUIPMENT);
+const difficultySet=new Set(["","Beginner","Intermediate","Advanced","All levels"]);
+const durationSet=new Set([0,5,10,14,15,20,30,45,60,999]);
+const minimumSet=new Set([0,15,31,46]);
 export function trackDiscoveryDemand(v: DemandSelection) {
   const term = (v.query ?? "").trim().toLowerCase().replace(/\s+/g, " ");
   // Do not transmit arbitrary/sensitive text to the optional telemetry endpoint.
   // The database independently repeats its own allowlist checks.
   if (
     (term && !terms.has(term)) ||
-    (v.tags ?? []).some((t) => !nonSensitiveGoals.has(t))
+    (v.tags ?? []).some((t) => !nonSensitiveGoals.has(t)) ||
+    (v.category!==undefined&&v.category!==""&&!categorySet.has(v.category)) ||
+    (v.categories??[]).some(c=>!categorySet.has(c)) ||
+    (v.equipment??[]).some(e=>!equipmentSet.has(e)) ||
+    !difficultySet.has(v.difficulty??"") ||
+    !durationSet.has(v.minutes??0)||!minimumSet.has(v.minMinutes??0)||(v.minMinutes??0)>(v.minutes??0) ||
+    (v.tags??[]).length>4||(v.equipment??[]).length>4||(v.categories??[]).length>7 ||
+    !["workouts","programs","live"].includes(v.source) || (v.source==="programs"&&(v.minutes??0)!==0) || (v.source==="live"&&(v.equipment??[]).length!==0)
   )
     return;
   void supabase

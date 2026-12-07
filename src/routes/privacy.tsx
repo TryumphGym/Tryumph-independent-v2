@@ -62,7 +62,7 @@ function Privacy() {
           Signed-in discovery can record allowlisted fitness searches and
           explicitly selected non-sensitive filters, alongside the available
           public content supply. Arbitrary search text, medical terms, diagnoses
-          and life-stage filters are discarded. We do not copy private health
+          and life-stage filters are excluded before optional analytics transmission. Every recorded category, difficulty, duration and equipment label must come from an explicit non-sensitive allowlist. This does not prohibit the normal search request needed to retrieve content. We do not copy private health
           preferences into this tracker or require health disclosures to browse.
         </p>
         <p>

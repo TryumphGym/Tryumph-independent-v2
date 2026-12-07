@@ -36,3 +36,13 @@ it("keeps discovery non-blocking when optional telemetry rejects", async () => {
   await Promise.resolve();
   expect(rpc).toHaveBeenCalledOnce();
 });
+
+it("blocks all non-allowlisted analytics fields before transmission",()=>{
+ for(const input of [
+  {category:"prenatal diagnosis"},{categories:["Strength","private-note"]},{equipment:["my personal medical device"]},{difficulty:"Postpartum"},{minutes:123456},{minMinutes:46,minutes:15},{tags:["private-health"]},
+ ])trackDiscoveryDemand({source:"workouts",...input});
+ expect(rpc).not.toHaveBeenCalled();
+ trackDiscoveryDemand({source:"workouts",query:"Pilates",categories:["Pilates"],equipment:["Mat"],minutes:30,difficulty:"Beginner"});
+ expect(rpc).toHaveBeenCalledOnce();
+ expect(rpc).toHaveBeenCalledWith("record_discovery_demand",expect.objectContaining({p_query:"pilates",p_equipment:["Mat"],p_categories:["Pilates"]}));
+});

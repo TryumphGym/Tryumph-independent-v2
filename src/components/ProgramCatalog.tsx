@@ -59,7 +59,7 @@ function Directory({trainerId,initialTrainer,signedIn}:{trainerId?: string | und
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
       p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
-    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
+    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment,category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
     return()=>{active=false;};
   },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}

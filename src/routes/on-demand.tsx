@@ -229,12 +229,13 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   const explore = visible.filter(
     (x) => !best.includes(x) && !close.includes(x),
   );
-  const demandKey = JSON.stringify({ focus, cat, lvl, eq, dur, tab });
+  const demandKey = JSON.stringify({ focus, cat, lvl, eq, dur, tab, query, selectedTrainer });
   useEffect(() => {
-    if (!catalog.isSuccess || !s.signedIn || tab !== "all") return;
+    if (!catalog.isSuccess || !s.signedIn || tab !== "all" || selectedTrainer) return;
     const timer = setTimeout(() => {
       trackDiscoveryDemand({
         source: "workouts",
+        query,
         tags: focus,
         categories: cat,
         equipment: eq,
