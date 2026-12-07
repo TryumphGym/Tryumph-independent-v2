@@ -16,6 +16,7 @@ import { useStore } from "@/lib/store";
 import { TrainerMessages } from "@/components/TrainerMessages";
 import { TrainerReviews } from "@/components/TrainerReviews";
 import { TrainerAchievementBadges } from "@/components/TrainerAchievementBadges";
+import { TrainerPublicWorkouts } from "@/components/TrainerPublicWorkouts";
 import { TrainerProfileVisit } from "@/components/TrainerProfileVisit";
 
 export const Route = createFileRoute("/trainers/$id")({
@@ -210,6 +211,7 @@ function TrainerProfileContent({ id }: { id: string }) {
           <CreatorVideos trainerId={trainer.id} />
         </>
       )}
+      {trainer && <TrainerPublicWorkouts trainerId={trainer.id} />}
       {trainer && <ProgramCatalog trainerId={trainer.id} />}
       {trainer && (
         <TrainerReviews
