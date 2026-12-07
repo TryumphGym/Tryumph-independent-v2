@@ -1,4 +1,5 @@
 import { eligibleWaterBreakCount } from "@/lib/adBreaks";
+import { useUserId } from "@/lib/community";
 import { contentId } from "@/lib/trybe-content-reference";
 import { trackDiscoveryDemand } from "@/lib/demand";
 import { PickForMe } from "@/components/PickForMe";
@@ -75,6 +76,10 @@ type Uploaded = {
 type Tab = "all" | "later" | "history" | "programs";
 const emptyWorkouts: Uploaded[] = [];
 function OnDemand() {
+  const viewer = useUserId();
+  return <OnDemandForViewer key={viewer ?? "signed-out"} viewer={viewer} />;
+}
+function OnDemandForViewer({viewer}:{viewer:string|null}) {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
   const [focus, setFocus] = useState<string[]>([]);
@@ -351,6 +356,7 @@ function OnDemand() {
         <OnDemandPlayer
           key={open.id}
           video={open}
+          memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
           onClose={() => setOpen(null)}
         />
       )}
