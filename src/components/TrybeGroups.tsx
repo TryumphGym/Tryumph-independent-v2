@@ -33,26 +33,40 @@ export function useMyModeratedTrybes(accountId: string | null) {
 }
 
 export function TrybeDirectory() {
+  const [search,setSearch] = useState("");
+  const [admission,setAdmission] = useState("all");
+  const [sort,setSort] = useState("name");
+  const [page,setPage] = useState(0);
+  const normalized = search.trim().replace(/[%_]/g, "");
   const groups = useQuery({
-    queryKey: ["trybe-directory"],
+    queryKey: ["trybe-directory",normalized,admission,sort,page],
     retry: false,
     queryFn: async ({ signal }) => {
-      const result = await supabase
+      let request = supabase
         .from("trybes")
-        .select("id,name")
+        .select("id,name,admission_mode")
         .eq("kind", "member")
         .in("admission_mode", ["public", "approval"])
-        .order("name")
-        .limit(40)
-        .abortSignal(signal);
+        .order("name",{ascending:sort === "name"})
+        .order("id")
+        .range(page*20,page*20+20);
+      if (normalized) request = request.ilike("name",`%${normalized}%`);
+      if (admission !== "all") request = request.eq("admission_mode",admission);
+      const result = await request.abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
     },
   });
   return (
-    <>
-      {groups.isError && <p role="alert">Additional Trybes could not load.</p>}
-      {(groups.data ?? []).map((group) => (
+    <section className="w-full space-y-3" aria-label="Discover member Trybes">
+      <label className="block">Search member Trybes<input type="search" className="field" value={search} maxLength={120} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></label>
+      <div className="flex flex-wrap gap-2">{["all","public","approval"].map(mode=><button type="button" key={mode} aria-pressed={admission===mode} className={`chip ${admission===mode?"chip-active":""}`} onClick={()=>{setAdmission(mode);setPage(0);}}>{mode==="all"?"All":mode==="public"?"Open to join":"Approval required"}</button>)}</div>
+      <details><summary className="cursor-pointer">More discovery options</summary><label>Sort by name<select className="field" value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}><option value="name">A–Z</option><option value="reverse">Z–A</option></select></label></details>
+      {(search||admission!=="all"||sort!=="name")&&<button type="button" className="btn btn-outline" onClick={()=>{setSearch("");setAdmission("all");setSort("name");setPage(0);}}>Clear Trybe filters</button>}
+      {groups.isPending && <p role="status">Loading member Trybes…</p>}
+      {groups.isError && <p role="alert">Additional Trybes could not load. <button type="button" className="underline" onClick={()=>void groups.refetch()}>Retry Trybes</button></p>}
+      {groups.isSuccess && groups.data.length===0 && <p>No discoverable member Trybes match these filters.</p>}
+      <div className="flex flex-wrap gap-2">{(groups.data ?? []).slice(0,20).map((group) => (
         <Link
           className="btn btn-outline"
           key={group.id}
@@ -61,8 +75,9 @@ export function TrybeDirectory() {
         >
           {group.name}
         </Link>
-      ))}
-    </>
+      ))}</div>
+      <nav className="flex flex-wrap gap-2" aria-label="Trybe directory pages"><button type="button" className="btn btn-outline" disabled={page===0||groups.isPending} onClick={()=>setPage(n=>n-1)}>Previous</button><button type="button" className="btn btn-outline" disabled={groups.isPending||!groups.data||groups.data.length<=20} onClick={()=>setPage(n=>n+1)}>Next</button></nav>
+    </section>
   );
 }
 
