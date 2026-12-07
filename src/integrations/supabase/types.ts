@@ -4703,6 +4703,14 @@ export type Database = {
         Args: { p_trybe: string; p_recipient: string };
         Returns: undefined;
       };
+      member_workout_invitation_inbox: {
+        Args: { p_owner: string };
+        Returns: { id: string; workout_id: string; workout_title: string; partner_name: string; incoming: boolean; state: string; created_at: string }[];
+      };
+      member_workout_invitation_send: { Args: { p_owner: string; p_partner: string; p_workout: string }; Returns: undefined };
+      member_workout_invitation_respond: { Args: { p_owner: string; p_invite: string; p_accept: boolean; p_starts_at?: string }; Returns: undefined };
+      member_workout_invitation_withdraw: { Args: { p_owner: string; p_invite: string }; Returns: undefined };
+      account_deletion_receipt: { Args: { p_account: string }; Returns: { case_id: string; requested_at: string; review_state: string }[] };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {
         Args: never;
