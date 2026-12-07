@@ -1,0 +1,63 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TryumphSpotlight } from "./TryumphSpotlight";
+
+const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn()}));
+vi.mock("@/lib/community",()=>({useUserId:()=>"owner"}));
+vi.mock("sonner",()=>({toast:{success:vi.fn(),error:vi.fn()}}));
+vi.mock("@/integrations/supabase/client",()=>({supabase:{
+  rpc:api.rpc,
+  from:(table:string)=>{
+    const builder={
+      select:()=>builder, eq:()=>builder, gt:()=>builder, order:()=>builder,
+      then:(resolve:(value:unknown)=>unknown,reject:(error:unknown)=>unknown)=>Promise.resolve().then(()=>api.read(table)).then(resolve,reject),
+    };
+    return builder;
+  }
+}}));
+
+const pkg={id:"package",days:7,price_cents:500};
+const oldDraft={id:"draft",status:"draft",target_type:"workout",target_id:"removed",package_id:"old",budget_cents:500,tags:[],admin_eligible:false,admin_note:""};
+function data(table:string,packages:unknown[]=[pkg],drafts:unknown[]=[]){
+  return {data:table==="spotlight_packages"?packages:table==="spotlight_campaigns"?drafts:[],error:null};
+}
+beforeEach(()=>{api.read.mockReset();api.rpc.mockReset();api.rpc.mockResolvedValue({data:"draft",error:null});});
+
+describe("Spotlight draft recovery",()=>{
+  it("does not permit saving when no packages exist",async()=>{
+    api.read.mockImplementation((table:string)=>data(table,[]));
+    render(<TryumphSpotlight/>);
+    expect(await screen.findByText(/No test packages are configured/)).toBeInTheDocument();
+    expect(screen.getByRole("button",{name:"Save draft — no charge"})).toBeDisabled();
+    expect(api.rpc).not.toHaveBeenCalled();
+  });
+  it("retries a rejected load without sending a draft or payment",async()=>{
+    let offline=true;
+    api.read.mockImplementation((table:string)=>{if(offline)throw new Error("offline");return data(table);});
+    render(<TryumphSpotlight/>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Spotlight planning unavailable");
+    expect(screen.getByRole("button",{name:"Save draft — no charge"})).toBeDisabled();
+    offline=false;
+    fireEvent.click(screen.getByRole("button",{name:"Retry"}));
+    await waitFor(()=>expect(screen.getByRole("button",{name:"Save draft — no charge"})).toBeEnabled());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(api.rpc).not.toHaveBeenCalled();
+  });
+  it("requires explicit replacement of an unavailable draft target and package",async()=>{
+    api.read.mockImplementation((table:string)=>data(table,[pkg],[oldDraft]));
+    render(<TryumphSpotlight/>);
+    const draft=await screen.findByRole("option",{name:/Unavailable content/});
+    expect(draft).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Campaign draft"),{target:{value:"draft"}});
+    expect(screen.getByText(/Choose an eligible replacement/)).toBeInTheDocument();
+    const target=screen.getByLabelText("Promote"),pack=screen.getByLabelText("Test package");
+    expect(target).toHaveValue("");
+    expect(pack).toHaveValue("");
+    expect(api.rpc).not.toHaveBeenCalled();
+    fireEvent.change(target,{target:{value:"profile:owner"}});
+    fireEvent.change(pack,{target:{value:"package"}});
+    fireEvent.click(screen.getByRole("button",{name:"Save draft — no charge"}));
+    await waitFor(()=>expect(api.rpc).toHaveBeenCalledWith("save_spotlight_draft_for_account",expect.objectContaining({p_owner:"owner",p_type:"profile",p_target:"owner",p_package:"package",p_id:"draft",p_cancel:false})));
+    expect(api.rpc).toHaveBeenCalledTimes(1);
+  });
+});
