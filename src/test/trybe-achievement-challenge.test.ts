@@ -22,6 +22,7 @@ it("restricts challenge and achievement posts to eligible Trybe audiences", asyn
     await expect(post(outsider,"Achievement",message)).rejects.toThrow();
     expect((await asUser(db,outsider,"SELECT id FROM posts WHERE trybe='qa-celebrations'")).rows).toEqual([]);
     expect((await asUser(db,member,"SELECT id FROM posts WHERE trybe='qa-celebrations'")).rows).toHaveLength(2);
-    await expect(asUser(db,member,"UPDATE posts SET text='Private weight' WHERE kind='Achievement' AND author_id=$1",[member])).rejects.toThrow(/generic achievement/);
+    await expect(asUser(db,member,"UPDATE posts SET text='Private weight' WHERE kind='Achievement' AND author_id=$1",[member])).rejects.toThrow(/permission denied for table posts/);
+    expect((await asUser(db,member,"SELECT text FROM posts WHERE kind='Achievement' AND author_id=$1",[member])).rows).toEqual([{text:message}]);
   } finally { await db.close(); }
 },60_000);
