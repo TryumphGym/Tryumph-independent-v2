@@ -72,6 +72,7 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
         optional_equipment: optional,
         pregnancy_safe: video.pregnancy_safe,
         spotify_url: video.spotify_url,
+        registration_required: video.registration_required,
         breaks,
       })
       .eq("id", id)
@@ -210,6 +211,11 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
               onChange={(e) => setTimestamps(e.target.value)}
             />
           </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={video.registration_required ?? false} onChange={e=>setVideo({...video,registration_required:e.currentTarget.checked})} />
+            Require a free Tryumph account to play this workout when publicly released
+          </label>
+          <p className="text-xs text-muted-foreground">This does not create a fee or subscription. Existing signed playback links remain valid until they expire.</p>
           <p className="text-xs text-muted-foreground">
             Editing a published workout sends it back for approval.
           </p>
