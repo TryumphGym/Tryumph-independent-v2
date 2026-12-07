@@ -174,7 +174,7 @@ test("member can save goals and manage private workout details after a lost resp
         const rows = [...fitnessGoals.values()];
         return route.fulfill({ headers, json: rows });
       }
-      case "/rest/v1/member_workout_log":
+      case "/rest/v1/member_workout_log": {
         if (posting) {
           const entry = route.request().postDataJSON();
           attemptedIds.push(entry.id);
@@ -205,6 +205,7 @@ test("member can save goals and manage private workout details after a lost resp
           return route.fulfill({ headers, json: { id: row.id } });
         }
         return route.fulfill({ headers, json: [...workouts.values()] });
+      }
       case "/rest/v1/rpc/export_my_fitness_data":
         expect(route.request().postDataJSON()).toEqual({ p_account: id });
         return route.fulfill({
