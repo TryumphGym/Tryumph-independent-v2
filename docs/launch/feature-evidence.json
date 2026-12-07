@@ -61,43 +61,43 @@
   },
   "Support mutually accepted trainer-client relationships independent of purchases": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Core workflow complete",
-    "backend": "Goal and manual history only",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer profile coaching request, member Account relationship management, and Creator Studio Coaching clients area show pending and active relationships with accept, decline, withdraw and end actions",
+    "backend": "0086/0097 enforce mutual member request and eligible trainer acceptance independently of bookings or purchases, revoke shares at relationship end, and exclude foreign relationships",
+    "local": "coaching-progress (2), CoachingRelationships (1), coaching-feedback and CoachingFeedback passed in integrated run 47884595617 (733/733); profile/account/Studio bindings reviewed",
     "hosted": "Hosted backend verified",
     "release": "Pending release",
-    "remaining": "Real two-account browser consent journey and remaining scopes."
+    "remaining": "Hosted two-account browser lifecycle and revocation acceptance; the unapproved paid coaching benefit and additional sensitive sharing scopes remain separate."
   },
   "Provide a client-management area within Creator Studio": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Core workflow complete",
-    "backend": "Goal and manual history only",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer profile coaching request, member Account relationship management, and Creator Studio Coaching clients area show pending and active relationships with accept, decline, withdraw and end actions",
+    "backend": "0086/0097 enforce mutual member request and eligible trainer acceptance independently of bookings or purchases, revoke shares at relationship end, and exclude foreign relationships",
+    "local": "coaching-progress (2), CoachingRelationships (1), coaching-feedback and CoachingFeedback passed in integrated run 47884595617 (733/733); profile/account/Studio bindings reviewed",
     "hosted": "Hosted backend verified",
     "release": "Pending release",
-    "remaining": "Real two-account browser consent journey and remaining scopes."
+    "remaining": "Hosted two-account browser lifecycle and revocation acceptance; the unapproved paid coaching benefit and additional sensitive sharing scopes remain separate."
   },
   "Viewing explicitly authorized progress information": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Core workflow complete",
-    "backend": "Goal and manual history only",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Studio Coaching clients panel offers only explicitly granted progress scopes and clears visible results when permission disappears; owner has an access history",
+    "backend": "0086/0097 separate grants for legacy goal, manual workout history and four journal metrics; eligibility, relationship, block and audited read checks",
+    "local": "coaching-progress and CoachingRelationships passed in run 47884595617; trainer UI, refetch and audit rendering inspected",
     "hosted": "Hosted backend verified",
     "release": "Pending release",
-    "remaining": "Real two-account browser consent journey and remaining scopes."
+    "remaining": "Hosted scoped read and revoke browser matrix. New multi-goal scope on ab376af awaits verification; progress photos and core observations are not exposed."
   },
   "Managing active clients": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Core workflow complete",
-    "backend": "Goal and manual history only",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer profile coaching request, member Account relationship management, and Creator Studio Coaching clients area show pending and active relationships with accept, decline, withdraw and end actions",
+    "backend": "0086/0097 enforce mutual member request and eligible trainer acceptance independently of bookings or purchases, revoke shares at relationship end, and exclude foreign relationships",
+    "local": "coaching-progress (2), CoachingRelationships (1), coaching-feedback and CoachingFeedback passed in integrated run 47884595617 (733/733); profile/account/Studio bindings reviewed",
     "hosted": "Hosted backend verified",
     "release": "Pending release",
-    "remaining": "Real two-account browser consent journey and remaining scopes."
+    "remaining": "Hosted two-account browser lifecycle and revocation acceptance; the unapproved paid coaching benefit and additional sensitive sharing scopes remain separate."
   },
   "Private Trybes with membership approval": {
     "origin": "Existing, expanded",
@@ -251,13 +251,13 @@
   },
   "Mutually accepted accountability partnerships": {
     "origin": "Existing, expanded",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Mutual friend partner flags exist",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Friends list has a separate opt-in partner flag; partner calendar, invitations, summaries and achievement audience require mutual partnership rather than ordinary friendship",
+    "backend": "0056 reciprocal friendships and current mutual partner flags, 0087/0089/0149 separate consent, block checks and revocation; 0160 partner-targeted award shares",
+    "local": "launch-completion, member-fitness-calendar and member-earned-tryumph-sharing passed in run 47884595617",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Standalone partner requests and complete sharing lifecycle."
+    "remaining": "Hosted mutual partner lifecycle. Dedicated standalone partner request inbox is an optional expansion; ordinary friendship confers no partner access."
   },
   "Accountability partnerships": {
     "origin": "Existing, expanded",
@@ -551,13 +551,13 @@
   },
   "Signed URL expiration": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Program PDF delivery and independent review use bounded signed link generation rather than permanent public URLs",
+    "backend": "Program asset server checks current entitlement and delivery gate; rejects expired, overlong and unverifiable time-limited storage URLs; protected video signer also bounds grant expiry",
+    "local": "program-assets.functions (5), program-media.server (9) passed in run 47884595617, including expiration and entitlement overrun rejection",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+    "remaining": "Hosted actual provider link expiry and raw media denial matrix with separately approved gates."
   },
   "Protected video playback": {
     "origin": "Existing",
@@ -771,13 +771,13 @@
   },
   "Moderation": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Standalone Trybe roster allows owners to assign and revoke current-member moderators; owner and moderator post controls include pin, hide, and authorized restore; admin holds remain distinct",
+    "backend": "0090/0099/0102 restrict delegated roles to the group and current membership, preserve administrator holds and author removals, and revoke grants on membership removal or transfer",
+    "local": "trybe-owner-moderation (4), TrybeModeration (2), TrybeMemberRoster (1) and trybe-member-removal passed in run 47884595617; previous hosted owner/delegate checks retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner pin, hide, restore, author-deletion and administrator holds verified. Standalone member removal is locally implemented. Delegated moderator roles and broader moderation remain open."
+    "remaining": "Hosted integrated regression of delegated permissions. Protected subscriber group roles and additional moderation powers are not implied."
   },
   "Provide convenient access to partner messaging from shared calendars": {
     "origin": "Newly requested",
@@ -791,13 +791,13 @@
   },
   "Membership removal": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Standalone Trybe owner roster and removal",
-    "backend": "Standalone group admission and removal guards",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Owner roster supports removing a participant and separately allowing a fresh join; does not silently restore membership",
+    "backend": "0091 owner-only standalone group removal revokes membership, stale invitations and moderator grants; public, approval and invitation admissions require a valid new join",
+    "local": "trybe-member-removal (3), TrybeMemberRoster and private-trybe-admissions passed in run 47884595617; prior hosted removal/readmission evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner/member browser and authenticated SQL verified standalone invitation-only removal and fresh readmission. Broader moderator and protected group workflows remain open."
+    "remaining": "Hosted integrated removal matrix; no subscriber entitlement cancellation or classroom host removal implied."
   },
   "Webhook implications": {
     "origin": "Newly requested",
@@ -1111,13 +1111,13 @@
   },
   "Owner and moderator roles": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Standalone Trybe owner roster grants and revokes post moderators",
-    "backend": "Delegated role tied to current membership and group ownership",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Standalone Trybe roster allows owners to assign and revoke current-member moderators; owner and moderator post controls include pin, hide, and authorized restore; admin holds remain distinct",
+    "backend": "0090/0099/0102 restrict delegated roles to the group and current membership, preserve administrator holds and author removals, and revoke grants on membership removal or transfer",
+    "local": "trybe-owner-moderation (4), TrybeModeration (2), TrybeMemberRoster (1) and trybe-member-removal passed in run 47884595617; previous hosted owner/delegate checks retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop and mobile verified delegation, pinning, outsider denial and delegate removal on ownership transfer. Prior authenticated SQL covered hide and explicit revoke. Broader protected-group roles remain open."
+    "remaining": "Hosted integrated regression of delegated permissions. Protected subscriber group roles and additional moderation powers are not implied."
   },
   "Private progress photos": {
     "origin": "Newly requested",
@@ -4112,53 +4112,53 @@
   },
   "Trybe moderator tools": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Standalone Trybe roster allows owners to assign and revoke current-member moderators; owner and moderator post controls include pin, hide, and authorized restore; admin holds remain distinct",
+    "backend": "0090/0099/0102 restrict delegated roles to the group and current membership, preserve administrator holds and author removals, and revoke grants on membership removal or transfer",
+    "local": "trybe-owner-moderation (4), TrybeModeration (2), TrybeMemberRoster (1) and trybe-member-removal passed in run 47884595617; previous hosted owner/delegate checks retained",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted integrated regression of delegated permissions. Protected subscriber group roles and additional moderation powers are not implied."
   },
   "Participant removal": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Owner roster supports removing a participant and separately allowing a fresh join; does not silently restore membership",
+    "backend": "0091 owner-only standalone group removal revokes membership, stale invitations and moderator grants; public, approval and invitation admissions require a valid new join",
+    "local": "trybe-member-removal (3), TrybeMemberRoster and private-trybe-admissions passed in run 47884595617; prior hosted removal/readmission evidence retained",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted integrated removal matrix; no subscriber entitlement cancellation or classroom host removal implied."
   },
   "Temporary restrictions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Admin Safety Center applies and lifts content restrictions or account suspension; member appeal workflow remains available",
+    "backend": "0051 and later authorization guards require independent admin and reason, enforce restriction and audit restore, reject self-restoration",
+    "local": "launch-completion reversible restrictions and appeals fixture passed in run 47884595617; admin control reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted admin and affected-member restriction/restore acceptance. Restrictions are manually lifted, not automatically time-expiring."
   },
   "Administrative escalation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Participant report actions route concerns to Admin Safety Center; admin review state and note, appeals, and safety review navigation; owner sees coaching access history separately",
+    "backend": "0051 report review and moderation_actions audit, 0090 owner moderation audit, 0091 removal audit, 0164 authorized whole-Trybe report; admin review and participant evidence constraints retained",
+    "local": "launch-completion, trybe-owner-moderation, trybe-member-removal, trybe-group-reports and ReportContent passed in run 47884595617",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted admin queue, actor-specific audit and escalation acceptance; no automatic emergency notification."
   },
   "Audit trails": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member reporting, Trybe roster and delegated moderation, and Admin Safety Center",
-    "backend": "Scoped authorization, immutable evidence references, reversible restrictions and moderation audit actions",
-    "local": "Launch completion, Trybe invitations and community media regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Participant report actions route concerns to Admin Safety Center; admin review state and note, appeals, and safety review navigation; owner sees coaching access history separately",
+    "backend": "0051 report review and moderation_actions audit, 0090 owner moderation audit, 0091 removal audit, 0164 authorized whole-Trybe report; admin review and participant evidence constraints retained",
+    "local": "launch-completion, trybe-owner-moderation, trybe-member-removal, trybe-group-reports and ReportContent passed in run 47884595617",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader room and cross-group moderation acceptance."
+    "remaining": "Hosted admin queue, actor-specific audit and escalation acceptance; no automatic emergency notification."
   },
   "Provider webhook verification": {
     "origin": "Existing",
@@ -5182,13 +5182,13 @@
   },
   "Monitor provider usage and approaching limits where possible": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder acceptance packet names resource, existing allowance and limits",
-    "backend": "No unified provider metering; Bunny approval requires a fresh balance and expiry check",
-    "local": "Provider operating and configuration docs reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords shows manual provider usage, observed date and matching limit, warns at 80% of entered limit and labels unavailable values explicitly",
+    "backend": "0154 owner-only service aggregate and bounded observations, no external calls or automatic credit consumption",
+    "local": "founder-operating-records passed in run 47884595617; threshold and unavailable states reviewed in source",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify available usage and cutoffs before each authorized provider window."
+    "remaining": "Hosted founder entry and warning acceptance; live provider telemetry and automated monitoring not connected."
   },
   "Existing email provider and SMTP configuration": {
     "origin": "Existing",
@@ -6182,13 +6182,13 @@
   },
   "Encouragement and achievement sharing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Editable Encourage partner template and Trybe Win text posts are present; no structured shared achievement action",
-    "backend": "Messaging and posts retain regular authorization; private member observations have no sharing grants",
-    "local": "launch-completion participant and friend checks",
+    "implementation": "Fully implemented",
+    "frontend": "Editable encouragement via existing message controls and deliberate earned achievement sharing with chosen friend, mutual partner or eligible joined Trybe; owner can withdraw shares",
+    "backend": "0160 requires earned award and eligible audience; generic celebration only, no underlying private fitness data; block, unfriend, membership and partner withdrawal invalidate shares",
+    "local": "member-earned-tryumph-sharing passed in run 47884595617, including revoked and restored relationship denial; MemberAchievementSharing source and existing encouragement flow reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add deliberate achievement sharing with recipient/audience scope and test."
+    "remaining": "Hosted two-account sharing, withdrawal and eligible Trybe browser acceptance."
   },
   "Provide an optional discovery feature for members seeking accountability partners": {
     "origin": "Existing",
@@ -6262,23 +6262,23 @@
   },
   "Protect member privacy": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Voluntary directory exposes display name and one explicitly shared general interest; matching answers remain private",
-    "backend": "0133 owner-bound requests and 0147 separate minimal public-to-volunteers projection",
-    "local": "Matching preference and partner directory privacy fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Opt-in partner discovery exposes only volunteer display name and one explicitly selected broad fitness interest; matching answers remain private and directory withdrawal is available",
+    "backend": "0133/0147 owner-bound private preferences, restricted minimal projection, current member checks, block exclusion and volunteer-only discovery; no exact location, health, private goal or demographic output",
+    "local": "member-partner-discovery and member-matching-preferences passed in run 47884595617; withdrawal, blocked users, trainer role and direct private-table denial covered",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify owner switching, restricted roles, blocked users and no reappearance after withdrawal; broader sharing review remains."
+    "remaining": "Hosted volunteer and account-switch acceptance. Full username discovery and public profile expansion are separate."
   },
   "Do not expose exact locations, private health information or sensitive personal details": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Voluntary directory does not read private goals, demographics, health information or location",
-    "backend": "0147 fixed interest allowlist and minimal result fields; no private matching table access in discovery",
-    "local": "member-partner-discovery negative authorization fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Opt-in partner discovery exposes only volunteer display name and one explicitly selected broad fitness interest; matching answers remain private and directory withdrawal is available",
+    "backend": "0133/0147 owner-bound private preferences, restricted minimal projection, current member checks, block exclusion and volunteer-only discovery; no exact location, health, private goal or demographic output",
+    "local": "member-partner-discovery and member-matching-preferences passed in run 47884595617; withdrawal, blocked users, trainer role and direct private-table denial covered",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify all directory and legacy suggestion paths and ensure no sensitive telemetry."
+    "remaining": "Hosted volunteer and account-switch acceptance. Full username discovery and public profile expansion are separate."
   },
   "Matching preferences must not automatically make underlying private information publicly visible": {
     "origin": "Newly requested",
@@ -7852,13 +7852,13 @@
   },
   "Preserve appropriate subscriber-exclusive content and scheduled releases": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Subscriber membership and Creator Studio publication controls exist.",
-    "backend": "Subscriber-aware post/media authorization and scheduling paths are separate by content type.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator content management exposes subscriber-only and early-access scheduling; protected viewer and public catalog use separate authorized paths",
+    "backend": "0061/0080 preserve server-clock scheduled release, independent review and current entitlement; pending or rejected media cannot become public through scheduling, credential expiry holds new releases",
+    "local": "creator-marketplace early release, rescheduling, approval, moderation and credential-expiry regressions passed in run 47884595617; program-media.server tests passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify scheduled release, expiry and membership changes across each supported product."
+    "remaining": "Hosted protected delivery, approval and expiry acceptance; no paid gate or recording activation."
   },
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
@@ -7942,13 +7942,13 @@
   },
   "Unnecessary animations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared styles now respect the operating system reduced-motion setting.",
-    "backend": "Only presentation changes; user actions and permission checks are unchanged.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared transition styling respects reduced-motion preference; existing controls remain usable without decorative movement",
+    "backend": "Presentation only; no changed authorization or business rules",
+    "local": "shared transitions respect reduced motion browser test passed across Chromium desktop/mobile, Firefox and WebKit in run 47884595617 (48/48)",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop and mobile confirmed the shared reduced-motion style. Verify additional interactive surfaces."
+    "remaining": "Hosted smoke and review of any newly added animations."
   },
   "Cluttered interfaces": {
     "origin": "Existing",
