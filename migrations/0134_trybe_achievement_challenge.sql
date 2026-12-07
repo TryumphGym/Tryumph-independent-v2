@@ -12,6 +12,9 @@ BEGIN
     END IF;
   END IF;
   IF NEW.kind NOT IN ('Achievement','Challenge') THEN RETURN NEW; END IF;
+  IF TG_OP = 'UPDATE' AND NEW.kind IS DISTINCT FROM OLD.kind THEN
+    RAISE EXCEPTION 'Create a new celebration instead of changing an existing post';
+  END IF;
   IF auth.uid() IS NULL OR NEW.author_id IS DISTINCT FROM auth.uid()
     OR NOT public.account_can_act(auth.uid(), true)
     OR NEW.visibility IS DISTINCT FROM 'private'
@@ -31,4 +34,17 @@ REVOKE ALL ON FUNCTION public.guard_trybe_member_celebration() FROM PUBLIC, anon
 CREATE TRIGGER guard_trybe_member_celebration
 BEFORE INSERT OR UPDATE OF kind, visibility, audience, official, trybe, author_id, text, shared_content_kind, shared_content_id
 ON public.posts FOR EACH ROW EXECUTE FUNCTION public.guard_trybe_member_celebration();
+-- Achievement messages must not acquire photos through an alternate API.
+CREATE FUNCTION public.guard_achievement_post_photo()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.posts p WHERE p.id=NEW.post_id AND p.kind='Achievement')
+  THEN RAISE EXCEPTION 'Generic achievement posts cannot include photos'; END IF;
+  RETURN NEW;
+END;
+$;
+REVOKE ALL ON FUNCTION public.guard_achievement_post_photo() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER guard_achievement_post_photo
+BEFORE INSERT OR UPDATE OF post_id ON public.post_photos
+FOR EACH ROW EXECUTE FUNCTION public.guard_achievement_post_photo();
 COMMIT;
