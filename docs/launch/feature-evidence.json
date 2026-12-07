@@ -4052,33 +4052,33 @@
   },
   "Friends": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member controls and feed sharing exist for eligible activities",
-    "backend": "Consent and audience grants restrict available shared content",
-    "local": "Launch completion and calendar relationship and privacy tests",
+    "implementation": "Fully implemented",
+    "frontend": "Member calendar per-reservation audience selector offers individual accepted friends and a friend-shared reservations panel links to ordinary live discovery",
+    "backend": "Account-bound RPC checks current public upcoming reservation, mutual accepted friends, block and account status; private veto and cancellation revoke shares; no financial write",
+    "local": "Run 47904433344 live-reservation-audiences SQL regression passed, including unauthorized actor, nonfriend, private veto and cancellation; build/browser passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify the complete live reservation audience matrix."
+    "remaining": "Authenticated hosted acceptance and latest additional block/reschedule cases pending."
   },
   "Eligible Trybe feeds": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member controls and feed sharing exist for eligible activities",
-    "backend": "Consent and audience grants restrict available shared content",
-    "local": "Launch completion and calendar relationship and privacy tests",
+    "implementation": "Fully implemented",
+    "frontend": "Optional per-reservation joined member Trybe selection; eligible joined Trybe feed displays currently shared upcoming public classes",
+    "backend": "Explicit opt-in, membership-checked read and write, private veto, owner/account checks; no raw share-table grants, no entitlement change",
+    "local": "Run 47904433344 live-reservation-audiences SQL regression passed, including selected Trybe, outsider denial, private withdrawal and no money writes; build/browser passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify the complete live reservation audience matrix."
+    "remaining": "Hosted member/invitation-only group feed acceptance and latest additional revocation cases pending."
   },
   "Any permitted combination of these audiences": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member controls and feed sharing exist for eligible activities",
-    "backend": "Consent and audience grants restrict available shared content",
-    "local": "Launch completion and calendar relationship and privacy tests",
+    "implementation": "Fully implemented",
+    "frontend": "Independent friend and joined Trybe choices can coexist; existing partner consent remains independently controlled; per-reservation private switch vetoes sharing",
+    "backend": "Separate audience grants, common eligibility checks and global per-reservation veto; no receipt, token or entitlement writes",
+    "local": "Run 47904433344 live-reservation-audiences SQL regression passed simultaneous friend and group shares, private withdrawal of both, no order/earning writes; existing member calendar tests passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify the complete live reservation audience matrix."
+    "remaining": "Hosted complete combination matrix and additional class rescheduling, block and leave cases pending."
   },
   "Never expose private bookings, health information or payment details without appropriate authorization": {
     "origin": "Existing",
