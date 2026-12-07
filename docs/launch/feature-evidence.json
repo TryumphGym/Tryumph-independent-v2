@@ -5552,13 +5552,13 @@
   },
   "Watch time": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable",
-    "backend": "Actual recorded observations and aggregates are used in existing reports",
-    "local": "CreatorBusiness and Founder HQ source review",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorBusiness shows reported watch minutes rounded down and near-end checkpoint coverage, with explicit unavailable and insufficient-data states",
+    "backend": "creator_content_outcomes aggregates retained playback checkpoints for the owned trainer and selected period; ten-viewer threshold; not exact elapsed watch time",
+    "local": "creator-content-outcomes synthetic 9-versus-10-viewer threshold, watch minutes and ownership regression passed run 47893911755",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
+    "remaining": "Hosted reporting verification; exact elapsed viewing time and all-source measurement remain unavailable and must not be inferred."
   },
   "Admin access restrictions": {
     "origin": "Existing",
@@ -5752,13 +5752,13 @@
   },
   "Appropriate availability information": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public trainer profile links to the catalog and upcoming lives or coaching",
-    "backend": "Verified public trainer projection and approved catalog filters",
-    "local": "Trainer profile and public catalog reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Verified trainer profile shows upcoming eligible live schedule, trainer-filtered live directory link and private coaching booking availability where offered",
+    "backend": "Existing verified-trainer and live listing eligibility plus private booking busy-slot checks remain authoritative; listing is not a reservation",
+    "local": "Integrated run 47893911755 passed; TrainerUpcomingLives, PrivateBookingForm and profile navigation source reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify per-trainer filtered workouts and full booking availability on hosted QA."
+    "remaining": "Hosted current availability, time-zone and booking denial checks remain; no paid checkout enabled."
   },
   "Available workouts": {
     "origin": "Existing",
@@ -8052,23 +8052,23 @@
   },
   "Reuse Trainer Studio program editing and independent review to manage discovery metadata including PDF-only daily time estimates": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Existing builder fields and discovery preview with optional PDF estimate",
-    "backend": "Validated edition document field and database constraints; metadata derives from approved edition",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Program Builder manages discovery fields and validates optional PDF-only daily minutes; nested demonstration media is reflected in draft format",
+    "backend": "Existing independent edition review and immutable enrollment boundaries remain; 0145 validates bounds in draft and edition and reads approved current edition only",
+    "local": "TrainerProgramBuilder and workout-programs regressions passed run 47893911755, including estimate save/clear/bounds and reviewed video duration precedence",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify draft save, submit, independent review, updates, invalid values and immutable purchased editions."
+    "remaining": "Hosted synthetic PDF scan, independent review and approved listing acceptance still required; no scanner or download gates enabled."
   },
   "Cross-link eligible program discovery with trainer profiles, workouts, coaching, live classes and Trybes through existing routes": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "On-demand links to existing directory; program cards and details link to trainer profile and existing Trybe, workout, coaching and live sections",
-    "backend": "No new content entitlement or booking capability",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Program detail links to profile and coaching, trainer Trybe and trainer-filtered workouts/lives; profiles, workout and live cards and trainer Trybes link back to removable trainer-filtered Programs directory",
+    "backend": "Validated trainer UUID search parameter; search_program_directory retains approved edition and eligible trainer restrictions, no access or payment grant",
+    "local": "ProgramCatalog trainer-filter and private-library regression, existing SQL eligibility tests and full isolated run 47893911755 passed; route bindings reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify navigation both ways, appropriate trainer association and access denial."
+    "remaining": "Hosted cross-navigation and denied entitlement checks remain."
   },
   "Limit program discovery to currently eligible verified trainers and approved published editions with approved media and current PDF scan readiness": {
     "origin": "New",
