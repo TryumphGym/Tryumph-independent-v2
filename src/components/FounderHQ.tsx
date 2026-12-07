@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 import { FounderDeletionReview } from "./FounderDeletionReview";
+import { FounderMemberActivity } from "./FounderMemberActivity";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
@@ -141,6 +142,8 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               </div>
             ))}
           </div>
+
+          <FounderMemberActivity activity={snapshot.memberActivity} />
 
           <div>
             <div className="mb-3 flex items-center gap-2">

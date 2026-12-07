@@ -3,6 +3,19 @@ import { useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { asLocalCalendarInput } from "@/lib/member-calendar";
 
+const observationFields = {
+  symptoms_discomfort: "Symptoms and discomfort",
+  strength_stability: "Core strength and stability",
+  doming_coning: "Doming or coning",
+  breathing_exercise_progress: "Breathing and core exercise progress",
+  healthcare_professional_notes:
+    "Notes from a qualified healthcare professional",
+} as const;
+
+const observationSections = Object.keys(
+  observationFields,
+) as (keyof typeof observationFields)[];
+
 export function MemberCoreObservations({ userId }: { userId: string }) {
   const heading = useId();
   const [open, setOpen] = useState(false);
@@ -19,7 +32,9 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
     queryFn: async ({ signal }) => {
       const result = await supabase
         .from("member_core_observations")
-        .select("id,observed_on,method,above_cm,at_cm,below_cm,notes")
+        .select(
+          "id,observed_on,method,above_cm,at_cm,below_cm,notes,symptoms_discomfort,strength_stability,doming_coning,breathing_exercise_progress,healthcare_professional_notes",
+        )
         .eq("user_id", userId)
         .order("observed_on", { ascending: false })
         .order("id")
@@ -85,6 +100,19 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
                 at_cm: optional("at_cm"),
                 below_cm: optional("below_cm"),
                 notes: String(values.get("notes") ?? "").trim(),
+                symptoms_discomfort: String(
+                  values.get("symptoms_discomfort") ?? "",
+                ).trim(),
+                strength_stability: String(
+                  values.get("strength_stability") ?? "",
+                ).trim(),
+                doming_coning: String(values.get("doming_coning") ?? "").trim(),
+                breathing_exercise_progress: String(
+                  values.get("breathing_exercise_progress") ?? "",
+                ).trim(),
+                healthcare_professional_notes: String(
+                  values.get("healthcare_professional_notes") ?? "",
+                ).trim(),
               };
               const key = JSON.stringify(row);
               const id =
@@ -152,6 +180,17 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
                   />
                 </label>
               ))}
+              {observationSections.map((key) => (
+                <label key={key}>
+                  {observationFields[key]} (optional)
+                  <textarea
+                    name={key}
+                    rows={2}
+                    maxLength={1200}
+                    className="field block w-full"
+                  />
+                </label>
+              ))}
               <label className="sm:col-span-2">
                 Optional notes
                 <textarea
@@ -159,7 +198,6 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
                   rows={3}
                   maxLength={1200}
                   className="field block"
-                  placeholder="Symptoms, stability, breathing, exercises, or notes from a healthcare professional"
                 />
               </label>
               <button className="btn btn-primary" type="submit">
@@ -199,6 +237,23 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
                     Above {entry.above_cm ?? "—"} · At {entry.at_cm ?? "—"} ·
                     Below {entry.below_cm ?? "—"} cm
                   </p>
+                  {observationSections.some((key) => entry[key]) && (
+                    <dl className="space-y-2 text-sm">
+                      {observationSections.map(
+                        (key) =>
+                          entry[key] && (
+                            <div key={key}>
+                              <dt className="font-medium">
+                                {observationFields[key]}
+                              </dt>
+                              <dd className="whitespace-pre-wrap break-words">
+                                {entry[key]}
+                              </dd>
+                            </div>
+                          ),
+                      )}
+                    </dl>
+                  )}
                   {entry.notes && (
                     <p className="whitespace-pre-wrap break-words">
                       {entry.notes}

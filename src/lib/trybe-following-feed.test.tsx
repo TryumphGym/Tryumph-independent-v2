@@ -23,6 +23,7 @@ beforeEach(() => {
       order: () => query,
       range: () => query,
       in: (...args: unknown[]) => { filters.push(["in", ...args]); return query; },
+      or: (...args: unknown[]) => { filters.push(["or", ...args]); return query; },
       eq: (...args: unknown[]) => { filters.push(["eq", ...args]); return query; },
       then: (done: (value: { data: unknown[]; error: null }) => unknown) => done({
         data: table === "posts" ? [
@@ -57,4 +58,14 @@ it("queries only followed authors using the same authorized posts path and clear
   rerender({ ids: [] });
   await waitFor(() => expect(result.current.posts).toEqual([]));
   expect(from).not.toHaveBeenCalled();
+});
+
+it("combines joined groups and followed authors in one paginated RLS query", async () => {
+  const { result } = renderHook(() =>
+    usePosts(viewer, "all", ["group-members"], undefined, undefined, [trainer, "invalid"]),
+  );
+  await waitFor(() => expect(result.current.posts).toHaveLength(1));
+  expect(queries.find((query) => query.table === "posts")?.filters).toEqual([
+    ["or", `trybe.in.("group-members","official"),and(author_id.in.(${trainer}),official.eq.false)`],
+  ]);
 });

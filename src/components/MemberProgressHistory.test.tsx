@@ -13,17 +13,22 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: fixtures.rpc,
     from: () => {
       let metric = "";
+      let goal = "";
       const builder = {
         select: () => builder,
         eq: (column: string, value: string) => {
           fixtures.filters.push([column, value]);
           if (column === "metric") metric = value;
+          if (column === "goal_id") goal = value;
           return builder;
         },
         order: () => builder,
         limit: () => builder,
         abortSignal: async () => ({
-          data: fixtures.rows.filter((row) => row["metric"] === metric),
+          data: fixtures.rows.filter(
+            (row) =>
+              row["metric"] === metric && (!goal || row["goal_id"] === goal),
+          ),
           error: null,
         }),
       };
@@ -81,4 +86,69 @@ it("stores endurance in canonical units, displays the member’s units, and scop
   ).toBeInTheDocument();
   expect(fixtures.filters).toContainEqual(["user_id", "fixture-member"]);
   expect(fixtures.filters).toContainEqual(["metric", "endurance"]);
+});
+
+it("limits progress types and records to the selected goal", async () => {
+  fixtures.rpc.mockClear();
+  fixtures.rows = [
+    {
+      id: "first",
+      goal_id: "walk",
+      metric: "victory",
+      label: "Took a walk",
+      measured_on: "2026-12-03",
+      value: null,
+      repetitions: null,
+      minutes: null,
+    },
+    {
+      id: "second",
+      goal_id: "other",
+      metric: "victory",
+      label: "Different goal",
+      measured_on: "2026-12-03",
+      value: null,
+      repetitions: null,
+      minutes: null,
+    },
+  ];
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemberProgressHistory
+        userId="fixture-member"
+        units="metric"
+        goal={{
+          id: "walk",
+          title: "Walk with family",
+          metrics: ["victory", "endurance"],
+        }}
+      />
+    </QueryClientProvider>,
+  );
+  await screen.findByRole("heading", { name: "Progress for Walk with family" });
+  expect(
+    (screen.getByLabelText("Progress type") as HTMLSelectElement).value,
+  ).toBe("victory");
+  expect(
+    screen.queryByRole("option", { name: "Weight" }),
+  ).not.toBeInTheDocument();
+  expect(await screen.findByText(/Took a walk/)).toBeInTheDocument();
+  expect(screen.queryByText(/Different goal/)).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("What felt like a win?"), {
+    target: { value: "Another walk" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save private entry" }));
+  await waitFor(() =>
+    expect(fixtures.rpc).toHaveBeenCalledWith(
+      "save_member_goal_progress_entry",
+      {
+        p_goal: "walk",
+        p_id: expect.any(String),
+        p_metric: "victory",
+        p_measured_on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        p_label: "Another walk",
+      },
+    ),
+  );
+  expect(fixtures.filters).toContainEqual(["goal_id", "walk"]);
 });

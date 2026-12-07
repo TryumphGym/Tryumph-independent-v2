@@ -205,6 +205,109 @@ it("keeps metric assignments owner-scoped and rejects unrecognized metrics", asy
   ).toEqual([{ metrics: ["strength", "energy"] }]);
 });
 
+it("keeps goal-linked journal entries isolated, validates metrics and retains entries after goal deletion", async () => {
+  const goalId = "10000000-0000-4000-8000-000000000031";
+  const secondGoal = "10000000-0000-4000-8000-000000000032";
+  const progressId = "10000000-0000-4000-8000-000000000033";
+  await asUser(
+    db,
+    owner,
+    "INSERT INTO member_fitness_goals(id,title,metrics) VALUES($1,'Everyday energy',ARRAY['energy']),($2,'Other goal',ARRAY['energy'])",
+    [goalId, secondGoal],
+  );
+  const save =
+    "SELECT save_member_goal_progress_entry($1,$2,$3,current_date,p_value=>$4)";
+  await expect(
+    asUser(db, partner, save, [goalId, progressId, "energy", 3]),
+  ).rejects.toThrow(/Goal or progress type unavailable/);
+  await expect(
+    asUser(db, owner, save, [goalId, progressId, "weight", 30]),
+  ).rejects.toThrow(/Goal or progress type unavailable/);
+  await asUser(db, owner, save, [goalId, progressId, "energy", 3]);
+  await asUser(db, owner, save, [goalId, progressId, "energy", 4]);
+  await expect(
+    asUser(db, owner, save, [secondGoal, progressId, "energy", 5]),
+  ).rejects.toThrow(/different journal/);
+  await expect(
+    asUser(
+      db,
+      owner,
+      "SELECT save_member_progress_entry($1,'energy',current_date,p_value=>5)",
+      [progressId],
+    ),
+  ).rejects.toThrow(/different journal/);
+  const read = "SELECT value,goal_id FROM member_progress_entries WHERE id=$1";
+  expect((await asUser(db, owner, read, [progressId])).rows).toEqual([
+    { value: "4.000", goal_id: goalId },
+  ]);
+  expect((await asUser(db, partner, read, [progressId])).rows).toEqual([]);
+  const milestoneId = "10000000-0000-4000-8000-000000000034";
+  const addMilestone =
+    "INSERT INTO member_goal_milestones(user_id,goal_id,id,title) VALUES ($1,$2,$3,'First basket of groceries')";
+  await asUser(db, owner, addMilestone, [owner, goalId, milestoneId]);
+  await expect(
+    asUser(db, partner, addMilestone, [owner, goalId, milestoneId]),
+  ).rejects.toThrow(/row-level security/);
+  await expect(
+    asUser(db, partner, addMilestone, [partner, goalId, milestoneId]),
+  ).rejects.toThrow(/foreign key/);
+  const changeMilestone =
+    "UPDATE member_goal_milestones SET completed=true WHERE id=$1 RETURNING completed";
+  expect(
+    (await asUser(db, partner, changeMilestone, [milestoneId])).rows,
+  ).toEqual([]);
+  expect(
+    (await asUser(db, owner, changeMilestone, [milestoneId])).rows,
+  ).toEqual([{ completed: true }]);
+  expect(
+    (await asUser(db, admin, "SELECT id FROM member_goal_milestones")).rows,
+  ).toEqual([]);
+  const exported = await asUser(
+    db,
+    owner,
+    "SELECT export_my_fitness_data($1) AS data",
+    [owner],
+  );
+  expect(exported.rows).toEqual([
+    {
+      data: expect.objectContaining({
+        milestones: [
+          expect.objectContaining({
+            id: milestoneId,
+            goal_id: goalId,
+            completed: true,
+          }),
+        ],
+        progress: expect.arrayContaining([
+          expect.objectContaining({ id: progressId, goal_id: goalId }),
+        ]),
+      }),
+    },
+  ]);
+  await asUser(
+    db,
+    owner,
+    "DELETE FROM member_fitness_goals WHERE id IN ($1,$2)",
+    [goalId, secondGoal],
+  );
+  expect((await asUser(db, owner, read, [progressId])).rows).toEqual([
+    { value: "4.000", goal_id: null },
+  ]);
+  expect(
+    (
+      await asUser(
+        db,
+        owner,
+        "SELECT id FROM member_goal_milestones WHERE id=$1",
+        [milestoneId],
+      )
+    ).rows,
+  ).toEqual([]);
+  await asUser(db, owner, "SELECT delete_member_progress_entry($1)", [
+    progressId,
+  ]);
+});
+
 it("keeps dated core observations owner-only, bounds measurements and supports deletion", async () => {
   const insert =
     "INSERT INTO member_core_observations(user_id,id,observed_on,method,above_cm,notes) VALUES ($1,$2,current_date,'Self-reported', $3,'Private observation')";
@@ -239,6 +342,52 @@ it("keeps dated core observations owner-only, bounds measurements and supports d
   expect(
     (await asUser(db, owner, "SELECT * FROM member_core_observations")).rows,
   ).toEqual([]);
+});
+
+it("keeps separately entered core observations optional, bounded and private in export", async () => {
+  const fields = {
+    symptoms_discomfort: "Comfort changed during daily activity",
+    strength_stability: "Noticed changes in stability",
+    doming_coning: "Noticed doming",
+    breathing_exercise_progress: "Recorded breathing practice",
+    healthcare_professional_notes: "Voluntarily transcribed personal notes",
+  };
+  const keys = Object.keys(fields).join(", ");
+  await asUser(
+    db,
+    owner,
+    `INSERT INTO member_core_observations(user_id,id,observed_on,method,${keys})
+     VALUES ($1,$2,current_date,'Self-reported',$3,$4,$5,$6,$7)`,
+    [owner, entry, ...Object.values(fields)],
+  );
+  const exported = await asUser(
+    db,
+    owner,
+    "SELECT export_my_fitness_data($1) AS data",
+    [owner],
+  );
+  expect(exported.rows).toEqual([
+    {
+      data: expect.objectContaining({
+        core_observations: [expect.objectContaining(fields)],
+      }),
+    },
+  ]);
+  expect(
+    (await asUser(db, admin, `SELECT ${keys} FROM member_core_observations`))
+      .rows,
+  ).toEqual([]);
+  await expect(
+    asUser(
+      db,
+      owner,
+      "INSERT INTO member_core_observations(user_id,id,observed_on,method,healthcare_professional_notes) VALUES ($1,$2,current_date,'Self-reported',repeat('a',1201))",
+      [owner, otherEntry],
+    ),
+  ).rejects.toThrow(/healthcare_professional_notes/);
+  await asUser(db, owner, "DELETE FROM member_core_observations WHERE id=$1", [
+    entry,
+  ]);
 });
 
 it("denies direct private photo Storage access to the owner and ordinary admin", async () => {

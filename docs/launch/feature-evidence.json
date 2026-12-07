@@ -1041,13 +1041,13 @@
   },
   "Provide goal-specific tracking rather than treating every goal as weight loss": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Each goal opens a progress journal using its configured metrics.",
+    "backend": "An owner-scoped goal reference and RPC require each progress entry to use a metric assigned to that goal.",
+    "local": "Focused private activity and progress history tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop and mobile verified per-goal metric assignment and reload into the editor. Goal-specific series beyond the general journal remain open."
+    "remaining": "Verify hosted owner and cross-account goal histories."
   },
   "Support relevant measurements and indicators for different goals": {
     "origin": "Newly requested",
@@ -1061,13 +1061,13 @@
   },
   "Progress charts": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Private history charts can be opened for an individual goal and metric.",
+    "backend": "Charts use owner-scoped goal entries, with existing unit conversion and metric validation.",
+    "local": "18 focused private fitness SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Private metric history and charts are implemented. Per-goal metric assignment, milestones and remaining indicators need implementation and hosted acceptance."
+    "remaining": "Verify hosted goal ownership and progress workflows."
   },
   "Weight": {
     "origin": "Newly requested",
@@ -2432,13 +2432,13 @@
   },
   "Registered members": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues",
-    "backend": "Owner-only counts plus independent creator demand reporting",
-    "local": "Source reviewed in FounderHQ and demand tests",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "Registered member profiles are counted separately from admins and trainer profiles.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage."
+    "remaining": "Verify Founder HQ data and account-switch denial in hosted QA."
   },
   "Marketplace supply and demand": {
     "origin": "Existing",
@@ -4443,12 +4443,12 @@
   "Member activation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Founder HQ registered profile, waitlist and approval cards",
-    "backend": "Profile roles, credential and waitlist records are available",
-    "local": "Founder HQ snapshot source reviewed",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "A first-week recorded visit is available as an activation indicator. Meaningful product-action activation remains open.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add attributed and activated counts with defined denominators and verified trainer trends."
+    "remaining": "Complete meaningful product-action activation and hosted verification."
   },
   "Trainer recruitment": {
     "origin": "Existing",
@@ -4692,53 +4692,53 @@
   },
   "Optional symptoms and discomfort": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
-    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
-    "local": "Core journal RLS and browser save/delete evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Private core observations include an optional symptoms and discomfort field and display it in history.",
+    "backend": "Owner-scoped storage, bounded text fields and private fitness export.",
+    "local": "Focused private activity and core observation UI tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+    "remaining": "Verify hosted editing workflow, owner isolation and export."
   },
   "Core strength and stability observations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
-    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
-    "local": "Core journal RLS and browser save/delete evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Private core observations include an optional core strength and stability field and display it in history.",
+    "backend": "Owner-scoped storage, bounded text fields and private fitness export.",
+    "local": "Focused private activity and core observation UI tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+    "remaining": "Verify hosted editing workflow, owner isolation and export."
   },
   "Optional doming or coning observations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
-    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
-    "local": "Core journal RLS and browser save/delete evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Private core observations include an optional doming or coning field and display it in history.",
+    "backend": "Owner-scoped storage, bounded text fields and private fitness export.",
+    "local": "Focused private activity and core observation UI tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+    "remaining": "Verify hosted editing workflow, owner isolation and export."
   },
   "Breathing and core exercise progress": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
-    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
-    "local": "Core journal RLS and browser save/delete evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Private core observations include an optional breathing and core exercise progress field and display it in history.",
+    "backend": "Owner-scoped storage, bounded text fields and private fitness export.",
+    "local": "Focused private activity and core observation UI tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+    "remaining": "Verify hosted editing workflow, owner isolation and export."
   },
   "Notes from qualified healthcare professionals where voluntarily entered": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Optional plain-text notes permit personal observations without diagnosis",
-    "backend": "Private owner-only note field; no classifier, structured medical record or treatment logic",
-    "local": "Core journal RLS and browser save/delete evidence",
+    "implementation": "Fully implemented",
+    "frontend": "Private core observations include an optional voluntarily entered healthcare professional notes field and display it in history.",
+    "backend": "Owner-scoped storage, bounded text fields and private fitness export.",
+    "local": "Focused private activity and core observation UI tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm whether free-text capture meets the exact structured experience and review educational claims."
+    "remaining": "Verify hosted editing workflow, owner isolation and export."
   },
   "Nutrition functionality remains disabled for launch": {
     "origin": "Existing",
@@ -5262,13 +5262,13 @@
   },
   "Eligible posts from followed trainers": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes has a Following feed and explicit follow/unfollow controls on trainer groups. Joined and Discover views remain available.",
-    "backend": "Existing account follow preferences determine the scope of the Following query. Existing private group and subscriber rules still control which posts are returned.",
-    "local": "28 focused feed, placement, account-context and subscriber authorization tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "The main Trybes feed combines joined groups and eligible followed-trainer posts. A separate Following view and trainer follow controls remain available.",
+    "backend": "One paginated authorized posts query combines joined and followed scopes. Existing RLS controls private group and subscriber visibility.",
+    "local": "Focused feed, account-context, placement and subscriber tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify desktop and mobile feed, follow/unfollow, cross-account isolation and subscriber boundaries in hosted QA. The default joined feed remains separate."
+    "remaining": "Verify desktop and mobile aggregation and subscriber boundaries in hosted QA."
   },
   "Provide intuitive feed organization, such as For You, My Trybes, Following and Discover, where appropriate": {
     "origin": "Existing",
@@ -5882,43 +5882,43 @@
   },
   "Daily active members": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ shows registered profiles and operational counts",
-    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "Distinct members with a recorded UTC visit today.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+    "remaining": "Verify Founder HQ data and account-switch denial in hosted QA."
   },
   "Weekly active members": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ shows registered profiles and operational counts",
-    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "Distinct members with a recorded UTC visit in the last seven calendar days.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+    "remaining": "Verify Founder HQ data and account-switch denial in hosted QA."
   },
   "Monthly active members": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ shows registered profiles and operational counts",
-    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "Distinct members with a recorded UTC visit in the last 30 calendar days.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+    "remaining": "Verify Founder HQ data and account-switch denial in hosted QA."
   },
   "Cohort retention": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ shows registered profiles and operational counts",
-    "backend": "Member-local activity days exist, but Founder HQ does not compute active cohorts",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ member activity with timeframe and cohort definitions.",
+    "backend": "Second-week return among activated members in mature signup cohorts, with explicit denominators and small-cohort suppression.",
+    "local": "Five focused SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define cohort scope and expose privacy-safe aggregate measures with denominator and date boundaries."
+    "remaining": "Verify Founder HQ data and account-switch denial in hosted QA."
   },
   "Hosting costs": {
     "origin": "Existing",
@@ -6012,13 +6012,13 @@
   },
   "Milestones": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account displays activity-day milestone thresholds",
-    "backend": "Activity days sync through account store",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Members can add, complete, reopen and remove private milestones per goal.",
+    "backend": "Owner-only records enforce the parent goal and export with private fitness data.",
+    "local": "18 focused private fitness SQL and UI tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Review goal-specific milestones and hosted persistence."
+    "remaining": "Verify hosted goal ownership and progress workflows."
   },
   "Appropriate goal-based workout and program suggestions": {
     "origin": "Existing",
@@ -6332,13 +6332,13 @@
   },
   "Optional recurring plans": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Calendar manual plan form saves a single title and date/time",
-    "backend": "0087 plan rows have one starts_at and no recurring schedule",
-    "local": "No focused automated evidence for this requirement",
+    "implementation": "Fully implemented",
+    "frontend": "Calendar creates 2–12 weekly plans at the selected local time. Each occurrence can be edited, deleted or shared individually.",
+    "backend": "Atomic, owner-scoped recurring save preserves private defaults and supports retry without duplication.",
+    "local": "11 focused calendar tests passed, including DST preservation in America/New_York and scope/atomicity checks.",
     "hosted": "Pending implementation",
     "release": "Pending release",
-    "remaining": "Add bounded recurrence with single-occurrence edits and cancellation handling."
+    "remaining": "Verify recurring creation and individual occurrence edits in hosted QA."
   },
   "Optional reminders": {
     "origin": "Existing",

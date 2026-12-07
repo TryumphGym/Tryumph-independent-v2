@@ -77,6 +77,10 @@ const REGISTRIES: [string, string][] = [
 
 function Admin() {
   const me = useUserId();
+  return <AdminAccountScope key={me ?? "anonymous"} me={me} />;
+}
+
+function AdminAccountScope({ me }: { me: string | null }) {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [hqTab, setHqTab] = useState<HQSection>("overview");
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -161,12 +165,18 @@ function Admin() {
       setIsAdmin(false);
       return;
     }
-    supabase
+    let current = true;
+    void supabase
       .rpc("has_role", { _user_id: me, _role: "admin" })
-      .then(({ data }) => {
-        setIsAdmin(!!data);
-        if (data) load();
+      .then(({ data, error }) => {
+        if (!current) return;
+        const allowed = !error && data === true;
+        setIsAdmin(allowed);
+        if (allowed) void load();
       });
+    return () => {
+      current = false;
+    };
   }, [me, load]);
   const openDocument = async (path: string) => {
     if (!path || !path.includes("/")) {

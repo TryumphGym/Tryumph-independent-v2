@@ -582,7 +582,7 @@ function SignedInAccount() {
       {s.role === "member" && s.accountId && (
         <>
           <div id="fitness-goals" className="scroll-mt-24">
-            <MemberFitnessGoals userId={s.accountId} />
+            <MemberFitnessGoals userId={s.accountId} units={units} />
           </div>
           <MemberAccountability userId={s.accountId} />
           <div id="private-progress-history" className="scroll-mt-24">

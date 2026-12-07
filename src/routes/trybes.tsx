@@ -301,7 +301,7 @@ function Trybes() {
       ? isFromFollowedTrainer(p, followed)
       : trybe === "discover"
         ? p.visibility === "public"
-        : (p.official === true && trybe === "all") ||
+        : (trybe === "all" && (p.official === true || isFromFollowedTrainer(p, followed))) ||
           inTrybeFeed(p.trybe, trybe, effectiveMemberships),
   );
   const audienceFiltered =
@@ -661,7 +661,7 @@ function Trybes() {
         }
         sub={
           trybe === "all"
-            ? "Updates from the Trybes you've joined."
+            ? "Updates from your Trybes and the trainers you follow."
             : followingFeed
               ? "Updates you can access from trainers you follow."
               : (groupDescription ?? "Classes, tips and encouragement with your coach.")

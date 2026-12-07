@@ -1560,8 +1560,8 @@ export type Database = {
         Relationships: [];
       };
       member_core_observations: {
-        Row: { user_id: string; id: string; observed_on: string; method: string; above_cm: number | null; at_cm: number | null; below_cm: number | null; notes: string };
-        Insert: { user_id: string; id: string; observed_on: string; method: string; above_cm?: number | null; at_cm?: number | null; below_cm?: number | null; notes?: string };
+        Row: { user_id: string; id: string; observed_on: string; method: string; above_cm: number | null; at_cm: number | null; below_cm: number | null; notes: string; symptoms_discomfort: string; strength_stability: string; doming_coning: string; breathing_exercise_progress: string; healthcare_professional_notes: string };
+        Insert: { user_id: string; id: string; observed_on: string; method: string; above_cm?: number | null; at_cm?: number | null; below_cm?: number | null; notes?: string; symptoms_discomfort?: string; strength_stability?: string; doming_coning?: string; breathing_exercise_progress?: string; healthcare_professional_notes?: string };
         Update: Record<never, never>;
         Relationships: [];
       };
@@ -1569,6 +1569,12 @@ export type Database = {
         Row: { user_id: string; id: string; title: string; completed: boolean; created_at: string; metrics: string[] };
         Insert: { user_id?: string; id: string; title: string; completed?: boolean; created_at?: string; metrics?: string[] };
         Update: { title?: string; completed?: boolean; metrics?: string[] };
+        Relationships: [];
+      };
+      member_goal_milestones: {
+        Row: { user_id: string; goal_id: string; id: string; title: string; completed: boolean; created_at: string };
+        Insert: { user_id: string; goal_id: string; id: string; title: string; completed?: boolean; created_at?: string };
+        Update: { completed?: boolean };
         Relationships: [];
       };
       member_personal_goals: {
@@ -1579,6 +1585,7 @@ export type Database = {
       };
       member_progress_entries: {
         Row: {
+          goal_id: string | null;
           user_id: string;
           id: string;
           metric: string;
@@ -1590,6 +1597,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          goal_id?: string | null;
           user_id: string;
           id: string;
           metric: string;
@@ -1601,6 +1609,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          goal_id?: string | null;
           user_id?: string;
           id?: string;
           metric?: string;
@@ -4102,6 +4111,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };
       save_member_biography: {
         Args: { p_biography: string; p_share_with_friends: boolean };
@@ -4799,6 +4809,19 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_member_goal_progress_entry: {
+        Args: {
+          p_goal: string;
+          p_id: string;
+          p_metric: string;
+          p_measured_on: string;
+          p_label?: string;
+          p_value?: number;
+          p_repetitions?: number;
+          p_minutes?: number;
+        };
+        Returns: undefined;
+      };
       delete_member_progress_entry: {
         Args: { p_id: string };
         Returns: undefined;
@@ -4829,6 +4852,10 @@ export type Database = {
       };
       withdraw_member_workout_invitation: {
         Args: { p_invite: string };
+        Returns: undefined;
+      };
+      save_member_calendar_series: {
+        Args: { p_ids: string[]; p_title: string; p_starts: string[] };
         Returns: undefined;
       };
       save_member_calendar_plan: {

@@ -2,14 +2,31 @@ import { memberProgressMetrics } from "@/lib/member-progress-metrics";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { MemberGoalMilestones } from "./MemberGoalMilestones";
+import { MemberProgressHistory } from "./MemberProgressHistory";
+import type { Units } from "./Units";
 
-export function MemberFitnessGoals({ userId }: { userId: string }) {
+type GoalMetric = keyof typeof memberProgressMetrics;
+
+function isGoalMetric(metric: string): metric is GoalMetric {
+  return Object.hasOwn(memberProgressMetrics, metric);
+}
+
+export function MemberFitnessGoals({
+  userId,
+  units = "us",
+}: {
+  userId: string;
+  units?: Units;
+}) {
   const heading = useId();
   const field = useId();
   const [title, setTitle] = useState("");
   const [metrics, setMetrics] = useState<string[]>([]);
   const [editing, setEditing] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [openProgress, setOpenProgress] = useState<string>();
+  const [openMilestones, setOpenMilestones] = useState<string>();
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const pending = useRef<{
@@ -184,93 +201,137 @@ export function MemberFitnessGoals({ userId }: { userId: string }) {
           </form>
           {goals.data.length === 0 && <p>No fitness goals yet.</p>}
           <ul className="space-y-2">
-            {goals.data.map((goal) => (
-              <li
-                key={goal.id}
-                className="space-y-2 rounded border border-border p-3"
-              >
-                <p className="break-words font-medium">{goal.title}</p>
-                <p className="text-sm">
-                  {goal.completed ? "Completed" : "In progress"}
-                </p>
-                {(goal.metrics ?? []).length > 0 && (
+            {goals.data.map((goal) => {
+              const allowedMetrics = goal.metrics.filter(isGoalMetric);
+              const expanded = openProgress === goal.id;
+              return (
+                <li
+                  key={goal.id}
+                  className="space-y-2 rounded border border-border p-3"
+                >
+                  <p className="break-words font-medium">{goal.title}</p>
                   <p className="text-sm">
-                    Tracking{" "}
-                    {goal.metrics
-                      .map(
-                        (metric) =>
-                          memberProgressMetrics[
-                            metric as keyof typeof memberProgressMetrics
-                          ],
-                      )
-                      .filter(Boolean)
-                      .join(", ")}
-                    {" · "}
-                    <a href="#private-progress-history" className="underline">
-                      Open progress history
-                    </a>
+                    {goal.completed ? "Completed" : "In progress"}
                   </p>
-                )}
-                <div className="flex flex-wrap gap-2">
+                  {allowedMetrics.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm">
+                        Tracking{" "}
+                        {allowedMetrics
+                          .map((metric) => memberProgressMetrics[metric])
+                          .join(", ")}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        aria-expanded={expanded}
+                        onClick={() =>
+                          setOpenProgress(expanded ? undefined : goal.id)
+                        }
+                      >
+                        {expanded ? "Close" : "Open"} progress for {goal.title}
+                      </button>
+                      {expanded && (
+                        <MemberProgressHistory
+                          key={`${goal.id}:${allowedMetrics.join(",")}`}
+                          userId={userId}
+                          units={units}
+                          goal={{
+                            id: goal.id,
+                            title: goal.title,
+                            metrics: allowedMetrics,
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="btn btn-outline"
-                    disabled={busy}
-                    aria-label={`${goal.completed ? "Reopen" : "Complete"} ${goal.title}`}
                     onClick={() =>
-                      void change(
-                        () =>
-                          supabase
-                            .from("member_fitness_goals")
-                            .update({ completed: !goal.completed })
-                            .eq("user_id", userId)
-                            .eq("id", goal.id)
-                            .select("id")
-                            .single(),
-                        goal.completed ? "Goal reopened." : "Goal completed.",
+                      setOpenMilestones(
+                        openMilestones === goal.id ? undefined : goal.id,
                       )
                     }
+                    aria-expanded={openMilestones === goal.id}
                   >
-                    {goal.completed ? "Reopen" : "Complete"}
+                    {openMilestones === goal.id ? "Close" : "Open"} milestones
+                    for {goal.title}
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={busy}
-                    aria-label={`Edit ${goal.title}`}
-                    onClick={() => {
-                      setEditing(goal.id);
-                      setTitle(goal.title);
-                      setMetrics(goal.metrics ?? []);
-                      document.getElementById(field)?.focus();
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={busy}
-                    aria-label={`Delete ${goal.title}`}
-                    onClick={() => {
-                      if (!window.confirm("Delete this goal?")) return;
-                      void change(
-                        () =>
-                          supabase
-                            .from("member_fitness_goals")
-                            .delete()
-                            .eq("user_id", userId)
-                            .eq("id", goal.id),
-                        "Goal deleted.",
-                        editing === goal.id,
-                      );
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ))}
+                  {openMilestones === goal.id && (
+                    <MemberGoalMilestones
+                      key={goal.id}
+                      userId={userId}
+                      goalId={goal.id}
+                      goalTitle={goal.title}
+                    />
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={busy}
+                      aria-label={`${goal.completed ? "Reopen" : "Complete"} ${goal.title}`}
+                      onClick={() =>
+                        void change(
+                          () =>
+                            supabase
+                              .from("member_fitness_goals")
+                              .update({ completed: !goal.completed })
+                              .eq("user_id", userId)
+                              .eq("id", goal.id)
+                              .select("id")
+                              .single(),
+                          goal.completed ? "Goal reopened." : "Goal completed.",
+                        )
+                      }
+                    >
+                      {goal.completed ? "Reopen" : "Complete"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={busy}
+                      aria-label={`Edit ${goal.title}`}
+                      onClick={() => {
+                        setEditing(goal.id);
+                        setTitle(goal.title);
+                        setMetrics(goal.metrics ?? []);
+                        document.getElementById(field)?.focus();
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={busy}
+                      aria-label={`Delete ${goal.title}`}
+                      onClick={() => {
+                        if (
+                          !window.confirm(
+                            "Delete this goal and its milestones? Your progress entries will stay in your private journal.",
+                          )
+                        )
+                          return;
+                        void change(
+                          () =>
+                            supabase
+                              .from("member_fitness_goals")
+                              .delete()
+                              .eq("user_id", userId)
+                              .eq("id", goal.id),
+                          "Goal deleted.",
+                          editing === goal.id,
+                        );
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

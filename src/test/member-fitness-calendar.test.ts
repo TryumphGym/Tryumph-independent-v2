@@ -398,3 +398,41 @@ describe("asynchronous partner workout invitations", () => {
     await expect(accept(partner, fresh)).rejects.toThrow("unavailable");
   });
 });
+
+it("creates weekly plans atomically without sharing, duplicates, or overwriting edits", async () => {
+  const second = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const extra = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const series = "SELECT save_member_calendar_series($1,$2,$3)";
+  const starts = [1, 8, 15].map((day) =>
+    new Date(Date.now() + day * 86_400_000).toISOString(),
+  );
+  const args = [[plan, second], "Weekly private walk", starts.slice(0, 2)];
+  await pair();
+  await expect(as(null, series, args)).rejects.toThrow("permission");
+  await expect(as(trainer, series, args)).rejects.toThrow("Member account required");
+  await expect(as(member, series, [[plan, plan], args[1], args[2]])).rejects.toThrow(
+    "two to twelve weekly occurrences",
+  );
+  await expect(as(member, series, [[plan, second], args[1], [starts[0], "infinity"]])).rejects.toThrow(
+    "two to twelve weekly occurrences",
+  );
+  await as(member, series, args);
+  await as(member, series, args);
+  expect(await calendar(member)).toMatchObject([
+    { id: plan, title: args[1], shared_with: [] },
+    { id: second, title: args[1], shared_with: [] },
+  ]);
+  expect(await calendar(partner)).toEqual([]);
+  await save("Updated first occurrence", 2);
+  await expect(
+    as(member, series, [[plan, second, extra], args[1], starts]),
+  ).rejects.toThrow("already exists with different details");
+  expect(await calendar(member)).toMatchObject([
+    { id: plan, title: "Updated first occurrence" },
+    { id: second, title: args[1] },
+  ]);
+  await as(member, "SELECT delete_member_calendar_plan($1)", [second]);
+  expect(await calendar(member)).toMatchObject([
+    { id: plan, title: "Updated first occurrence" },
+  ]);
+});

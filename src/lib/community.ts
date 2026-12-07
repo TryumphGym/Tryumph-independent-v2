@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { isFromFollowedTrainer } from "./trybe-feed";
+import { followedTrainerIds, isFromFollowedTrainer } from "./trybe-feed";
 
 export function useUserId() {
   const [id, setId] = useState<string | null>(null);
@@ -110,7 +110,7 @@ export function usePosts(
     [version, setVersion] = useState(0),
     [attempt, setAttempt] = useState(0);
   const joinedKey = JSON.stringify(joined),
-    followedKey = JSON.stringify(selected === "following" ? followed : []),
+    followedKey = JSON.stringify(selected === "following" || selected === "all" ? followed : []),
     contextKey = JSON.stringify([
       me,
       selected,
@@ -131,7 +131,8 @@ export function usePosts(
     setError("");
     void (async () => {
       try {
-        const followedAuthors: string[] = JSON.parse(followedKey);
+        const followedAuthors = followedTrainerIds(JSON.parse(followedKey));
+        const groups: string[] = [...JSON.parse(joinedKey), "official"];
         if (selected === "following" && !followedAuthors.length) {
           setSnapshotKey(contextKey);
           setPosts([]);
@@ -148,8 +149,13 @@ export function usePosts(
         if (selected === "following")
           query = query.in("author_id", followedAuthors).eq("official", false);
         else if (selected === "discover") query = query.eq("visibility", "public");
-        else if (selected === "all")
-          query = query.in("trybe", [...JSON.parse(joinedKey), "official"]);
+        else if (selected === "all" && followedAuthors.length) {
+          const groupList = groups.map((id) => '"' + id.replace(/["\\]/g, "\\$&") + '"').join(",");
+          const trainerList = followedAuthors.join(",");
+          query = query.or(
+            `trybe.in.(${groupList}),and(author_id.in.(${trainerList}),official.eq.false)`,
+          );
+        } else if (selected === "all") query = query.in("trybe", groups);
         else query = query.eq("trybe", selected);
         if (audience === "public") query = query.eq("visibility", "public");
         else if (audience === "subscribers")

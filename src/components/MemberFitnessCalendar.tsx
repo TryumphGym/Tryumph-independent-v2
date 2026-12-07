@@ -3,7 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
   asLocalCalendarInput,
-  readLocalCalendarDate,
+  MAX_WEEKLY_OCCURRENCES,
+  weeklyCalendarDates,
 } from "@/lib/member-calendar";
 import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
 import { toast } from "sonner";
@@ -17,6 +18,10 @@ const activityLabels: Record<string, string> = {
   private: "Private appointment",
 };
 export function MemberFitnessCalendar({ userId }: { userId: string }) {
+  return <FitnessCalendar key={userId} userId={userId} />;
+}
+
+function FitnessCalendar({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const [month, setMonth] = useState(() => {
     const now = new Date();
@@ -24,10 +29,12 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
   });
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
+  const [occurrences, setOccurrences] = useState(1);
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showInvitations, setShowInvitations] = useState(false);
-  const pendingId = useRef<string | null>(null);
+  const pendingPlan = useRef<{ fingerprint: string; ids: string[] } | null>(null);
+  const updating = useRef(false);
   const monthStart = month.toISOString();
   const monthEnd = new Date(
     month.getFullYear(),
@@ -64,7 +71,8 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
     },
   });
   function clearEditor() {
-    pendingId.current = null;
+    pendingPlan.current = null;
+    setOccurrences(1);
     setEditing(null);
     setTitle("");
     setTime("");
@@ -73,6 +81,8 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
     action: () => PromiseLike<{ error: unknown }>,
     success?: () => void,
   ) {
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
     try {
       const { error } = await action();
@@ -84,25 +94,42 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
     } catch {
       toast.error("Could not update this calendar activity.");
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
   function save() {
     if (!time || !title.trim() || busy) return;
-    const date = readLocalCalendarDate(time);
-    if (!date) {
-      toast.error("Choose a valid local date and time.");
+    const dates = weeklyCalendarDates(time, editing ? 1 : occurrences);
+    if (!dates) {
+      toast.error("Choose a local time that exists on every planned date.");
       return;
     }
-    const id = editing ?? pendingId.current ?? crypto.randomUUID();
-    pendingId.current = id;
+    const trimmedTitle = title.trim();
+    const date = dates[0];
+    const timestamps = dates.map((occurrence) => occurrence.toISOString());
+    const fingerprint = JSON.stringify([trimmedTitle, timestamps]);
+    const ids = editing
+      ? [editing]
+      : pendingPlan.current?.fingerprint === fingerprint
+        ? pendingPlan.current.ids
+        : dates.map(() => crypto.randomUUID());
+    const firstId = ids[0];
+    if (!firstId) return;
+    pendingPlan.current = { fingerprint, ids };
     void update(
       () =>
-        supabase.rpc("save_member_calendar_plan", {
-          p_id: id,
-          p_title: title.trim(),
-          p_starts_at: date.toISOString(),
-        }),
+        ids.length === 1
+          ? supabase.rpc("save_member_calendar_plan", {
+              p_id: firstId,
+              p_title: trimmedTitle,
+              p_starts_at: date.toISOString(),
+            })
+          : supabase.rpc("save_member_calendar_series", {
+              p_ids: ids,
+              p_title: trimmedTitle,
+              p_starts: timestamps,
+            }),
       () => {
         clearEditor();
         setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
@@ -115,7 +142,8 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
       <h2 className="text-lg font-semibold">Fitness calendar</h2>
       <p className="text-sm text-muted-foreground">
         Dates use your device’s time zone. Plans start private. Adding a plan
-        doesn’t reserve a class or log a workout.
+        doesn’t reserve a class or log a workout. Repeating creates separate
+        occurrences that you can edit or remove individually.
       </p>
       {partners.isSuccess && partners.data.length > 0 && (
         <Link to="/trybes" hash="trybe-messages" className="btn btn-outline">
@@ -168,8 +196,26 @@ export function MemberFitnessCalendar({ userId }: { userId: string }) {
             onChange={(event) => setTime(event.target.value)}
           />
         </label>
+        {!editing && (
+          <label className="flex flex-col gap-1">
+            Repeat weekly
+            <select
+              className="field"
+              value={occurrences}
+              disabled={busy}
+              onChange={(event) => setOccurrences(Number(event.currentTarget.value))}
+            >
+              <option value={1}>Does not repeat</option>
+              {Array.from({ length: MAX_WEEKLY_OCCURRENCES - 1 }, (_, index) => (
+                <option key={index + 2} value={index + 2}>
+                  {index + 2} occurrences
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button className="btn btn-primary" disabled={busy}>
-          {editing ? "Save changes" : "Add private plan"}
+          {editing ? "Save changes" : occurrences > 1 ? "Add private plans" : "Add private plan"}
         </button>
         {editing && (
           <button

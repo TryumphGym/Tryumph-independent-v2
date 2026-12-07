@@ -53,12 +53,14 @@ function metricDisplay(metric: Metric, units: Units) {
 export function MemberProgressHistory({
   userId,
   units,
+  goal,
 }: {
   userId: string;
   units: Units;
+  goal?: { id: string; title: string; metrics: Metric[] };
 }) {
   const client = useQueryClient();
-  const [metric, setMetric] = useState<Metric>("energy");
+  const [metric, setMetric] = useState<Metric>(goal?.metrics[0] ?? "energy");
   const [date, setDate] = useState(() =>
     asLocalCalendarInput(new Date().toISOString()).slice(0, 10),
   );
@@ -72,11 +74,11 @@ export function MemberProgressHistory({
   const today = asLocalCalendarInput(new Date().toISOString()).slice(0, 10);
   const measurement = metricDisplay(metric, units);
   const history = useQuery({
-    queryKey: ["private-member-progress", userId, metric],
+    queryKey: ["private-member-progress", userId, metric, goal?.id ?? null],
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
-      const result = await supabase
+      const query = supabase
         .from("member_progress_entries")
         .select("id,measured_on,label,value,repetitions,minutes")
         .eq("user_id", userId)
@@ -84,8 +86,9 @@ export function MemberProgressHistory({
         .order("measured_on", { ascending: false })
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
-        .limit(150)
-        .abortSignal(signal);
+        .limit(150);
+      if (goal) query.eq("goal_id", goal.id);
+      const result = await query.abortSignal(signal);
       if (result.error) throw result.error;
       return result.data;
     },
@@ -167,19 +170,25 @@ export function MemberProgressHistory({
           : metric === "victory"
             ? detail.trim()
             : "";
+    const values = {
+      p_id: id,
+      p_metric: metric,
+      p_measured_on: date,
+      p_label: label,
+      ...(metric !== "victory"
+        ? { p_value: numeric * measurement.factor }
+        : {}),
+      ...(metric === "strength" ? { p_repetitions: secondary } : {}),
+      ...(metric === "endurance" ? { p_minutes: secondary } : {}),
+    };
     void modify(
       () =>
-        supabase.rpc("save_member_progress_entry", {
-          p_id: id,
-          p_metric: metric,
-          p_measured_on: date,
-          p_label: label,
-          ...(metric !== "victory"
-            ? { p_value: numeric * measurement.factor }
-            : {}),
-          ...(metric === "strength" ? { p_repetitions: secondary } : {}),
-          ...(metric === "endurance" ? { p_minutes: secondary } : {}),
-        }),
+        goal
+          ? supabase.rpc("save_member_goal_progress_entry", {
+              ...values,
+              p_goal: goal.id,
+            })
+          : supabase.rpc("save_member_progress_entry", values),
       () => {
         retryId.current = null;
         setAmount("");
@@ -192,12 +201,20 @@ export function MemberProgressHistory({
   return (
     <section
       className="card mb-6 space-y-4 p-5"
-      aria-label="Private progress history"
+      aria-label={
+        goal ? `Progress for ${goal.title}` : "Private progress history"
+      }
     >
-      <h2 className="text-lg font-semibold">Private progress history</h2>
+      {goal ? (
+        <h3 className="text-lg font-semibold">Progress for {goal.title}</h3>
+      ) : (
+        <h2 className="text-lg font-semibold">Private progress history</h2>
+      )}
       <p className="text-sm text-muted-foreground">
-        Choose the measurements or victories that matter to you. Only you can
-        view these entries.
+        {goal
+          ? "Only entries linked to this goal appear here."
+          : "Choose the measurements or victories that matter to you."}{" "}
+        Your progress history is private.
       </p>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -220,9 +237,9 @@ export function MemberProgressHistory({
               retryId.current = null;
             }}
           >
-            {Object.entries(tracks).map(([key, label]) => (
+            {(goal?.metrics ?? (Object.keys(tracks) as Metric[])).map((key) => (
               <option key={key} value={key}>
-                {label}
+                {tracks[key]}
               </option>
             ))}
           </select>
@@ -376,6 +393,7 @@ export function MemberProgressHistory({
                 dataKey="value"
                 stroke="var(--primary)"
                 unit={measurement.unit}
+                isAnimationActive={false}
               />
             </LineChart>
           </ResponsiveContainer>

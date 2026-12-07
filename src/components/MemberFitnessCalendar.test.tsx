@@ -24,7 +24,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 import { MemberFitnessCalendar } from "./MemberFitnessCalendar";
 import { MemberWorkoutInvitations } from "./MemberWorkoutInvitations";
-import { asLocalCalendarInput } from "@/lib/member-calendar";
+import { asLocalCalendarInput, weeklyCalendarDates } from "@/lib/member-calendar";
 
 afterEach(() => {
   cleanup();
@@ -176,4 +176,58 @@ it("requires explicit acceptance before adding an invited workout at a private t
   expect(
     await screen.findByText("From Partner · accepted"),
   ).toBeInTheDocument();
+});
+
+it("adds bounded weekly occurrences atomically and retries with the same occurrence IDs", async () => {
+  let attempts = 0;
+  fixtures.rpc.mockImplementation((method: string) => {
+    if (method === "save_member_calendar_series") {
+      attempts++;
+      return Promise.resolve({ error: attempts === 1 ? new Error("response lost") : null });
+    }
+    return { abortSignal: async () => ({ data: [], error: null }) };
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemberFitnessCalendar userId="member" />
+    </QueryClientProvider>,
+  );
+  const localStart = "2027-02-03T13:20";
+  fireEvent.change(screen.getByLabelText("Activity"), {
+    target: { value: "Weekly walk" },
+  });
+  fireEvent.change(screen.getByLabelText("Local date and time"), {
+    target: { value: localStart },
+  });
+  fireEvent.change(screen.getByLabelText("Repeat weekly"), {
+    target: { value: "3" },
+  });
+  const submit = screen.getByRole("button", { name: "Add private plans" });
+  fireEvent.click(submit);
+  await waitFor(() => expect(submit).not.toBeDisabled());
+  fireEvent.click(submit);
+  await screen.findByRole("button", { name: /^Add private plan$/ });
+  const calls = fixtures.rpc.mock.calls.filter(([name]) => name === "save_member_calendar_series");
+  expect(calls).toHaveLength(2);
+  expect(calls[0]).toEqual(calls[1]);
+  const firstArgs = calls[0]?.[1];
+  expect(firstArgs).toMatchObject({
+    p_title: "Weekly walk",
+    p_starts: ["2027-02-03T13:20", "2027-02-10T13:20", "2027-02-17T13:20"].map(
+      (local) => new Date(local).toISOString(),
+    ),
+  });
+  expect(new Set(firstArgs?.p_ids).size).toBe(3);
+  expect(fixtures.rpc).not.toHaveBeenCalledWith("share_member_calendar_plan", expect.anything());
+});
+
+
+it("preserves the selected wall-clock time across a daylight-saving boundary", () => {
+  const dates = weeklyCalendarDates("2027-03-07T13:20", 3);
+  expect(dates?.map((date) => asLocalCalendarInput(date.toISOString()))).toEqual([
+    "2027-03-07T13:20",
+    "2027-03-14T13:20",
+    "2027-03-21T13:20",
+  ]);
+  expect(weeklyCalendarDates("2027-03-07T13:20", 13)).toBeNull();
 });

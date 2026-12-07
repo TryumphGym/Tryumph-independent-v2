@@ -1,5 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const count = z.number().int().nonnegative();
+const memberActivitySchema = z.object({
+  registeredMembers: count,
+  dailyActiveMembers: count,
+  weeklyActiveMembers: count,
+  monthlyActiveMembers: count,
+  cohortStart: z.string(),
+  cohortEnd: z.string(),
+  cohort: z
+    .object({ signups: count, activated: count, returned: count.nullable() })
+    .nullable(),
+});
 
 /**
  * Owner-only, read-only operational overview. All privileged database reads
@@ -28,12 +42,19 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const now = new Date();
+    const memberActivityRequest = supabaseAdmin.rpc(
+      "founder_member_activity_snapshot",
+      {
+        p_today: now.toISOString().slice(0, 10),
+      },
+    );
     const sevenDaysAgo = new Date(
       now.getTime() - 7 * 24 * 60 * 60 * 1000,
     ).toISOString();
 
     // Exact, server-side aggregate counts. Never download a person's data.
-    const queries = await Promise.all([
+    const [memberActivity, ...queries] = await Promise.all([
+      memberActivityRequest,
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -82,6 +103,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     if (queries.some((result) => result.error || result.count === null))
       throw new Error("Tryumph HQ could not verify all operational counts");
     const counts = queries.map((result) => result.count as number);
+    const activity = memberActivitySchema.safeParse(memberActivity.data);
 
     const settings = await Promise.all([
       supabaseAdmin
@@ -119,6 +141,8 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       recentWaitlist: counts[7]!,
       upcomingLives: counts[8]!,
       registeredProfiles: counts[9]!,
+      memberActivity:
+        memberActivity.error || !activity.success ? null : activity.data,
       approvedVideos: counts[10]!,
       settings: {
         creatorMembershipsEnabled: settings[0]!.data!.enabled,
