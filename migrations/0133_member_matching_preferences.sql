@@ -21,7 +21,7 @@ BEGIN
     OR octet_length(p_preferences::text) > 4096
   THEN RAISE EXCEPTION 'Invalid preferences' USING ERRCODE = '22023'; END IF;
   FOR item IN SELECT key, value FROM jsonb_each(p_preferences) LOOP
-    IF item.key NOT IN ('gender','age_range','lifestyle','availability','fitness_ability','fitness_interests')
+    IF item.key NOT IN ('gender','age_range','fitness_goals','lifestyle','availability','fitness_ability','fitness_interests')
       OR jsonb_typeof(item.value) <> 'string'
       OR char_length(item.value #>> '{}') > 160
     THEN RAISE EXCEPTION 'Invalid preference' USING ERRCODE = '22023'; END IF;

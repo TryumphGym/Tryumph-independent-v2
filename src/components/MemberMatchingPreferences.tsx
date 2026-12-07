@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 const fields = {
   gender: "Preferred gender",
   age_range: "Preferred adult age range",
+  fitness_goals: "Fitness goals you would like to share in a partnership",
   lifestyle: "Lifestyle",
   availability: "Availability",
   fitness_ability: "Fitness ability",
@@ -61,7 +62,7 @@ function Editor({ userId }: { userId: string }) {
   return (
     <section className="card mb-6 space-y-3 p-5" aria-label="Private accountability matching preferences">
       <h2 className="text-lg font-semibold">Accountability matching preferences</h2>
-      <p className="text-sm text-muted-foreground">All answers are optional. They are private and do not appear on your profile. Automatic matching is not available yet. Avoid including contact details or medical information.</p>
+      <p className="text-sm text-muted-foreground">All answers are optional. They are private and do not appear on your profile. These private answers are not used by the voluntary directory. Its optional public interest is selected separately. Avoid including contact details or medical information.</p>
       {query.isPending && <p role="status">Loading preferences…</p>}
       {query.isError && <button type="button" className="btn btn-outline" onClick={() => void query.refetch()}>Retry preferences</button>}
       {query.isSuccess && <form className="space-y-3" onSubmit={event => { event.preventDefault(); void save(values); }}>

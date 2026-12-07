@@ -1586,6 +1586,7 @@ export type Database = {
         Update: { user_id?: string; video_id?: string; position_seconds?: number; completed?: boolean; updated_at?: string };
         Relationships: [];
       };
+      member_partner_discovery: { Row:{ user_id:string;interest:string;updated_at:string }; Insert:{user_id:string;interest?:string;updated_at?:string}; Update:{user_id?:string;interest?:string;updated_at?:string}; Relationships:[] };
       member_live_privacy_overrides: { Row:{ user_id:string;session_id:string }; Insert:{user_id:string;session_id:string}; Update:{user_id?:string;session_id?:string}; Relationships:[] };
       member_matching_preferences: {
         Row: { user_id: string; preferences: Json };
@@ -4778,6 +4779,9 @@ export type Database = {
         };
         Returns: string;
       };
+      set_member_partner_discovery: { Args:{p_owner:string;p_enabled:boolean;p_interest?:string};Returns:undefined };
+      read_member_partner_discovery: { Args:{p_owner:string};Returns:Json };
+      list_member_partner_candidates: { Args:{p_owner:string;p_query?:string;p_page?:number};Returns:{member_id:string;display_name:string;interest:string}[] };
       my_live_privacy_overrides: { Args: { p_owner:string }; Returns: { session_id:string }[] };
       set_my_live_reservation_private: { Args: { p_owner:string; p_session:string; p_private:boolean }; Returns: undefined };
       list_member_program_calendar: { Args: { p_from: string; p_until: string }; Returns: { edition_id: string; step_id: string; activity_day: string; program_title: string; workout_title: string; completed: boolean }[] };

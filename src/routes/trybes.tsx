@@ -1,3 +1,4 @@
+import { MemberPartnerDiscovery } from "@/components/MemberPartnerDiscovery";
 import { FriendBiography } from "@/components/MemberBiography";
 import { CommunityPostPhotos } from "@/components/CommunityPostPhotos";
 import { CommunityFeedAd } from "@/components/CommunityFeedAd";
@@ -1220,8 +1221,9 @@ function Trybes() {
           )}
         </section>
         <aside className="space-y-4">
+          {me && s.signedIn && s.role==="member" && s.accountId===me && <MemberPartnerDiscovery owner={me} onRequest={addFriend}/>}
           <div className="card p-5">
-            <p className="eyebrow">Find accountability partners</p>
+            <p className="eyebrow">Discover public community connections</p>
             {!me && (
               <p className="mt-2 text-sm text-muted-foreground">
                 Sign in to meet members and pair up.
@@ -1229,8 +1231,7 @@ function Trybes() {
             )}
             {me && suggestions.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
-                No new members to suggest yet — post a goal and others can find
-                you.
+                No public community connections to suggest yet. You can also choose to join the voluntary accountability directory.
               </p>
             )}
             <ul className="mt-3 space-y-2">
