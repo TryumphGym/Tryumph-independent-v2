@@ -52,6 +52,7 @@ function WorkoutPlayback({
   const [url, setUrl] = useState<string | null>(null);
   const [mediaReady,setMediaReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [requiresRegistration,setRequiresRegistration] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [ad, setAd] = useState(0);
   const [activeBreak, setActiveBreak] = useState<number | null>(null);
@@ -215,6 +216,7 @@ function WorkoutPlayback({
     setUrl(null);
     setMediaReady(false);
     setLoadFailed(false);
+    setRequiresRegistration(false);
     (initialUrl
       ? Promise.resolve(initialUrl)
       : sign({ data: { id: video.id } })
@@ -222,8 +224,11 @@ function WorkoutPlayback({
       .then((nextUrl) => {
         if (current) setUrl(nextUrl);
       })
-      .catch(() => {
-        if (current) setLoadFailed(true);
+      .catch((error: unknown) => {
+        if (current) {
+          setLoadFailed(true);
+          setRequiresRegistration(error instanceof Error && error.message.includes("Free account registration required"));
+        }
       });
     return () => {
       current = false;
@@ -374,7 +379,8 @@ function WorkoutPlayback({
           />
         ) : loadFailed ? (
           <div className="grid aspect-video place-content-center gap-3 p-4 text-center">
-            <p role="alert">Unable to open this workout.</p>
+            <p role="alert">{requiresRegistration ? "This trainer requires a free Tryumph account to play this workout." : "Unable to open this workout."}</p>
+            {requiresRegistration && <a className="btn btn-outline" href="/account">Sign in or create a free account</a>}
             <button
               type="button"
               className="btn btn-ghost"
