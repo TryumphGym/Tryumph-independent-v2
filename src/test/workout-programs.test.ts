@@ -1237,3 +1237,42 @@ it("reuses the original checkout and purchased edition if the trainer publishes 
     ),
   ).toEqual([{ edition_id: p.edition }]);
 });
+
+
+describe("member program discovery directory", () => {
+  it("returns approved public card metadata only, supports combined filters before pagination, and hides an ineligible trainer", async () => {
+    const first = document("free", publicVideo);
+    first.title = "Strength discovery fixture";
+    first.discovery_tags = ["strength"];
+    first.equipment = ["Mat"];
+    first.difficulty = "Beginner";
+    const a = await published(first);
+    const second = document("native",premiumVideo);
+    second.title = "Advanced discovery fixture";
+    second.difficulty = "Advanced";
+    const b = await published(second);
+    const draftId = await draft({...document(),title:"Unpublished discovery fixture"});
+    const rows = await actor<{id:string;media_format:string;daily_minutes:number;popularity_floor:number|null;trainer_name:string;access_mode:string}>(stranger,"SELECT * FROM search_program_directory(p_query=>'discovery fixture',p_format=>'video',p_access=>'free',p_difficulty=>'Beginner',p_goals=>ARRAY['strength'],p_equipment=>'Mat',p_max_weeks=>1,p_max_daily_minutes=>20)");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({id:a.id,media_format:"video",daily_minutes:20,trainer_name:"trainer",access_mode:"free"});
+    expect(JSON.stringify(rows)).not.toContain("Move with control");
+    expect(JSON.stringify(rows)).not.toContain("bunny:");
+    expect(await actor(stranger,"SELECT id FROM search_program_directory(p_access=>'paid',p_min_price=>9000,p_max_price=>11000,p_sort=>'price_low')")).toEqual([{id:b.id}]);
+    expect(await actor(stranger,"SELECT id FROM search_program_directory(p_format=>'pdf')")).toEqual([]);
+    expect(await actor(stranger,"SELECT id FROM search_program_directory(p_max_daily_minutes=>19)")).toEqual([]);
+    expect(await actor(stranger,"SELECT id FROM search_program_directory(p_page=>1)")).toEqual([]);
+    const ranked = await actor<{id:string}>(stranger,"SELECT id FROM search_program_directory(p_preferred_goal=>'strength',p_preferred_difficulty=>'Beginner')");
+    expect(ranked[0]?.id).toBe(a.id);
+    expect(ranked.map(x=>x.id)).not.toContain(draftId);
+    const popular = await actor<{popularity_floor:number|null}>(stranger,"SELECT popularity_floor FROM search_program_directory(p_sort=>'popularity')");
+    expect(popular).toEqual([{popularity_floor:null},{popularity_floor:null}]);
+    await expect(actor(stranger,"SELECT * FROM search_program_directory(p_preferred_goal=>'postpartum')")).rejects.toThrow(/Invalid discovery filters/);
+    await db.exec("SET ROLE anon");
+    try {
+      expect((await db.query("SELECT id FROM search_program_directory(p_query=>'Strength discovery fixture')")).rows).toEqual([{id:a.id}]);
+    } finally {await db.exec("RESET ROLE");}
+    await owner("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",[trainer]);
+    expect(await actor(stranger,"SELECT id FROM search_program_directory()")).toEqual([]);
+    expect(await actor(stranger,"SELECT id FROM discoverable_programs")).toEqual([]);
+  });
+});
