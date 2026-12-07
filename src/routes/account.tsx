@@ -7,6 +7,7 @@ import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
 import { MemberProgressHistory } from "@/components/MemberProgressHistory";
 import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
 import { MemberEducation, MemberEducationDesk } from "@/components/MemberEducation";
+import { MemberMatchingPreferences } from "@/components/MemberMatchingPreferences";
 import { MemberAccountability } from "@/components/MemberAccountability";
 import { MemberFitnessCalendar } from "@/components/MemberFitnessCalendar";
 import { authenticatedExperience } from "@/lib/experience";
@@ -585,6 +586,7 @@ function SignedInAccount() {
             <MemberFitnessGoals userId={s.accountId} units={units} />
           </div>
           <MemberAccountability userId={s.accountId} />
+          <MemberMatchingPreferences userId={s.accountId} />
           <div id="private-progress-history" className="scroll-mt-24">
             <MemberProgressHistory userId={s.accountId} units={units} />
             <MemberCoreObservations userId={s.accountId} />
