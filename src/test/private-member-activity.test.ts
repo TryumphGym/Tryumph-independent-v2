@@ -348,3 +348,36 @@ it("keeps manual workout details and mutations owner-only", async () => {
   expect((await asUser(db, partner, remove, [id])).rows).toEqual([]);
   expect((await asUser(db, owner, remove, [id])).rows).toEqual([{ id }]);
 });
+
+it("counts only completed-date manual workouts while preserving owner isolation", async () => {
+  const query = "SELECT * FROM my_manual_workout_summary()";
+  const prior = (await asUser(db, owner, query)).rows[0] as {
+    week_workouts: number;
+    month_workouts: number;
+    lifetime_workouts: number;
+  };
+  await asUser(
+    db,
+    owner,
+    `
+    INSERT INTO member_workout_log(id,title,activity_on) SELECT gen_random_uuid(),title,(now() AT TIME ZONE 'UTC')::date + day_offset
+    FROM (VALUES ('Summary this week',-2),('Summary this month',-15),('Summary older',-45),('Summary future',5)) entries(title,day_offset)
+  `,
+  );
+  expect((await asUser(db, owner, query)).rows).toEqual([
+    {
+      week_workouts: prior.week_workouts + 1,
+      month_workouts: prior.month_workouts + 2,
+      lifetime_workouts: prior.lifetime_workouts + 3,
+    },
+  ]);
+  for (const actor of [partner, admin]) {
+    expect((await asUser(db, actor, query)).rows).toEqual([
+      {
+        week_workouts: 0,
+        month_workouts: 0,
+        lifetime_workouts: 0,
+      },
+    ]);
+  }
+});

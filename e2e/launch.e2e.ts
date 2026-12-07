@@ -365,3 +365,17 @@ test("live discovery resets search and local date together", async ({ page }) =>
   await expect(search).toHaveValue("");
   await expect(date).toHaveValue("");
 });
+
+test("shared transitions respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/on-demand");
+  const duration = await page.evaluate(() => {
+    const element = document.createElement("button");
+    element.className = "btn";
+    document.body.append(element);
+    const duration = window.getComputedStyle(element).transitionDuration;
+    element.remove();
+    return duration;
+  });
+  expect(duration).toBe("0.001s");
+});

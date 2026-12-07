@@ -4640,6 +4640,14 @@ export type Database = {
         Args: { p_trybe: string; p_recipient: string };
         Returns: undefined;
       };
+      my_manual_workout_summary: {
+        Args: never;
+        Returns: {
+          week_workouts: number;
+          month_workouts: number;
+          lifetime_workouts: number;
+        }[];
+      };
       my_trybe_groups: {
         Args: Record<never, never>;
         Returns: { id: string; name: string; description: string; is_owner: boolean }[];

@@ -48,6 +48,19 @@ export function MemberAccountability({ userId }: { userId: string }) {
     },
   });
 
+  const summary = useQuery({
+    queryKey: ["private-manual-workout-summary", userId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase
+        .rpc("my_manual_workout_summary")
+        .abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data[0] ?? null;
+    },
+  });
+
   async function saveGoal() {
     if (goalDraft === undefined) return;
     setBusy(true);
@@ -113,6 +126,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
       resetWorkout();
       if (!editing && page > 0) setPage(0);
       else await refetch();
+      void summary.refetch();
       toast.success(editing ? "Workout updated" : "Workout logged");
     } catch {
       toast.error("Could not save your workout. Try again.");
@@ -136,6 +150,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
       if (editing === id) resetWorkout();
       if (page > 0 && data?.workouts.length === 1) setPage(page - 1);
       else await refetch();
+      void summary.refetch();
       toast.success("Workout deleted");
     } catch {
       toast.error("Could not delete your workout. Try again.");
@@ -156,6 +171,44 @@ export function MemberAccountability({ userId }: { userId: string }) {
         Your self-reported workouts are private and tracked separately from your
         login streak.
       </p>
+      <div aria-label="Self-reported workout totals">
+        {summary.isPending && <p role="status">Loading workout totals…</p>}
+        {summary.isError && (
+          <p role="alert">
+            Workout totals are unavailable.{" "}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => void summary.refetch()}
+            >
+              Retry totals
+            </button>
+          </p>
+        )}
+        {summary.data && (
+          <>
+            <dl className="grid grid-cols-3 gap-2 text-sm">
+              <div>
+                <dt>Last 7 days</dt>
+                <dd className="font-semibold">{summary.data.week_workouts}</dd>
+              </div>
+              <div>
+                <dt>Last 30 days</dt>
+                <dd className="font-semibold">{summary.data.month_workouts}</dd>
+              </div>
+              <div>
+                <dt>All time</dt>
+                <dd className="font-semibold">
+                  {summary.data.lifetime_workouts}
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Self-reported workouts only. Date boundaries use UTC.
+            </p>
+          </>
+        )}
+      </div>
       {isPending && <p role="status">Loading goals and workouts…</p>}
       {isError && (
         <button
