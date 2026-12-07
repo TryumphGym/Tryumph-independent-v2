@@ -22,6 +22,7 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
+  const updating = useRef(false);
   const pending = useRef<{ key: string; id: string } | null>(null);
   const today = asLocalCalendarInput(new Date().toISOString()).slice(0, 10);
   const entries = useQuery({
@@ -50,7 +51,8 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
     success: string,
     after?: () => void,
   ) {
-    if (busy) return;
+    if (updating.current) return;
+    updating.current = true;
     setBusy(true);
     setStatus("");
     setFailed(false);
@@ -63,6 +65,7 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
     } catch {
       setFailed(true);
     } finally {
+      updating.current = false;
       setBusy(false);
     }
   }
@@ -86,6 +89,7 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
             className="space-y-3"
             onSubmit={(event) => {
               event.preventDefault();
+              if (updating.current) return;
               const form = event.currentTarget;
               const values = new FormData(form);
               const optional = (field: string) => {
@@ -272,7 +276,9 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
                             .from("member_core_observations")
                             .delete()
                             .eq("user_id", userId)
-                            .eq("id", entry.id),
+                            .eq("id", entry.id)
+                            .select("id")
+                            .single(),
                         "Observation deleted.",
                       );
                     }}
