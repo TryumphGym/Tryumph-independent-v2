@@ -3,6 +3,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const count = z.number().int().nonnegative();
+const trainerActivitySchema = z.object({
+  registeredTrainers: count,
+  activeTrainers30d: count,
+  cohortStart: z.string(),
+  cohortEnd: z.string(),
+  cohort: z.object({ signups: count, activated: count, returned: count.nullable() }).nullable(),
+});
 const memberActivitySchema = z.object({
   registeredMembers: count,
   dailyActiveMembers: count,
@@ -53,8 +60,9 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     ).toISOString();
 
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, ...queries] = await Promise.all([
       memberActivityRequest,
+      supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin
         .from("certifications")
         .select("id", { count: "exact", head: true })
@@ -104,6 +112,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       throw new Error("Tryumph HQ could not verify all operational counts");
     const counts = queries.map((result) => result.count as number);
     const activity = memberActivitySchema.safeParse(memberActivity.data);
+    const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
 
     const settings = await Promise.all([
       supabaseAdmin
@@ -143,6 +152,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
       registeredProfiles: counts[9]!,
       memberActivity:
         memberActivity.error || !activity.success ? null : activity.data,
+      trainerActivity: trainerActivity.error || !trainerVisits.success ? null : trainerVisits.data,
       approvedVideos: counts[10]!,
       settings: {
         creatorMembershipsEnabled: settings[0]!.data!.enabled,
