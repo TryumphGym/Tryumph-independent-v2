@@ -5,7 +5,7 @@ ALTER TABLE public.program_editions ADD CONSTRAINT program_edition_pdf_daily_min
 -- including dashboard suggestions. Private library and entitlement functions
 -- do not use this public projection to authorize existing purchases.
 CREATE OR REPLACE FUNCTION tryumph_internal.public_program_edition_approved(p_program_id uuid,p_edition_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $eligibility$
  SELECT EXISTS(
   SELECT 1 FROM public.program_editions e JOIN public.trainer_programs p ON p.id=e.program_id
   WHERE e.id=p_edition_id AND p.id=p_program_id AND p.current_edition=e.id
@@ -15,7 +15,7 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $
     AND NOT EXISTS(SELECT 1 FROM public.program_edition_videos x JOIN public.trainer_videos v ON v.id=x.video_id WHERE x.edition_id=e.id AND v.review_status<>'approved')
     AND NOT EXISTS(SELECT 1 FROM public.program_edition_images x JOIN public.program_images i ON i.id=x.image_id WHERE x.edition_id=e.id AND i.review_status<>'approved')
  );
-$;
+$eligibility$;
 REVOKE ALL ON FUNCTION tryumph_internal.public_program_edition_approved(uuid,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION tryumph_internal.public_program_edition_approved(uuid,uuid) TO anon,authenticated,service_role;
 -- Public discovery returns only curated card metadata, never edition documents,
@@ -51,10 +51,6 @@ BEGIN
      EXISTS(SELECT 1 FROM public.program_edition_videos v WHERE v.edition_id=p.current_edition) AS has_video
    FROM public.discoverable_programs p JOIN public.profiles t ON t.id=p.trainer_id JOIN public.program_editions edition ON edition.id=p.current_edition
    WHERE public.trainer_is_eligible(p.trainer_id,false)
-     AND tryumph_internal.public_program_edition_approved(p.id,p.current_edition)
-     AND public.program_edition_pdfs_ready(p.current_edition)
-     AND NOT EXISTS(SELECT 1 FROM public.program_edition_videos x JOIN public.trainer_videos v ON v.id=x.video_id WHERE x.edition_id=p.current_edition AND v.review_status<>'approved')
-     AND NOT EXISTS(SELECT 1 FROM public.program_edition_images x JOIN public.program_images i ON i.id=x.image_id WHERE x.edition_id=p.current_edition AND i.review_status<>'approved')
      AND (p_trainer IS NULL OR p.trainer_id=p_trainer)
  ), metadata AS (
    SELECT e.*,CASE WHEN has_pdf AND has_video THEN 'mixed' WHEN has_pdf THEN 'pdf' WHEN has_video THEN 'video' ELSE 'other' END AS fmt,
@@ -84,7 +80,7 @@ BEGIN
      AND ((p_min_price=0 AND p_max_price=1000000) OR (m.s->>'mode' IN ('free','native') AND m.cents BETWEEN p_min_price AND p_max_price))
      AND (p_difficulty='all' OR m.s->>'difficulty'=p_difficulty)
      AND m.tags @> coalesce(p_goals,'{}')
-     AND (p_equipment='' OR (p_equipment='No equipment' AND (coalesce(m.s->'equipment','[]'::jsonb)='[]'::jsonb OR m.s->'equipment' <@ '["No equipment"]'::jsonb)) OR (p_equipment<>'No equipment' AND EXISTS(SELECT 1 FROM jsonb_array_elements_text(coalesce(m.s->'equipment','[]'::jsonb)) g WHERE lower(g)=lower(p_equipment))))
+     AND (p_equipment='' OR (p_equipment='No equipment' AND (m.s->'equipment'='["No equipment"]'::jsonb)) OR (p_equipment<>'No equipment' AND EXISTS(SELECT 1 FROM jsonb_array_elements_text(coalesce(m.s->'equipment','[]'::jsonb)) g WHERE lower(g)=lower(p_equipment))))
      AND m.weeks<=p_max_weeks AND (p_max_daily_minutes=0 OR m.daily<=p_max_daily_minutes)
      AND (p_category='all' OR m.s->>'category'=p_category)
  )
