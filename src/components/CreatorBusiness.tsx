@@ -1120,57 +1120,38 @@ export function CreatorComments() {
   );
 }
 export function TrainerUpcomingLives({ trainerId }: { trainerId: string }) {
-  const [items, setItems] = useState<Tables<"discoverable_lives">[]>([]),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    setItems([]);
-    void supabase
-      .from("discoverable_lives")
-      .select("*")
-      .eq("trainer_id", trainerId)
-      .gte("starts_at", new Date(Date.now() - 3 * 3600000).toISOString())
-      .order("starts_at")
-      .limit(8)
-      .then((r) => {
-        if (active) {
-          setError(r.error ? "Live schedule unavailable" : "");
-          setItems(
-            (r.data ?? []).filter(
-              (l) =>
-                l.starts_at &&
-                l.minutes &&
-                Date.parse(l.starts_at) + l.minutes * 60000 > Date.now(),
-            ),
-          );
-        }
+  return <UpcomingLives key={trainerId} trainerId={trainerId}/>;
+}
+function UpcomingLives({trainerId}:{trainerId:string}) {
+  const [items,setItems]=useState<Tables<"discoverable_lives">[]>([]);
+  const [error,setError]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setItems([]);setError(false);setLoading(true);
+    void supabase.from("discoverable_lives").select("*")
+      .eq("trainer_id",trainerId)
+      .gte("starts_at",new Date(Date.now()-3*3600000).toISOString())
+      .order("starts_at").order("id").limit(24).abortSignal(controller.signal)
+      .then(r=>{
+        if(controller.signal.aborted)return;
+        if(r.error)setError(true);
+        else setItems((r.data??[]).filter(l=>l.starts_at&&l.minutes&&Date.parse(l.starts_at)+l.minutes*60000>Date.now()).slice(0,8));
+        setLoading(false);
+      },()=>{
+        if(!controller.signal.aborted){setError(true);setLoading(false);}
       });
-    return () => {
-      active = false;
-    };
-  }, [trainerId]);
-  return error ? (
-    <p role="status">{error}</p>
-  ) : items.length ? (
-    <section className="card my-4 p-5 space-y-3">
-      <h2 className="text-xl font-bold">Live with this trainer</h2>
-      {items.map((l) => (
-        <article key={l.id}>
-          <h3 className="font-semibold">
-            {l.status === "live" ? "Live now · " : ""}
-            {l.title}
-          </h3>
-          <p>
-            {l.starts_at && new Date(l.starts_at).toLocaleString()} ·{" "}
-            {l.session_type === "subscriber"
-              ? "Subscribers only"
-              : "$5 drop-in · included for this trainer’s subscribers"}
-          </p>
-        </article>
-      ))}
-      <Link to="/live" className="btn btn-outline">
-        View classes and join
-      </Link>
-    </section>
-  ) : null;
+    return ()=>controller.abort();
+  },[trainerId,attempt]);
+  return <section className="card my-4 p-5 space-y-3" aria-label="Trainer live schedule">
+    <h2 className="text-xl font-bold">Live with this trainer</h2>
+    {loading?<p role="status">Loading live schedule…</p>:error?<p role="alert">Live schedule unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry schedule</button></p>:items.length?items.map(l=><article key={l.id}>
+      <h3 className="font-semibold">{l.status==="live"?"Live now · ":""}{l.title}</h3>
+      <p>{l.starts_at&&new Date(l.starts_at).toLocaleString()} · {l.session_type==="subscriber"?"Subscribers only":"$5 drop-in · included for eligible subscribers"}</p>
+      {l.id&&l.session_type==="scheduled"&&<Link to="/live" search={{classId:l.id}} className="text-sm underline">View class details</Link>}
+    </article>):<p>No upcoming live classes are currently listed.</p>}
+    <p className="text-xs text-muted-foreground">The live class page confirms current availability and access requirements. A listing is not a reservation.</p>
+    <Link to="/live" className="btn btn-outline">Browse live classes</Link>
+  </section>;
 }
