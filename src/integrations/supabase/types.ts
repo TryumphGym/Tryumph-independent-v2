@@ -4113,6 +4113,8 @@ export type Database = {
     Functions: {
       founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };
+      save_member_matching_preferences: { Args: { p_preferences: Json }; Returns: undefined };
+      read_member_matching_preferences: { Args: never; Returns: Json };
       save_member_biography: {
         Args: { p_biography: string; p_share_with_friends: boolean };
         Returns: undefined;
