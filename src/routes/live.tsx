@@ -26,7 +26,7 @@ import {
 const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
 export const Route = createFileRoute("/live")({
-  validateSearch: z.object({ classId: contentId.optional().catch(undefined) }),
+  validateSearch: z.object({ classId: contentId.optional().catch(undefined), trainer: z.string().uuid().optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "Live Classes — Tryumph Gym" },
@@ -47,10 +47,10 @@ export const Route = createFileRoute("/live")({
 
 function Live() {
   const me = useUserId();
-  const { classId } = Route.useSearch();
-  return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}`} classId={classId} />;
+  const { classId,trainer } = Route.useSearch();
+  return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}:${trainer??""}`} classId={classId} initialTrainer={classId?undefined:trainer} />;
 }
-function LiveForIdentity({ classId }: { classId: string | undefined }) {
+function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefined;initialTrainer?:string }) {
   const { s, reserve } = useStore();
   const navigate = useNavigate();
   const [room, setRoom] = useState<
@@ -65,7 +65,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   >(null);
   const [subscribed, setSubscribed] = useState<Set<string>>(new Set());
   const [focus, setFocus] = useState<string[]>([]);
-  const [selectedTrainer, setSelectedTrainer] = useState("");
+  const [selectedTrainer, setSelectedTrainer] = useState(initialTrainer??"");
   const [search, setSearch] = useState("");
   const [classDay, setClassDay] = useState("");
   const [classState,setClassState]=useState("all");

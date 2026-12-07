@@ -37,7 +37,7 @@ import {
 const workoutColumns = "description,spotify_url,id,user_id,title,category,level,path,minutes,breaks,equipment,pregnancy_safe,access_scope,playlist,break_seconds,required_equipment,optional_equipment,discovery_tags,intensity,modification_notes";
 
 export const Route = createFileRoute("/on-demand")({
-  validateSearch: z.object({ v: z.string().optional() }),
+  validateSearch: z.object({ v: z.string().optional(), trainer:z.string().uuid().optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "On-Demand Workouts — Tryumph Gym" },
@@ -77,13 +77,14 @@ type Tab = "all" | "later" | "history" | "programs";
 const emptyWorkouts: Uploaded[] = [];
 function OnDemand() {
   const viewer = useUserId();
-  return <OnDemandForViewer key={viewer ?? "signed-out"} viewer={viewer} />;
+  const {trainer}=Route.useSearch();
+  return <OnDemandForViewer key={`${viewer??"signed-out"}:${trainer??""}`} viewer={viewer} initialTrainer={trainer} />;
 }
-function OnDemandForViewer({viewer}:{viewer:string|null}) {
+function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTrainer?:string}) {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
   const [focus, setFocus] = useState<string[]>([]);
-  const [selectedTrainer, setSelectedTrainer] = useState("");
+  const [selectedTrainer, setSelectedTrainer] = useState(initialTrainer??"");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<string[]>([]),
     [lvl, setLvl] = useState("All levels");

@@ -203,7 +203,7 @@ function TrainerProfileContent({ id }: { id: string }) {
         (!trainer.services || trainer.services.includes("coaching")) && (
           <PrivateBookingForm trainerId={trainer.id} rate={trainer.rate} />
         )}
-      {trainer && <TrainerUpcomingLives trainerId={trainer.id} />}
+      {trainer && <section aria-label="Trainer live availability"><TrainerUpcomingLives trainerId={trainer.id} /><Link className="btn btn-outline mt-2" to="/live" search={{trainer:trainer.id}}>Browse this trainer’s live schedule</Link></section>}
       {trainer && <WorkWithMe trainerId={trainer.id} />}
       {trainer && <TrainerStorefront trainerId={trainer.id} />}
       {trainer && (
@@ -212,7 +212,7 @@ function TrainerProfileContent({ id }: { id: string }) {
           <CreatorVideos trainerId={trainer.id} />
         </>
       )}
-      {trainer && <TrainerPublicWorkouts trainerId={trainer.id} />}
+      {trainer && <section aria-label="Trainer workout directory"><TrainerPublicWorkouts trainerId={trainer.id}/><Link className="btn btn-outline mt-2" to="/on-demand" search={{trainer:trainer.id}}>Browse this trainer’s workouts</Link></section>}
       {trainer && <ProgramCatalog trainerId={trainer.id} />}
       {trainer && (
         <TrainerReviews
