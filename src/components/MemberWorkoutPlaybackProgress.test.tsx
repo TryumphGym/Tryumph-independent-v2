@@ -36,3 +36,29 @@ it("resumes only on request, saves a private position, and labels completion as 
   await screen.findByText("Saved progress removed.");
   await waitFor(()=>expect(screen.queryByRole("button",{name:"Resume saved position"})).toBeNull());
 });
+
+
+it("clears saved progress without reading an unavailable player and rejects invalid saved positions",async()=>{
+  let data: {position:number;completed:boolean}|null={position:30,completed:false};
+  fixture.rpc.mockImplementation((method:string)=>{
+    if(method==="read_member_workout_playback")return {abortSignal:async()=>({data,error:null})};
+    if(method==="clear_member_workout_playback")data=null;
+    return Promise.resolve({error:null});
+  });
+  const getPosition=vi.fn(()=>NaN);
+  const client=new QueryClient();
+  const view=render(<QueryClientProvider client={client}>
+    <MemberWorkoutPlaybackProgress owner="member-a" videoId="video-a" duration={600} getPosition={getPosition} seek={vi.fn()} ready />
+  </QueryClientProvider>);
+  fireEvent.click(await screen.findByRole("button",{name:"Save current position"}));
+  await screen.findByRole("alert");
+  expect(fixture.rpc.mock.calls.some(([name])=>name==="save_member_workout_playback")).toBe(false);
+  getPosition.mockClear();
+  view.rerender(<QueryClientProvider client={client}>
+    <MemberWorkoutPlaybackProgress owner="member-a" videoId="video-a" duration={600} getPosition={getPosition} seek={vi.fn()} ready={false} />
+  </QueryClientProvider>);
+  fireEvent.click(screen.getByRole("button",{name:"Clear saved progress"}));
+  await screen.findByText("Saved progress removed.");
+  expect(getPosition).not.toHaveBeenCalled();
+  expect(fixture.rpc).toHaveBeenCalledWith("clear_member_workout_playback",{p_owner:"member-a",p_video:"video-a"});
+});
