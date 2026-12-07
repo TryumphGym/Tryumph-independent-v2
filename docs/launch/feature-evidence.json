@@ -6046,9 +6046,9 @@
     "frontend": "Account has a member-controlled education topic browser. Admin has draft, review and publication controls.",
     "backend": "0117 requires independent qualification-scoped review and a separate publisher. No educational content seeded.",
     "local": "Isolated education lifecycle and authorization regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Qualified content review and approved publication remain open. Verify hosted role separation first."
+    "remaining": "Hosted synthetic qualification, independent review, publication and revocation passed in a rollback-only test. Browser editor workflow and qualified real content remain open."
   },
   "Optional front, side and back views": {
     "origin": "Existing",
@@ -6093,32 +6093,32 @@
   "Shared Tryumph workouts": {
     "origin": "Newly requested",
     "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
     "implementation": "Partially implemented",
     "frontend": "Trybes accepts public workout links in member-only posts, and the workout catalog provides a stable link.",
     "backend": "0115 accepts approved public catalog workouts and denies program-private workouts.",
-    "remaining": "Hosted browser acceptance, plus typed share field in Studio multi-Trybe publication if required."
+    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
   },
   "Shared programs": {
     "origin": "Newly requested",
     "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
     "implementation": "Partially implemented",
     "frontend": "Trybes accepts the normal /programs/:id catalog page as a typed link in member-only posts.",
     "backend": "0115 requires an approved published edition, leaves all enrollment, checkout and asset authorization intact.",
-    "remaining": "Hosted verify paid and members-only previews remain separate from actual access, plus allowlisted publishing surfaces."
+    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
   },
   "Shared live classes": {
     "origin": "Newly requested",
     "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
     "implementation": "Partially implemented",
     "frontend": "Trybes links to the exact public class card; opening the link does not reserve or join.",
     "backend": "0115 permits discoverable unexpired public sessions and rejects subscriber sessions; normal class permission code remains active.",
-    "remaining": "Hosted browser acceptance with eligible and ineligible sessions. Direct-message or Studio multi-placement links remain separate."
+    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
   },
   "Other authorized Tryumph content links": {
     "origin": "Newly requested",
@@ -6806,9 +6806,9 @@
     "frontend": "Studio reports a coarsened count of unique signed-in workout viewers.",
     "backend": "0118 deduplicates authorized playback starts by trainer and reporting range and suppresses cohorts below 10.",
     "local": "Trainer-scoped database regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Confirm hosted reporting, low counts and trainer isolation. Guest viewers are excluded."
+    "remaining": "Hosted SQL verified cohort suppression, distinct signed-in viewers and cross-trainer isolation, and desktop/mobile verified report rendering. Actual provider playback acceptance still pending."
   },
   "Audience retention": {
     "origin": "Existing",
@@ -6816,9 +6816,9 @@
     "frontend": "Studio reports average workout viewing in sampled sessions alongside program progress.",
     "backend": "0118 aggregates authorized playback checkpoints, suppresses under 10 checkpoint viewers and rounds down to five percentage points.",
     "local": "Player and database regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify provider playback checkpoints and short-session sampling limits on hosted QA."
+    "remaining": "Hosted SQL verified the sampled watch aggregate. Verify real protected playback checkpoints under separate approval."
   },
   "Workout completion": {
     "origin": "Existing",
@@ -6876,9 +6876,9 @@
     "frontend": "Studio shows approximate signed-in non-owner outbound clicks without interrupting seller navigation.",
     "backend": "0116 stores trainer and UTC day totals only. Reports are owner-scoped.",
     "local": "Isolated database and storefront browser-component regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Verify hosted links, totals, range controls and cross-trainer denial. Counts exclude guests and are neither sales nor unique visitors."
+    "remaining": "Desktop and mobile signed-in click delivery, owner totals, cross-trainer denial and exact cleanup verified. Counts exclude guests and are neither sales nor unique visitors."
   },
   "Exclude private health information, progress photos, personal notes and private messages from general analytics": {
     "origin": "Existing",

@@ -396,3 +396,12 @@ Approval applies only to commit `81c8674844dfe14a1df546af4f95e432b0881840` and t
 Read-only preflight matched the expected Worker, schema ledger, tables, private buckets, reviewer rule, cron and restricted gates. TypeScript, ordered migration replay, clean archive build, Wrangler dry run and eight local desktop/mobile browser cases passed. The browser checks covered workout discovery and anonymous Studio/Admin denial.
 
 The exact candidate's full local regression suite passed **616 tests across 123 files**. Post-candidate discovery metadata changes, including migration `0119`, are outside this approval packet.
+
+**Rollout completed.** QA serves exact tag `81c8674844dfe14a1df546af4f95e432b0881840` on Worker version `219924b4-5bc6-465e-907d-93810525db98` at 100% traffic. The four migrations were individually applied and checked in order. Postflight confirmed `0118` and absence of the `0119` no-jumping tag. Production and restricted bindings remained unchanged.
+
+- Hosted desktop and mobile verified catalog error/retry, filter reset, local-date report endpoints and trainer report account switching. Seven public routes passed on both viewports.
+- A rollback-only hosted transaction exercised author/member/outsider boundaries for workout, paid program and public live references. Shared references did not create a booking, program enrollment or order. Browser attachment previews across the three roles remain open.
+- Hosted desktop and mobile each clicked one benign storefront fixture. The harness blocked the seller hostname, and the exact aggregate contained two clicks without visitor rows. Rollback-only checks confirmed cross-trainer denial and owner aggregation. Cleanup restored the storefront item and click counts to zero.
+- Rollback-only analytics verified distinct viewers, small-cohort suppression, a 50% sampled watch aggregate and foreign trainer isolation. Actual provider checkpoint acceptance remains separate.
+- Rollback-only synthetic education verified the independent qualification, refusal of author self-review and reviewer self-publication, editor publication to the member read path, and immediate removal from that read path after qualification revocation. No education account, qualification, article or audit fixture persisted. Browser review desk acceptance remains open.
+- Safety postflight found no synthetic posts or users and zero checkout, private payment, earnings, recording, scan or push delivery rows. Existing QA attendance remained at two.
