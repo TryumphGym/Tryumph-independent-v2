@@ -1,4 +1,5 @@
 import { WorkoutComments } from "@/components/WorkoutComments";
+import { CreatorContentSchedule } from "@/components/CreatorContentSchedule";
 import { CreatorTrybePublisher } from "@/components/CreatorTrybePublisher";
 import { StudioNavigation, StudioSubnav, STUDIO_SECTIONS } from "@/components/StudioNavigation";
 import {
@@ -227,6 +228,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
               </button>
             ))}
           </div>
+          {me && <CreatorContentSchedule key={me} owner={me} />}
           <AccountNoticeCenter trainer />
           <ActiveMilestones days={s.activeDays} role="trainer" />
           {me && <TrainerAchievementsPanel trainerId={me} />}
