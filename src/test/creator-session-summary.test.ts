@@ -158,9 +158,10 @@ it("counts distinct delivered private appointments only and suppresses small rep
   for(let i=0;i<10;i++) {
     const id = "a1350000-0000-4000-8000-"+String(i+1).padStart(12,"0");
     await db.query("INSERT INTO auth.users(id,email) VALUES($1,$2)",[id,id+"@fixture.invalid"]);
-    for (let day=15;day<=16;day++) {
-      const date="2037-11-"+day;
-      await db.query("INSERT INTO private_session_access(checkout_id,trainer_id,member_id,day,time,starts_at,status,delivered_at) VALUES($1,$2,$3,$4,'10:00',$4::timestamptz,'paid',$4::timestamptz)",["repeat-"+id+"-"+day,trainer,id,date]);
+    // Respect the real unique trainer/day/time booking constraint.
+    const date="2037-11-"+(15+i);
+    for (const time of ["10:00","11:00"]) {
+      await db.query("INSERT INTO private_session_access(checkout_id,trainer_id,member_id,day,time,starts_at,status,delivered_at) VALUES($1,$2,$3,$4::date,$5::text,($4::date+($5::text)::time) AT TIME ZONE 'UTC','paid',($4::date+($5::text)::time) AT TIME ZONE 'UTC')",["repeat-"+id+"-"+time,trainer,id,date,time]);
     }
   }
   expect((await asUser(db,trainer,query,[start,end])).rows[0]).toMatchObject({report:{repeatPrivateClients:10}});

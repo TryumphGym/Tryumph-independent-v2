@@ -431,7 +431,7 @@ it("exports selected fitness records for the authenticated member only", async (
   const result = (await openExport(owner, owner)).rows[0];
   expect(result).toMatchObject({
     data: {
-      format_version: 1,
+      format_version: 2,
       current_goal: "Build strength",
       goals: [{ title: "Daily walk", metrics: ["strength", "energy"] }],
       workout_log: expect.arrayContaining([
