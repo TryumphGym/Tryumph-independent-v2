@@ -157,3 +157,7 @@ QA Worker `67480059-ba04-429f-a08b-d5e5ea3ff67c` serves approved application com
 ### Consolidated launch-readiness candidate
 
 The gate-off QA candidate combines workout discovery recovery, trainer report account isolation, typed community references, reviewed education infrastructure, and limited workout and storefront analytics. Build, dry run, migration replay, TypeScript, local browser acceptance and 616 automated tests passed. Existing QA stays on `3e2a63b` through `0114` pending approval. [Exact rollout packet](QA_INTEGRATED_CANDIDATE.md#consolidated-community-references-education-and-trainer-analytics)
+
+### December 7 discovery and workout totals rollout
+
+QA serves `aeacb86` at Worker version `4f533335-029a-475c-8f2b-4278312e73d5` through migration `0121`. Desktop and mobile verified live date filters, reduced motion and workout totals refresh. Exact synthetic artifacts and the prior hosted attachment and education fixtures were cleaned. [Rollout and test evidence](QA_INTEGRATED_CANDIDATE.md#consolidated-live-discovery-body-area-filters-and-private-workout-totals)

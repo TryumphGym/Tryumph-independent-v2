@@ -6098,7 +6098,7 @@
     "implementation": "Partially implemented",
     "frontend": "Trybes accepts public workout links in member-only posts, and the workout catalog provides a stable link.",
     "backend": "0115 accepts approved public catalog workouts and denies program-private workouts.",
-    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
+    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
   },
   "Shared programs": {
     "origin": "Newly requested",
@@ -6108,7 +6108,7 @@
     "implementation": "Partially implemented",
     "frontend": "Trybes accepts the normal /programs/:id catalog page as a typed link in member-only posts.",
     "backend": "0115 requires an approved published edition, leaves all enrollment, checkout and asset authorization intact.",
-    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
+    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
   },
   "Shared live classes": {
     "origin": "Newly requested",
@@ -6118,7 +6118,7 @@
     "implementation": "Partially implemented",
     "frontend": "Trybes links to the exact public class card; opening the link does not reserve or join.",
     "backend": "0115 permits discoverable unexpired public sessions and rejects subscriber sessions; normal class permission code remains active.",
-    "remaining": "Hosted rollback-only SQL verified author, member and outsider reference boundaries and no entitlement or financial side effects. Browser attachment acceptance and additional sharing surfaces remain open."
+    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
   },
   "Other authorized Tryumph content links": {
     "origin": "Newly requested",
@@ -6756,9 +6756,9 @@
     "frontend": "Trainer focus editor and member discovery expose an explicit No jumping option.",
     "backend": "0119 registers the exact trainer-selected focus tag. Approved catalog feeds preserve it without inferring it from low-impact.",
     "local": "Isolated catalog SQL verified explicit tagging and no low-impact inference",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Post-candidate change. Verify trainer save and member discovery on desktop and mobile after separate approval."
+    "remaining": "Desktop and mobile controls plus explicit published metadata SQL passed. Trainer editor save and full rendered catalog matrix remain open."
   },
   "Low-impact options": {
     "origin": "Existing",
@@ -6926,9 +6926,9 @@
     "frontend": "Private workout journal displays last 7 days, last 30 days and all-time manual totals.",
     "backend": "Owner-scoped invoker aggregate counts explicit activity dates and legacy UTC log dates.",
     "local": "Owner-only date bucket and cross-account isolated database regression",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify hosted manual summary refresh and complete verified platform activity summaries."
+    "remaining": "Desktop and mobile manual workout create/edit/delete refresh plus hosted date buckets and owner isolation passed. Verified platform activity summaries remain open."
   },
   "Create an encouraging achievement system called Your Tryumphs": {
     "origin": "Existing",
@@ -7016,9 +7016,9 @@
     "frontend": "Shared trainer focus editor and member filter include explicit body areas.",
     "backend": "0120 registers body-area focus tags and approved catalog filtering uses those explicit tags.",
     "local": "Isolated published-catalog regression checks explicit tags and no text inference.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted save, filter and unauthorized-surface checks after approval."
+    "remaining": "Desktop and mobile controls plus explicit published metadata SQL passed. Trainer editor save and full rendered catalog matrix remain open."
   },
   "Accessibility modifications": {
     "origin": "Existing",
@@ -7336,9 +7336,9 @@
     "frontend": "Live discovery now supports local calendar date, trainer/title/category search, focus and a shared reset.",
     "backend": "Date applies an inclusive local-day start and exclusive next day on the approved catalog without changing class access.",
     "local": "TypeScript and desktop/mobile filter reset checks",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Post-candidate follow-up. Verify relevant catalog timezones, matching and remaining schedule filter surfaces."
+    "remaining": "Hosted desktop and mobile date request boundaries and clear-all passed. Additional timezones and schedule filter surfaces remain open."
   },
   "Do not use sensitive health information for advertising targeting": {
     "origin": "Existing",
@@ -7946,9 +7946,9 @@
     "frontend": "Shared styles now respect the operating system reduced-motion setting.",
     "backend": "Only presentation changes; user actions and permission checks are unchanged.",
     "local": "Source reviewed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Complete hosted reduced-motion and interactive control regression across major routes."
+    "remaining": "Desktop and mobile confirmed the shared reduced-motion style. Verify additional interactive surfaces."
   },
   "Cluttered interfaces": {
     "origin": "Existing",
