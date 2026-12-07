@@ -2242,23 +2242,23 @@
   },
   "Content drafts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Program Builder saves structured drafts including planned recordings, PDF metadata and variations; Creator Trybe Publisher saves and resumes drafts and cancelled schedules; tier and Spotlight planning are separate drafts",
+    "backend": "Owner-scoped draft persistence, independently reviewed publication and gate-off commerce; saves do not publish or charge",
+    "local": "TrainerProgramBuilder 4/4, CreatorTrybePublisher 3/3, scheduled-creator-trybe-publications 4/4, creator-studio 34/34 passed on run 47899122660",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted authenticated draft persistence and review acceptance; workout uploads themselves still require a file and independent review."
   },
   "Subscriber-exclusive releases": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Video Studio offers subscriber-only, public or timed subscriber-first visibility, with reschedule and cancel-public-release controls",
+    "backend": "Protected videos require review, owner eligibility and explicit membership benefit; server-clock transition to public; rejection and expired eligibility prevent new release; raw path denial retained",
+    "local": "creator-marketplace 22/22 and creator-studio 34/34 passed on run 47899122660, including early release, reschedule, cancellation, protected media, unpurchased benefits and suspended eligibility",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted protected provider playback and approved commercial activation remain independently gated."
   },
   "Spotlight": {
     "origin": "Existing",
