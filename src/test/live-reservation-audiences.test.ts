@@ -9,7 +9,7 @@ it("shares upcoming public reservations only with selected friends and joined me
   for(const id of [a,b,c,t])await db.query("INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)",[id,id+"@fixture.invalid",JSON.stringify({requested_role:id===t?"trainer":"member",name:"Fixture"})]);
   await db.query("INSERT INTO certifications(user_id,name,expires,status,verified_at,verified_by) VALUES($1,'CPR/AED',(current_date+365)::text,'verified',now(),$2)",[t,c]);
   await db.query("INSERT INTO trainer_accounts(user_id,stripe_account_id,payouts_enabled) VALUES($1,'acct_fixture_live_share',true)",[t]);
-  const id=(await db.query<{id:string}>("INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,session_type) VALUES($1,'Fixture','Public class',now()+interval '1 day','scheduled') RETURNING id",[t])).rows[0]!.id;
+  const id=(await db.query<{id:string}>("INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,session_type,minutes) VALUES($1,'Fixture','Public class',now()+interval '1 day','scheduled',30) RETURNING id",[t])).rows[0]!.id;
   await db.query("INSERT INTO live_room_access(user_id,session_id,status) VALUES($1,$2,'pending')",[a,id]);
   await db.query("INSERT INTO friendships(user_id,friend_id,friend_name) VALUES($1,$2,'Friend'),($2,$1,'Owner')",[a,b]);
   await asUser(db,a,"SELECT create_member_trybe('Shared fixture','Fixture','public',$1)",[request]);

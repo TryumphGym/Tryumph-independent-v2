@@ -1262,13 +1262,13 @@
   },
   "Videos without eligible water breaks must be labeled ad-free and must not generate workout ad revenue sharing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Catalog labels unmarked videos ad-free",
-    "backend": "Water-break eligibility gates recording",
-    "local": "adBreaks and OnDemandPlayer tests",
+    "implementation": "Fully implemented",
+    "frontend": "Catalog/player label invalid or absent break sets Ad-Free; playback respects eligible marks only",
+    "backend": "Creative, impression and recognized settlement validation agree with player; duplicate credit and invalid marker sets denied; 50/50 recognized allocation unchanged",
+    "local": "Run 47902856542: community-media-and-ads 11/11 including invalid legacy markers, OnDemandPlayer 9/9 and break validation regressions passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify invalid legacy timestamps are labeled consistently and run approved attribution acceptance."
+    "remaining": "Hosted signed provider attribution remains separately approved; no provider activation."
   },
   "Clearly identified advertising": {
     "origin": "Existing",
@@ -1712,13 +1712,13 @@
   },
   "Use a consistent, clean, responsive, mobile-friendly filtering design": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workout, live and trainer pages expose versioned filtering controls; coverage varies by catalog",
-    "backend": "Filtering is applied on approved datasets with workout-specific selection",
-    "local": "DiscoveryFilters and everyday-discovery regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Shared quick-filter control, collapsible advanced filters, responsive grids, active-filter/reset controls in five directories",
+    "backend": "Existing eligible catalog scopes retained; filtering does not grant access",
+    "local": "Run 47902856542: 52/52 browser tests, compact filter/reset test in four engines/viewports; Programs and TrybeDirectory component regressions passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Reconcile Programs and Trybes along with desktop/mobile parity for these controls."
+    "remaining": "Authenticated hosted visual and assistive-technology acceptance remains separate."
   },
   "Difficulty": {
     "origin": "Existing",
@@ -2222,23 +2222,23 @@
   },
   "Content editing": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Studio renders owned workout editor and focus editor, program builder and Trybe draft editing",
+    "backend": "Account-bound owner predicates, concurrent edit check against previously read metadata, review re-evaluation; existing publication/entitlement gates retained",
+    "local": "Run 47902856542: TrainerWorkoutEditor 3/3, WorkoutFocusEditor 3/3, existing program/Trybe draft tests passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted edit and independent review acceptance; latest library-isolation changes await validation."
   },
   "Approval feedback": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Studio workout library displays review state and reviewer notes; edit submit confirms pending review and refreshes library; program review status retained",
+    "backend": "Independent review guard preserved; metadata changes cannot self-approve",
+    "local": "Run 47902856542: workout editor and focus editor 6/6; library refresh and pending review result, earlier creator-studio 34/34; build passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted review note visibility and independent reviewer acceptance for changed workout remain."
   },
   "Content drafts": {
     "origin": "Existing",
@@ -6122,13 +6122,13 @@
   },
   "Other authorized Tryumph content links": {
     "origin": "Newly requested",
-    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "local": "Run 47902856542: trybe-content-references 3/3 passed including trainer profile, unauthorized content, private program entitlement and zero financial activity",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes supports workouts, programs and live classes, and existing messaging supports eligible Trybe links.",
-    "backend": "Typed references are deliberately limited to authorized same-app routes with no entitlement grants.",
-    "remaining": "Determine any further linkable content types and verify their access rules."
+    "implementation": "Fully implemented",
+    "frontend": "Trybe posts accept exact internal trainer, program, workout and live class links; typed links open ordinary destination",
+    "backend": "Verified trainer eligibility, discoverable program, public workout and discoverable scheduled live required; posts retain original membership protection",
+    "remaining": "Hosted link navigation and full cross-feature access acceptance remain separate."
   },
   "Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files": {
     "origin": "Newly requested",
@@ -6622,13 +6622,13 @@
   },
   "Member-controlled Trybe visibility": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trybe audience and admission are configurable at group level.",
-    "backend": "Private group reads enforce membership.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account has private-by-default per-public-member-Trybe affiliation controls; friend panel shows individually shared affiliations",
+    "backend": "Owner-bound writes, mutual accepted unblocked friend reads; revoked on leave or restricted group status",
+    "local": "Run 47902856542: member-trybe-visibility SQL 1/1 and MemberTrybeVisibility component 2/2 passed; strict test indexing subsequently corrected",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify individual controls over whether others can see a member’s Trybe affiliation."
+    "remaining": "Hosted desktop/mobile privacy acceptance remains; restricted communities never appear in profile affiliation list."
   },
   "Other appropriately public discovery content": {
     "origin": "Existing",
@@ -6842,13 +6842,13 @@
   },
   "Membership growth": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio shows active paying subscribers.",
-    "backend": "0069 counts distinct entitled subscribers and reports no subscriber cohort series.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio reports starting/ending paid coverage, first retained payers, members gaining/losing coverage; clear suppression and definition",
+    "backend": "Distinct member receipt-based coverage excludes refunded, disputed and nonfulfillable receipts; owner and bounded dates enforced; rounded cohorts",
+    "local": "Run 47902856542: creator-membership-metrics 3/3 passed including deduplication, owner denial, small/future cohort suppression",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add verified growth over time with immutable receipt semantics."
+    "remaining": "Hosted acceptance remains; current receipt state can revise historical measurements; not immutable historical accounting."
   },
   "Transfers": {
     "origin": "Existing",
@@ -7212,13 +7212,13 @@
   },
   "Outstanding technical issues": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ exposes service gates and queued request indicators.",
-    "backend": "Admin tools include incident signals but no validated unified issue report.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ displays missing implementation rows, explicit release blockers, highest open requirement areas and link to tracker, alongside existing operational queues",
+    "backend": "Configured founder-only server parses internally reconciled build snapshot; no claim of live issue monitoring",
+    "local": "Run 47902856542: launch-readiness-summary 3/3, founder operational insight regressions 2/2, build passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify owner-visible operational status and connect relevant existing indicators."
+    "remaining": "Hosted founder view and live provider monitoring remain separate."
   },
   "Audit existing event collection, demand intelligence, creator metrics and founder analytics before adding new infrastructure": {
     "origin": "Existing",
@@ -7812,13 +7812,13 @@
   },
   "Avoid oversized filter panels, excessive visible options, horizontal overflow and inconsistent layouts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared focus filters use a disclosure and adaptive columns.",
-    "backend": "Filter requests use approved catalog scopes.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Three or four common choices per directory, advanced filters behind disclosures, responsive grids and wrapping chips",
+    "backend": "Existing catalog filters and eligibility rules remain unchanged",
+    "local": "Run 47902856542: compact filter keyboard/reset and overflow checks passed in desktop/mobile Chromium, Firefox and WebKit; TrybeDirectory and ProgramCatalog tests passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify remaining authenticated screens and keyboard/mobile behavior."
+    "remaining": "Hosted authenticated review of complex filters and narrow layouts remains separate."
   },
   "Preserve existing search functionality and business rules": {
     "origin": "Existing",
