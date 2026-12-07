@@ -14,6 +14,7 @@ import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
 import { CreatorMembershipGrowth, type MembershipGrowth, CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
 import { CreatorSessionSummary, type SessionComparison } from "./CreatorSessionSummary";
+import { CreatorWorkoutCompletionMetric } from "./CreatorWorkoutCompletionMetric";
 import { CreatorContentOutcomes, type ContentOutcomes } from "./CreatorContentOutcomes";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
@@ -385,6 +386,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
           )}
           <CreatorMembershipGrowth report={growth==="unavailable"?null:growth} failed={growth==="unavailable"}/>
           <CreatorContentOutcomes report={contentOutcomes==="unavailable"?null:contentOutcomes} failed={contentOutcomes==="unavailable"}/>
+          <CreatorWorkoutCompletionMetric owner={accountId} start={reportingDays.firstDay+"T00:00:00Z"} end={new Date(Date.parse(reportingDays.lastDay+"T00:00:00Z")+86400000).toISOString()}/>
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {[

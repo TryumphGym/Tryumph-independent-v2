@@ -76,13 +76,13 @@ export function ProgramDownloadEditor({
   };
   return (
     <fieldset className="card space-y-3 p-4" disabled={busy}>
-      <legend className="font-semibold">Private downloadable guides</legend>
+      <legend className="font-semibold">Private downloadable guides and printable worksheets</legend>
       <p className="text-sm">
         Plain PDFs only, up to 10 MB. Submitted evidence is immutable. An
         independent administrator must review each file before publication.
         Files are delivered only through expiring links to authorized members;
         downloaded copies cannot be recalled. Do not upload scripts or sensitive
-        personal information.
+        personal information. Use printable PDFs for worksheets, exercise logs or reference guides when appropriate.
       </p>
       <label>
         Upload PDF
@@ -250,8 +250,7 @@ function ProgramDownloadsForViewer({
         Included guides · {counted}/{ids.length} complete
       </h3>
       <p className="text-sm">
-        Download your personal copy. Sharing and redistribution require the
-        creator’s permission.
+        Download your personal copy of a worksheet or workout log, then print it from your device’s PDF viewer. Opening or printing a file does not mark it complete. Sharing and redistribution require the creator’s permission.
       </p>
       {recordProgress && me && progress.isPending && (
         <p role="status">Loading guide completion…</p>

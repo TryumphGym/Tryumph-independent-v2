@@ -59,7 +59,29 @@ function PlaybackProgress({owner,videoId,duration,getPosition,seek,ready}: Playb
         {saved&&<button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>void change("clear")}>Clear saved progress</button>}
       </div>
     </>}
+    {saved?.completed&&<CompletionMetricConsent key={owner+":"+videoId} owner={owner} videoId={videoId}/>}
     {notice&&<p role="status">{notice}</p>}
     {error&&<p role="alert">Could not update saved progress. Retry or reload your saved position.</p>}
   </section>;
+}
+
+function CompletionMetricConsent({owner,videoId}:{owner:string;videoId:string}){
+ const args={p_owner:owner,p_video:videoId};
+ const lock=useRef(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState(false);
+ const q=useQuery({queryKey:["workout-completion-metric-consent",owner,videoId],gcTime:0,retry:false,queryFn:async({signal})=>{
+  const result=await supabase.rpc("my_workout_completion_metric_consent",args).abortSignal(signal);
+  if(result.error||typeof result.data!=="boolean")throw new Error("Permission unavailable");return result.data;
+ }});
+ async function change(share:boolean){
+  if(lock.current||!q.isSuccess)return;
+  lock.current=true;setBusy(true);setError(false);
+  try{const r=await supabase.rpc("set_workout_completion_metric_consent",{...args,p_share:share});if(r.error)throw r.error;const next=await q.refetch();if(next.isError||next.data!==share)throw new Error("Permission unconfirmed");}
+  catch{setError(true);}finally{lock.current=false;setBusy(false);}
+ }
+ return <div className="rounded border p-3 space-y-2">
+  <p className="text-sm">Optional: contribute this completion mark to the trainer's rounded group totals. Your name, notes, measurements and individual workout history are not shown. Available for approved public workouts only; withdraw any time.</p>
+  {q.isPending?<p role="status">Checking optional analytics permission…</p>:q.isError?<p role="alert">Analytics permission unavailable. <button type="button" className="underline" onClick={()=>void q.refetch()}>Retry permission</button></p>:<label className="flex gap-2"><input type="checkbox" checked={q.data===true} disabled={busy||q.isFetching} onChange={e=>void change(e.target.checked)}/>Include this completion in aggregate trainer analytics</label>}
+  {error&&<p role="alert">Could not confirm this optional permission. Refresh before retrying.</p>}
+ </div>;
 }
