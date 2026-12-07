@@ -17,7 +17,13 @@ export function DiscoveryFilters({
   editor?: boolean;
 }) {
   return (
-    <details className="card my-4 p-4">
+    <div className="my-4 space-y-2">
+      {!editor && value.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Active focus filters">
+        {Object.values(DISCOVERY).flatMap(items => items.filter(([id]) => value.includes(id)).map(([id,label]) => (
+          <button type="button" key={id} className="chip chip-active max-w-full whitespace-normal" aria-label={`Remove ${label} filter`} onClick={() => onChange(value.filter(item => item !== id))}>{label} ×</button>
+        )))}
+      </div>}
+    <details className="card p-4">
       <summary className="cursor-pointer font-semibold">
         {editor ? "Content focus labels" : "Goals, life stages & accessibility"}
         {value.length ? ` · ${value.length} selected` : ""}
@@ -62,5 +68,6 @@ export function DiscoveryFilters({
       </button>
       <p className="text-xs text-muted-foreground">{DISCOVERY_DISCLAIMER}</p>
     </details>
+    </div>
   );
 }
