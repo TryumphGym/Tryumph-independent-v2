@@ -1,0 +1,36 @@
+# Independent feature completion — integration handoff
+
+This document is an implementation map, **not a launch approval or an updated GREEN count**. The independent branch is `chatgpt/feature-completion`; integration target is `qa/launch-readiness`. At the time of writing, comparison reports 74 code commits ahead and 0 behind, base 993bc41a884c72eeb8e52893483aa7ee80cad923. This document adds one documentation commit. All implementation evidence here is committed source, not test execution.
+
+## Candidate requirement mapping
+
+| Tracker requirement IDs | Candidate implementation | Remaining acceptance / limitations |
+| --- | --- | --- |
+| F03-ab132be9a6, F14-eb7d183f1a | 0141, TrainerWorkoutEditor, videos.functions, creator.functions, workout-registration.server | Default-off free registration per workout, app issuance check, active authenticated account, anonymous rejection. Verify owner-only edits and re-review; all signing paths, raw CDN/segment denial, expiry and error UI. Existing signed grants remain valid until expiry. No provider changes. |
+| F04-2c6258ab1b, F06-018ed282fa, F08-0c3eb08ab0, F09-6ee18b42fb | 0134, Trybes generic achievement posts and private-message draft | Member-controlled generic celebration; no automatic metric details; no photo attachments. Not yet a persistent earned-award reference or independent per-audience consent/revocation system. |
+| F09-6a58008448 | 0134, Trybes Challenge post | Authorized members-only challenge text; participation and completion tracking not implemented. |
+| F10-b58a0d7c4b | 0138, NotificationPreferences | Opt-in weekly in-app reminder, mutual partner, quiet hours, deduplication; verify actual maintenance caller and cancellation behavior. No external delivery enabled. |
+| F10-de9feaea8b, F10-c9c11d63c0, F10-61a78304b3, F10-f95dac581e, F10-80dd337be4, F10-4c20da67bc, F10-a217151b90 | 0133, MemberMatchingPreferences | Six voluntary private fields, removal and authorization; no automated matching or public candidate discovery. Review age/gender vocabulary and verify isolation. |
+| F11-fdcad42dda | 0137, MemberFitnessCalendar | Suggested program days anchored to enrollment, current entitlement, saved step completion. Review schedule/date semantics and fixtures, verify revocation; not appointments. |
+| F08-4489bcba38, F08-8ab28f7b84, F08-9f2c2a7e44 | 0139, MemberPlatformActivity | Private source-specific derived totals, deduplicated live entries, delivery and program progress. Viewing checkpoints are not proof of exercise; latest program progress date is not immutable completion timestamp. No new billing/attendance events. Persistent activity journal and export integration remain open. |
+| F12-46df8b2989 | Trybes message composer, canonicalMessageContentLink, TrybeMessageBody | Four internal reference types plus existing Trybe links. Existing message rules and destination authorization still apply; test allowed/blocked and unavailable destination paths. No private previews. |
+| F13-923213ea03, F13-fd65619381, F13-108b43129f, F13-51073cb158, F13-63580bd59a, F13-e9e05b9eaa, F13-e5bcde3313, F13-0d80934358, F13-8981a40104 | DiscoveryFilters, ProgramCatalog, trainers.index, TrybeGroups | Responsive discovery controls, individual removal, sorting, reset/retry, member Trybe pagination. Complete cross-route acceptance, keyboard and mobile checks. |
+| F13-06ea17a898, F13-553e1e093f | TrainerDiscoveryFilter, live, on-demand, ProgramCatalog, TrainerPublicWorkouts | Server filters before limits and public trainer workout section. Verify catalog eligibility and consistent reset. |
+| F14-3a52652f4f, F14-e200eb3ac4 | 0140, MemberWorkoutPlaybackProgress, OnDemandPlayer, PickForMe | Explicit private save/resume/restart, self-reported completion and clear. Standalone and picker paths; verify account switches, current entitlement, native and iframe seeks, duration and ad break rules. No automatic completion assertion or auto-save; other eligible paths require acceptance. |
+| F15-dc3e876e68 | eligibleWaterBreakCount, catalog and player labels | Invalid legacy markers are labeled ad-free; provider attribution and receipt verification remain gated. |
+| F25-4794008044 | 0135, CreatorSessionSummary | Distinct delivered private clients, suppression below 10; not verified paid repeat clients, historical reschedules need review. |
+| F26-44a1f2de54 | 0136, FounderHQ | Current-role trainer visit cohort, not verified-trainer lifecycle or monetization retention. |
+
+The table maps 36 distinct tracker IDs to candidate changes or partial work. It does not establish 36 completed features; several tracker items overlap. Additional reliability fixes include synchronous mutation locks, retry fingerprints, zero-distance handling, deletion confirmation, profile navigation, and regression fixtures.
+
+## Integration order
+
+1. Compare latest branches; reconcile all numbered migrations (0133–0141 on this branch), including any parallel work and generated types. Do not overwrite the QA branch or blindly re-number files.
+2. Use the repository's isolated database replay and regenerate types from ordered migrations; inspect account deletion/export handling for the new private playback and preference tables. Check SQL functions, privileges and all fixtures.
+3. Run typecheck, unit tests, migration replay, lint and build; fix actual failures before crediting any tracker row. Run browser tests for public browsing, two-account isolation, role transitions and protected access. No test command has been executed on this branch by ChatGPT.
+4. Review registration raw storage/CDN and alternative signer matrix and existing token TTLs; do not activate media providers or commercial features without separate founder approval.
+5. Update the official tracker only with verified evidence and retain partial status where the original requirement remains incomplete. Keep deployment, billing, payments, recording, push and other restricted gates untouched until separately approved.
+
+## Known blockers
+
+GitHub source commits are available, but this chat runtime has no working repository clone (GitHub DNS resolution failed). No isolated dependency installation or CI run was performed. The added tests and types are provisional; build, migration replay and hosted browser checks are outstanding. No production or QA database mutation, provider activation, deployment, merge, or spending was performed.
