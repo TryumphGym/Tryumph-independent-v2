@@ -50,7 +50,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
     setStatus("connecting");setParticipants([]);setAuthorizedHost(false);setCanPublish(false);setCam(false);setMic(false);setMediaBusy(false);mediaLock.current=false;
     setClassroomChat(false);
     setCanSubscribe(false);
-    const attached=new Map<RemoteTrack,HTMLElement>();
+    const attached=new Map<RemoteTrack,HTMLMediaElement>();
     const clearTracks=()=>{for(const [track,element] of attached){track.detach(element);element.remove();}attached.clear();};
     (async () => {
       try {
@@ -80,7 +80,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           );
         };
         room.on(RoomEvent.ParticipantPermissionsChanged, () => {
-          if(cancelled)return;
+          if(cancelled||roomRef.current!==room)return;
           setCanPublish(
             Boolean(room?.localParticipant.permissions?.canPublish),
           );
@@ -89,13 +89,13 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           );
         });
         room.on(RoomEvent.Disconnected, () => {
-          if (!cancelled) {clearTracks();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setStatus("error");}
+          if (!cancelled) {clearTracks();roomRef.current=null;selfRef.current?.replaceChildren();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setStatus("error");}
         });
         room.on(RoomEvent.ParticipantConnected, refreshNames);
         room.on(RoomEvent.ParticipantDisconnected, refreshNames);
 
         const attach = (track:RemoteTrack) => {
-          if(cancelled||attached.has(track))return;
+          if(cancelled||roomRef.current!==room||attached.has(track))return;
           const container=track.kind==="video"?stageRef.current:track.kind==="audio"?audioRef.current:null;
           if(!container)return;
           const element=track.attach();
@@ -111,7 +111,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
 
         room.on(RoomEvent.LocalTrackPublished, (pub) => {
           const t = pub.track;
-          if (cancelled || !t || t.kind !== "video" || !selfRef.current) return;
+          if (cancelled || roomRef.current!==room || !t || t.kind !== "video" || !selfRef.current) return;
           const el = t.attach();
           el.className = "h-full w-full object-cover -scale-x-100";
           selfRef.current.innerHTML = "";
@@ -122,7 +122,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
         });
 
         await room.connect(url, token);
-        if (cancelled) {
+        if (cancelled||roomRef.current!==room) {
           room.disconnect();
           return;
         }
@@ -131,36 +131,37 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           room.localParticipant.permissions?.canSubscribe === true,
         );
         refreshNames();
-        // Attach video already published before we joined.
+        // Attach both audio and video already published before we joined.
         room.remoteParticipants.forEach((p) =>
           p.trackPublications.forEach(pub=>{if(pub.track)attach(pub.track);}),
         );
         if (serverHost && !waiting) {
+          mediaLock.current=true;setMediaBusy(true);
           const match = /^live-([0-9a-f-]{36})$/i.exec(roomId);
           if (match)
             void startClassRecording({ data: { sessionId: match[1] } }).catch(
               (error) => {
-                console.warn("Class recording not started", error);
-                toast.error("Recording unavailable; class can continue live.");
+                if(!cancelled&&roomRef.current===room){console.warn("Class recording not started", error);
+                toast.error("Recording unavailable; class can continue live.");}
               },
             );
           try {
             await room.localParticipant.setCameraEnabled(true);
-            if(!cancelled)setCam(true);
+            if(!cancelled&&roomRef.current===room)setCam(true);
           } catch {
-            toast.error("Allow camera access to broadcast.");
+            if(!cancelled&&roomRef.current===room)toast.error("Allow camera access to broadcast.");
           }
-          if(cancelled)return;
+          if(cancelled||roomRef.current!==room)return;
           try {
             await room.localParticipant.setMicrophoneEnabled(true);
-            if(!cancelled)setMic(true);
+            if(!cancelled&&roomRef.current===room)setMic(true);
           } catch {
-            toast.error("Allow microphone access to broadcast.");
-          }
+            if(!cancelled&&roomRef.current===room)toast.error("Allow microphone access to broadcast.");
+          } finally {if(!cancelled&&roomRef.current===room){mediaLock.current=false;setMediaBusy(false);}}
         }
       } catch (err) {
         if (!cancelled) {
-          clearTracks();setCanPublish(false);setCanSubscribe(false);setStatus("error");
+          clearTracks();roomRef.current=null;setCanPublish(false);setCanSubscribe(false);setStatus("error");
           if(room)void room.disconnect();
           toast.error(
             err instanceof Error

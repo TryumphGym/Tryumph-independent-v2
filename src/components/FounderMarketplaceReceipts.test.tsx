@@ -13,3 +13,13 @@ it("distinguishes zero source records, unknown fees, actual revenue, profit and 
  expect(within(accounting).getByText("Unavailable — recognized revenue less expenses")).toBeInTheDocument();
  expect(within(accounting).getByText("Unavailable — cash receipts less cash disbursements")).toBeInTheDocument();
 });
+
+
+it("never presents acquisition cost or lifetime value as zero when there are no recorded purchases",()=>{
+ render(<FounderMarketplaceReceipts report={{from:"2026-11-01T00:00:00Z",until:"2026-12-01T00:00:00Z",rows:[]}}/>);
+ const accounting=screen.getByRole("region",{name:"Accounting measures"});
+ expect(within(accounting).getByText("Customer acquisition cost")).toBeInTheDocument();
+ expect(within(accounting).getByText("Unavailable — attributable acquisition and reconciled channel spend required")).toBeInTheDocument();
+ expect(within(accounting).getByText("Customer lifetime value")).toBeInTheDocument();
+ expect(within(accounting).getByText("Unavailable — mature cohorts and reconciled net revenue required")).toBeInTheDocument();
+});

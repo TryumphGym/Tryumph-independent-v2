@@ -35,7 +35,7 @@ function Records({owner}:{owner:string}){
  async function change(action:()=>Promise<unknown>,success:string){
   if(lock.current)return;
   lock.current=true;setBusy(true);setNotice("");setError(false);
-  try{await action();await q.refetch();setNotice(success);}catch{setError(true);setNotice("Unable to confirm the saved record. Refresh and retry.");}
+  try{await action();const refreshed=await q.refetch();if(refreshed.isError)throw refreshed.error;setNotice(success);}catch{setError(true);setNotice("Unable to confirm the current records. Refresh before retrying.");}
   finally{lock.current=false;setBusy(false);}
  }
  const saveCost=()=>{const cents=dollars(amount);if(!label.trim()||!Number.isSafeInteger(cents)||cents<0||cents>100000000)return;
