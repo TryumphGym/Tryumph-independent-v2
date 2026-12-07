@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import { QueryClient,QueryClientProvider } from "@tanstack/react-query";
+import { cleanup,fireEvent,render,screen,waitFor } from "@testing-library/react";
+import { afterEach,expect,it,vi } from "vitest";
+const fixture=vi.hoisted(()=>({rpc:vi.fn()}));
+vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc:fixture.rpc}}));
+import { MemberWorkoutPlaybackProgress } from "./MemberWorkoutPlaybackProgress";
+afterEach(()=>{cleanup();vi.resetAllMocks();});
+
+it("resumes only on request, saves a private position, and labels completion as self-reported",async()=>{
+  let data: {position:number;completed:boolean}|null={position:90,completed:false};
+  fixture.rpc.mockImplementation((method:string,args:Record<string,unknown>)=>{
+    if(method==="read_member_workout_playback") return {abortSignal:async()=>({data,error:null})};
+    if(method==="clear_member_workout_playback") data=null;
+    else data={position:Number(args.p_position),completed:Boolean(args.p_completed)};
+    return Promise.resolve({error:null});
+  });
+  const seek=vi.fn();
+  render(<QueryClientProvider client={new QueryClient()}>
+    <MemberWorkoutPlaybackProgress owner="member-a" videoId="video-a" duration={600} getPosition={()=>123.8} seek={seek} ready />
+  </QueryClientProvider>);
+  const resume=await screen.findByRole("button",{name:"Resume saved position"});
+  expect(seek).not.toHaveBeenCalled();
+  fireEvent.click(resume);
+  expect(seek).toHaveBeenCalledWith(90);
+  fireEvent.click(screen.getByRole("button",{name:"Restart playback"}));
+  expect(seek).toHaveBeenCalledWith(0);
+  fireEvent.click(screen.getByRole("button",{name:"Save current position"}));
+  await screen.findByText("Playback position saved.");
+  expect(fixture.rpc).toHaveBeenCalledWith("save_member_workout_playback",{p_owner:"member-a",p_video:"video-a",p_position:123,p_completed:false});
+  fireEvent.click(screen.getByRole("button",{name:"Mark workout complete"}));
+  await screen.findByText("Workout marked complete by you.");
+  expect(fixture.rpc).toHaveBeenCalledWith("save_member_workout_playback",{p_owner:"member-a",p_video:"video-a",p_position:123,p_completed:true});
+  expect(screen.getByText(/Completion is self-reported/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"Clear saved progress"}));
+  await screen.findByText("Saved progress removed.");
+  await waitFor(()=>expect(screen.queryByRole("button",{name:"Resume saved position"})).toBeNull());
+});
