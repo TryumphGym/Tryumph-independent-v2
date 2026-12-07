@@ -5,6 +5,18 @@ import { useUserId } from "@/lib/community";
 import { AudienceAnnouncements } from "./AudienceAnnouncements";
 import { toast } from "sonner";
 
+// Reject control characters and whitespace before URL parsing: browsers
+// normalize tabs/newlines and could otherwise turn a path into an external URL.
+function internalNoticeHref(value: string): string | null {
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\") ||
+      Array.from(value).some(char => char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127)) return null;
+  try {
+    const origin = "https://tryumph.invalid";
+    const url = new URL(value, origin);
+    return url.origin === origin && !url.username && !url.password ? value : null;
+  } catch { return null; }
+}
+
 export function AccountNoticeCenter(_props: { trainer?: boolean }) {
   const owner=useUserId();
   return owner?<NoticeInbox key={owner} owner={owner}/>:null;
@@ -76,7 +88,7 @@ function NoticeInbox({owner}:{owner:string}) {
       {notices.data.slice(0,25).map(n=><article key={n.id} className={`rounded border p-3 text-sm ${n.read_at?"text-muted-foreground":""}`}>
         <p className="break-words">{n.body}</p>
         <div className="mt-2 flex flex-wrap gap-4 text-xs">
-          {n.href.startsWith("/")&&!n.href.startsWith("//")&&!n.href.includes("\\")&&<a className="underline" href={n.href}>View</a>}
+          {internalNoticeHref(n.href)&&<a className="underline" href={n.href}>View</a>}
           {!n.read_at&&<button type="button" className="underline" disabled={busy} onClick={()=>void markRead(n.id)}>Mark read</button>}
           <time dateTime={n.created_at}>{new Date(n.created_at).toLocaleString()}</time>
         </div>
