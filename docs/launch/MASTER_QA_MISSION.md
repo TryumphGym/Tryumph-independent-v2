@@ -165,3 +165,7 @@ QA serves `aeacb86` at Worker version `4f533335-029a-475c-8f2b-4278312e73d5` thr
 ### Trainer attendance and booking analytics follow-up
 
 Migration `0122` and the Trainer Studio attendance and bookings report are local follow-up work. The report deduplicates live access across payment and membership paths, counts verified attendance, and suppresses repeat-attendance cohorts below ten. The reporting query is limited to the signed-in trainer. Private booking status totals and verified deliveries are shown separately. All 621 automated tests across 124 files passed, along with TypeScript and ordered migration replay. Hosted acceptance requires a subsequent pinned rollout. Withdrawn reservations and historical reschedules remain reporting gaps. [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)
+
+### Consolidated Trybe, member biography, and trainer reporting follow-up
+
+Candidate application `15367b8` includes migrations `0122`–`0126`. Owner-led Trybe announcements, friend-only optional biographies, aggregate poll participation and the authenticated in-program PDF viewer advance four requirements to implementation green. Signed-in trainer profile visits are approximate and move from missing to partial. Hosted and production statuses remain separate. The retained QA environment still serves `aeacb86` through `0121`. [Consolidated packet](QA_INTEGRATED_CANDIDATE.md#consolidated-trybe-member-biography-and-trainer-reporting-candidate) · [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)

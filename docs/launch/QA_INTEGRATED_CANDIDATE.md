@@ -431,3 +431,37 @@ Application commit `aeacb860fb09b6c6314ccf882ca65fb7671383ae`. This consolidates
 - Postflight found zero current rollout workout fixtures. Checkout, private payments, earnings, recording, scans and push counts remained zero and prior QA attendance stayed at two. Production and restricted provider bindings remained unchanged.
 
 **Recovered previous browser acceptance and cleanup.** The prior hosted Trybe harness posted captioned workout, program and live references as owner, opened all three destinations as a joined member, and denied the anonymous visitor to the invitation-only feed. Bare-link-only posting did not insert a record. The education desk passed desktop editor submission, mobile independent reviewer approval, unqualified denial, separate editor publication of the inert synthetic item, member read and withdrawal. Exact cleanup verified zero remaining synthetic attachment group, education article and education qualification. Browser verification on additional roles/viewports remains scoped to the recorded evidence.
+
+#### Consolidated Trybe, member biography, and trainer reporting candidate
+
+Application commit `15367b898b63348c5c7a81c137420ccd1c9d2dda`. The candidate includes trainer attendance and bookings, private owner announcements in independent and trainer Trybes, opt-in biographies shared with reciprocal friends, aggregate Trybe participation, approximate signed-in trainer profile visits, and the protected in-program PDF viewer. The PDF-delivery gate stays disabled.
+
+The exact candidate passed 636 automated tests across 131 files, 22 local desktop and mobile Chromium tests, TypeScript, ordered migration replay, a clean archive build and the Wrangler dry run. The dry run used the byte-matched prior QA configuration.
+
+| File or artifact | SHA-256 |
+| --- | --- |
+| `migrations/0122_creator_session_summary.sql` | `bcf5fe328f5a0e8afea7f3dc3b8d636145d9917e93e52676ffdba46b9752a13f` |
+| `migrations/0123_trybe_owner_announcements.sql` | `91a6d0061dbb752fa1431d62943f1cfb1eeb26a3964d9d495a667cd4f13e8681` |
+| `migrations/0124_member_biography.sql` | `bfe1572bbfde14ec4e2a833955af5e6569d378bbd7761b5048a24dd5cfd0b1d1` |
+| `migrations/0125_creator_trybe_engagement.sql` | `c214c877297913f7d62dea52af12ccb7c5fb3bbfe1eccc3ef74edbf8e67bac97` |
+| `migrations/0126_trainer_profile_visits.sql` | `7589d489263ebc2804e6e293484120d33f135cb1c2c5faaf049f0c0467120fad` |
+| `dist/server/index.js` | `ce66f2af5f5eac048ccc3067ece95b5ca7c6e7219e544f911d43701ba29a8e91` |
+| `dist/server/wrangler.qa-review.json` | `9732faebd38ff16ba083dd64309dc9c644e6208bd8de83de203bcc5498643a16` |
+| Sorted `dist` file manifest | `f0f2f22e06773abb3a9e38d9dcec18babfbc80b251e0cea818e5c165ce13d29f` |
+| Retained `tryumph-qa-15367b8-dist.tar.gz` | `d69a861ee93848f7ffa1a35f54e894f3271f359585c20e4708b039ff82d1c38a` |
+
+Verify the manifest from the extracted archive root using `find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`.
+
+1. Verify prior QA identity before any mutation. Expect Worker `tryumph-qa` version `4f533335-029a-475c-8f2b-4278312e73d5` tagged `aeacb860fb09b6c6314ccf882ca65fb7671383ae` at 100% traffic, a five-minute cron, and QA Supabase `nrnivekaxbmkkpvyuwyp` through `0121`. Verify digests, gate-off bindings, private Storage policies, independent PDF reviewer authorization, fixture markers and financial, recording, scan and delivery baselines. Verify the five migrations have never applied and the new objects and analytics wrapper suffix do not exist. Stop on unexpected drift.
+2. Only after approval, apply `0122_creator_session_summary`, `0123_trybe_owner_announcements`, `0124_member_biography`, `0125_creator_trybe_engagement`, and `0126_trainer_profile_visits` in order and verify the ledger after each. Check anonymous denial, write restrictions and biography table RLS. Migration `0125` retains the existing metrics RPC signature and payload and adds three aggregate fields. The previous app does not call the new biography or session summary RPCs. Keep the independent PDF reviewer protection and request approval before any consequential recovery.
+3. Deploy the retained artifact to `tryumph-qa` using the exact rendered config and tag. Verify full traffic, SHA, gates and schedule again. Use marked synthetic fixtures on desktop and mobile. Test independent and verified trainer owner announcements and admitted member visibility. Verify nonowner mutation denial, outsider read denial, ordinary post behavior and no delivery writes.
+4. Test biography creation with sharing off, explicit sharing to one accepted friend, account switching, block and friendship revocation, and removal. Verify no direct select as authenticated, no anonymous RPC access, and no disclosure to an outsider or trainer without an accepted friendship. Repeat existing protected Trybe and private workout isolation checks.
+5. Verify scoped session and Trybe analytics with two synthetic trainer accounts. Cover duplicate paid/member live access, attendance and cancellation counts, distinct current booking and verified delivery states, restricted small cohorts, and rounded eligible aggregates. Confirm the renamed metrics helper is inaccessible to authenticated clients. Check approximate signed-in profile visits, owner-only reporting, small-total suppression, and that no visitor identifiers are stored. Verify the PDF gate refuses asset issuance for both an entitled account and an outsider. Inline display and the attachment response with a scanned fixture require separate bounded approval.
+6. Remove only the batch's exact synthetic records, verify cleanup by marker and ID, and repeat safety counts. Preserve payment, transfers, Stripe recovery, recording, restricted media, and real push/email restrictions. No provider changes are authorized by this packet.
+
+From the verified extracted artifact root, the application deployment command after the approved migration checks is:
+
+```bash
+npx wrangler deploy --config dist/server/wrangler.qa-review.json --keep-vars \
+  --tag 15367b898b63348c5c7a81c137420ccd1c9d2dda
+```
