@@ -4111,6 +4111,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      founder_trainer_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };
       save_member_matching_preferences: { Args: { p_preferences: Json }; Returns: undefined };
