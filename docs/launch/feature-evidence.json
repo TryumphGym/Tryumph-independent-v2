@@ -281,13 +281,13 @@
   },
   "Authorized accountability partner activities": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Manual plans and shared live reservations",
-    "backend": "Per-plan consent and existing live consent",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Personal calendar renders consented mutual partner plans and eligible shared upcoming live reservations",
+    "backend": "0087 and 0146 scope shared activities to eligible mutual partners and explicit consent; per-reservation veto and block checks",
+    "local": "member-fitness-calendar (10) and MemberFitnessCalendar (7) passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted consent and revoke, plus additional activity categories."
+    "remaining": "Hosted two-account activity sharing/revocation. Other audience types and new activity categories remain separate."
   },
   "Immediately revoke shared calendar access when a partnership ends or consent is withdrawn": {
     "origin": "Newly requested",
@@ -3382,13 +3382,13 @@
   },
   "Outbound click analytics": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
-    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
-    "local": "Storefront ownership tests and listing source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Eligible storefront outbound click collection and owner-only StorefrontClicksMetric report in Studio",
+    "backend": "Existing trainer store click aggregate with eligible listing and actor checks and privacy threshold",
+    "local": "trainer-store-clicks passed in isolated CI 47849906366; Studio display inspected",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+    "remaining": "Hosted external link click and owner report acceptance. This records outbound clicks, not purchases."
   },
   "Product moderation and safety safeguards": {
     "origin": "Existing",
@@ -5632,13 +5632,13 @@
   },
   "Appropriate completion tracking": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program player checkpoints exist and on-demand player supports resuming its current paused session",
-    "backend": "Program-owned progress and usage records; standalone durable playback resume still open",
-    "local": "Program and on-demand player source and tests reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Program completion checkpoints and explicit private on-demand mark-complete, restart and clear actions",
+    "backend": "0140 owner-bound playback state and current access check; existing program checkpoint logic unchanged",
+    "local": "member-workout-playback-progress, MemberWorkoutPlaybackProgress, OnDemandPlayer and workout-programs passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete standalone progress resume and verify restart, stale links and role switches."
+    "remaining": "Hosted player and role/account transition acceptance. On-demand completion is self-reported, never proof of exercise or financial eligibility."
   },
   "Accessible playback controls": {
     "origin": "Existing",
@@ -6072,23 +6072,23 @@
   },
   "Challenges": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe challenge action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe challenge reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Dedicated members-only Challenge post type with editable challenge description",
+    "backend": "0134 validates members-only visibility, permitted author, and bounded nonblank challenge text",
+    "local": "trybe-achievement-challenge passed in isolated CI 47848039662 and 47849906366",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized Trybe challenge path and verify visibility through the actual destination."
+    "remaining": "Hosted challenge creation and invitation-only destination acceptance. Structured challenge participation/completion is not implemented."
   },
   "Achievements": {
     "origin": "Newly requested",
-    "implementation": "Not started",
-    "frontend": "Trybes and CreatorTrybePublisher provide text and audience controls; no dedicated Trybe achievement share action",
-    "backend": "Posts persist free text; 0104 manages placements but does not persist a Trybe achievement share reference",
-    "local": "No focused automated evidence for this requirement",
-    "hosted": "Pending implementation",
+    "implementation": "Fully implemented",
+    "frontend": "Members-only Trybe Achievement post with deliberate confirmation and fixed generic celebration text; no achievement photo upload",
+    "backend": "0134 enforces generic text, members-only community visibility, no linked content or photos, and existing post authorization",
+    "local": "trybe-achievement-challenge passed in isolated CI 47848039662 and 47849906366",
+    "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement an authorized Trybe achievement share path and verify visibility through the actual destination."
+    "remaining": "Hosted audience and negative authorization acceptance. This is a generic celebration, not public display of private badge records."
   },
   "Shared Tryumph workouts": {
     "origin": "Newly requested",
@@ -6342,13 +6342,13 @@
   },
   "Optional reminders": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private per-plan in-app reminder, off by default, selectable 15/30/60 minutes",
-    "backend": "0148 bounded existing maintenance queue, quiet hours, per-plan/time deduplication and deletion cascade",
-    "local": "Calendar component and SQL fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Member calendar offers off-by-default private plan reminder with selectable 15, 30 or 60 minute lead time",
+    "backend": "0148 quiet-hour-aware deduplicated in-app maintenance queue with cancellation and rescheduling protections; maintenance caller inspected",
+    "local": "member-fitness-calendar and MemberFitnessCalendar passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify maintenance caller and cadence, quiet-hour suppression, cancellation and rescheduling races. External delivery remains gated."
+    "remaining": "Hosted maintenance cadence and real in-app receipt acceptance. External delivery and additional reminder types remain gated."
   },
   "Cancellation updates": {
     "origin": "Existing",
@@ -6362,13 +6362,13 @@
   },
   "Accountability partners": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member calendar displays opted-in partner live reservations; Account has account-wide sharing and receiving consent",
-    "backend": "0052 partner_reservations requires reciprocal partnership, both consent settings, pending/paid state and absence of blocks",
-    "local": "member-fitness-calendar and launch-completion counterpart and preference regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Personal calendar renders consented mutual partner plans and eligible shared upcoming live reservations",
+    "backend": "0087 and 0146 scope shared activities to eligible mutual partners and explicit consent; per-reservation veto and block checks",
+    "local": "member-fitness-calendar (10) and MemberFitnessCalendar (7) passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted partner visibility and add per-reservation opt-in if needed for audience control."
+    "remaining": "Hosted two-account activity sharing/revocation. Other audience types and new activity categories remain separate."
   },
   "Nobody, if the member chooses to keep the reservation private": {
     "origin": "Existing",
@@ -6892,13 +6892,13 @@
   },
   "Analytics should help trainers understand what members want, identify content gaps and build successful businesses": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio combines demand, program checkpoints and business summaries.",
-    "backend": "0068, 0069 and 0071 provide verified foundations for aggregate analytics.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio business analytics and audience demand insights present period totals, insufficient-data states and actionable content supply gaps",
+    "backend": "Existing 0068/0069/0071 plus 0143 thresholded allowlisted aggregate demand, approved supply and creator metrics",
+    "local": "founder-operational-insights, demand, creator-session-summary, CreatorBusiness and workout-programs passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete remaining metrics and verify actionability and privacy in hosted acceptance."
+    "remaining": "Hosted report review; additional conversion, cancellation history and monetization metrics remain separately tracked."
   },
   "Other personalized or transactional functionality": {
     "origin": "Existing",
@@ -7152,23 +7152,23 @@
   },
   "Live reservations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Studio shows recorded registrations for the selected date range.",
-    "backend": "Migration 0122 combines paid and membership access without double-counting and excludes cancelled classes.",
-    "local": "Session summary SQL and Creator Business regression tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorSessionSummary shows selected-period recorded registrations, verified live entries, current private bookings and deliveries",
+    "backend": "0122/0135 owner-scoped scheduled-date aggregates, deduplicated paid/subscriber live activity and separate private lifecycle states",
+    "local": "creator-session-summary (3) and CreatorBusiness (2) passed in isolated CI 47849906366",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted SQL verified deduplication across paid and subscriber access. Historical withdrawn reservations remain open."
+    "remaining": "Hosted period-level sandbox acceptance. Withdrawn reservations and historical reschedules may no longer appear; counts are current-record state."
   },
   "Live attendance": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Class Manager identifies attended registrants.",
-    "backend": "Verified provider attendance persists in scoped access records.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorSessionSummary shows selected-period recorded registrations, verified live entries, current private bookings and deliveries",
+    "backend": "0122/0135 owner-scoped scheduled-date aggregates, deduplicated paid/subscriber live activity and separate private lifecycle states",
+    "local": "creator-session-summary (3) and CreatorBusiness (2) passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add period-level attendance rollup and verify production-like sandbox conditions."
+    "remaining": "Hosted period-level sandbox acceptance. Withdrawn reservations and historical reschedules may no longer appear; counts are current-record state."
   },
   "Centralized Tryumph merchandise remains deferred": {
     "origin": "Existing",
@@ -7652,13 +7652,13 @@
   },
   "Profile visits": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public trainer profiles register a visit from a signed-in nonowner in a visible tab. Studio shows the scoped aggregate.",
-    "backend": "Migration 0126 stores only trainer and UTC daily counts. Private reporting suppresses small totals and rounds larger totals. No visitor identifiers are persisted.",
-    "local": "Focused React and database tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer profile visit collection and period-level Studio TrainerProfileVisitsMetric",
+    "backend": "0126 aggregate signed-in visits by trainer and UTC day; no retained visitor identifiers and privacy suppression",
+    "local": "trainer-profile-visits passed in isolated CI 47849906366; previously hosted SQL and UI evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted SQL verified approximate signed-in visit counts, owner scope and suppression. Studio rendered the metric for two synthetic trainer accounts. Anonymous traffic remains outside coverage."
+    "remaining": "Full hosted coverage of signed-in visits and account switching; anonymous traffic is outside the metric."
   },
   "Discovery conversion": {
     "origin": "Existing",
@@ -7692,13 +7692,13 @@
   },
   "Private training bookings": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Studio distinguishes current bookings, verified delivery, cancellation and refund counts.",
-    "backend": "Migration 0122 reports scoped booking states by scheduled date.",
-    "local": "Session summary SQL and Creator Business regression tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorSessionSummary shows selected-period recorded registrations, verified live entries, current private bookings and deliveries",
+    "backend": "0122/0135 owner-scoped scheduled-date aggregates, deduplicated paid/subscriber live activity and separate private lifecycle states",
+    "local": "creator-session-summary (3) and CreatorBusiness (2) passed in isolated CI 47849906366",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted SQL verified distinct current bookings, delivery, cancellation and refund counts. Historical reschedules remain open."
+    "remaining": "Hosted period-level sandbox acceptance. Withdrawn reservations and historical reschedules may no longer appear; counts are current-record state."
   },
   "Repeat clients": {
     "origin": "Existing",
@@ -7732,13 +7732,13 @@
   },
   "Community engagement": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Studio reports aggregate commenters, participants and poll ballots in the trainer’s canonical Trybe.",
-    "backend": "Migration 0125 suppresses small cohorts and withholds member identities and poll choices.",
-    "local": "Focused SQL regressions passed.",
+    "implementation": "Fully implemented",
+    "frontend": "CreatorTrybeEngagement and Studio show aggregate participants, visible comments and poll ballots",
+    "backend": "0125 owner-scoped canonical trainer Trybe engagement, excludes hidden content and suppresses small cohorts",
+    "local": "creator-trybe-engagement (2) passed in isolated CI 47849906366; prior hosted SQL evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted SQL verified rounded eligible participation, comments and ballots and hidden exclusions. Time-bounded reactions remain open."
+    "remaining": "Hosted Studio rendering; time-bounded reactions remain a separate enhancement."
   },
   "Poll participation": {
     "origin": "Existing",
@@ -7792,13 +7792,13 @@
   },
   "Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Private progress and milestone views exist, and community posts accept ordinary text.",
-    "backend": "No dedicated sanitized achievement share pathway found. Private data is independently protected.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Members-only Trybe Achievement post with deliberate confirmation and fixed generic celebration text; no achievement photo upload",
+    "backend": "0134 enforces generic text, members-only community visibility, no linked content or photos, and existing post authorization",
+    "local": "trybe-achievement-challenge passed in isolated CI 47848039662 and 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add a member-controlled sanitized reference and consent checks."
+    "remaining": "Hosted audience and negative authorization acceptance. This is a generic celebration, not public display of private badge records."
   },
   "Allow personalized coaching to be an optional membership benefit": {
     "origin": "Existing",
@@ -8082,12 +8082,12 @@
   },
   "Keep private fitness goals and sensitive health information out of program recommendations and analytics while preserving gated paid access, PDF security and established program compensation": {
     "origin": "New",
-    "implementation": "Partially implemented",
-    "frontend": "Explicit browsing choices only; no private-goal or matching-preference lookup; existing library and checkout controls retained",
-    "backend": "Directory RPC read-only; no financial, storage, scanner or provider activation; recommendation choices excluded from demand telemetry",
-    "local": "Regression fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Program directory uses explicit session-only browsing preferences, never private fitness records; optional personalization excluded from demand logging",
+    "backend": "0145 public curated read-only directory; prior PDF scan/readiness and payment authorization paths retained; no financial mutation",
+    "local": "ProgramCatalog, workout-programs, program-payments.server, program-media.server, program-assets.functions and demand passed in isolated CI 47849906366",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Run negative authorization, telemetry, protected PDF, immutable edition and gated payment regressions; keep production untouched."
+    "remaining": "Hosted recommendation privacy, media signer and payment gate acceptance; no paid feature activation."
   }
 }
