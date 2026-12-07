@@ -4159,6 +4159,9 @@ export type Database = {
       founder_trainer_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       founder_member_activity_snapshot: { Args: { p_today: string }; Returns: Json };
       read_member_biography: { Args: { p_member: string }; Returns: Json };
+      list_my_trybe_visibility: { Args:{p_owner:string}; Returns:{trybe_id:string;name:string;shared:boolean}[] };
+      set_my_trybe_visibility: { Args:{p_owner:string;p_trybe:string;p_share:boolean}; Returns:undefined };
+      read_friend_shared_trybes: { Args:{p_viewer:string;p_member:string}; Returns:{trybe_id:string;name:string}[] };
       save_member_matching_preferences: { Args: { p_owner:string; p_preferences: Json }; Returns: undefined };
       read_member_workout_playback: { Args: { p_owner: string; p_video: string }; Returns: Json };
       save_member_workout_playback: { Args: { p_owner: string; p_video: string; p_position: number; p_completed: boolean }; Returns: undefined };

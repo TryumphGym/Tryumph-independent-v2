@@ -1,3 +1,4 @@
+import { FriendSharedTrybes } from "@/components/MemberTrybeVisibility";
 import { MemberPartnerDiscovery } from "@/components/MemberPartnerDiscovery";
 import { FriendBiography } from "@/components/MemberBiography";
 import { CommunityPostPhotos } from "@/components/CommunityPostPhotos";
@@ -1331,7 +1332,7 @@ function Trybes() {
                     initials={f.friend_name.slice(0, 2).toUpperCase()}
                   />
                   {f.friend_name}
-                  {me && <FriendBiography key={`${me}:${f.friend_id}`} memberId={f.friend_id} />}
+                  {me && <><FriendBiography key={`${me}:${f.friend_id}`} memberId={f.friend_id} /><FriendSharedTrybes key={`shared-trybes:${me}:${f.friend_id}`} viewer={me} memberId={f.friend_id}/></>}
                   {me && f.friend_id !== me && (
                     <ReportContent
                       targetType="user"
