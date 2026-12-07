@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef,useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { discoveryLabels, DISCOVERY } from "@/lib/discovery";
+import { ReportContent } from "./ReportContent";
 
 const options=DISCOVERY.goal.filter(([id])=>id!=="weight_loss");
 
@@ -75,7 +76,7 @@ function PartnerDirectory({owner,onRequest}:{owner:string;onRequest:(id:string,n
       {enrolled&&<div className="mt-4 space-y-2">
         <label className="block text-sm">Search volunteers<input type="search" disabled={busy} maxLength={80} className="field" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/></label>
         <p className="text-xs text-muted-foreground">Matching uses only the interest you share in this directory. A friend request is not an accepted partnership or permission to share private activities.</p>
-        {candidates.isPending||candidates.isFetching?<p role="status">Loading volunteers…</p>:candidates.isError?<p role="alert">Volunteers unavailable. <button type="button" className="underline" onClick={()=>void candidates.refetch()}>Retry volunteers</button></p>:candidates.data.length?<ul className="space-y-2">{candidates.data.slice(0,12).map(row=><li className="rounded border p-2 flex flex-wrap items-center justify-between gap-2 text-sm" key={row.member_id}><span>{row.display_name}{row.interest&&<span className="block text-xs">{discoveryLabels([row.interest]).join("")}</span>}</span><button type="button" className="btn btn-outline" disabled={busy} onClick={()=>void request(row.member_id,row.display_name)}>Send friend request</button></li>)}</ul>:<p>No available volunteers match your search.</p>}
+        {candidates.isPending||candidates.isFetching?<p role="status">Loading volunteers…</p>:candidates.isError?<p role="alert">Volunteers unavailable. <button type="button" className="underline" onClick={()=>void candidates.refetch()}>Retry volunteers</button></p>:candidates.data.length?<ul className="space-y-2">{candidates.data.slice(0,12).map(row=><li className="rounded border p-2 flex flex-wrap items-center justify-between gap-2 text-sm" key={row.member_id}><span>{row.display_name}{row.interest&&<span className="block text-xs">{discoveryLabels([row.interest]).join("")}</span>}</span><button type="button" className="btn btn-outline" disabled={busy} onClick={()=>void request(row.member_id,row.display_name)}>Send friend request</button><ReportContent targetType="user" targetId={row.member_id} label="Report volunteer"/></li>)}</ul>:<p>No available volunteers match your search.</p>}
         <nav className="flex flex-wrap gap-2" aria-label="Volunteer directory pages"><button type="button" className="btn btn-outline" disabled={busy||page===0||candidates.isFetching} onClick={()=>setPage(n=>n-1)}>Previous</button><button type="button" className="btn btn-outline" disabled={busy||candidates.isFetching||!candidates.data||candidates.data.length<=12} onClick={()=>setPage(n=>n+1)}>Next</button></nav>
       </div>}
     </>)}
