@@ -353,3 +353,15 @@ test("workout discovery retries catalog errors and clears search and focus toget
   await expect(search).toHaveValue("");
   await expect(strength).not.toBeChecked();
 });
+
+test("live discovery resets search and local date together", async ({ page }) => {
+  await page.goto("/live");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const search = page.getByRole("searchbox", { name: "Search live classes" });
+  const date = page.getByLabel("Class date");
+  await search.fill("Synthetic trainer");
+  await date.fill("2026-12-07");
+  await page.getByRole("button", { name: "Clear live class filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(date).toHaveValue("");
+});

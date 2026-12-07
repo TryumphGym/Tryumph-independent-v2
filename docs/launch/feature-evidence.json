@@ -7229,5 +7229,115 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish scanning analytics emitters, data retention and founder-level conversion measures."
+  },
+  "Educational tips should explain concepts such as normal weight fluctuations, muscle density, recovery, consistency and non-scale progress without making unsupported health claims": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Member education offers these topics for voluntary browsing.",
+    "backend": "0117 requires independent scoped approval and source links.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Qualified authorship and actual reviewed educational material remain open."
+  },
+  "Eligible workout ad revenue attribution": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Admin and trainer earnings views distinguish workout advertising.",
+    "backend": "0026 checks approved video, trainer ownership and actual marked break before deduplicated credit.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Hosted provider receipt testing requires separate approval."
+  },
+  "Verified advertising revenue": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Measured impression and recognized revenue states are distinct.",
+    "backend": "Only trusted signed settlement can credit earnings via service-only atomic settlement.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify end-to-end sandbox on approved provider rails before release."
+  },
+  "Eligible workout advertising revenue is split 50/50 between trainer and Tryumph after applicable transaction fees and before hosting costs": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer earnings reflect the recognized workout ad allocation.",
+    "backend": "0026 requires half of net-after-fee cents, with integer rounding, before recording trainer share.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify provider receipt and ledger parity under separate approval."
+  },
+  "Existing subscriber contract protection": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership surfaces preserve price and existing paid access.",
+    "backend": "0080 stores immutable tier price, commission and benefit snapshots with entitlements tied to revisions.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify offer edits and legacy renewal in an approved sandbox."
+  },
+  "Exclusive content": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Membership benefits surface subscriber-only content.",
+    "backend": "Server entitlement functions scope posts, program access and protected media.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify complete hosted access and revocation across all surfaces."
+  },
+  "Subscriber Trybes": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Trainer Trybes distinguish paid subscriber content from open community participation.",
+    "backend": "Subscriber audience checks preserve active entitlements on exclusive posts.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify whether separate dedicated subscriber rooms are required and complete hosted audience coverage."
+  },
+  "Experience": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Public trainer listings display approved bios and specialties.",
+    "backend": "Public profile projection does not expose a distinct verified experience field.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Verify trainer-authored experience and clearly distinguish it from verified credentials."
+  },
+  "Useful loading states": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states.",
+    "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Complete remaining route and accessibility checks."
+  },
+  "Prepare necessary privacy, legal, health, advertising and consumer protection policies for founder review": {
+    "origin": "Existing",
+    "implementation": "Fully implemented",
+    "frontend": "Relevant product disclosures and approval materials are available for review.",
+    "backend": "External review packet documents requested decisions, qualifications, scope and evidence needs.",
+    "local": "Source reviewed",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Qualified review and policy acceptance remain external dependencies."
+  },
+  "Appropriate scheduling filters": {
+    "origin": "Existing",
+    "implementation": "Partially implemented",
+    "frontend": "Live discovery now supports local calendar date, trainer/title/category search, focus and a shared reset.",
+    "backend": "Date applies an inclusive local-day start and exclusive next day on the approved catalog without changing class access.",
+    "local": "TypeScript and desktop/mobile filter reset checks",
+    "hosted": "Pending hosted acceptance",
+    "release": "Pending release",
+    "remaining": "Post-candidate follow-up. Verify relevant catalog timezones, matching and remaining schedule filter surfaces."
   }
 }

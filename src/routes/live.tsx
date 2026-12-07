@@ -64,6 +64,8 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   >(null);
   const [subscribed, setSubscribed] = useState<Set<string>>(new Set());
   const [focus, setFocus] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [classDay, setClassDay] = useState("");
   const [needTokens, setNeedTokens] = useState<LiveClass | null>(null);
   const [access, setAccess] = useState<Set<string>>(new Set());
   const [busyCheckout, setBusyCheckout] = useState<string | null>(null);
@@ -119,6 +121,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   const [coachLives, setCoachLives] = useState<
     (LiveClass & {
       hostName: string;
+      startsAt: string;
       session_type?: string;
       discovery_tags?: string[];
       equipment_notes?: string;
@@ -126,6 +129,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
     })[]
   >([]);
   useEffect(() => {
+    let current = true;
     const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     let query = supabase
       .from("discoverable_lives")
@@ -138,8 +142,17 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
     } else {
       query = query.gte("starts_at", since);
       if (focus.length) query = query.contains("discovery_focus_tags", focus);
+      if (classDay) {
+        const start = new Date(`${classDay}T00:00:00`);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+        if (Number.isFinite(start.getTime())) {
+          query = query.gte("starts_at", start.toISOString()).lt("starts_at", end.toISOString());
+        }
+      }
     }
     void query.then(async ({ data, error }) => {
+      if (!current) return;
       if (error) {
         toast.error("Unable to load live classes");
         setCoachLives([]);
@@ -194,6 +207,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
           return !r.error && r.data ? id : null;
         }),
       );
+      if (!current) return;
       setSubscribed(new Set(subscriberIds.filter((id): id is string => !!id)));
       if (s.signedIn) trackDiscoveryDemand({ source: "live", tags: focus });
       const eligibleIds = new Set(
@@ -211,6 +225,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
             title: r.title,
             trainerId: r.trainer_id,
             hostName: r.trainer_name,
+            startsAt: r.starts_at,
             category: r.category as LiveClass["category"],
             level: r.level,
             minutes: r.minutes,
@@ -226,14 +241,25 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
           })),
       );
     });
-  }, [focus, classId, s.signedIn]);
-  const allLives: (LiveClass & {
-    hostName?: string;
-    session_type?: string;
-    discovery_tags?: string[];
-    equipment_notes?: string;
-    modification_notes?: string;
-  })[] = coachLives;
+    return () => { current = false; };
+  }, [focus, classId, classDay, s.signedIn]);
+  const matchText = search.trim().toLocaleLowerCase();
+  const dayStart = classDay ? new Date(`${classDay}T00:00:00`) : null;
+  const dayEnd = dayStart ? new Date(dayStart) : null;
+  if (dayEnd) dayEnd.setDate(dayEnd.getDate() + 1);
+  const visibleLives = classId
+    ? coachLives
+    : coachLives.filter((live) => {
+        const startsAt = new Date(live.startsAt);
+        return (
+          (!dayStart || !dayEnd || (startsAt >= dayStart && startsAt < dayEnd)) &&
+          (!matchText ||
+            [live.title, live.hostName, live.category].some((value) =>
+              value.toLocaleLowerCase().includes(matchText),
+            )) &&
+          matchesDiscovery(live, focus)
+        );
+      });
   if (room) return <Room live={room} onLeave={() => setRoom(null)} />;
   const modal = needTokens && (
     <div
@@ -274,7 +300,30 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
         title="Live Classes"
         sub="Reserve a reminder for free, or book your class for $5. Payment is verified before joining the room."
       />
-      <DiscoveryFilters value={focus} onChange={setFocus} />
+      {!classId && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label>
+              Search live classes
+              <input type="search" className="field" value={search} onChange={(event) => setSearch(event.target.value)} />
+            </label>
+            <label>
+              Class date
+              <input type="date" className="field" value={classDay} onChange={(event) => setClassDay(event.target.value)} />
+            </label>
+          </div>
+          <DiscoveryFilters value={focus} onChange={setFocus} />
+          {(search || classDay || focus.length > 0) && (
+            <button type="button" className="btn btn-outline mb-4" onClick={() => {
+              setSearch("");
+              setClassDay("");
+              setFocus([]);
+            }}>
+              Clear live class filters
+            </button>
+          )}
+        </>
+      )}
       {s.signedIn && s.extra.alerts.length > 0 && (
         <div className="card mb-6 p-5">
           <p className="eyebrow">Your reminders</p>
@@ -290,9 +339,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
       )}
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
       <div className="grid gap-4 md:grid-cols-2">
-        {allLives
-          .filter((l) => classId || matchesDiscovery(l, focus))
-          .map((l) => {
+        {visibleLives.map((l) => {
             const t = {
               name: l.hostName || "Verified trainer",
               initials: (l.hostName || "VT").slice(0, 2).toUpperCase(),
