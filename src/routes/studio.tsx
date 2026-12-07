@@ -1685,6 +1685,7 @@ function Uploads() {
             </div>
           ))}
         </div>
+        {vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
         <ul className="mt-3 space-y-2 text-sm">
           {vids.map((v) => (
             <li
@@ -1724,7 +1725,12 @@ function Uploads() {
                   Remove
                 </button>
               </span>
-              <WorkoutFocusEditor id={v.id} />
+              <div className="basis-full space-y-2">
+                <p className="text-xs">Review status: {v.reviewStatus || "Not available"}</p>
+                {v.reviewNote && <p className="text-xs break-words">Reviewer feedback: {v.reviewNote}</p>}
+                <TrainerWorkoutEditor id={v.id} />
+                <WorkoutFocusEditor id={v.id} />
+              </div>
             </li>
           ))}
         </ul>

@@ -1,5 +1,6 @@
 import { PrivateVideoPreview } from "./PrivateVideoPreview";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
 import { parseBreaks, validateBreaks } from "@/lib/adBreaks";
 import {
@@ -16,6 +17,10 @@ import { MultiDropdown } from "./WorkoutFilters";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 export function TrainerWorkoutEditor({ id }: { id: string }) {
+  const owner = useUserId();
+  return owner ? <WorkoutEditorForAccount key={`${owner}:${id}`} owner={owner} id={id}/> : null;
+}
+function WorkoutEditorForAccount({ id, owner }: { id: string; owner: string }) {
   const [video, setVideo] = useState<Tables<"trainer_videos"> | null>(null),
     [timestamps, setTimestamps] = useState(""),
     [busy, setBusy] = useState(false);
@@ -23,22 +28,27 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
     [optional, setOptional] = useState<string[]>([]),
     [tags, setTags] = useState<string[]>([]),
     [goals, setGoals] = useState<string[]>([]);
+  const locked = useRef(false);
+  const original = useRef<Tables<"trainer_videos"> | null>(null);
+  const [status,setStatus]=useState("");
   const open = async () => {
     const auth = await supabase.auth.getUser();
-    if (!auth.data.user) return;
+    if (auth.error || auth.data.user?.id !== owner) return void setStatus("Sign in again to edit this workout.");
     const result = await supabase
       .from("trainer_videos")
       .select("*")
       .eq("id", id)
-      .eq("user_id", auth.data.user.id)
+      .eq("user_id", owner)
       .single();
-    if (result.error) return void toast.error("Unable to load workout");
+    if (result.error) return void setStatus("Unable to load workout.");
+    setStatus("");
     setRequired(
       result.data.required_equipment ?? gearOf(result.data.equipment),
     );
     setOptional(result.data.optional_equipment ?? []);
     setTags(friendlyOf(result.data));
     setGoals(goalsOf(result.data));
+    original.current=result.data;
     setVideo(result.data);
     setTimestamps(
       result.data.breaks
@@ -47,7 +57,8 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
     );
   };
   const save = async () => {
-    if (!video) return;
+    if (!video || locked.current) return;
+    if (!video.title.trim() || !Number.isInteger(video.minutes) || video.minutes<1 || video.minutes>300) return void setStatus("Enter a title and a whole duration from 1 to 300 minutes.");
     const breaks = parseBreaks(timestamps);
     const error = validateBreaks(breaks, video.minutes);
     if (error) return void toast.error(error);
@@ -58,7 +69,12 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
       )
     )
       return void toast.error("Use a Spotify playlist link");
+    locked.current=true;
     setBusy(true);
+    setStatus("");
+    try {
+    const auth=await supabase.auth.getUser();
+    if(auth.error||auth.data.user?.id!==owner)throw new Error("Sign in again to edit this workout.");
     const result = await supabase
       .from("trainer_videos")
       .update({
@@ -76,21 +92,25 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
         breaks,
       })
       .eq("id", id)
-      .select("id");
-    setBusy(false);
-    if (result.error || !result.data?.length)
-      return void toast.error("Could not save workout");
-    toast.success("Changes submitted for review");
+      .eq("user_id",owner)
+      .eq("title", original.current?.title ?? "")
+      .eq("description",original.current?.description ?? "")
+      .select("id,review_status");
+    if (result.error || !result.data?.length) throw new Error("Workout changed or could not be saved. Reopen it before retrying.");
+    setStatus(result.data[0]?.review_status==="pending"?"Changes saved and pending independent review.":"Workout changes saved.");
     setVideo(null);
+    } catch(e) { setStatus(e instanceof Error?e.message:"Could not save workout."); }
+    finally {locked.current=false;setBusy(false);}
   };
   return (
     <div>
       <PrivateVideoPreview id={id} />
-      <button className="btn btn-ghost" onClick={() => void open()}>
+      <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void open()}>
         Edit workout
       </button>
+      {status&&<p role="status">{status}</p>}
       {video && (
-        <div className="space-y-2 rounded border p-3">
+        <fieldset disabled={busy} className="space-y-2 rounded border p-3">
           <label className="block text-sm">
             Title
             <input
@@ -226,10 +246,10 @@ export function TrainerWorkoutEditor({ id }: { id: string }) {
           >
             Submit changes
           </button>
-          <button className="btn btn-ghost" onClick={() => setVideo(null)}>
+          <button type="button" className="btn btn-ghost" onClick={() => setVideo(null)}>
             Cancel
           </button>
-        </div>
+        </fieldset>
       )}
     </div>
   );
