@@ -9,8 +9,8 @@ let shared=false;
 beforeEach(()=>{
  shared=false;
  api.rpc.mockReset().mockImplementation((name:string,args:Record<string,unknown>)=>{
-  if(name==="set_my_trybe_visibility"){shared=args.p_share===true;return Promise.resolve({error:null});}
-  return {abortSignal:async()=>({error:null,data:name==="list_my_trybe_visibility"?(args.p_owner==="member-a"?[{trybe_id:"group-a",name:"Public fixture",shared}]:[]):(args.p_viewer==="friend-a"&&shared?[{trybe_id:"group-a",name:"Public fixture"}]:[])})};
+  if(name==="set_my_trybe_visibility"){shared=args["p_share"]===true;return Promise.resolve({error:null});}
+  return {abortSignal:async()=>({error:null,data:name==="list_my_trybe_visibility"?(args["p_owner"]==="member-a"?[{trybe_id:"group-a",name:"Public fixture",shared}]:[]):(args["p_viewer"]==="friend-a"&&shared?[{trybe_id:"group-a",name:"Public fixture"}]:[])})};
  });
 });
 afterEach(cleanup);

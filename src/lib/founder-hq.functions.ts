@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const count = z.number().int().nonnegative().safe();
-const receiptSchema=z.object({from:z.string(),until:z.string(),rows:z.array(z.object({source:z.enum(["checkout","private","programs","memberships"]),receipts:count,gross:count,refunds:count,knownFees:count,missingFees:count}))});
+const receiptSchema=z.object({from:z.string(),until:z.string(),rows:z.array(z.object({source:z.enum(["checkout","private","programs","memberships","live_checkout","legacy_booking","recognized_ads"]),receipts:count,gross:count,refunds:count,knownFees:count,missingFees:count}))});
 const demandSchema = z.object({ days: count, sufficient:z.boolean(), rows:z.array(z.object({source:z.enum(["workouts","programs","live"]),topic:z.object({term:z.string(),tags:z.array(z.string()),categories:z.array(z.string()).optional(),equipment:z.array(z.string()),minutes:count,difficulty:z.string(),minMinutes:count.optional(),exact:z.boolean().optional()}),members:count,zeroResults:count.nullable(),lowResults:count.nullable(),averageSupply:count,repeatUnmetMembers:count.nullable()})) });
 const supportSummarySchema = z.object({ pending: count, failed: count, urgentUnconfirmed: count, stalePending: count, sentLast7Days: count, byTopic: z.array(z.object({topic:z.string(),pending:count,failed:count})) });
 const trainerActivitySchema = z.object({

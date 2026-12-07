@@ -37,7 +37,7 @@ CREATE FUNCTION public.my_live_share_options(p_owner uuid,p_session uuid)
 RETURNS TABLE(audience text,target text,label text,shared boolean)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- IF p_owner IS DISTINCT FROM auth.uid() OR NOT public.member_live_share_eligible(p_owner,p_session) THEN RETURN; END IF;
+ IF p_owner IS NULL OR p_owner IS DISTINCT FROM auth.uid() OR NOT public.member_live_share_eligible(p_owner,p_session) THEN RETURN; END IF;
  RETURN QUERY
  SELECT 'friend'::text,f.friend_id::text,p.name,EXISTS(SELECT 1 FROM public.member_live_friend_shares s WHERE s.member_id=p_owner AND s.session_id=p_session AND s.friend_id=f.friend_id)
  FROM public.friendships f JOIN public.profiles p ON p.id=f.friend_id
@@ -51,7 +51,7 @@ $$;
 CREATE FUNCTION public.set_my_live_share(p_owner uuid,p_session uuid,p_audience text,p_target text,p_share boolean)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- IF p_owner IS NULL OR p_owner IS DISTINCT FROM auth.uid() OR p_share IS NULL OR p_audience NOT IN ('friend','trybe') OR p_target IS NULL
+ IF p_owner IS NULL OR p_owner IS DISTINCT FROM auth.uid() OR p_share IS NULL OR p_audience IS NULL OR p_audience NOT IN ('friend','trybe') OR p_target IS NULL
  OR NOT public.account_can_act(p_owner,false)
  OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=p_owner AND role='member')
  THEN RAISE EXCEPTION 'Own reservation and valid audience required' USING ERRCODE='42501'; END IF;

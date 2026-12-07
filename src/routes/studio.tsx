@@ -1174,8 +1174,9 @@ function Uploads() {
       return;
     }
     if(activeAccount.current!==me){uploading.current=false;return;}
+    try {
     const auth=await supabase.auth.getUser();
-    if(auth.error||auth.data.user?.id!==me||activeAccount.current!==me){uploading.current=false;setBusy(false);toast.error("Account changed; contact support before retrying the upload.");return;}
+    if(auth.error||auth.data.user?.id!==me||activeAccount.current!==me)throw new Error("Account changed; contact support before retrying the upload.");
     const requiredEquipment = f.gear.filter((g) => !f.optionalGear.includes(g));
     const optionalEquipment = f.gear.filter((g) => f.optionalGear.includes(g));
     const equipment = encodeEquipment(requiredEquipment, f.friendly, f.goals);
@@ -1234,6 +1235,8 @@ function Uploads() {
         ? "Video uploaded for review — it will appear publicly after approval."
         : "Protected program video submitted for admin review; it will not enter the public on-demand library.",
     );
+    }catch{if(activeAccount.current===me)toast.error("Could not confirm the uploaded video. Contact support before retrying to avoid duplicates.");}
+    finally{uploading.current=false;if(activeAccount.current===me)setBusy(false);}
   };
   const playlistLock=useRef(false);
   async function mutateLibrary(run:()=>PromiseLike<{error:unknown;data?:unknown}>,message:string){

@@ -11,9 +11,12 @@ it("reports only bounded source-specific receipt sums and denies browser roles",
   const result=await db.query(q);
   expect(result.rows).toMatchObject([{data:{rows:[
    {source:"checkout",receipts:1,gross:1000,refunds:200,knownFees:60,missingFees:0},
+   {source:"legacy_booking",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
+   {source:"live_checkout",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
    {source:"memberships",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
    {source:"private",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
    {source:"programs",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
+   {source:"recognized_ads",receipts:0,gross:0,refunds:0,knownFees:0,missingFees:0},
   ]}}]);
   expect(JSON.stringify(result.rows)).not.toContain(member);
   await expect(asUser(db,member,q)).rejects.toThrow(/permission denied/);

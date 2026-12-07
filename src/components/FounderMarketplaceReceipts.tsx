@@ -1,6 +1,6 @@
 import type { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 type Report=Awaited<ReturnType<typeof getFounderHQSnapshot>>["marketplaceReceipts"];
-const labels={checkout:"Checkout receipts (including token purchases)",private:"Private booking payments",programs:"Native program purchases",memberships:"Creator membership receipts"};
+const labels={checkout:"Token purchase receipts",live_checkout:"Direct live checkout receipts",legacy_booking:"Legacy booking checkout receipts",recognized_ads:"Verified ad settlement records",private:"Private booking payments",programs:"Native program purchases",memberships:"Creator membership receipts"};
 const money=(c:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
 export function FounderMarketplaceReceipts({report}:{report:Report}){
  const feesComplete=report!==null&&report.rows.every(row=>row.missingFees===0);
@@ -14,16 +14,16 @@ export function FounderMarketplaceReceipts({report}:{report:Report}){
     {row.receipts===0?<p>No receipt records in this period.</p>:<dl className="space-y-1 text-sm">
      <div><dt>Recorded receipts</dt><dd>{row.receipts}</dd></div>
      <div><dt>Gross recorded volume</dt><dd className="font-semibold tabular-nums">{money(row.gross)}</dd></div>
-     <div><dt>Current refunds against these receipts</dt><dd>{money(row.refunds)}</dd></div>
+     <div><dt>Current refunds against these receipts</dt><dd>{row.source==="recognized_ads"?"Not tracked by this source":money(row.refunds)}</dd></div>
      <div><dt>Known processing fees</dt><dd>{money(row.knownFees)}{row.missingFees>0?" · incomplete":""}</dd></div>
      {row.missingFees>0&&<div><dt>Receipts with unknown fees</dt><dd>{row.missingFees}</dd></div>}
     </dl>}
    </article>)}</div>
-   <p className="text-xs text-muted-foreground">No cross-source total is calculated before receipt reconciliation. Refunds may occur after the reporting period. This report excludes external sales, advertising and unrecorded provider transactions.</p>
+   <p className="text-xs text-muted-foreground">No cross-source total is calculated before receipt reconciliation. Refunds may occur after the reporting period. This report excludes external sales, unrecorded provider transactions and any ad revenue not present in verified settlement records. Token purchases are not earned live-class revenue.</p>
   </>}
   <section aria-label="Accounting measures" className="space-y-2 border-t pt-3">
    <h4 className="font-semibold">Accounting measures</h4>
-   <dl className="grid gap-2 sm:grid-cols-2">{([["Marketplace transaction fees",report?(feesComplete?"Recorded source fees shown above; completeness not reconciled":"Some fees unavailable; known source fees shown above"):"Unavailable"],["Actual platform revenue","Not reconciled"],["Trainer obligations","Not reconciled"],["Profit by revenue stream","Unavailable — revenue and costs not reconciled"],["Accounting profit","Unavailable — recognized revenue less expenses"],["Cash flow","Unavailable — cash receipts less cash disbursements"]] as const).map(([label,status])=><div key={label} className="rounded border p-3"><dt className="font-medium">{label}</dt><dd className="text-sm text-muted-foreground">{status}</dd></div>)}</dl>
+   <dl className="grid gap-2 sm:grid-cols-2">{([["Recorded transaction and ad processing fees",report?(feesComplete?"Recorded source fees shown above; completeness not reconciled":"Some fees unavailable; known source fees shown above"):"Unavailable"],["Actual platform revenue","Not reconciled"],["Trainer obligations","Not reconciled"],["Profit by revenue stream","Unavailable — revenue and costs not reconciled"],["Accounting profit","Unavailable — recognized revenue less expenses"],["Cash flow","Unavailable — cash receipts less cash disbursements"]] as const).map(([label,status])=><div key={label} className="rounded border p-3"><dt className="font-medium">{label}</dt><dd className="text-sm text-muted-foreground">{status}</dd></div>)}</dl>
    <p className="text-xs">Profit and cash flow are distinct accounting measures. Zero recorded receipts never proves zero revenue, expenses, or bank activity. No cross-source total is produced before reconciliation.</p>
   </section>
  </section>;
