@@ -4711,6 +4711,10 @@ export type Database = {
       member_workout_invitation_respond: { Args: { p_owner: string; p_invite: string; p_accept: boolean; p_starts_at?: string }; Returns: undefined };
       member_workout_invitation_withdraw: { Args: { p_owner: string; p_invite: string }; Returns: undefined };
       account_deletion_receipt: { Args: { p_account: string }; Returns: { case_id: string; requested_at: string; review_state: string }[] };
+      search_live_directory: {
+        Args: { p_query?: string; p_state?: string; p_max_minutes?: number; p_tags?: string[]; p_trainer?: string; p_from?: string; p_until?: string; p_class?: string; p_page?: number };
+        Returns: Database["public"]["Views"]["discoverable_lives"]["Row"][];
+      };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {
         Args: never;
