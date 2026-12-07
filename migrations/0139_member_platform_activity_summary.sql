@@ -2,14 +2,14 @@ BEGIN;
 
 -- Derive private activity totals from existing records, without touching billing,
 -- attendance, rewards, or the manual workout journal.
-CREATE FUNCTION public.my_platform_activity_summary()
+CREATE FUNCTION public.my_platform_activity_summary(p_owner uuid)
 RETURNS TABLE (kind text, week_count integer, month_count integer, lifetime_count integer)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   actor uuid := auth.uid();
   today date := (now() AT TIME ZONE 'UTC')::date;
 BEGIN
-  IF actor IS NULL OR NOT public.account_can_act(actor,false)
+  IF actor IS NULL OR actor IS DISTINCT FROM p_owner OR NOT public.account_can_act(actor,false)
     OR NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id=actor AND p.role='member')
   THEN RAISE EXCEPTION 'Member account required' USING ERRCODE='42501'; END IF;
   RETURN QUERY
@@ -48,6 +48,6 @@ BEGIN
   GROUP BY k.label ORDER BY k.label;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.my_platform_activity_summary() FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.my_platform_activity_summary() TO authenticated;
+REVOKE ALL ON FUNCTION public.my_platform_activity_summary(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.my_platform_activity_summary(uuid) TO authenticated;
 COMMIT;
