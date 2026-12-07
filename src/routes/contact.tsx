@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { sendContactMessage } from "@/lib/contact.functions";
 import { CONTACT_EMAIL, contactTopics } from "@/lib/contact-schema";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,11 +29,14 @@ function Contact() {
   const [bookingReference, setBookingReference] = useState("");
   const [website, setWebsite] = useState(""); // Spam trap; kept out of normal view
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const submittedFingerprint = useRef<string | null>(null);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (busy) return;
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -43,9 +46,13 @@ function Contact() {
           "Please sign in to request a refund so we can identify the correct account.",
         );
       }
+      const fingerprint = JSON.stringify([topic,replyTo.trim(),message.trim(),topic==="Refund request"?bookingReference.trim():"",topic==="Refund request"?auth.session?.user.id:null]);
+      const id = submittedFingerprint.current !== null && submittedFingerprint.current !== fingerprint ? crypto.randomUUID() : requestId;
+      submittedFingerprint.current = fingerprint;
+      setRequestId(id);
       await sendContactMessage({
         data: {
-          requestId,
+          requestId: id,
           topic,
           email: replyTo,
           message,
@@ -65,6 +72,7 @@ function Contact() {
           : "We could not send your message. Please email us directly.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -98,6 +106,7 @@ function Contact() {
               className="btn btn-outline"
               onClick={() => {
                 setSent(false);
+                submittedFingerprint.current = null;
                 setRequestId(crypto.randomUUID());
               }}
             >
@@ -130,6 +139,8 @@ function Contact() {
                 ))}
               </select>
             </label>
+            {topic === "Report safety or abuse" && <p className="rounded border p-3 text-sm">For immediate danger or a medical emergency, contact emergency services. This inbox is not monitored continuously.</p>}
+            {topic === "Account access" && <p className="text-sm">You can submit this request without signing in. Never include your password, recovery code or authentication token.</p>}
             {topic === "Refund request" && (
               <div className="space-y-2 rounded-lg border p-3">
                 <p className="text-sm">
@@ -186,6 +197,7 @@ function Contact() {
                   type="button"
                   className="ml-2 underline"
                   onClick={() => {
+                    submittedFingerprint.current = null;
                     setRequestId(crypto.randomUUID());
                     setMessage("");
                     setError("");
