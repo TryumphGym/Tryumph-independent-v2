@@ -2,19 +2,25 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const schema = z.object({ id: z.string().uuid() });
-export const getVideoUrl = createServerFn({ method: "GET" })
+export const getVideoUrl = createServerFn({ method: "POST" })
   .inputValidator((d) => schema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin
       .from("trainer_videos")
-      .select("path,access_scope")
+      .select("path,access_scope,registration_required,category")
       .eq("id", data.id)
       .eq("review_status", "approved")
       .maybeSingle();
     if (result.error || !result.data)
       throw new Error("Approved workout not found");
+    if (/youth|homeschool|nutrition/i.test(result.data.category)) throw new Error("Approved public workout not found");
+    if (result.data.registration_required) {
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const { requireRegisteredWorkoutViewer } = await import("./workout-registration.server");
+      await requireRegisteredWorkoutViewer(getRequest()?.headers.get("authorization") ?? null);
+    }
     if (result.data.access_scope !== "public") {
       const allowed = await supabaseAdmin.rpc("creator_video_token", {
         p_user: "00000000-0000-0000-0000-000000000000",
@@ -26,7 +32,7 @@ export const getVideoUrl = createServerFn({ method: "GET" })
       return signProgramPath(allowed.data[0].path, "program", 300);
     }
     const { signVideoPath } = await import("./video-playback.server");
-    return signVideoPath(result.data.path);
+    return signVideoPath(result.data.path, result.data.registration_required ? 300 : 3600);
   });
 export const getPrivateVideoUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
