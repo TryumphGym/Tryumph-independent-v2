@@ -5922,23 +5922,23 @@
   },
   "Hosting costs": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords records invoice-reported hosting costs separately from estimates, with monthly subtotals and record removal",
+    "backend": "0154 service-only owner-scoped cost register and exact monthly category/basis aggregation",
+    "local": "founder-operating-records passed; full isolated CI run 47849906366 passed 712/712, migration replay, strict typecheck and lint",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted owner-entry, month and removal acceptance; invoice amounts are entered manually and are not a complete provider reconciliation."
   },
   "Operating expenses": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords records other operating expenses, separates invoice-reported entries from forecasts and displays monthly subtotals",
+    "backend": "0154 service-only owner-scoped cost register and category/basis constraints",
+    "local": "founder-operating-records passed; full isolated CI run 47849906366 passed 712/712, migration replay, strict typecheck and lint",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted owner-entry and month boundaries; not a general accounting ledger."
   },
   "Profitability by revenue stream": {
     "origin": "Existing",
@@ -5962,23 +5962,23 @@
   },
   "Provider usage": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords displays manually entered current provider usage, unit, observation date and matching limit; warns at 80% of the entered limit",
+    "backend": "0154 owner-scoped provider observations reject invalid units, amounts and older observations; no provider API calls",
+    "local": "founder-operating-records passed; full isolated CI run 47849906366 passed 712/712, migration replay, strict typecheck and lint",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted owner-entry and limit warning acceptance. Manual observations are not real-time telemetry or automatic limit monitoring."
   },
   "Startup-credit tracking where supported": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "FounderOperatingRecords displays manually entered remaining USD startup credits, observation date and expiration, including unavailable and expired-date states",
+    "backend": "0154 owner-scoped provider credit observations with bounded cents and valid dates",
+    "local": "founder-operating-records passed; full isolated CI run 47849906366 passed 712/712, migration replay, strict typecheck and lint",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted owner-entry and credit expiration acceptance. No automatic provider reconciliation or credit consumption."
   },
   "Use manual entry or clearly identified unavailable states where provider integrations cannot supply information": {
     "origin": "Existing",
