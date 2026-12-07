@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getLiveClassChat,
   moderateLiveClassChat,
@@ -21,7 +21,13 @@ export function LiveClassChat({
   session: string;
   userId: string;
 }) {
+  return <ChatForAccount key={`${userId}:${session}`} session={session} userId={userId}/>;
+}
+function ChatForAccount({session,userId}:{session:string;userId:string}) {
   const [open, setOpen] = useState(false);
+  const mounted=useRef(true);
+  const lock=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const [text, setText] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,24 +50,27 @@ export function LiveClassChat({
     action: () => Promise<unknown>,
     onSuccess?: () => void,
   ) {
-    if (busy) return;
+    if (lock.current||!chat.isSuccess||!open) return;
+    lock.current=true;
     setBusy(true);
     setNotice("");
     try {
       await action();
+      if(!mounted.current)return;
       onSuccess?.();
       await client.cancelQueries({ queryKey: key });
       await client.invalidateQueries({ queryKey: key });
     } catch {
-      setNotice("Could not update classroom chat. Try again.");
+      if(mounted.current)setNotice("Could not update classroom chat. Try again.");
     } finally {
-      setBusy(false);
+      lock.current=false;
+      if(mounted.current)setBusy(false);
     }
   }
 
   function send() {
     const message = text.trim();
-    if (!message || !chat.isSuccess || chat.data.paused || !chat.data.canSend)
+    if (lock.current || !message || !chat.isSuccess || chat.data.paused || !chat.data.canSend)
       return;
     const entry =
       pending.current?.text === message
@@ -88,7 +97,7 @@ export function LiveClassChat({
           setDetails("");
           setText("");
           setNotice("");
-          pending.current = null;
+          // Keep the retry identity after a lost response or a close/reopen.
           client.removeQueries({ queryKey: key });
         }
       }}
@@ -104,8 +113,8 @@ export function LiveClassChat({
           </p>
           {chat.isPending && <p role="status">Checking classroom access…</p>}
           {chat.isError && (
-            <p role="status">
-              Chat is available while you’re connected to the classroom.
+            <p role="alert">
+              Classroom access could not be confirmed. <button type="button" className="underline" disabled={chat.isFetching||busy} onClick={()=>void chat.refetch()}>Retry chat</button>
             </p>
           )}
           {chat.isSuccess && (
@@ -136,6 +145,7 @@ export function LiveClassChat({
                 role="log"
                 aria-live="polite"
               >
+                {!chat.data.messages.length&&<li className="text-sm text-muted-foreground">No class messages yet.</li>}
                 {chat.data.messages.map((message) => (
                   <li
                     key={message.id}
@@ -209,6 +219,7 @@ export function LiveClassChat({
                           Reason
                           <select
                             className="field block"
+                            disabled={busy}
                             value={reason}
                             onChange={(event) =>
                               setReason(event.target.value as Reason)
@@ -232,6 +243,7 @@ export function LiveClassChat({
                           <input
                             className="field block"
                             maxLength={1000}
+                            disabled={busy}
                             value={details}
                             onChange={(event) => setDetails(event.target.value)}
                           />
@@ -242,6 +254,7 @@ export function LiveClassChat({
                         <button
                           className="btn btn-ghost"
                           type="button"
+                          disabled={busy}
                           onClick={() => setReporting(null)}
                         >
                           Cancel
