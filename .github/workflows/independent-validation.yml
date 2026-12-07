@@ -2,7 +2,7 @@ name: Independent feature validation
 
 on:
   push:
-    branches: [chatgpt/feature-completion]
+    branches: [chatgpt/feature-completion, chatgpt/qa-feature-integration]
     paths-ignore: ['docs/**']
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ env:
 jobs:
   schema-and-types:
     # No provider secrets, deployment, artifact uploads or private-repository runs.
-    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && (github.ref == 'refs/heads/chatgpt/feature-completion' || github.ref == 'refs/heads/chatgpt/qa-feature-integration') && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,7 +47,7 @@ jobs:
         run: npm run typecheck
   regression:
     # No provider secrets, deployment, artifact uploads or private-repository runs.
-    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && (github.ref == 'refs/heads/chatgpt/feature-completion' || github.ref == 'refs/heads/chatgpt/qa-feature-integration') && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -65,7 +65,7 @@ jobs:
         run: npm test
   lint:
     # No provider secrets, deployment, artifact uploads or private-repository runs.
-    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/feature-completion' && github.event.repository.private == false
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && (github.ref == 'refs/heads/chatgpt/feature-completion' || github.ref == 'refs/heads/chatgpt/qa-feature-integration') && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,3 +81,33 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
+
+  build:
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/qa-feature-integration' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Isolated production build (no deployment)
+        run: npm run build
+  browser:
+    if: github.repository == 'TryumphGym/Tryumph-independent-v2' && github.ref == 'refs/heads/chatgpt/qa-feature-integration' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Isolated browser matrix
+        run: npm run test:e2e
