@@ -6,7 +6,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Implementation | 521 | 272 | 15 | 0 | 1 |
 | Testing | 61 | 747 | 0 | 0 | 1 |
-| Production | 0 | 781 | 27 | 0 | 1 |
+| Production | 0 | 792 | 16 | 0 | 1 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 

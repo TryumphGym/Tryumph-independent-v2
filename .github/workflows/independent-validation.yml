@@ -37,6 +37,8 @@ jobs:
       - name: Install locked dependencies
         id: install
         run: npm ci
+      - name: Check generated feature tracker
+        run: python3 scripts/build-feature-tracker.py --check
       - name: Replay migrations in isolated PostgreSQL
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run db:check
