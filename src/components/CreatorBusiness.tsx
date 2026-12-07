@@ -12,6 +12,7 @@ import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
 import { CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
 import { CreatorSessionSummary, type SessionComparison } from "./CreatorSessionSummary";
+import { CreatorContentOutcomes, type ContentOutcomes } from "./CreatorContentOutcomes";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
   toast.error(e instanceof Error ? e.message : "Action unavailable");
@@ -238,6 +239,7 @@ export function CreatorAnalytics() {
 }
 
 function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
+  const [contentOutcomes,setContentOutcomes]=useState<ContentOutcomes|"unavailable"|null>(null);
   const [sessionSummary, setSessionSummary] = useState<SessionComparison | "unavailable" | null>(null);
   const [period, setPeriod] = useState("30"),
     [start, setStart] = useState(""),
@@ -249,6 +251,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
     let active = true;
     setMetrics(null);
     setSessionSummary(null);
+    setContentOutcomes(null);
     setError("");
     const until =
       period === "custom" ? new Date(`${end}T00:00:00`) : new Date();
@@ -274,6 +277,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
           else setMetrics(r.data as unknown as BusinessMetrics);
         }
       });
+    void supabase.rpc("creator_content_outcomes",range).then(result=>{if(active)setContentOutcomes(result.error?"unavailable":result.data as unknown as ContentOutcomes);});
     void supabase.rpc("creator_session_comparison", range).then((result) => {
       if (active)
         setSessionSummary(
@@ -401,6 +405,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
               coverageLoss={metrics.paidCoverageLossPercent ?? null}
             />
           )}
+          <CreatorContentOutcomes report={contentOutcomes==="unavailable"?null:contentOutcomes} failed={contentOutcomes==="unavailable"}/>
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {[
