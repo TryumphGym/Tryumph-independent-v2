@@ -83,3 +83,15 @@ Six additional existing tracker requirements have candidate changes (67 original
 - F11-e34c070acb: Manual-plan scope retained; live reservation veto added
 
 Integration: check migration signatures/types for 0133, 0141, 0146–0147 and regenerate; verify account-switch races, reservation veto, partner block/withdrawal, no financial or attendance mutations, and all new owner-only RPCs. Full demographic matching is not implemented. Explicit friends/Trybe reservation audience controls remain outstanding. Re-run generated tracker consistency check and tests before advancing colors.
+
+
+## Batch 4 — private plan reminders, notification isolation and revocable partner goal summaries
+
+Four additional existing tracker IDs have candidate changes: 71 original-scope candidates in total plus 10 founder-approved Programs expansion requirements. These are candidate mappings, not completed or tested requirements; no status colors advanced. Migration 0148 adds opt-in private inbox reminders (15/30/60 minutes), quiet-hours suppression, deduplication by plan and scheduled start, and deletion cascade. It uses the existing optional-notice maintenance entry point. Actual maintenance timing, cancellation races and provider delivery remain unverified. Migration 0149 stores separately authored summaries for a selected mutual partner and checks current eligibility on each read. Relationship/block revocation preserves existing manual-plan and invitation withdrawal logic. No private goal is automatically copied or publicly visible. The notification center now binds queries and writes to account identity, filters unread notices and supports pagination; notification preference edits are serialized and reset by account.
+
+- F10-d73a8dd7c2: Separate, explicitly authored goal summary for one mutual partner with update and withdrawal
+- F11-49e5d9e534: Private per-plan in-app reminder, off by default, selectable 15/30/60 minutes
+- F12-3b6f70590a: Account-scoped inbox with unread filter, pagination and refresh; serialized preferences
+- F30-13f3284cd3: Private coaching and calendar controls retained; explicit partner goal summaries can be withdrawn
+
+Run full migration replay, generated types, tracker generator checks, calendar, invitation, optional-notice, inbox and preference tests before integration. New tests are authored, not executed. No deployments, production or QA mutations, provider changes, spending or restricted-gate activation performed.

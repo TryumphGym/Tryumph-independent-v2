@@ -4263,12 +4263,12 @@
   "Avoid unnecessary notification volume": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Account and Studio surface in-app updates and notification controls",
-    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
-    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "frontend": "Account-scoped inbox with unread filter, pagination and refresh; serialized preferences",
+    "backend": "0148 explicit reminder opt-in, bounded queue and event deduplication; no new email or push channels",
+    "local": "AccountNoticeCenter and notification preference account-switch fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+    "remaining": "Verify overall event/channel matrix, reminder volume and hosted inbox isolation. No external delivery enabled."
   },
   "Use sensible privacy-conscious defaults": {
     "origin": "Existing",
@@ -6153,12 +6153,12 @@
   "Shared fitness goals": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Partner chat offers explicitly editable Share a goal text; MemberAccountability goal remains private",
-    "backend": "Manual message follows participant-only access and block rules; no shared goal grant/object",
-    "local": "Existing messaging authorization suite; no dedicated share-goal test",
+    "frontend": "Separate, explicitly authored goal summary for one mutual partner with update and withdrawal",
+    "backend": "0149 owner-bound summary grants, live mutual-partner checks, block and relationship revocation preserve prior invitation withdrawal",
+    "local": "Calendar SQL isolation and revocation fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted text check-in and add structured goal sharing with revocation if required."
+    "remaining": "Verify browser sharing and revocation, blocked/unpartnered accounts, no old shares revive. No automatic private-goal copying."
   },
   "Check-ins": {
     "origin": "Existing",
@@ -6343,12 +6343,12 @@
   "Optional reminders": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Calendar has no reminder preference for individual plans; live reservation reminders can be enabled elsewhere",
-    "backend": "0111 class push jobs respect eligibility and preferences; no manual calendar reminder jobs",
-    "local": "live-push-reminder-deliveries and notification quiet hours tests",
+    "frontend": "Private per-plan in-app reminder, off by default, selectable 15/30/60 minutes",
+    "backend": "0148 bounded existing maintenance queue, quiet hours, per-plan/time deduplication and deletion cascade",
+    "local": "Calendar component and SQL fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add per-plan optional reminders and verify browser-provider delivery with an approved QA fixture."
+    "remaining": "Verify maintenance caller and cadence, quiet-hour suppression, cancellation and rescheduling races. External delivery remains gated."
   },
   "Cancellation updates": {
     "origin": "Existing",
@@ -6473,12 +6473,12 @@
   "Sensitive information sharing and revocation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Private coaching consent controls and shared-calendar affinity controls are user-accessible.",
-    "backend": "Separate scoped grants protect coach data and partner plans.",
-    "local": "Source reviewed",
+    "frontend": "Private coaching and calendar controls retained; explicit partner goal summaries can be withdrawn",
+    "backend": "0149 preserves existing calendar/invitation revocation and adds goal summary cleanup; owner-bound inbox access",
+    "local": "Calendar SQL and notification account-switch fixtures authored; execution pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Prior hosted coach revocation passed. Photo sharing and full calendar revocation matrix remain open."
+    "remaining": "Prior hosted coach revocation passed. Verify goal summary revocation, full calendar matrix and separate photo sharing."
   },
   "Private media and file access": {
     "origin": "Existing",
