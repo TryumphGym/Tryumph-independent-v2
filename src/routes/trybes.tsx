@@ -814,6 +814,7 @@ function Trybes() {
               {followed.includes(trybe.slice(6)) ? "Unfollow trainer" : "Follow trainer"}
             </button>
           )}
+          {me && s.signedIn && (joined || currentGroup?.is_owner || currentGroup) && <ReportContent targetType="trybe" targetId={trybe} label="Report this Trybe" />}
           <TrybeAdmission
             key={`${me ?? "anonymous"}:${trybe}`}
             trybe={trybe}

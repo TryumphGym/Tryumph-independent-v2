@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 const db = supabase;
 export type ReportTarget =
-  "trainer" | "user" | "post" | "comment" | "message" | "trainer_review";
+  "trainer" | "user" | "post" | "comment" | "message" | "trainer_review" | "trybe";
 type ReportProps = {
   targetType: ReportTarget;
   targetId: string;
@@ -35,7 +35,7 @@ function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & 
       const {data:{user},error:authError} = await supabase.auth.getUser();
       if (!mounted.current) return;
       if (authError || user?.id !== owner) throw new Error("Account changed");
-      const {error} = await db.from("content_reports").insert({
+      const {error} = targetType==="trybe" ? await db.rpc("report_trybe_for_account",{p_owner:owner,p_trybe:targetId,p_reason:reason,p_details:details.trim().slice(0,2000)}) : await db.from("content_reports").insert({
         reporter_id: owner,
         target_type: targetType,
         target_id: targetId,

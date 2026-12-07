@@ -485,6 +485,7 @@ export type Database = {
           reporter_id: string;
           target_type: string;
           target_id: string;
+          trybe_id: string | null;
           reason: string;
           details: string;
           evidence: string | null;
@@ -498,6 +499,7 @@ export type Database = {
           reporter_id: string;
           target_type: string;
           target_id: string;
+          trybe_id?: string | null;
           reason: string;
           details?: string;
           evidence?: string | null;
@@ -511,6 +513,7 @@ export type Database = {
           reporter_id?: string;
           target_type?: string;
           target_id?: string;
+          trybe_id?: string | null;
           reason?: string;
           details?: string;
           evidence?: string | null;
@@ -4735,6 +4738,7 @@ export type Database = {
         Args: { p_query?: string; p_state?: string; p_max_minutes?: number; p_tags?: string[]; p_trainer?: string; p_from?: string; p_until?: string; p_class?: string; p_page?: number };
         Returns: Database["public"]["Tables"]["discoverable_lives"]["Row"][];
       };
+      report_trybe_for_account: { Args: { p_owner:string; p_trybe:string; p_reason:string; p_details:string }; Returns: undefined };
       my_platform_activity_days: { Args: { p_owner:string; p_before?:string }; Returns: { activity_day:string; workouts:number; live_entries:number; private_deliveries:number; program_steps:number; program_downloads:number }[] };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {

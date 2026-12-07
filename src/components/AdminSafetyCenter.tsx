@@ -9,6 +9,7 @@ type Report = {
   id: string;
   target_type: string;
   target_id: string;
+  trybe_id?: string | null;
   reason: string;
   details: string;
   status: string;
@@ -75,7 +76,7 @@ export function AdminSafetyCenter() {
       db
         .from("content_reports")
         .select(
-          "id,target_type,target_id,reason,details,status,reporter_id,created_at,review_note,evidence",
+          "id,target_type,target_id,reason,details,status,reporter_id,created_at,review_note,evidence,trybe_id",
         )
         .order("created_at", { ascending: false })
         .limit(LIMIT),
@@ -366,7 +367,7 @@ export function AdminSafetyCenter() {
                 {r.details || "No additional details"}
               </p>
               <p className="break-all text-xs text-muted-foreground">
-                Target {r.target_id} · Reporter {r.reporter_id} ·{" "}
+                Target {r.trybe_id ?? r.target_id} · Reporter {r.reporter_id} ·{" "}
                 {new Date(r.created_at).toLocaleString()}
               </p>
               {r.evidence && (
