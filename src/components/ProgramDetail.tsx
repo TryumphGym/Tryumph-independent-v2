@@ -277,6 +277,7 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
         >
           Trainer’s Trybe
         </Link>
+        <Link to="/trainers/$id" params={{ id: program.trainer_id }} className="text-primary underline">Explore this trainer’s workouts, live classes and coaching options</Link>
         <button
           className="text-primary underline"
           onClick={() =>
