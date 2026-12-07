@@ -455,6 +455,7 @@ type DemandRow = {
   };
   members: number;
   zeroResults: number | null;
+  repeatUnmetMembers?: number | null;
   lowResults: number | null;
   averageSupply: number;
 };
@@ -582,11 +583,13 @@ function AudienceDemandInsightsReport() {
             {r.averageSupply}
           </p>
           {r.zeroResults !== null && (
-            <p>{r.zeroResults} members found zero matching results.</p>
+            <p>{r.zeroResults} members had at least one zero-supply search.</p>
           )}
           {r.lowResults !== null && (
-            <p>{r.lowResults} members found three or fewer results.</p>
+            <p>{r.lowResults} members had three or fewer matching items.</p>
           )}
+          {r.repeatUnmetMembers != null && <p>At least {r.repeatUnmetMembers} members searched this topic on two or more distinct days with zero matching supply.</p>}
+          {(r.zeroResults !== null || r.lowResults !== null) && <p className="mt-2 text-sm text-muted-foreground">Opportunity to investigate: consider a relevant, appropriately qualified workout or program. These are catalog supply estimates, not actual page result impressions or conversion measurements.</p>}
         </article>
       ))}
     </section>
