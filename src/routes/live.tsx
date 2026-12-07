@@ -302,7 +302,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
           <div className="grid gap-3 sm:grid-cols-2"><label>Class status<select className="field" value={classState} onChange={event=>{setPage(0);setClassState(event.target.value);}}><option value="all">Upcoming and live now</option><option value="scheduled">Scheduled</option><option value="live">Live now</option></select></label><label>Maximum duration<select className="field" value={maxMinutes} onChange={event=>{setPage(0);setMaxMinutes(Number(event.target.value));}}><option value={0}>Any duration</option>{[15,30,45,60].map(minutes=><option key={minutes} value={minutes}>{minutes} minutes or less</option>)}</select></label></div>
           <TrainerDiscoveryFilter value={selectedTrainer} onChange={value=>{setPage(0);setSelectedTrainer(value);}} />
           <DiscoveryFilters value={focus} onChange={value=>{setPage(0);setFocus(value);}} />
-          <ActiveDiscoveryFilters label="Active live class filters" clear={()=>{setPage(0);setClassState("all");setMaxMinutes(0);setSearch("");setClassDay("");setSelectedTrainer("");setFocus([]);}} filters={[
+          <ActiveDiscoveryFilters clearLabel="Clear live class filters" label="Active live class filters" clear={()=>{setPage(0);setClassState("all");setMaxMinutes(0);setSearch("");setClassDay("");setSelectedTrainer("");setFocus([]);}} filters={[
             ...(search.trim()?[{id:"search",label:"Search: "+search,remove:()=>{setPage(0);setSearch("");}}]:[]),
             ...(classDay?[{id:"date",label:"Date: "+classDay,remove:()=>{setPage(0);setClassDay("");}}]:[]),
             ...(classState!=="all"?[{id:"status",label:classState==="live"?"Live now":"Scheduled",remove:()=>{setPage(0);setClassState("all");}}]:[]),

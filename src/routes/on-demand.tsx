@@ -429,7 +429,7 @@ function OnDemandForViewer({viewer}:{viewer:string|null}) {
           </Link>
         )}
       </div>
-      <ActiveDiscoveryFilters label="Active workout filters" clear={clearFilters} filters={[
+      <ActiveDiscoveryFilters clearLabel="Clear workout filters" label="Active workout filters" clear={clearFilters} filters={[
         ...(query.trim()?[{id:"query",label:"Search: "+query,remove:()=>setQuery("")}]:[]),
         ...(selectedTrainer?[{id:"trainer",label:"Selected trainer",remove:()=>setSelectedTrainer("")}]:[]),
         ...(focus.length?[{id:"focus",label:focus.length+" focus selections",remove:()=>setFocus([])}]:[]),

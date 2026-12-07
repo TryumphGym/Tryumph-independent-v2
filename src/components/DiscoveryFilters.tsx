@@ -11,14 +11,16 @@ export function DiscoveryFilters({
   value,
   onChange,
   editor = false,
+  showActive = true,
 }: {
   value: readonly string[];
   onChange: (v: string[]) => void;
   editor?: boolean;
+  showActive?: boolean;
 }) {
   return (
     <div className="my-4 space-y-2">
-      {!editor && value.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Active focus filters">
+      {!editor && showActive && value.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Active focus filters">
         {Object.values(DISCOVERY).flatMap(items => items.filter(([id]) => value.includes(id)).map(([id,label]) => (
           <button type="button" key={id} className="chip chip-active max-w-full whitespace-normal" aria-label={`Remove ${label} filter`} onClick={() => onChange(value.filter(item => item !== id))}>{label} ×</button>
         )))}

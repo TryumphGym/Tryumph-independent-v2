@@ -129,7 +129,7 @@ test("member can save goals and manage private workout details after a lost resp
   const attemptedIds: string[] = [];
   const fitnessGoals = new Map<
     string,
-    { id: string; title: string; completed: boolean }
+    { id: string; title: string; completed: boolean; metrics: string[] }
   >();
   await context.route("http://127.0.0.1:43179/**", async (route) => {
     const headers = { "access-control-allow-origin": "*" };
@@ -159,6 +159,7 @@ test("member can save goals and manage private workout details after a lost resp
             id: entry.id,
             title: entry.title,
             completed: false,
+            metrics: entry.metrics ?? [],
           });
           return route.fulfill({ headers, status: 201 });
         }
@@ -227,12 +228,15 @@ test("member can save goals and manage private workout details after a lost resp
   ).toBeEnabled();
   await page.getByRole("link", { name: "Skip for now" }).click();
   await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", {name:/Welcome back/})).toBeVisible();
   await page.goto("/account");
   await page.getByRole("link", { name: "Edit workout preferences" }).click();
   await expect(
     page.getByRole("heading", { name: "Let's build your profile" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", {name:/Welcome back/})).toBeVisible();
   await page.goto("/account");
   await expect(
     page.getByRole("heading", {

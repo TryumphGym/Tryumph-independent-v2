@@ -81,7 +81,7 @@ function Directory({trainerId,signedIn}:{trainerId?: string | undefined;signedIn
         <label>Category<select className="field" value={f.category} onChange={e=>change("category",e.target.value)}><option value="all">All categories</option>{["Strength","Cardio","Mobility","Yoga","Pilates","Recovery","General Fitness"].map(v=><option key={v}>{v}</option>)}</select></label>
         {!trainerId&&<TrainerDiscoveryFilter value={f.trainer} onChange={v=>change("trainer",v)}/>}
       </div>
-      <DiscoveryFilters value={f.goals} onChange={v=>change("goals",v)}/>
+      <DiscoveryFilters value={f.goals} onChange={v=>change("goals",v)} showActive={false}/>
       <p className="text-xs text-muted-foreground">Price filters use known one-time prices; external and membership pricing is not comparable. Daily time is the longest scheduled training day with known durations, or the reviewed PDF-only estimate. Unknown durations are excluded when a time limit is selected.</p>
     </details>
     <label className="block">Sort programs<select className="field" value={f.sort} onChange={e=>{if(e.target.value!=="relevance")setPersonal(false);change("sort",e.target.value);}}><option value="relevance">Relevance</option><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option><option value="popularity">Popularity (where data is sufficient)</option></select></label>
@@ -90,7 +90,7 @@ function Directory({trainerId,signedIn}:{trainerId?: string | undefined;signedIn
       {personal&&<div className="mt-2 grid gap-3 sm:grid-cols-2"><label>Preferred fitness focus<select className="field" value={preferredGoal} onChange={e=>{setPreferredGoal(e.target.value);setPage(0);}}><option value="">Any</option>{DISCOVERY.goal.filter(([id])=>id!=="weight_loss").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Preferred difficulty<select className="field" value={preferredDifficulty} onChange={e=>{setPreferredDifficulty(e.target.value);setPage(0);}}><option value="all">Any</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label></div>}
       <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking. Ordinary non-personalized searches may contribute to existing allowlisted aggregate demand metrics; recommendation choices are never sent to that analytics endpoint.</p>
     </details>
-    <ActiveDiscoveryFilters label="Active program filters" clear={reset} filters={[
+    <ActiveDiscoveryFilters clearLabel="Clear program filters" label="Active program filters" clear={reset} filters={[
       ...(f.query.trim()?[{id:"search",label:"Search: "+f.query,remove:()=>change("query","")}]:[]),
       ...(f.format!=="all"?[{id:"format",label:formats[f.format]??f.format,remove:()=>change("format","all")}]:[]),
       ...(f.access!=="all"?[{id:"access",label:({free:"Free",paid:"Paid",members:"Members only",native:"Native purchase",external:"External seller"} as Record<string,string>)[f.access]??f.access,remove:()=>change("access","all")}]:[]),
