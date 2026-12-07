@@ -7712,23 +7712,23 @@
   },
   "Renewals": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Trainer report displays current paying subscribers and subscription earnings.",
-    "backend": "Stripe renewal maintenance and paid invoices support operations but creator_business_metrics has no first-purchase-versus-renewal count.",
-    "local": "creator-payments.server.ts, 0060 and 0069 reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio reports paid membership renewals for the selected period.",
+    "backend": "Counts contiguous paid receipt periods for the same subscription and deduplicates multiple receipts for a period.",
+    "local": "Focused membership metrics SQL regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add valid successor-renewal totals and differentiate paid renewal from retry/failure or replacement receipt."
+    "remaining": "Run gate-off hosted reporting acceptance."
   },
   "Churn": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Current active paying subscribers are visible; previous cohort and churn are absent.",
-    "backend": "Creator orders/receipts track status and period, but current reports lack effective terminations and a starting active denominator.",
-    "local": "CreatorMembership, CreatorBusiness, creator-payments.server.ts and 0069 reviewed.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio reports the share of a starting paid cohort without coverage at period end.",
+    "backend": "Uses paid coverage at the start and end of the selected period. Suppresses small cohorts and excludes refunded or disputed receipts.",
+    "local": "Focused membership metrics SQL regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Agree churn measure and handle term-end changes, payment failure, refund and dispute without treating pending cancellation as effective churn."
+    "remaining": "Run gate-off hosted reporting acceptance."
   },
   "Community engagement": {
     "origin": "Existing",

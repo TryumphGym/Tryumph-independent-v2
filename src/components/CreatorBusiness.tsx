@@ -10,6 +10,7 @@ import { discoveryLabels } from "@/lib/discovery";
 import { StorefrontClicksMetric } from "./StorefrontClicksMetric";
 import { TrainerProfileVisitsMetric } from "./TrainerProfileVisitsMetric";
 import { CreatorTrybeEngagement } from "./CreatorTrybeEngagement";
+import { CreatorMembershipMetrics } from "./CreatorMembershipMetrics";
 import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
 import type { Tables } from "@/integrations/supabase/types";
 const fail = (e: unknown) =>
@@ -222,6 +223,8 @@ type BusinessMetrics = {
   trybeComments?: number | null;
   trybePollBallots?: number | null;
   subscribers: number;
+  paidMembershipRenewals?: number | null;
+  paidCoverageLossPercent?: number | null;
   earnings: Record<string, number>;
   totalEarned: number;
   pendingTransfers: number;
@@ -388,6 +391,12 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
               participants={metrics.trybeParticipants}
               comments={metrics.trybeComments ?? null}
               ballots={metrics.trybePollBallots ?? null}
+            />
+          )}
+          {metrics.paidMembershipRenewals !== undefined && (
+            <CreatorMembershipMetrics
+              renewals={metrics.paidMembershipRenewals}
+              coverageLoss={metrics.paidCoverageLossPercent ?? null}
             />
           )}
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>

@@ -1,12 +1,12 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 799/799. Documented implementation: 473/799 (59.2%). Hosted acceptance: 61/799 (7.6%). Release-ready: 0/799.**
+**Reviewed rows: 799/799. Documented implementation: 475/799 (59.4%). Hosted acceptance: 61/799 (7.6%). Release-ready: 0/799.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 473 | 296 | 29 | 0 | 1 |
+| Implementation | 475 | 296 | 27 | 0 | 1 |
 | Testing | 61 | 737 | 0 | 0 | 1 |
-| Production | 0 | 768 | 30 | 0 | 1 |
+| Production | 0 | 770 | 28 | 0 | 1 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -44,7 +44,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Creator Studio | 38/38 | 23/38 | 0/38 |
 | Trainer Storefronts And Affiliate Links | 13/13 | 8/13 | 1/13 |
 | Spotlight Promotions | 14/14 | 1/14 | 0/14 |
-| Analytics And Demand Intelligence | 59/59 | 29/59 | 3/59 |
+| Analytics And Demand Intelligence | 59/59 | 31/59 | 3/59 |
 | Founder Hq And Business Intelligence | 40/40 | 4/40 | 0/40 |
 | Financial Rules And Compensation | 27/27 | 24/27 | 0/27 |
 | Stripe Connect Accounts V2 | 16/16 | 5/16 | 1/16 |
@@ -759,8 +759,8 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F25-3aeb39ba0b | Include relevant metrics for — Program enrollment | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Creator Program Analytics shows enrollments and checkpoint-based completion | Owner-scoped aggregate metrics include historical editions | Creator program analytics source reviewed | Pending hosted acceptance | Pending release | Hosted per-edition reporting, zero counts and isolation. |
 | F25-79d99c4b56 | Include relevant metrics for — Program completion | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Creator Program Analytics shows enrollments and checkpoint-based completion | Owner-scoped aggregate metrics include historical editions | Creator program analytics source reviewed | Pending hosted acceptance | Pending release | Hosted per-edition reporting, zero counts and isolation. |
 | F25-4d76b5b669 | Include relevant metrics for — Membership growth | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Studio shows active paying subscribers. | 0069 counts distinct entitled subscribers and reports no subscriber cohort series. | Source reviewed | Pending hosted acceptance | Pending release | Add verified growth over time with immutable receipt semantics. |
-| F25-00498e3293 | Include relevant metrics for — Renewals | RED | YELLOW | RED | Existing | Not started | Trainer report displays current paying subscribers and subscription earnings. | Stripe renewal maintenance and paid invoices support operations but creator_business_metrics has no first-purchase-versus-renewal count. | creator-payments.server.ts, 0060 and 0069 reviewed. | Pending hosted acceptance | Pending release | Add valid successor-renewal totals and differentiate paid renewal from retry/failure or replacement receipt. |
-| F25-88b2072e3e | Include relevant metrics for — Churn | RED | YELLOW | RED | Existing | Not started | Current active paying subscribers are visible; previous cohort and churn are absent. | Creator orders/receipts track status and period, but current reports lack effective terminations and a starting active denominator. | CreatorMembership, CreatorBusiness, creator-payments.server.ts and 0069 reviewed. | Pending hosted acceptance | Pending release | Agree churn measure and handle term-end changes, payment failure, refund and dispute without treating pending cancellation as effective churn. |
+| F25-00498e3293 | Include relevant metrics for — Renewals | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer Studio reports paid membership renewals for the selected period. | Counts contiguous paid receipt periods for the same subscription and deduplicates multiple receipts for a period. | Focused membership metrics SQL regressions passed. | Pending hosted acceptance | Pending release | Run gate-off hosted reporting acceptance. |
+| F25-88b2072e3e | Include relevant metrics for — Churn | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer Studio reports the share of a starting paid cohort without coverage at period end. | Uses paid coverage at the start and end of the selected period. Suppresses small cohorts and excludes refunded or disputed receipts. | Focused membership metrics SQL regressions passed. | Pending hosted acceptance | Pending release | Run gate-off hosted reporting acceptance. |
 | F25-2785ae7652 | Include relevant metrics for — Trybe membership growth | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Creator Business Analytics shows playback starts, follows and new Trybe memberships | Trainer-scoped reporting periods on real event and membership data | Studio business metrics ownership tests | Pending hosted acceptance | Pending release | Hosted verified trainer analytics with synthetic playback and follows. |
 | F25-416aed11ac | Include relevant metrics for — Community engagement | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Trainer Studio reports aggregate commenters, participants and poll ballots in the trainer’s canonical Trybe. | Migration 0125 suppresses small cohorts and withholds member identities and poll choices. | Focused SQL regressions passed. | Hosted verified in part | Pending release | Hosted SQL verified rounded eligible participation, comments and ballots and hidden exclusions. Time-bounded reactions remain open. |
 | F25-0c2a213542 | Include relevant metrics for — Poll participation | GREEN | GREEN | YELLOW | Existing | Fully implemented | Trainer Studio shows period-level poll participation and describes what is counted. | Migration 0125 counts current ballots by last update, excludes the owner and suppresses small cohorts. | Focused SQL regressions passed. | Hosted verified | Pending release | Hosted SQL verified rounded eligible ballot counts, hidden exclusions and trainer scope. Studio rendered the report for two synthetic trainer accounts. |

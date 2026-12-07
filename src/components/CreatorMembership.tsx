@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
@@ -23,6 +24,41 @@ import { OnDemandPlayer } from "./OnDemandPlayer";
 import { CreatorTierWizard } from "./CreatorTierWizard";
 const msg = (e: unknown) =>
   e instanceof Error ? e.message : "Membership action failed";
+function useMembershipAction(viewer: string | null) {
+  const active = useRef(false);
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  async function assertViewer() {
+    if (!active.current) return false;
+    const result = await supabase.auth.getUser();
+    if (!active.current) return false;
+    if (result.error || !viewer || result.data.user?.id !== viewer)
+      throw new Error("Sign in again to manage your memberships.");
+    return true;
+  }
+  async function run(action: () => Promise<void>) {
+    if (pending.current || !viewer) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      if (await assertViewer()) await action();
+    } catch (error) {
+      if (active.current) setError(msg(error));
+    } finally {
+      pending.current = false;
+      if (active.current) setBusy(false);
+    }
+  }
+  return { busy, error, setError, assertViewer, run };
+}
 export function CreatorMembership({ trainerId }: { trainerId: string }) {
   const me = useUserId();
   return (
@@ -40,47 +76,67 @@ function CreatorMembershipForViewer({
   trainerId: string;
   me: string | null;
 }) {
-  const [offer, setOffer] = useState<CreatorOffer | null>(null),
-    [tiers, setTiers] = useState<CreatorMembershipTier[]>([]),
-    [selected, setSelected] = useState<number>(),
-    [enabled, setEnabled] = useState(false),
-    [consent, setConsent] = useState(false),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setOffer(null);
-    setConsent(false);
-    setError("");
-    void Promise.all([
-      supabase.rpc("creator_offer_details", { p_trainer: trainerId }),
-      creatorCheckoutEnabled(),
-      supabase.rpc("creator_membership_tiers", { p_trainer: trainerId }),
-    ]).then(([r, on, published]) => {
-      if (active) {
-        if (r.error) setError("Membership information unavailable");
-        else if (
-          r.data &&
-          typeof r.data === "object" &&
-          !Array.isArray(r.data) &&
-          "trainerId" in r.data
-        )
-          setOffer(r.data as unknown as CreatorOffer);
-        if (!published.error && Array.isArray(published.data)) {
-          const available =
-            published.data as unknown as CreatorMembershipTier[];
-          setTiers(available);
-          setSelected(available[0]?.tierNo);
-        }
-        setEnabled(on);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [trainerId, me]);
-  const tier = tiers.find((item) => item.tierNo === selected);
-  if (!tier && !offer) return error ? <p role="status">{error}</p> : null;
+  const [selected, setSelected] = useState<number>();
+  const [consentedOffer, setConsentedOffer] = useState<string>();
+  const { busy, error, setError, assertViewer, run } = useMembershipAction(me);
+  const listing = useQuery({
+    queryKey: ["creator-memberships", me, trainerId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const [offer, enabled, tiers] = await Promise.all([
+        supabase
+          .rpc("creator_offer_details", { p_trainer: trainerId })
+          .abortSignal(signal),
+        creatorCheckoutEnabled(),
+        supabase
+          .rpc("creator_membership_tiers", { p_trainer: trainerId })
+          .abortSignal(signal),
+      ]);
+      if (offer.error || tiers.error || !Array.isArray(tiers.data))
+        throw new Error("Membership information unavailable");
+      const legacy =
+        offer.data &&
+        typeof offer.data === "object" &&
+        !Array.isArray(offer.data) &&
+        "trainerId" in offer.data
+          ? (offer.data as unknown as CreatorOffer)
+          : null;
+      return {
+        offer: legacy,
+        enabled,
+        tiers: tiers.data as unknown as CreatorMembershipTier[],
+      };
+    },
+  });
+  if (listing.isPending) return <p role="status">Loading memberships…</p>;
+  if (listing.isError)
+    return (
+      <section
+        className="card my-5 space-y-3 p-5"
+        aria-label="Trainer memberships"
+      >
+        <p role="alert">Membership information unavailable.</p>
+        <button
+          type="button"
+          className="btn btn-outline"
+          disabled={listing.isFetching}
+          onClick={() => {
+            setConsentedOffer(undefined);
+            void listing.refetch();
+          }}
+        >
+          Retry membership information
+        </button>
+      </section>
+    );
+  const { offer, enabled, tiers } = listing.data;
+  const tier = tiers.find((item) => item.tierNo === selected) ?? tiers[0];
+  if (!tier && !offer) return null;
+  const quote = tier
+    ? `${tier.tierNo}:${tier.revision}:${tier.priceCents}`
+    : `legacy:${offer?.priceCents}:${offer?.title}`;
+  const consent = consentedOffer === quote;
   const benefits = tier?.benefits;
   return (
     <section className="card my-5 space-y-3 p-5">
@@ -89,11 +145,11 @@ function CreatorMembershipForViewer({
           Membership tier
           <select
             className="field"
-            value={selected}
-            disabled={busy}
+            value={tier?.tierNo}
+            disabled={busy || listing.isFetching}
             onChange={(event) => {
               setSelected(Number(event.target.value));
-              setConsent(false);
+              setConsentedOffer(undefined);
               setError("");
             }}
           >
@@ -155,31 +211,35 @@ function CreatorMembershipForViewer({
                 <input
                   type="checkbox"
                   checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
+                  disabled={busy || listing.isFetching}
+                  onChange={(e) =>
+                    setConsentedOffer(e.target.checked ? quote : undefined)
+                  }
                 />
                 I understand this is an optional monthly subscription that
                 renews until cancelled.
               </label>
               <button
                 className="btn btn-primary"
-                disabled={!consent || busy}
-                onClick={() => {
-                  setBusy(true);
-                  void subscribeToCreator({
-                    data: {
-                      trainerId,
-                      consent: "monthly-auto-renew-v1",
-                      ...(tier && {
-                        tier: { tierNo: tier.tierNo, revision: tier.revision },
-                      }),
-                    },
-                  })
-                    .then((r) => window.location.assign(r.url))
-                    .catch((e) => {
-                      setError(msg(e));
-                      setBusy(false);
+                disabled={!consent || busy || listing.isFetching}
+                onClick={() =>
+                  void run(async () => {
+                    const result = await subscribeToCreator({
+                      data: {
+                        trainerId,
+                        consent: "monthly-auto-renew-v1",
+                        ...(tier && {
+                          tier: {
+                            tierNo: tier.tierNo,
+                            revision: tier.revision,
+                          },
+                        }),
+                      },
                     });
-                }}
+                    if (await assertViewer())
+                      window.location.assign(result.url);
+                  })
+                }
               >
                 Subscribe to this trainer
               </button>
@@ -205,29 +265,14 @@ export function MemberSubscriptions() {
   return me ? <MemberSubscriptionsForViewer key={me} me={me} /> : null;
 }
 function MemberSubscriptionsForViewer({ me }: { me: string }) {
-  const [data, setData] = useState<CreatorDashboard | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = () =>
-    void getCreatorDashboard()
-      .then(setData)
-      .catch(() => setError("Subscription management unavailable"));
-  useEffect(() => {
-    let active = true;
-    setData(null);
-    if (me)
-      void getCreatorDashboard()
-        .then((r) => {
-          if (active) setData(r);
-        })
-        .catch(() => {
-          if (active) setError("Subscription management unavailable");
-        });
-    return () => {
-      active = false;
-    };
-  }, [me]);
-  if (!me) return null;
+  const { busy, error, assertViewer, run } = useMembershipAction(me);
+  const subscriptionQuery = useQuery({
+    queryKey: ["member-subscriptions", me],
+    gcTime: 0,
+    retry: false,
+    queryFn: () => getCreatorDashboard(),
+  });
+  const data = subscriptionQuery.isError ? undefined : subscriptionQuery.data;
   return (
     <section className="card my-5 space-y-3 p-5">
       <h2 className="text-xl font-bold">My optional trainer memberships</h2>
@@ -256,7 +301,11 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
           ) : (
             <button
               className="btn btn-outline"
-              disabled={busy || s.billingStatus === "canceled"}
+              disabled={
+                busy ||
+                subscriptionQuery.isFetching ||
+                s.billingStatus === "canceled"
+              }
               onClick={() => {
                 if (
                   !window.confirm(
@@ -264,11 +313,10 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
                   )
                 )
                   return;
-                setBusy(true);
-                void cancelCreatorSubscription({ data: { orderId: s.id } })
-                  .then(load)
-                  .catch((e) => setError(msg(e)))
-                  .finally(() => setBusy(false));
+                void run(async () => {
+                  await cancelCreatorSubscription({ data: { orderId: s.id } });
+                  if (await assertViewer()) await subscriptionQuery.refetch();
+                });
               }}
             >
               Cancel future renewal
@@ -282,17 +330,29 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
           programs remain available.
         </p>
       )}
-      <button className="btn btn-ghost" onClick={load}>
-        Refresh memberships
+      {subscriptionQuery.isPending && <p role="status">Loading memberships…</p>}
+      {subscriptionQuery.isError && (
+        <p role="alert">Subscription management unavailable.</p>
+      )}
+      <button
+        type="button"
+        className="btn btn-ghost"
+        disabled={busy || subscriptionQuery.isFetching}
+        onClick={() => void subscriptionQuery.refetch()}
+      >
+        {subscriptionQuery.isError
+          ? "Retry memberships"
+          : "Refresh memberships"}
       </button>
       {!!data?.subscriptions.length && (
         <button
           className="btn btn-outline"
-          disabled={busy}
+          disabled={busy || subscriptionQuery.isFetching}
           onClick={() =>
-            void creatorPaymentPortal()
-              .then((r) => window.location.assign(r.url))
-              .catch((e) => setError(msg(e)))
+            void run(async () => {
+              const result = await creatorPaymentPortal();
+              if (await assertViewer()) window.location.assign(result.url);
+            })
           }
         >
           Manage membership payment method
