@@ -2212,13 +2212,13 @@
   },
   "Content management": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Studio includes owner-scoped workout library, review filters, playlist assignment/rename, exact-ID removal, metadata and focus editing, program drafts, Trybe publications and protected video release controls",
+    "backend": "Owner and review predicates, independent review, program entitlement and protected media rules retained; no provider deletion from library removal",
+    "local": "Run 47905154962: creator-studio 34/34, creator-marketplace 22/22, workout editor and focus editor 6/6, TrainerProgramBuilder 4/4 and CreatorTrybePublisher 3/3 passed; build passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted authenticated workflow and media cleanup acceptance remain; paid Spotlight and scheduling additions remain separately tracked."
   },
   "Content editing": {
     "origin": "Existing",
@@ -2482,13 +2482,13 @@
   },
   "Do not fabricate financial or operating metrics": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ labels operational data as real database activity",
-    "backend": "Owner snapshot returns real count queries",
-    "local": "Source reviewed in FounderHQ and founder-hq.functions.ts",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ uses measured counts, labeled build snapshot, source receipt totals, explicit unavailable accounting states and separately labeled manual invoice-reported costs/estimates",
+    "backend": "Exact count error checks, validated aggregate responses, configured founder authorization; no invented provider usage or derived profit/cash flow",
+    "local": "Run 47905154962: founder-operating-records, receipt reporting, launch readiness parser and operational-insights regressions passed, including real zero records versus unavailable and estimate separation",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Broader financial dashboards still require evidence."
+    "remaining": "Hosted reconciliation and validation of new acquisition panel remain pending; no claim of accurate accounting totals until reviewed."
   },
   "Search categories and terms": {
     "origin": "Existing",
@@ -2572,13 +2572,13 @@
   },
   "Repeated unmet searches": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio Content Gaps tab displays aggregate demand relative to matching published supply",
-    "backend": "Thresholded demand and supply comparison; exact per-search result counts are not sent",
-    "local": "Studio content gaps and aggregation threshold regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Content Gaps and Founder HQ display repeat zero-supply search signals from two or more distinct complete days, explicitly distinguished from actual page-result counts and conversions",
+    "backend": "Allowlisted topic/day/member-key deduplication; zero matching catalog supply per topic; minimum cohort and repeated-member thresholds, no member keys returned",
+    "local": "Run 47905154962: founder-operational-insights 2/2 and demand 4/4 passed; creator demand source and report reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify distinction between sparse supply and zero-result sessions and repeated unmet intent."
+    "remaining": "Exact observed zero-result sessions and search-to-workout conversions remain separate requirements; hosted analytics acceptance pending."
   },
   "Content supply gaps": {
     "origin": "Existing",
@@ -4392,13 +4392,13 @@
   },
   "Transaction fees": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Founder report shows recorded transaction/verified ad fees by distinct receipt source, counts missing fees and marks incomplete reconciliation",
+    "backend": "Service-only bounded source-specific aggregates exclude invented amounts and cross-source total; token, direct live, legacy booking, private, program, membership and recognized ad rows separated",
+    "local": "Run 47905154962: founder-marketplace-receipts 1/1 and FounderMarketplaceReceipts component 1/1 passed; schema replay passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Provider statement reconciliation and any cross-source total remain pending; recorded fees are not a claim of completeness."
   },
   "Revenue by product category": {
     "origin": "Existing",
@@ -5642,23 +5642,23 @@
   },
   "Accessible playback controls": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Named player and native controls, native error retry, and inactive background media during water breaks.",
-    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Shared workout player provides named play/pause, fullscreen, close and retry controls, native media controls, responsive sizing and inactive background media during water breaks; program step timer preserves synchronization controls",
+    "backend": "Trusted iframe origin/source checks and native media path; playback controls do not weaken approval or entitlement checks",
+    "local": "Run 47905154962: OnDemandPlayer 11/11 and ProgramStepPlayer 4/4 passed, including readiness, named controls, retry, frame source and water breaks",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+    "remaining": "Hosted assistive-technology and provider controls acceptance remains; caption availability is a separate requirement."
   },
   "Fullscreen playback": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
-    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
-    "local": "On-demand and program playback source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared on-demand/program playback surface offers enter/exit fullscreen with unsupported-browser notice, native media and embedded-provider fallback; fullscreen contains the water-break overlay",
+    "backend": "Fullscreen changes presentation only; no change to media authorization or advertising allocation",
+    "local": "Run 47905154962: OnDemandPlayer 11/11 passed, including explicit successful entry/exit, fallback and overlay containment",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+    "remaining": "Hosted provider/browser-specific fullscreen acceptance remains pending."
   },
   "Captions where available": {
     "origin": "Existing",
@@ -5952,13 +5952,13 @@
   },
   "Profit and cash flow as separate measures": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ presents independent accounting-profit and cash-flow fields with respective definitions and explicit unavailable states, as allowed by the master specification when reliable provider data is unavailable",
+    "backend": "No receipt total is promoted into profit or cash flow; no bank balance or recognized accounting amount is inferred",
+    "local": "Run 47905154962: FounderMarketplaceReceipts component 1/1 passed verifying distinct unavailable labels and fee completeness; receipt aggregate passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Numerical reconciled accounting profit and cash flow are not available yet; this completion covers separation and honest unavailable states only, not actual financial integration."
   },
   "Provider usage": {
     "origin": "Existing",
@@ -5992,13 +5992,13 @@
   },
   "Ensure analytics collection is appropriately disclosed": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Privacy route discusses data handling and identifies further analytics review",
-    "backend": "Discovery telemetry uses constrained fields and protected aggregation",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Member-facing privacy notice describes allowlisted demand and retention, daily trainer visits, first-party playback/usage, optional acquisition answer and aggregate reporting, with external browser telemetry explicitly inactive",
+    "backend": "Current first-party collection uses restricted RPCs and reporting thresholds; legacy vendor initializer is inert; acquisition answer is revocable and not used for eligibility",
+    "local": "Run 47905154962: analytics initializer, demand, trainer analytics and usage regressions passed; privacy notice source reviewed against current collection schemas, with additional explanatory copy in this revision",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm actual provider telemetry, member-facing notice, purpose and retention before release."
+    "remaining": "Final vendor-specific retention, consent and legal review remain release prerequisites; updated notice text and new acquisition path await latest hosted/build validation. This is implemented disclosure UI, not legal compliance approval."
   },
   "Workout history": {
     "origin": "Existing",
@@ -6302,13 +6302,13 @@
   },
   "Sharing content must not bypass access restrictions, membership requirements or payment entitlements": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared Trybe links route to the normal group destination where approval is still required",
-    "backend": "0112 checks existing messaging permission and rejects invitation-only shares; no entitlement changes on send",
-    "local": "trybe-profile-and-sharing denies private profile before/after share, blocked friend and outsider",
+    "implementation": "Fully implemented",
+    "frontend": "Typed Trybe content references, ordinary destination links and canonical message sharing do not add access; paid program and restricted group destinations retain normal controls",
+    "backend": "RLS and eligibility checks reject protected workouts, unavailable programs, subscriber-only live references, invitation-only group shares and unauthorized posting; no purchase, enrollment or reservation is issued by sharing",
+    "local": "Run 47905154962: typed reference 3/3, Trybe profile/sharing 2/2, canonical message reference 2/2, launch-security and workout-programs regressions passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Run hosted Trybe denial and extend the same access proof to remaining content types."
+    "remaining": "Hosted direct-media and full cross-role/provider acceptance remain independently pending."
   },
   "Audit existing messaging functionality before introducing unnecessary complexity": {
     "origin": "Existing",
@@ -6352,13 +6352,13 @@
   },
   "Cancellation updates": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Calendar shows canceled appointments and reservations; in-app notifications exist for class changes",
-    "backend": "0087 projects cancellation states and 0052 notifies affected class users",
-    "local": "member fitness calendar and launch-completion booking cancellation regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Calendar projects cancelled reservation and private appointment states, links to eligible upcoming classes, and withdraws individual friend/Trybe shares on cancellation or reschedule",
+    "backend": "Existing class-change notice trigger and cancellation/refund paths preserved; revoked shares are not restored automatically",
+    "local": "Run 47905154962: member-fitness-calendar 10/10, MemberFitnessCalendar 7/7, live-reservation-audiences 1/1, launch-completion and launch-security 56/56 passed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify hosted class cancellation and reschedule read-through, including partner visibility."
+    "remaining": "Hosted class-change notification and provider delivery acceptance remain separately pending."
   },
   "Accountability partners": {
     "origin": "Existing",
@@ -7132,13 +7132,13 @@
   },
   "Unified scheduling": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio has a live calendar and separate publication scheduling surfaces.",
-    "backend": "Live and content records use independent schedules.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Owner-scoped Studio monthly consolidated schedule for scheduled live classes, timed workout releases and scheduled Trybe posts, with content type filter, month controls and management links",
+    "backend": "Bounded account-authorized query joins current existing scheduled sources without publishing or modifying records",
+    "local": "Run 47905154962: creator-content-schedule isolated SQL 1/1 and CreatorContentSchedule component 1/1 passed for all three sources and cross-account isolation",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify or implement a consolidated schedule for the approved content types."
+    "remaining": "Program scheduled publication is not yet implemented and remains tracked under the separate content-scheduling requirement. Hosted schedule acceptance remains pending."
   },
   "Live attendance patterns": {
     "origin": "Existing",

@@ -32,7 +32,7 @@ function Privacy() {
         <p className="eyebrow">Your information</p>
         <h1 className="text-3xl font-extrabold">Privacy Policy</h1>
         <p className="text-muted-foreground">
-          Updated November 4, 2026. This policy describes Tryumph Gym's online
+          Updated December 7, 2026. This policy describes Tryumph Gym's online
           fitness service and its currently planned features. Actual vendors and
           advertising settings must be confirmed before activation.
         </p>
@@ -85,6 +85,12 @@ function Privacy() {
       <Section title="Browser analytics and workout measurements">
         <p>Automatic third-party browser analytics, page-view capture and session recording are disabled in this launch candidate. A provider configuration key alone cannot enable these features. Tryumph’s first-party workout measurements record limited playback checkpoints and aggregate engagement; these are not proof of exercise completion. Small creator reporting groups are suppressed. Private goals, progress photos, personal notes and messages are not inputs to those reports.</p>
         <p>Any future external analytics activation requires an independently reviewed event inventory, appropriate disclosures and consent controls. This does not describe authentication, hosting, security logs or necessary playback requests as analytics-free.</p>
+      </Section>
+      <Section title="Other first-party reporting and your choices">
+        <p>Authorized workout and program usage records include playback starts, progress checkpoints, enrollment and completion status. Live attendance, booking status, purchases, refunds and account activity support operational reporting. Creator reports use aggregate counts, and sensitive audience cohorts are suppressed. Reported playback is not proof that a person performed the exercises. Unread-message counts can support a trainer’s own inbox; message contents are not used as general analytics.</p>
+        <p>Signed-in external storefront clicks may increment a daily trainer-level count. That counter does not record the member’s identity, external checkout or purchase. Account visits and qualifying product actions support founder-only signup, activation and retention aggregates.</p>
+        <p>You may optionally choose a broad discovery source in account settings, such as a trainer, friend or online search. The answer is self-reported, can be changed or removed and never affects account access. We do not request tracking URLs, referral identities, health information or advertising identifiers for this question. Founder reports show only sufficiently sized aggregate groups; answers are not shared with trainers or used for commissions.</p>
+        <p>These first-party records are used for service operation and aggregate business intelligence. Specific record retention and provider disclosures still require final review before launch; this notice does not activate additional tracking or advertising.</p>
       </Section>
       <Section title="2. Why we use information">
         <p>
