@@ -26,9 +26,8 @@ it("retries demand reporting and drops the previous trainer's report on account 
       sufficient: true,
       rows: [
         {
-          topic: { term: "Synthetic trainer demand", tags: [], equipment: [] },
-          events: 25,
-          members: 20,
+          source:"workouts",topic: { term: "Synthetic trainer demand", tags: [], equipment: [],minutes:0,difficulty:"" },
+          members: 20,zeroResults:20,lowResults:20,averageSupply:0,repeatUnmetMembers:10,
         },
       ],
     },
@@ -76,4 +75,19 @@ it("includes the entire local through date in the report's exclusive endpoint", 
       p_end: new Date(2026, 11, 7).toISOString(),
     }),
   );
+});
+
+it("rejects malformed, suppressed or incomplete reports rather than showing false zeroes or stale data",async()=>{
+ mock.rpc.mockResolvedValueOnce({data:{sufficient:false,rows:[{source:"workouts",topic:{term:"Must not display",tags:[],equipment:[],minutes:0,difficulty:""},members:20,zeroResults:20,lowResults:20,averageSupply:0}]},error:null}).mockResolvedValueOnce({data:{sufficient:false,rows:[]},error:null});
+ render(<AudienceDemandInsights/>);
+ expect(await screen.findByRole("alert")).toHaveTextContent("invalid or incomplete");
+ expect(screen.queryByText("Must not display")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Retry report"}));
+ await screen.findByText(/Insufficient data to show privacy-protected/);
+});
+it("fails closed if required business report fields are missing",async()=>{
+ mock.rpc.mockResolvedValue({data:{followers:0,earnings:{}},error:null});
+ render(<CreatorAnalytics/>);
+ expect(await screen.findByRole("alert")).toHaveTextContent("invalid or incomplete");
+ expect(screen.queryByText("Total earnings")).toBeNull();
 });

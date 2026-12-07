@@ -1,3 +1,5 @@
+import type {z} from "zod";
+import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessionComparisonSchema,demandReportSchema} from "@/lib/creator-report-validation";
 import { CATEGORIES } from "@/lib/data";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { TrainerWelcomeGuides, trainerWelcomeMatch } from "./TrainerWelcomeGuides";
@@ -208,31 +210,7 @@ export function PartnershipInbox() {
     </section>
   );
 }
-type BusinessMetrics = {
-  followers: number;
-  newFollowers: number;
-  unfollows: number;
-  videoViews: number;
-  periodViews: number;
-  uniqueSignedInViewers: number | null;
-  sampledWatchPercent: number | null;
-  reportedWatchSeconds: number | null;
-  measurement: string;
-  trybeMembers: number;
-  newTrybeMembers: number;
-  trybeParticipants?: number | null;
-  trybeComments?: number | null;
-  trybePollBallots?: number | null;
-  subscribers: number;
-  paidMembershipRenewals?: number | null;
-  paidCoverageLossPercent?: number | null;
-  earnings: Record<string, number>;
-  totalEarned: number;
-  pendingTransfers: number;
-  completedTransfers: number;
-  unreadMessages: number;
-  newPartnerships: number;
-};
+type BusinessMetrics=z.infer<typeof businessMetricsSchema>;
 export function CreatorAnalytics() {
   const accountId = useUserId();
   return accountId ? <CreatorAnalyticsReport key={accountId} accountId={accountId} /> : null;
@@ -276,17 +254,14 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
       .then((r) => {
         if (active) {
           if (r.error) setError(r.error.message);
-          else setMetrics(r.data as unknown as BusinessMetrics);
+          else {const parsed=businessMetricsSchema.safeParse(r.data);if(parsed.success)setMetrics(parsed.data);else setError("Business report unavailable: invalid or incomplete response.");}
         }
-      });
-    void supabase.rpc("creator_membership_growth",range).then(result=>{if(active)setGrowth(result.error||!result.data?"unavailable":result.data as unknown as MembershipGrowth);},()=>{if(active)setGrowth("unavailable");});
-    void supabase.rpc("creator_content_outcomes",range).then(result=>{if(active)setContentOutcomes(result.error?"unavailable":result.data as unknown as ContentOutcomes);});
+      },()=>{if(active)setError("Business report unavailable. Retry the report.");});
+    void supabase.rpc("creator_membership_growth",range).then(result=>{if(active){const parsed=membershipGrowthSchema.safeParse(result.data);setGrowth(result.error||!parsed.success?"unavailable":parsed.data);}},()=>{if(active)setGrowth("unavailable");});
+    void supabase.rpc("creator_content_outcomes",range).then(result=>{if(active){const parsed=contentOutcomesSchema.safeParse(result.data);setContentOutcomes(result.error||!parsed.success?"unavailable":parsed.data);}},()=>{if(active)setContentOutcomes("unavailable");});
     void supabase.rpc("creator_session_comparison", range).then((result) => {
-      if (active)
-        setSessionSummary(
-          result.error ? "unavailable" : (result.data as unknown as SessionComparison),
-        );
-    });
+      if(active){const parsed=sessionComparisonSchema.safeParse(result.data);setSessionSummary(result.error||!parsed.success?"unavailable":{...parsed.data,current:{...parsed.data.current,repeatPrivateClients:parsed.data.current.repeatPrivateClients??null},previous:{...parsed.data.previous,repeatPrivateClients:parsed.data.previous.repeatPrivateClients??null}});}
+    },()=>{if(active)setSessionSummary("unavailable");});
     return () => {
       active = false;
     };
@@ -422,7 +397,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
               <div className="card p-4" key={key}>
                 {label}
                 <p className="text-2xl font-bold">
-                  {money(metrics.earnings[key!] ?? 0)}
+                  {Object.hasOwn(metrics.earnings,key!)?money(metrics.earnings[key!]!):"No recorded earnings"}
                 </p>
               </div>
             ))}
@@ -451,25 +426,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
     </section>
   );
 }
-type DemandRow = {
-  source: string;
-  topic: {
-    term: string;
-    tags: string[];
-    category?: string;
-    categories?: string[];
-    minMinutes?: number;
-    exact?: boolean;
-    equipment: string[];
-    minutes: number;
-    difficulty: string;
-  };
-  members: number;
-  zeroResults: number | null;
-  repeatUnmetMembers?: number | null;
-  lowResults: number | null;
-  averageSupply: number;
-};
+type DemandRow=z.infer<typeof demandReportSchema>["rows"][number];
 export function AudienceDemandInsights() {
   const accountId = useUserId();
   return accountId ? <AudienceDemandInsightsReport key={accountId} /> : null;
@@ -496,23 +453,20 @@ function AudienceDemandInsightsReport() {
       .then((r) => {
         if (active) {
           if (r.error) setError(r.error.message);
-          else
-            setReport(
-              r.data as unknown as { sufficient: boolean; rows: DemandRow[] },
-            );
+          else {const parsed=demandReportSchema.safeParse(r.data);if(parsed.success)setReport(parsed.data);else setError("Demand report unavailable: invalid or incomplete response.");}
         }
-      });
+      },()=>{if(active)setError("Demand report unavailable. Retry the report.");});
     return () => {
       active = false;
     };
   }, [days, tab, attempt]);
   const rows =
-    report?.rows.filter(
+    report?.sufficient?report.rows.filter(
       (r) =>
         tab !== "Content Gaps" ||
         r.lowResults !== null ||
         r.zeroResults !== null,
-    ) ?? [];
+    ) : [];
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-2xl font-bold">What Members Are Looking For</h2>

@@ -7,6 +7,7 @@ it("shares upcoming public reservations only with selected friends and joined me
  const request="a1720000-0000-4000-8000-000000000005",group="group-"+request;
  try{
   for(const id of [a,b,c,t])await db.query("INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)",[id,id+"@fixture.invalid",JSON.stringify({requested_role:id===t?"trainer":"member",name:"Fixture"})]);
+  await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'admin')",[c]);
   await db.query("INSERT INTO certifications(user_id,name,expires,status,verified_at,verified_by) VALUES($1,'CPR/AED',(current_date+365)::text,'verified',now(),$2)",[t,c]);
   await db.query("INSERT INTO trainer_accounts(user_id,stripe_account_id,payouts_enabled) VALUES($1,'acct_fixture_live_share',true)",[t]);
   const id=(await db.query<{id:string}>("INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,session_type,minutes) VALUES($1,'Fixture','Public class',now()+interval '1 day','scheduled',30) RETURNING id",[t])).rows[0]!.id;
