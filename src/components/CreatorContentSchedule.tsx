@@ -5,6 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 const kinds:Record<string,string>={live:"Live class",workout_release:"Workout public release",trybe_post:"Trybe post"};
 export function CreatorContentSchedule({owner}:{owner:string}) {
+  return <ScheduleForOwner key={owner} owner={owner}/>;
+}
+function ScheduleForOwner({owner}:{owner:string}) {
   const [kind,setKind]=useState("all");
   const [month,setMonth]=useState(()=>{const now=new Date();return new Date(now.getFullYear(),now.getMonth(),1);});
   const from=month.toISOString();

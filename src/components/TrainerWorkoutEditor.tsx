@@ -16,11 +16,11 @@ import { FITNESS_GOALS, goalsOf } from "@/lib/fitness-goals";
 import { MultiDropdown } from "./WorkoutFilters";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
-export function TrainerWorkoutEditor({ id }: { id: string }) {
+export function TrainerWorkoutEditor({ id, onSaved }: { id: string; onSaved?: () => void }) {
   const owner = useUserId();
-  return owner ? <WorkoutEditorForAccount key={`${owner}:${id}`} owner={owner} id={id}/> : null;
+  return owner ? <WorkoutEditorForAccount key={`${owner}:${id}`} owner={owner} id={id} onSaved={onSaved}/> : null;
 }
-function WorkoutEditorForAccount({ id, owner }: { id: string; owner: string }) {
+function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: string; onSaved: (() => void) | undefined }) {
   const [video, setVideo] = useState<Tables<"trainer_videos"> | null>(null),
     [timestamps, setTimestamps] = useState(""),
     [busy, setBusy] = useState(false);
@@ -57,7 +57,8 @@ function WorkoutEditorForAccount({ id, owner }: { id: string; owner: string }) {
     );
   };
   const save = async () => {
-    if (!video || locked.current) return;
+    if (!video || !original.current || locked.current) return;
+    const previous=original.current;
     if (!video.title.trim() || !Number.isInteger(video.minutes) || video.minutes<1 || video.minutes>300) return void setStatus("Enter a title and a whole duration from 1 to 300 minutes.");
     const breaks = parseBreaks(timestamps);
     const error = validateBreaks(breaks, video.minutes);
@@ -75,7 +76,7 @@ function WorkoutEditorForAccount({ id, owner }: { id: string; owner: string }) {
     try {
     const auth=await supabase.auth.getUser();
     if(auth.error||auth.data.user?.id!==owner)throw new Error("Sign in again to edit this workout.");
-    const result = await supabase
+    let query = supabase
       .from("trainer_videos")
       .update({
         title: video.title.trim(),
@@ -93,12 +94,24 @@ function WorkoutEditorForAccount({ id, owner }: { id: string; owner: string }) {
       })
       .eq("id", id)
       .eq("user_id",owner)
-      .eq("title", original.current?.title ?? "")
-      .eq("description",original.current?.description ?? "")
-      .select("id,review_status");
+      .eq("title", previous.title)
+      .eq("description",previous.description)
+      .eq("minutes",previous.minutes)
+      .eq("category",previous.category)
+      .eq("level",previous.level)
+      .eq("equipment",previous.equipment)
+      .eq("pregnancy_safe",previous.pregnancy_safe)
+      .eq("registration_required",previous.registration_required)
+      .eq("review_status",previous.review_status)
+      .contains("breaks",previous.breaks).containedBy("breaks",previous.breaks);
+    query=previous.spotify_url===null?query.is("spotify_url",null):query.eq("spotify_url",previous.spotify_url);
+    query=previous.required_equipment===null?query.is("required_equipment",null):query.contains("required_equipment",previous.required_equipment).containedBy("required_equipment",previous.required_equipment);
+    query=previous.optional_equipment===null?query.is("optional_equipment",null):query.contains("optional_equipment",previous.optional_equipment).containedBy("optional_equipment",previous.optional_equipment);
+    const result=await query.select("id,review_status");
     if (result.error || !result.data?.length) throw new Error("Workout changed or could not be saved. Reopen it before retrying.");
     setStatus(result.data[0]?.review_status==="pending"?"Changes saved and pending independent review.":"Workout changes saved.");
     setVideo(null);
+    onSaved?.();
     } catch(e) { setStatus(e instanceof Error?e.message:"Could not save workout."); }
     finally {locked.current=false;setBusy(false);}
   };

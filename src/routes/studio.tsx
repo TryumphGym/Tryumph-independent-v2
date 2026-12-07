@@ -264,7 +264,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
       {tab === "Content Library" && !credentialsPaused && (
         <>
           {subnav([{id:"workouts",label:"Your videos & uploads"},{id:"visibility",label:"Membership video access"},{id:"comments",label:"Workout discussions"},{id:"playlists",label:"Playlists"}], "workouts")}
-          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="workouts" && <Uploads />}
+          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="workouts" && <Uploads key={me??"signed-out"} />}
           {activeView(["workouts","visibility","comments","playlists"],"workouts")==="visibility" && <CreatorVideoStudio />}
           {activeView(["workouts","visibility","comments","playlists"],"workouts")==="comments" && <WorkoutComments />}
           {activeView(["workouts","visibility","comments","playlists"],"workouts")==="playlists" && <LegacyTrainerProgramManager />}
@@ -1048,12 +1048,16 @@ function Uploads() {
   const [progress, setProgress] = useState(0);
   const [playlistName, setPlaylistName] = useState("");
   const [playlistBusy, setPlaylistBusy] = useState(false);
+  const [libraryRevision,setLibraryRevision]=useState(0);
+  const [libraryState,setLibraryState]=useState<"loading"|"error"|"ready">("loading");
   const vids = s.extra.trainer.videos.filter(isLaunchWorkout);
   const approvedCount = vids.filter(
     (v) => v.reviewStatus === "approved",
   ).length;
   useEffect(() => {
     if (!me) return;
+    let active=true;
+    setLibraryState("loading");
     supabase
       .from("trainer_videos")
       .select(
@@ -1061,7 +1065,9 @@ function Uploads() {
       )
       .eq("user_id", me)
       .then(({ data, error }) => {
-        if (error || !data) return;
+        if(!active)return;
+        if (error || !data) {setLibraryState("error");return;}
+        setLibraryState("ready");
         setExtra((x) => ({
           ...x,
           trainer: {
@@ -1076,7 +1082,8 @@ function Uploads() {
           },
         }));
       });
-  }, [me]);
+    return()=>{active=false;};
+  }, [me,libraryRevision]);
   const youth = useYouthStatus().status;
   const youthLocked = youth === "pending" || youth === "rejected";
   const publish = async () => {
@@ -1633,7 +1640,10 @@ function Uploads() {
         </button>
       </section>
       <section className="card p-6">
-        <h2 className="text-xl font-bold">Your library ({vids.length})</h2>
+        <h2 className="text-xl font-bold">Your library {libraryState==="ready"?`(${vids.length})`:""}</h2>
+        <button type="button" className="btn btn-outline mt-2" onClick={()=>setLibraryRevision(n=>n+1)}>Refresh workout library</button>
+        {libraryState==="loading"&&<p role="status">Loading your workout library…</p>}
+        {libraryState==="error"&&<p role="alert">Workout library unavailable. Use Refresh workout library to retry.</p>}
         <div className="mt-4 rounded-lg border p-3 space-y-2">
           <h3 className="font-semibold">Organize workout playlists</h3>
           <p className="text-xs text-muted-foreground">
@@ -1685,9 +1695,9 @@ function Uploads() {
             </div>
           ))}
         </div>
-        {vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
+        {libraryState==="ready"&&vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
         <ul className="mt-3 space-y-2 text-sm">
-          {vids.map((v) => (
+          {libraryState==="ready"&&vids.map((v) => (
             <li
               key={v.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2"
@@ -1728,7 +1738,7 @@ function Uploads() {
               <div className="basis-full space-y-2">
                 <p className="text-xs">Review status: {v.reviewStatus || "Not available"}</p>
                 {v.reviewNote && <p className="text-xs break-words">Reviewer feedback: {v.reviewNote}</p>}
-                <TrainerWorkoutEditor id={v.id} />
+                <TrainerWorkoutEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
                 <WorkoutFocusEditor id={v.id} />
               </div>
             </li>
