@@ -12,6 +12,7 @@ import { FounderDeletionReview } from "./FounderDeletionReview";
 import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
 import { FounderMemberActivity } from "./FounderMemberActivity";
+import { FounderMemberActivation } from "./FounderMemberActivation";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
@@ -146,6 +147,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           </div>
 
           <FounderMemberActivity activity={snapshot.memberActivity} />
+          <FounderMemberActivation activity={snapshot.memberActivation} />
           <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer recruitment and readiness">
             <h3 className="font-semibold">Trainer recruitment and readiness</h3>
             {snapshot.trainerReadiness ? (
