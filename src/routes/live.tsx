@@ -4,7 +4,6 @@ import { useUserId } from "@/lib/community";
 import { trackDiscoveryDemand } from "@/lib/demand";
 import { TrainerDiscoveryFilter } from "@/components/TrainerDiscoveryFilter";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
-import { matchesDiscovery } from "@/lib/discovery";
 import {
   ClientOnly,
   Link,
@@ -68,6 +67,15 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
   const [selectedTrainer, setSelectedTrainer] = useState("");
   const [search, setSearch] = useState("");
   const [classDay, setClassDay] = useState("");
+  const [classState,setClassState]=useState("all");
+  const [maxMinutes,setMaxMinutes]=useState(0);
+  const [page,setPage]=useState(0);
+  const [attempt,setAttempt]=useState(0);
+  const [loadedKey,setLoadedKey]=useState("");
+  const [failedKey,setFailedKey]=useState("");
+  const [hasNext,setHasNext]=useState(false);
+  const requestKey=JSON.stringify([classId,search.trim(),classDay,classState,maxMinutes,selectedTrainer,focus,page,attempt,s.signedIn]);
+
   const [needTokens, setNeedTokens] = useState<LiveClass | null>(null);
   const [access, setAccess] = useState<Set<string>>(new Set());
   const [busyCheckout, setBusyCheckout] = useState<string | null>(null);
@@ -131,37 +139,20 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
     })[]
   >([]);
   useEffect(() => {
-    let current = true;
-    const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-    let query = supabase
-      .from("discoverable_lives")
-      .select("*")
-      .in("status", ["scheduled", "live"])
-      .order("starts_at")
-      .limit(50);
-    if (classId) {
-      query = query.eq("id", classId).eq("session_type", "scheduled");
-    } else {
-      query = query.gte("starts_at", since);
-      if (selectedTrainer) query = query.eq("trainer_id", selectedTrainer);
-      if (focus.length) query = query.contains("discovery_focus_tags", focus);
-      if (classDay) {
-        const start = new Date(`${classDay}T00:00:00`);
-        const end = new Date(start);
-        end.setDate(end.getDate() + 1);
-        if (Number.isFinite(start.getTime())) {
-          query = query.gte("starts_at", start.toISOString()).lt("starts_at", end.toISOString());
-        }
-      }
-    }
-    void query.then(async ({ data, error }) => {
-      if (!current) return;
-      if (error) {
-        toast.error("Unable to load live classes");
-        setCoachLives([]);
-        return;
-      }
-      const candidates = (data ?? []).filter(
+    const controller=new AbortController();
+    const args = {p_query:search.trim(),p_state:classState,p_max_minutes:maxMinutes,p_tags:focus,p_page:page,
+      ...(selectedTrainer?{p_trainer:selectedTrainer}:{}),...(classId?{p_class:classId}:{})};
+    const start=classDay?new Date(classDay+"T00:00:00"):null;
+    const end=start?new Date(start):null;
+    if(end)end.setDate(end.getDate()+1);
+    const range=start&&end&&Number.isFinite(start.getTime())?{p_from:start.toISOString(),p_until:end.toISOString()}:{};
+    const timer=window.setTimeout(()=>{
+    void (async()=>{
+      const {data,error}=await supabase.rpc("search_live_directory",{...args,...range}).abortSignal(controller.signal);
+      if(controller.signal.aborted)return;
+      if(error)throw error;
+      setHasNext((data??[]).length>24);
+      const candidates = (data ?? []).slice(0,24).filter(
         (
           r,
         ): r is typeof r & {
@@ -210,7 +201,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
           return !r.error && r.data ? id : null;
         }),
       );
-      if (!current) return;
+      if (controller.signal.aborted) return;
       setSubscribed(new Set(subscriberIds.filter((id): id is string => !!id)));
       if (s.signedIn) trackDiscoveryDemand({ source: "live", tags: focus });
       const eligibleIds = new Set(
@@ -243,27 +234,16 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
             }),
           })),
       );
+      setLoadedKey(requestKey);
+    })().catch(()=>{
+      if(!controller.signal.aborted)setFailedKey(requestKey);
     });
-    return () => { current = false; };
-  }, [focus, classId, classDay, selectedTrainer, s.signedIn]);
-  const matchText = search.trim().toLocaleLowerCase();
-  const dayStart = classDay ? new Date(`${classDay}T00:00:00`) : null;
-  const dayEnd = dayStart ? new Date(dayStart) : null;
-  if (dayEnd) dayEnd.setDate(dayEnd.getDate() + 1);
-  const visibleLives = classId
-    ? coachLives
-    : coachLives.filter((live) => {
-        const startsAt = new Date(live.startsAt);
-        return (
-          (!selectedTrainer || live.trainerId === selectedTrainer) &&
-          (!dayStart || !dayEnd || (startsAt >= dayStart && startsAt < dayEnd)) &&
-          (!matchText ||
-            [live.title, live.hostName, live.category].some((value) =>
-              value.toLocaleLowerCase().includes(matchText),
-            )) &&
-          matchesDiscovery(live, focus)
-        );
-      });
+    },200);
+    return ()=>{window.clearTimeout(timer);controller.abort();};
+  }, [requestKey,focus,classId,classDay,classState,maxMinutes,selectedTrainer,search,page,s.signedIn]);
+  const listError=failedKey===requestKey;
+  const listLoading=loadedKey!==requestKey&&!listError;
+  const visibleLives=listLoading||listError?[]:coachLives;
   if (room) return <Room live={room} onLeave={() => setRoom(null)} />;
   const modal = needTokens && (
     <div
@@ -309,17 +289,21 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
               Search live classes
-              <input type="search" className="field" value={search} onChange={(event) => setSearch(event.target.value)} />
+              <input type="search" className="field" maxLength={100} value={search} onChange={(event) => {setPage(0);setSearch(event.target.value);}} />
             </label>
             <label>
               Class date
-              <input type="date" className="field" value={classDay} onChange={(event) => setClassDay(event.target.value)} />
+              <input type="date" className="field" value={classDay} onChange={(event) => {setPage(0);setClassDay(event.target.value);}} />
             </label>
           </div>
-          <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
-          <DiscoveryFilters value={focus} onChange={setFocus} />
-          {(search || classDay || selectedTrainer || focus.length > 0) && (
+          <div className="grid gap-3 sm:grid-cols-2"><label>Class status<select className="field" value={classState} onChange={event=>{setPage(0);setClassState(event.target.value);}}><option value="all">Upcoming and live now</option><option value="scheduled">Scheduled</option><option value="live">Live now</option></select></label><label>Maximum duration<select className="field" value={maxMinutes} onChange={event=>{setPage(0);setMaxMinutes(Number(event.target.value));}}><option value={0}>Any duration</option>{[15,30,45,60].map(minutes=><option key={minutes} value={minutes}>{minutes} minutes or less</option>)}</select></label></div>
+          <TrainerDiscoveryFilter value={selectedTrainer} onChange={value=>{setPage(0);setSelectedTrainer(value);}} />
+          <DiscoveryFilters value={focus} onChange={value=>{setPage(0);setFocus(value);}} />
+          {(search || classDay || classState!=="all" || maxMinutes>0 || selectedTrainer || focus.length > 0) && (
             <button type="button" className="btn btn-outline mb-4" onClick={() => {
+              setPage(0);
+              setClassState("all");
+              setMaxMinutes(0);
               setSearch("");
               setClassDay("");
               setSelectedTrainer("");
@@ -344,6 +328,9 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
         </div>
       )}
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
+      {listLoading&&<p role="status">Loading live classes…</p>}
+      {listError&&<p role="alert">Live classes unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry classes</button></p>}
+      {!listLoading&&!listError&&!visibleLives.length&&<p>{classId?"This class is not currently listed or available.":"No live classes match these filters."}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {visibleLives.map((l) => {
             const t = {
@@ -443,6 +430,7 @@ function LiveForIdentity({ classId }: { classId: string | undefined }) {
             );
           })}
       </div>
+      {!classId&&(page>0||(!listLoading&&!listError&&hasNext))&&<nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Live class pages"><button type="button" className="btn btn-outline" disabled={page===0||listLoading} onClick={()=>setPage(n=>n-1)}>Previous classes</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={listLoading||listError||!hasNext||page>=1000} onClick={()=>setPage(n=>n+1)}>Next classes</button></nav>}
     </div>
   );
 }
