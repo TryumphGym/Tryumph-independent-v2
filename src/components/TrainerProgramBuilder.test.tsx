@@ -63,6 +63,12 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 import { TrainerProgramBuilder } from "./TrainerProgramBuilder";
+import { newProgram, programDraftMediaFormat, programDraftSchema } from "@/lib/programs";
+vi.mock("./ProgramDownloads", () => ({
+  ProgramDownloadEditor: ({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) => (
+    <label><input type="checkbox" checked={value.length>0} onChange={e=>onChange(e.target.checked?["66666666-6666-4666-8666-666666666666"]:[])}/>Select synthetic PDF</label>
+  ),
+}));
 beforeEach(() => {
   f.save.mockReset().mockResolvedValue("44444444-4444-4444-8444-444444444444");
   f.submit.mockReset();
@@ -149,4 +155,31 @@ it("saves planned filming drafts, nested exercise variations, exercise reorderin
     "rest",
   ]);
   expect(f.submit).not.toHaveBeenCalled();
+});
+
+it("saves an optional PDF-only daily estimate and omits a cleared estimate", async () => {
+ render(<TrainerProgramBuilder />);
+ await screen.findByRole("option",{name:/Public approved/});
+ fireEvent.change(screen.getByLabelText("Title"),{target:{value:"Synthetic PDF guide"}});
+ fireEvent.click(screen.getByLabelText("Select synthetic PDF"));
+ const estimate=screen.getByLabelText(/Estimated daily time for PDF-only program/);
+ fireEvent.change(estimate,{target:{value:"25"}});
+ fireEvent.click(screen.getByRole("button",{name:"Save draft"}));
+ await waitFor(()=>expect(f.save).toHaveBeenCalledOnce());
+ expect(f.save.mock.calls[0]![0].data.document.pdf_daily_minutes).toBe(25);
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Save draft"})).toBeEnabled());
+ fireEvent.change(estimate,{target:{value:""}});
+ fireEvent.click(screen.getByRole("button",{name:"Save draft"}));
+ await waitFor(()=>expect(f.save).toHaveBeenCalledTimes(2));
+ expect(f.save.mock.calls[1]![0].data.document).not.toHaveProperty("pdf_daily_minutes");
+ expect(f.submit).not.toHaveBeenCalled();
+});
+it("counts demonstration video in format preview and rejects invalid PDF estimates",()=>{
+ const doc=newProgram();
+ doc.title="Synthetic guide";
+ doc.downloads=["66666666-6666-4666-8666-666666666666"];
+ expect(programDraftMediaFormat(doc)).toBe("pdf");
+ for(const value of [0,301,1.5])expect(programDraftSchema.safeParse({...doc,pdf_daily_minutes:value}).success).toBe(false);
+ doc.weeks[0]!.days[0]!.workouts=[{id:crypto.randomUUID(),instructions:"",exercises:[{id:crypto.randomUUID(),label:"Demo",instructions:"",variations:[{id:crypto.randomUUID(),label:"Alternate",instructions:"",video_id:"22222222-2222-4222-8222-222222222222"}]}]}];
+ expect(programDraftMediaFormat(doc)).toBe("mixed");
 });

@@ -1292,3 +1292,14 @@ it("lists suggested program calendar activities only for the enrolled member and
   await owner("UPDATE program_enrollments SET expires_at=now()-interval '1 day' WHERE user_id=$1 AND edition_id=$2",[member,p.edition]);
   expect(await actor(member,query,[member])).toEqual([]);
 });
+
+it("validates draft PDF time estimates independently and never substitutes them for reviewed video duration",async()=>{
+ const doc=document();
+ const id=await draft({...doc,pdf_daily_minutes:25});
+ expect(await actor(trainer,"SELECT document->>'pdf_daily_minutes' AS minutes FROM program_drafts WHERE program_id=$1",[id])).toEqual([{minutes:"25"}]);
+ for(const invalid of [0,301,1.5,"25",null]){
+  await expect(actor(trainer,"SELECT save_fitness_program($1::jsonb,$2::uuid)",[JSON.stringify({...doc,pdf_daily_minutes:invalid}),id])).rejects.toThrow();
+ }
+ const p=await published({...doc,pdf_daily_minutes:25});
+ expect(await actor(stranger,"SELECT daily_minutes,media_format FROM search_program_directory() WHERE id=$1",[p.id])).toEqual([{daily_minutes:20,media_format:"video"}]);
+});

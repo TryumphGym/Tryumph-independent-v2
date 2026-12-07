@@ -10,6 +10,7 @@ import {
   newProgramDay,
   moveProgramItem,
   programDraftSchema,
+  programDraftMediaFormat,
   PROGRAM_SAFETY,
   type FitnessProgram,
   type ProgramDay,
@@ -164,11 +165,21 @@ function ProgramBuilderForViewer({ me }: { me: string | null }) {
       setBusy(false);
     }
   };
+  const saveLock = useRef(false);
+  const draftFormat = programDraftMediaFormat(doc);
   const save = async (submit = false) => {
+    if (saveLock.current) return;
+    const parsed = programDraftSchema.safeParse(doc);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Check program details before saving.");
+      return;
+    }
+    saveLock.current = true;
+    setError("");
     setBusy(true);
     try {
       const id = await saveFitnessProgram({
-        data: { ...(selected ? { id: selected } : {}), document: doc },
+        data: { ...(selected ? { id: selected } : {}), document: parsed.data },
       });
       setSelected(id);
       setDirty(false);
@@ -187,8 +198,10 @@ function ProgramBuilderForViewer({ me }: { me: string | null }) {
       } else toast.success("Draft saved");
       await load();
     } catch (e) {
+      setError(errorText(e));
       toast.error(errorText(e));
     } finally {
+      saveLock.current = false;
       setBusy(false);
     }
   };
@@ -376,9 +389,9 @@ function ProgramBuilderForViewer({ me }: { me: string | null }) {
           <section className="rounded border p-4 space-y-2" aria-label="Program discovery metadata">
             <h3 className="font-semibold">Discovery listing preview</h3>
             <p className="text-sm">Manage the title, description, cover, difficulty, goals, equipment, price and access using the fields in this builder. Format and program length are derived from the actual reviewed edition; they are not separate advertising claims.</p>
-            <p className="text-sm">{doc.downloads.length ? (doc.weeks.some(w=>w.days.some(d=>d.workouts.some(s=>s.video_id))) ? "PDF + video" : "PDF only") : "Video / structured program"} · {doc.weeks.length} week(s) · {doc.difficulty}</p>
+            <p className="text-sm">{({pdf:"PDF only",mixed:"PDF + video",video:"Video only",other:"Structured program (no media selected)"})[draftFormat]} · {doc.weeks.length} week(s) · {doc.difficulty}</p>
             <p className="text-sm text-muted-foreground">Daily time is calculated from the longest training day in the approved outline. Set workout durations or interval plans below; uploaded video durations are resolved during review. For PDF-only programs, enter an optional reviewed time estimate; otherwise the listing displays time not specified.</p>
-            {doc.downloads.length>0&&!doc.weeks.some(w=>w.days.some(d=>d.workouts.some(s=>s.video_id)))&&<label className="block text-sm">Estimated daily time for PDF-only program (minutes, optional)<input className="field" type="number" min={1} max={300} step={1} value={doc.pdf_daily_minutes??""} onChange={e=>{const next={...doc};if(e.target.value==="")delete next.pdf_daily_minutes;else next.pdf_daily_minutes=Number(e.target.value);change(next);}}/></label>}
+            {draftFormat==="pdf"&&<label className="block text-sm">Estimated daily time for PDF-only program (minutes, optional)<input className="field" type="number" min={1} max={300} step={1} value={doc.pdf_daily_minutes??""} onChange={e=>{const next={...doc};if(e.target.value==="")delete next.pdf_daily_minutes;else next.pdf_daily_minutes=Number(e.target.value);change(next);}}/></label>}
             <p className="text-xs">Changes follow the existing independent review workflow. No new payment, upload or publishing permission is granted.</p>
           </section>
           <ProgramDownloadEditor

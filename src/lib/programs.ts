@@ -245,6 +245,15 @@ export const newProgram = (): FitnessProgram => ({
     { id: crypto.randomUUID(), title: "Week 1", days: [newProgramDay()] },
   ],
 });
+/** Draft-only format preview; public discovery derives the format from reviewed asset references. */
+export function programDraftMediaFormat(p: FitnessProgram): "pdf" | "video" | "mixed" | "other" {
+  const hasVideo = p.weeks.some(w => w.days.some(d => d.workouts.some(s =>
+    Boolean(s.video_id) ||
+    (s.variations ?? []).some(v => Boolean(v.video_id)) ||
+    (s.exercises ?? []).some(ex => Boolean(ex.video_id) || (ex.variations ?? []).some(v => Boolean(v.video_id)))
+  )));
+  return p.downloads.length ? (hasVideo ? "mixed" : "pdf") : (hasVideo ? "video" : "other");
+}
 export function programSteps(p: FitnessProgram) {
   return p.weeks.flatMap((w, wi) =>
     w.days.flatMap((d, di) =>
