@@ -6,6 +6,7 @@ import type { TablesInsert } from "@/integrations/supabase/types";
 const labels = {
   weekly_progress_summary: "Weekly workout summary in my inbox",
   weekly_motivation: "Weekly encouragement in my inbox",
+  weekly_partner_checkin: "Weekly accountability partner check-in reminder in my inbox",
   session_updates: "Session reminders and booking updates",
   poll_updates: "New polls in my Trybes",
   creator_updates: "Business and creator activity",
@@ -19,6 +20,7 @@ type Preferences = Record<Preference, boolean>;
 const defaults: Preferences = {
   weekly_progress_summary: false,
   weekly_motivation: false,
+  weekly_partner_checkin: false,
   session_updates: true,
   poll_updates: false,
   creator_updates: true,
@@ -52,7 +54,7 @@ export function NotificationPreferences({
       const response = await supabase
         .from("notification_preferences")
         .select(
-          "session_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,quiet_start,quiet_end,quiet_timezone",
+          "session_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,weekly_partner_checkin,quiet_start,quiet_end,quiet_timezone",
         )
         .eq("user_id", userId)
         .maybeSingle();
@@ -201,8 +203,7 @@ export function NotificationPreferences({
         >
           <h4 className="font-semibold">Quiet hours</h4>
           <p className="text-sm">
-            Pause optional class alerts in your current device time zone. Inbox
-            notices stay available.
+            Pause optional class alerts and new weekly partner check-in reminders in your current device time zone. Existing inbox notices stay available.
           </p>
           {quiet.quiet_timezone && (
             <p className="text-sm">Saved time zone {quiet.quiet_timezone}</p>
