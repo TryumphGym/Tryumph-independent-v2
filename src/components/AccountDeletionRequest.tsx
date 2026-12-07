@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export function AccountDeletionRequest({ accountId }: { accountId: string }) {
+  return <DeletionRequest key={accountId} accountId={accountId}/>;
+}
+function DeletionRequest({accountId}:{accountId:string}) {
   const [confirmation, setConfirmation] = useState("");
+  const lock=useRef(false);
   const receipt = useQuery({
     queryKey: ["account-deletion-request", accountId],
+    gcTime: 0,
+    retry: false,
     queryFn: async ({ signal }) => {
       const result = await supabase
-        .rpc("my_account_deletion_case")
+        .rpc("account_deletion_receipt",{p_account:accountId})
         .abortSignal(signal);
       if (result.error) throw result.error;
       return result.data[0] ?? null;
@@ -23,6 +29,7 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
       if (result.error) throw result.error;
       return result.data;
     },
+    onSettled: () => { lock.current=false; },
     onSuccess: async () => {
       setConfirmation("");
       await receipt.refetch();
@@ -71,8 +78,10 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (confirmation === "DELETE" && !request.isPending)
+            if (confirmation === "DELETE" && !request.isPending && !lock.current) {
+              lock.current=true;
               request.mutate();
+            }
           }}
         >
           <label className="block text-sm">
@@ -81,6 +90,7 @@ export function AccountDeletionRequest({ accountId }: { accountId: string }) {
               className="field mt-1"
               value={confirmation}
               onChange={(event) => setConfirmation(event.currentTarget.value)}
+              disabled={request.isPending}
               autoComplete="off"
             />
           </label>
