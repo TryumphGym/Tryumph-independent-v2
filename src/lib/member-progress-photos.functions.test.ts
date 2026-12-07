@@ -8,6 +8,9 @@ const f = vi.hoisted(() => ({
   download: vi.fn(),
   remove: vi.fn(),
   upload: vi.fn(),
+  annotation:vi.fn(),
+  rpc:vi.fn(),
+  filters:[] as [string,string][],
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
@@ -29,11 +32,14 @@ vi.mock("./runtime-env.server", () => ({
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
-    from: () => ({
-      select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: { role: f.role } }) }),
-      }),
-    }),
+    from: (table:string) => {
+      if(table==="member_progress_photo_annotations"){
+        const b={select:()=>b,eq:(key:string,value:string)=>{f.filters.push([key,value]);return b;},maybeSingle:f.annotation};
+        return b;
+      }
+      return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{role:f.role}})})})};
+    },
+    rpc:f.rpc,
     storage: { from: f.bucket },
   },
 }));
@@ -41,6 +47,8 @@ import {
   deleteProgressPhoto,
   readProgressPhoto,
   saveProgressPhoto,
+  readProgressPhotoAnnotation,
+  saveProgressPhotoAnnotation,
 } from "./member-progress-photos.functions";
 import {
   cleanProgressPhoto,
@@ -60,6 +68,9 @@ const remove = deleteProgressPhoto as unknown as Handler;
 beforeEach(() => {
   f.enabled = true;
   f.role = "member";
+  f.filters=[];
+  f.annotation.mockReset().mockResolvedValue({data:null,error:null});
+  f.rpc.mockReset().mockResolvedValue({error:null});
   f.bucket
     .mockClear()
     .mockReturnValue({
@@ -120,4 +131,23 @@ it("accepts a still synthetic WebP and writes it only under the verified owner",
     expect.any(Uint8Array),
     { contentType: "image/webp", upsert: false, cacheControl: "0" },
   );
+});
+
+it("protects private annotation reads and writes with owner, role and feature gates",async()=>{
+ const readNote=readProgressPhotoAnnotation as unknown as Handler;
+ const saveNote=saveProgressPhotoAnnotation as unknown as (request:{data:typeof photo&{annotation:{note:string;measurement:null}};context:{userId:string}})=>Promise<unknown>;
+ const payload={...request,data:{...photo,annotation:{note:"Private fixture",measurement:null}}};
+ await expect(readNote({...request,context:{userId:"other"}})).rejects.toThrow("access denied");
+ await expect(saveNote({...payload,context:{userId:"other"}})).rejects.toThrow("access denied");
+ f.role="trainer";
+ await expect(readNote(request)).rejects.toThrow("access denied");
+ f.role="member";f.enabled=false;
+ await expect(saveNote(payload)).rejects.toThrow("unavailable");
+ expect(f.annotation).not.toHaveBeenCalled();expect(f.rpc).not.toHaveBeenCalled();
+ f.enabled=true;f.annotation.mockResolvedValue({data:{note:"Private fixture",measurement_kind:"waist_cm",measurement_value:81.25},error:null});
+ expect(await readNote(request)).toEqual({note:"Private fixture",measurement:{kind:"waist_cm",value:81.25}});
+ const key="2026-12-05_front_10000000-0000-4000-8000-000000000001.webp";
+ expect(f.filters).toEqual([["owner_id","member"],["photo_key",key]]);
+ await expect(saveNote(payload)).resolves.toBe(true);
+ expect(f.rpc).toHaveBeenCalledExactlyOnceWith("save_private_progress_photo_annotation",{p_owner:"member",p_photo_key:key,p_note:"Private fixture",p_kind:null,p_value:null});
 });

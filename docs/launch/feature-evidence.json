@@ -6062,13 +6062,13 @@
   },
   "Optional notes and measurements": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Photos support angles and dates. Private measurements have their own UI.",
-    "backend": "Photo metadata lacks notes and measurement associations",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Owner-only per-photo notes editor with optional weight or waist measurement and explicit units; closes on account change and gallery close",
+    "backend": "0175 adds service-only annotations bound to the exact private storage object; validated owner-scoped writes and automatic deletion cleanup; existing photo gate remains closed",
+    "local": "Migration, server authorization and component regression cases added; latest integration validation pending",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add private photo notes and associated measurements."
+    "remaining": "Validate migration replay and regression suite, then separately approve hosted gate-on owner-only annotation and deletion acceptance. Trainer sharing, broader data export and release remain separate."
   },
   "Challenges": {
     "origin": "Newly requested",

@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 809/809. Documented implementation: 671/809 (82.9%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
+**Reviewed rows: 809/809. Documented implementation: 672/809 (83.1%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 671 | 130 | 7 | 0 | 1 |
+| Implementation | 672 | 129 | 7 | 0 | 1 |
 | Testing | 61 | 747 | 0 | 0 | 1 |
 | Production | 0 | 800 | 8 | 0 | 1 |
 
@@ -25,7 +25,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Member Registration, Onboarding And Access | 28/28 | 26/28 | 6/28 |
 | Member Profiles And Privacy | 13/13 | 10/13 | 1/13 |
 | Member Dashboard | 15/15 | 15/15 | 0/15 |
-| Fitness Goals And Progress Tracking | 43/43 | 38/43 | 8/43 |
+| Fitness Goals And Progress Tracking | 43/43 | 39/43 | 8/43 |
 | Trainer-Client Coaching Relationships | 24/24 | 19/24 | 2/24 |
 | Workout History, Streaks And Achievements | 22/22 | 21/22 | 5/22 |
 | Trybes And Community Feed | 58/58 | 56/58 | 20/58 |
@@ -161,7 +161,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F06-81205b0e01 | Support private progress photos with — Optional front, side and back views | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Photo editor offers front, side, back and unspecified | Private object names store validated angle and date | Locally verified | Pending hosted acceptance | Pending release | Hosted upload and view require separate gated approval. |
 | F06-3d48265464 | Support private progress photos with — Date-based organization | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
 | F06-76dc2829c6 | Support private progress photos with — Progress comparisons | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
-| F06-813a031d26 | Support private progress photos with — Optional notes and measurements | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Photos support angles and dates. Private measurements have their own UI. | Photo metadata lacks notes and measurement associations | Source reviewed | Pending hosted acceptance | Pending release | Add private photo notes and associated measurements. |
+| F06-813a031d26 | Support private progress photos with — Optional notes and measurements | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Owner-only per-photo notes editor with optional weight or waist measurement and explicit units; closes on account change and gallery close | 0175 adds service-only annotations bound to the exact private storage object; validated owner-scoped writes and automatic deletion cleanup; existing photo gate remains closed | Migration, server authorization and component regression cases added; latest integration validation pending | Pending hosted acceptance | Pending release | Validate migration replay and regression suite, then separately approve hosted gate-on owner-only annotation and deletion acceptance. Trainer sharing, broader data export and release remain separate. |
 | F06-e1756dc5b2 | Support private progress photos with — Member-controlled deletion | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
 | F06-947d3c2e7d | Support private progress photos with — Explicit, granular sharing permissions | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Progress photos remain private, with no promotion action | Private owner-only gallery and protected Storage access | Progress photo route and private gallery tests | Pending hosted acceptance | Pending release | Design and verify explicit, revocable sharing. Keep reuse and advertising closed. |
 | F06-4de518f354 | Progress photos must never automatically appear in community feeds, trainer profiles, advertisements or testimonials | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private progress gallery provides dated rows, comparison and owned deletion | Private file storage with server-side owner authorization. No automatic public feed or ad path. | Photo gallery, Storage denial and server ownership tests | Pending hosted acceptance | Pending release | Complete separately approved hosted private photo acceptance. |
