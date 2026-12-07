@@ -131,23 +131,23 @@
   },
   "Invitation-only communities must retain appropriate discovery and invitation restrictions": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Discovery restriction implemented",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Scoped invitation issue, revoke and inbox acceptance for eligible standalone invitation-only Trybes; group discovery respects private admissions",
+    "backend": "0085/0088 enforce ownership, existing accepted friendship, eligible redemption, expiry/revoke and membership visibility",
+    "local": "trybe-invitations (6), private-trybe-admissions (3), TrybeInvitations (3) and TrybeAdmission (2) passed in integrated run 47882450879; prior hosted invitation and concealment evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Browser concealment and invite acceptance passed. Revocation and expiry need browser regression coverage."
+    "remaining": "Hosted integrated expiry, revocation and browser acceptance. Does not imply unrestricted invitation links or broader protected group administration."
   },
   "Invitations": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Owner invite/revoke and recipient inbox",
-    "backend": "Scoped issuance and redemption for accepted friends",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Scoped invitation issue, revoke and inbox acceptance for eligible standalone invitation-only Trybes; group discovery respects private admissions",
+    "backend": "0085/0088 enforce ownership, existing accepted friendship, eligible redemption, expiry/revoke and membership visibility",
+    "local": "trybe-invitations (6), private-trybe-admissions (3), TrybeInvitations (3) and TrybeAdmission (2) passed in integrated run 47882450879; prior hosted invitation and concealment evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted owner issue and recipient accept passed. Revoke, expiry and broader sharing paths still need browser verification."
+    "remaining": "Hosted integrated expiry, revocation and browser acceptance. Does not imply unrestricted invitation links or broader protected group administration."
   },
   "All ordinary community posts originate within Trybes": {
     "origin": "Existing",
@@ -6092,33 +6092,33 @@
   },
   "Shared Tryumph workouts": {
     "origin": "Newly requested",
-    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "local": "trybe-content-references (3) passed in integrated run 47882450879 (729/729); prior hosted joined-member and invitation-only denial evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes accepts public workout links in member-only posts, and the workout catalog provides a stable link.",
-    "backend": "0115 accepts approved public catalog workouts and denies program-private workouts.",
-    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
+    "implementation": "Fully implemented",
+    "frontend": "Trybe member-only composer and typed linked-content display use canonical workout, program and live class destinations; trainers share existing approved public workout references without duplicating files",
+    "backend": "0115 validates eligible public workout, approved published program and discoverable public live references; stores kind and UUID rather than media or financial records; destination retains authorization",
+    "remaining": "Hosted integrated mobile and trainer-specific composer acceptance. Multi-Trybe publishing attachment expansion is separate; private and subscriber-only destinations are not automatically shared."
   },
   "Shared programs": {
     "origin": "Newly requested",
-    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "local": "trybe-content-references (3) passed in integrated run 47882450879 (729/729); prior hosted joined-member and invitation-only denial evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes accepts the normal /programs/:id catalog page as a typed link in member-only posts.",
-    "backend": "0115 requires an approved published edition, leaves all enrollment, checkout and asset authorization intact.",
-    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
+    "implementation": "Fully implemented",
+    "frontend": "Trybe member-only composer and typed linked-content display use canonical workout, program and live class destinations; trainers share existing approved public workout references without duplicating files",
+    "backend": "0115 validates eligible public workout, approved published program and discoverable public live references; stores kind and UUID rather than media or financial records; destination retains authorization",
+    "remaining": "Hosted integrated mobile and trainer-specific composer acceptance. Multi-Trybe publishing attachment expansion is separate; private and subscriber-only destinations are not automatically shared."
   },
   "Shared live classes": {
     "origin": "Newly requested",
-    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "local": "trybe-content-references (3) passed in integrated run 47882450879 (729/729); prior hosted joined-member and invitation-only denial evidence retained",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes links to the exact public class card; opening the link does not reserve or join.",
-    "backend": "0115 permits discoverable unexpired public sessions and rejects subscriber sessions; normal class permission code remains active.",
-    "remaining": "Hosted owner composer and joined-member destinations passed for captioned references, with anonymous invitation-only denial. Additional sharing surfaces and narrower viewport coverage remain open."
+    "implementation": "Fully implemented",
+    "frontend": "Trybe member-only composer and typed linked-content display use canonical workout, program and live class destinations; trainers share existing approved public workout references without duplicating files",
+    "backend": "0115 validates eligible public workout, approved published program and discoverable public live references; stores kind and UUID rather than media or financial records; destination retains authorization",
+    "remaining": "Hosted integrated mobile and trainer-specific composer acceptance. Multi-Trybe publishing attachment expansion is separate; private and subscriber-only destinations are not automatically shared."
   },
   "Other authorized Tryumph content links": {
     "origin": "Newly requested",
@@ -6132,13 +6132,13 @@
   },
   "Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files": {
     "origin": "Newly requested",
-    "local": "0115 isolated PostgreSQL reference, RLS, entitlement and no-financial-write tests; exact link parser tests",
+    "local": "trybe-content-references (3) passed in integrated run 47882450879 (729/729); prior hosted joined-member and invitation-only denial evidence retained",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "implementation": "Partially implemented",
-    "frontend": "Trainers can attach an existing approved public catalog URL in a members-only Trybe post.",
-    "backend": "0115 stores only kind and UUID on the post; no upload or asset copy occurs.",
-    "remaining": "Hosted trainer journey and add the typed attachment to Studio’s multi-Trybe publisher if needed."
+    "implementation": "Fully implemented",
+    "frontend": "Trybe member-only composer and typed linked-content display use canonical workout, program and live class destinations; trainers share existing approved public workout references without duplicating files",
+    "backend": "0115 validates eligible public workout, approved published program and discoverable public live references; stores kind and UUID rather than media or financial records; destination retains authorization",
+    "remaining": "Hosted integrated mobile and trainer-specific composer acceptance. Multi-Trybe publishing attachment expansion is separate; private and subscriber-only destinations are not automatically shared."
   },
   "Support appropriate friend discovery through usernames, display names, eligible Trybe connections, mutual connections and shareable profiles": {
     "origin": "Existing",

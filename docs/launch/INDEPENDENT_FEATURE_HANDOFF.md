@@ -215,3 +215,12 @@ The follow-up brings implementation evidence from 565/809 (69.8%) to 568/809 (70
 - Founder HQ now prioritizes safety, urgent support, refund, appeals and delivery alerts using existing owner-only counts. Continuous monitoring and support-case workflow are still partial.
 
 The initial parallel regression run reached a database fixture setup timeout and the development browser run reached a hydration timeout while dependencies were symlinked. The follow-up validation uses local worktree dependencies and separates browser and database runners. Neither initial run is evidence of a passing matrix.
+
+
+## Integration validation and discovery consistency follow-up
+
+[Run 47882450879](https://github.com/TryumphGym/Tryumph-independent-v2/actions/runs/47882450879) on 1c628dc passed **729/729 regression tests across 165 files**, schema replay, strict typecheck, tracker consistency, lint and isolated production build. Browser matrix was **44 passed, 4 failed**; all failures in the same synthetic member goal/workout journey (missing required goal metrics in mocked row and navigation interrupted after onboarding skip). 4dcf5c2 restores the fixture shape, waits for the member home before navigation and preserves route-specific clear-filter accessible names; browser rerun required. No authorization checks weakened.
+
+743a07b adds reusable removable active-filter summary and clear-all controls to on-demand, live, trainer and program discovery, including readable labels and recommendation removal. Focused component fixture added. Existing search contracts and eligibility are unchanged. Program focus filters remain visible outside the advanced panel. Latest UI and fixture changes await fresh CI. Broader filter redesign and Trybe discovery still open.
+
+Reconciled 6 specific prior community reference and invitation implementations (F09-33cd5e40bb, F09-c00a65bc74, F09-f3000ee97a, F09-bf2af5f4c7, F09-a57e423492, F09-87415c52a2) against integrated passing tests and source review. Implementation now 574/809 (71.0%), 74 to 80%, 234 non-deferred implementation rows remain. One explicitly deferred requirement stays in denominator. Hosted acceptance 61/809; release-ready 0/809. No hosted deployment, provider activation, spending or hosted database change. Latest tracker-only update awaits consistency check.
