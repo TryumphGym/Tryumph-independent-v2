@@ -2,7 +2,7 @@ import { ActiveDiscoveryFilters } from "@/components/ActiveDiscoveryFilters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Avatar, PageHeader } from "@/components/Avatar";
-import type { PublicTrainer } from "@/lib/public-trainers";
+import { trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import { useStore } from "@/lib/store";
@@ -234,6 +234,7 @@ function Trainers() {
             )}
             <p className="mt-4 font-display text-lg font-bold">{t.name}</p>
             <p className="text-sm text-primary">Verified trainer</p>
+            {t.experienceYears!=null&&<p className="text-xs text-muted-foreground">Coaching experience (self-reported): {trainerExperienceLabel(t.experienceYears)}</p>}
             <p className="mt-2 text-sm text-muted-foreground">
               Self-described focus: {t.specialties.join(" · ") || "See profile"}
             </p>

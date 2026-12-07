@@ -115,6 +115,7 @@ export type Extra = {
     services?: string[];
     rate: number;
     bio: string;
+    experienceYears?: number | null;
     website?: string;
     instagram?: string;
     videos: TrainerVideo[];

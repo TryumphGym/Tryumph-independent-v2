@@ -1788,6 +1788,15 @@ function TrainerProfileTab() {
         />
       </label>
       <label className="block text-sm font-medium">
+        Years of fitness coaching experience (optional, public and self-reported)
+        <input className="field mt-1" type="number" min={0} max={80} step={1} value={trainer.experienceYears??""} onChange={e=>{
+          const raw=e.currentTarget.value,n=e.currentTarget.valueAsNumber;
+          if(raw==="")update({experienceYears:null});
+          else if(Number.isInteger(n)&&n>=0&&n<=80)update({experienceYears:n});
+        }} />
+        <span className="text-xs text-muted-foreground">Enter completed years, or 0 for less than a year. This does not verify credentials. Leave blank to omit.</span>
+      </label>
+      <label className="block text-sm font-medium">
         Specialties (comma-separated)
         <input
           className="field mt-1 w-full"

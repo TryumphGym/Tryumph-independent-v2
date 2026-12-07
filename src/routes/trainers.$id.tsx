@@ -8,7 +8,7 @@ import { ProgramCatalog } from "@/components/ProgramCatalog";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
-import type { PublicTrainer } from "@/lib/public-trainers";
+import { trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
 import { PrivateBookingForm } from "@/components/PrivateBookingForm";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { CoachingRequest } from "@/components/CoachingRelationships";
@@ -100,6 +100,7 @@ function TrainerProfileContent({ id }: { id: string }) {
             <p className="mt-2 text-muted-foreground">
               {trainer.bio || "This trainer has not added a bio yet."}
             </p>
+            <p className="mt-2 text-sm">Coaching experience (self-reported): {trainerExperienceLabel(trainer.experienceYears)}</p>
             {!!trainer.achievements?.length && (
               <div className="mt-3 space-y-1.5">
                 <p className="text-sm font-semibold">Tryumph achievements</p>

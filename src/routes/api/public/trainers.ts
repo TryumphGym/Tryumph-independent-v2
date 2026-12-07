@@ -1,3 +1,4 @@
+import { publicTrainerExperience } from "@/lib/public-trainers";
 import { offersPrivateCoaching } from "@/lib/trainer-services";
 import { getTrainerAchievementIds } from "@/lib/trainer-achievements";
 import { mayPublishFitnessCopy } from "@/lib/professional-claims";
@@ -136,6 +137,7 @@ export const Route = createFileRoute("/api/public/trainers")({
                     ? trainer["bio"].slice(0, 1500)
                     : "Biography awaiting professional-title review."
                   : "",
+              experienceYears: publicTrainerExperience(trainer["experienceYears"]),
               specialties,
               focus_tags: p.focus_tags,
               services: [
