@@ -144,6 +144,22 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           </div>
 
           <FounderMemberActivity activity={snapshot.memberActivity} />
+          <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer visit retention">
+            <h3 className="font-semibold">Trainer visit retention</h3>
+            {snapshot.trainerActivity ? (
+              <>
+                <p>{snapshot.trainerActivity.registeredTrainers} current trainer profiles · {snapshot.trainerActivity.activeTrainers30d} visited in the last 30 UTC days.</p>
+                <p className="text-sm">Signup cohort: {snapshot.trainerActivity.cohortStart} through {snapshot.trainerActivity.cohortEnd} UTC.</p>
+                {snapshot.trainerActivity.cohort ? (
+                  <dl className="grid gap-2 sm:grid-cols-2">
+                    <div><dt>Visited in first week</dt><dd>{snapshot.trainerActivity.cohort.activated} of {snapshot.trainerActivity.cohort.signups}</dd></div>
+                    <div><dt>Returned in second week</dt><dd>{snapshot.trainerActivity.cohort.returned === null ? "Insufficient data" : `${snapshot.trainerActivity.cohort.returned} of ${snapshot.trainerActivity.cohort.activated} first-week visitors`}</dd></div>
+                  </dl>
+                ) : <p>At least 10 signups are required for cohort reporting.</p>}
+                <p className="text-xs text-muted-foreground">Signed-in visits only, not trainer verification, workout publication or revenue retention. Current role is used; historical role changes are not tracked here.</p>
+              </>
+            ) : <p role="status">Trainer activity unavailable. Refresh to try again.</p>}
+          </section>
 
           <div>
             <div className="mb-3 flex items-center gap-2">
