@@ -1,222 +1,109 @@
-import { trackDiscoveryDemand } from "@/lib/demand";
-import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
-import { DiscoveryFilters } from "./DiscoveryFilters";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
+import { DISCOVERY } from "@/lib/discovery";
+import { EQUIPMENT } from "@/lib/data";
+import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
+import type { Database, Tables } from "@/integrations/supabase/types";
 import type { ProgramSummary } from "@/lib/programs";
-import type { Tables } from "@/integrations/supabase/types";
-export function ProgramCatalog({ trainerId }: { trainerId?: string }) {
-  const me = useUserId();
-  const [focus, setFocus] = useState<string[]>([]);
-  const [selectedTrainer,setSelectedTrainer] = useState("");
-  const [sort,setSort] = useState("newest");
-  const [items, setItems] = useState<Tables<"trainer_programs">[]>([]),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(false),
-    [attempt, setAttempt] = useState(0),
-    [search, setSearch] = useState(""),
-    [mode, setMode] = useState("all"),
-    [category, setCategory] = useState("all"),
-    [page, setPage] = useState(0),
-    [hasNext, setHasNext] = useState(false),
-    [queryText, setQueryText] = useState("");
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setQueryText(search.replace(/[%_]/g, "").trim());
-      setPage(0);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(false);
-    void (async () => {
-      let query = supabase
-        .from("discoverable_programs")
-        .select("*")
-        .eq("builder_version", 2)
-        .eq("published", true)
-        .order(sort === "title" ? "title" : "created_at", { ascending: sort !== "newest" })
-        .order("id", { ascending: false })
-        .range(page * 12, page * 12 + 12);
-      if (focus.length) query = query.contains("discovery_focus_tags", focus);
-      if (queryText) query = query.ilike("title", `%${queryText}%`);
-      if (mode !== "all") query = query.eq("summary->>mode", mode);
-      if (category !== "all") query = query.eq("summary->>category", category);
-      if (trainerId || selectedTrainer) query = query.eq("trainer_id", trainerId || selectedTrainer);
-      const result = await query;
-      if (!active) return;
-      if (result.error) {
-        setError(true);
-        setItems([]);
-      } else {
-        if (me && !trainerId)
-          trackDiscoveryDemand({
-            source: "programs",
-            query: queryText,
-            tags: focus,
-            category: category === "all" ? "" : category,
-          });
-        setItems(result.data.slice(0, 12) as Tables<"trainer_programs">[]);
-        setHasNext(result.data.length > 12);
-      }
-      setLoading(false);
-    })().catch(() => {
-      if (!active) return;
-      setError(true);
-      setItems([]);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [trainerId, selectedTrainer, sort, me, page, mode, category, queryText, focus, attempt]);
 
-  function clearFilters() {
-    setSearch("");
-    setSelectedTrainer("");
-    setSort("newest");
-    setQueryText("");
-    setMode("all");
-    setCategory("all");
-    setFocus([]);
-    setPage(0);
-  }
-  return (
-    <section className="space-y-4" aria-label="Workout programs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold">Structured workout programs</h2>
-        <Link to="/studio" className="text-primary underline">
-          Trainer program studio
-        </Link>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Build a routine over several weeks. Free on-demand workouts remain
-        available without a recurring membership.
-      </p>
-      {me && !trainerId && <ProgramLibrary key={me} userId={me} />}
-      <label className="block">Search programs
-        <input type="search" className="field" value={search} onChange={event => setSearch(event.target.value)} placeholder="Program title" />
-      </label>
-      <div className="flex flex-wrap gap-2" aria-label="Quick program filters">
-        {["all","free","members"].map(option => <button key={option} type="button" aria-pressed={mode === option} className={`chip ${mode === option ? "chip-active" : ""}`} onClick={() => {setMode(option); setPage(0);}}>{option === "all" ? "All programs" : option === "free" ? "Free" : "Members only"}</button>)}
-      </div>
-      <DiscoveryFilters
-        value={focus}
-        onChange={(v) => {
-          setFocus(v);
-          setPage(0);
-        }}
-      />
-      <details className="card p-4">
-        <summary className="cursor-pointer font-semibold">More program filters</summary>
+type Row = Database["public"]["Functions"]["search_program_directory"]["Returns"][number];
+type Filters = { query:string; format:string; access:string; minPrice:string; maxPrice:string; difficulty:string; goals:string[]; equipment:string; weeks:string; daily:string; category:string; trainer:string; sort:string };
+const defaults:Filters = {query:"",format:"all",access:"all",minPrice:"",maxPrice:"",difficulty:"all",goals:[],equipment:"",weeks:"52",daily:"0",category:"all",trainer:"",sort:"relevance"};
+const levels=["Beginner","Intermediate","Advanced","All levels"];
+const formats:Record<string,string>={pdf:"PDF only",video:"Video only",mixed:"PDF + video",other:"Structured program"};
+export function ProgramCatalog({trainerId}:{trainerId?:string}={}) {
+  const me=useUserId();
+  return <ProgramCatalogForAccount key={`${me??"guest"}:${trainerId??"all"}`} me={me} trainerId={trainerId}/>;
+}
+function ProgramCatalogForAccount({me,trainerId}:{me:string|null;trainerId?:string}) {
+  const [view,setView]=useState<"browse"|"library">("browse");
+  return <section className="space-y-4" aria-label="Programs marketplace">
+    <h2 className="text-2xl font-bold">{trainerId?"Trainer programs":"Discover Programs"}</h2>
+    {!trainerId&&<nav className="flex flex-wrap gap-2" aria-label="Program sections">
+      <button type="button" className={`chip ${view==="browse"?"chip-active":""}`} aria-pressed={view==="browse"} onClick={()=>setView("browse")}>Discover programs</button>
+      {me&&<button type="button" className={`chip ${view==="library"?"chip-active":""}`} aria-pressed={view==="library"} onClick={()=>setView("library")}>My program library</button>}
+    </nav>}
+    {view==="library"&&me&&!trainerId?<ProgramLibrary key={me} userId={me}/>:<Directory trainerId={trainerId}/>}
+  </section>;
+}
+function Directory({trainerId}:{trainerId?:string}) {
+  const [f,setF]=useState<Filters>(defaults);
+  const [query,setQuery]=useState("");
+  const [personal,setPersonal]=useState(false);
+  const [preferredGoal,setPreferredGoal]=useState("");
+  const [preferredDifficulty,setPreferredDifficulty]=useState("all");
+  const [page,setPage]=useState(0);
+  const [attempt,setAttempt]=useState(0);
+  const [rows,setRows]=useState<Row[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(false);
+  const [hasNext,setHasNext]=useState(false);
+  const change=<K extends keyof Filters,>(key:K,value:Filters[K])=>{setPage(0);setF(old=>({...old,[key]:value}));};
+  useEffect(()=>{const timer=window.setTimeout(()=>{setQuery(f.query.trim());setPage(0);},300);return()=>window.clearTimeout(timer);},[f.query]);
+  const min=Math.round(Number(f.minPrice||0)*100),max=Math.round(Number(f.maxPrice||10000)*100);
+  const valid=Number.isSafeInteger(min)&&Number.isSafeInteger(max)&&min>=0&&max>=min&&max<=1000000;
+  useEffect(()=>{
+    let active=true;setRows([]);setHasNext(false);setError(false);
+    if(!valid){setLoading(false);return;}
+    setLoading(true);
+    void supabase.rpc("search_program_directory",{
+      p_query:query,p_format:f.format,p_access:f.access,p_min_price:min,p_max_price:max,p_difficulty:f.difficulty,
+      p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
+      p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
+      p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
+    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
+    return()=>{active=false;};
+  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,personal,preferredGoal,preferredDifficulty,page,attempt,valid]);
+  function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
+  return <section className="space-y-4" aria-label="Program discovery directory">
+    <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>
+    <label className="block">Search programs<input className="field" type="search" maxLength={120} value={f.query} onChange={e=>change("query",e.target.value)} placeholder="Title, description or trainer"/></label>
+    <div className="flex flex-wrap gap-2" aria-label="Quick program filters">
+      {["all","free","paid","members"].map(v=><button key={v} type="button" aria-pressed={f.access===v} className={`chip ${f.access===v?"chip-active":""}`} onClick={()=>change("access",v)}>{v==="all"?"All programs":v==="members"?"Members only":v==="free"?"Free":"Paid"}</button>)}
+    </div>
+    <details className="card p-4"><summary className="cursor-pointer font-semibold">More program filters</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {!trainerId && <TrainerDiscoveryFilter value={selectedTrainer} onChange={id => {setSelectedTrainer(id); setPage(0);}} />}
-        <label>Sort programs<select className="field" value={sort} onChange={event => {setSort(event.target.value); setPage(0);}}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title A–Z</option></select></label>
-        <label>
-          Access
-          <select
-            className="field"
-            value={mode}
-            onChange={(e) => {
-              setMode(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="all">All programs</option>
-            <option value="free">Free</option>
-            <option value="members">Members Only</option>
-            <option value="native">Native purchase</option>
-            <option value="external">External seller</option>
-          </select>
-        </label>
-        <label>
-          Category
-          <select
-            className="field"
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setPage(0);
-            }}
-          >
-            <option value="all">All categories</option>
-            {[
-              "Strength",
-              "Cardio",
-              "Mobility",
-              "Yoga",
-              "Pilates",
-              "Recovery",
-              "General Fitness",
-            ].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+        <label>Format<select className="field" value={f.format} onChange={e=>change("format",e.target.value)}><option value="all">Any format</option>{Object.entries(formats).filter(([id])=>id!=="other").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+        <label>Access<select className="field" value={f.access} onChange={e=>change("access",e.target.value)}>{[["all","All programs"],["free","Free"],["paid","Paid"],["members","Members only"],["native","Native purchase"],["external","External seller"]].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+        <label>Minimum price (USD)<input className="field" type="number" min="0" max="10000" step=".01" value={f.minPrice} onChange={e=>change("minPrice",e.target.value)}/></label>
+        <label>Maximum price (USD)<input className="field" type="number" min="0" max="10000" step=".01" value={f.maxPrice} onChange={e=>change("maxPrice",e.target.value)}/></label>
+        <label>Difficulty<select className="field" value={f.difficulty} onChange={e=>change("difficulty",e.target.value)}><option value="all">Any difficulty</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Equipment<select className="field" value={f.equipment} onChange={e=>change("equipment",e.target.value)}><option value="">Any equipment</option>{EQUIPMENT.map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Program duration<select className="field" value={f.weeks} onChange={e=>change("weeks",e.target.value)}>{[1,2,4,8,12,24,52].map(v=><option key={v} value={v}>{v===52?"Any duration":`Up to ${v} weeks`}</option>)}</select></label>
+        <label>Daily time commitment<select className="field" value={f.daily} onChange={e=>change("daily",e.target.value)}>{[0,10,15,20,30,45,60,90,120].map(v=><option key={v} value={v}>{v===0?"Any / not specified":`Up to ${v} minutes`}</option>)}</select></label>
+        <label>Category<select className="field" value={f.category} onChange={e=>change("category",e.target.value)}><option value="all">All categories</option>{["Strength","Cardio","Mobility","Yoga","Pilates","Recovery","General Fitness"].map(v=><option key={v}>{v}</option>)}</select></label>
+        {!trainerId&&<TrainerDiscoveryFilter value={f.trainer} onChange={v=>change("trainer",v)}/>}
       </div>
-      </details>
-      <div className="flex flex-wrap gap-2" aria-label="Active program filters">
-        {mode !== "all" && <button type="button" className="chip chip-active" onClick={() => {setMode("all");setPage(0);}}>Access: {mode} ×</button>}
-        {category !== "all" && <button type="button" className="chip chip-active" onClick={() => {setCategory("all");setPage(0);}}>{category} ×</button>}
-        {selectedTrainer && <button type="button" className="chip chip-active" onClick={() => {setSelectedTrainer("");setPage(0);}}>Trainer filter ×</button>}
-      </div>
-      {(search || mode !== "all" || category !== "all" || focus.length > 0 || selectedTrainer || sort !== "newest") && (
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={clearFilters}
-        >
-          Clear program filters
-        </button>
-      )}
-      {loading ? (
-        <p role="status">Loading programs…</p>
-      ) : error ? (
-        <p role="alert">
-          Programs are unavailable right now.{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => setAttempt((value) => value + 1)}
-          >
-            Retry programs
-          </button>
-        </p>
-      ) : items.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(programCard)}
-        </div>
-      ) : (
-        <p className="card p-6">
-          No published programs match these filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
-        </p>
-      )}
-      <nav
-        aria-label="Program catalog pages"
-        className="flex items-center gap-3"
-      >
-        <button
-          className="btn btn-outline"
-          disabled={page === 0 || loading}
-          onClick={() => setPage((n) => n - 1)}
-        >
-          Previous page
-        </button>
-        <span>Page {page + 1}</span>
-        <button
-          className="btn btn-outline"
-          disabled={!hasNext || loading || error}
-          onClick={() => setPage((n) => n + 1)}
-        >
-          Next page
-        </button>
-      </nav>
-    </section>
-  );
+      <fieldset className="mt-3 space-y-2"><legend>Fitness goal filters</legend><div className="flex flex-wrap gap-3">{DISCOVERY.goal.map(([id,label])=><label key={id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.goals.includes(id)} onChange={e=>change("goals",e.target.checked?[...f.goals,id]:f.goals.filter(v=>v!==id))}/>{label}</label>)}</div></fieldset>
+      <p className="text-xs text-muted-foreground">Price filters use known one-time prices; external and membership pricing is not comparable. Daily time is the longest scheduled training day with known durations. Unknown durations are excluded when a time limit is selected.</p>
+    </details>
+    <label className="block">Sort programs<select className="field" value={f.sort} onChange={e=>change("sort",e.target.value)}><option value="relevance">Relevance</option><option value="newest">Newest</option><option value="price_low">Price: low to high</option><option value="price_high">Price: high to low</option><option value="popularity">Popularity (where data is sufficient)</option></select></label>
+    <details className="card p-4"><summary className="cursor-pointer font-semibold">Optional recommendations</summary>
+      <label className="flex gap-2 mt-3"><input type="checkbox" checked={personal} onChange={e=>{setPersonal(e.target.checked);change("sort","relevance");}}/>Rank programs by preferences I choose here</label>
+      {personal&&<div className="mt-2 grid gap-3 sm:grid-cols-2"><label>Preferred fitness focus<select className="field" value={preferredGoal} onChange={e=>{setPreferredGoal(e.target.value);setPage(0);}}><option value="">Any</option>{DISCOVERY.goal.filter(([id])=>id!=="weight_loss").map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label>Preferred difficulty<select className="field" value={preferredDifficulty} onChange={e=>{setPreferredDifficulty(e.target.value);setPage(0);}}><option value="all">Any</option>{levels.map(v=><option key={v}>{v}</option>)}</select></label></div>}
+      <p className="text-xs text-muted-foreground">Optional session-only selections affect relevance ranking, not access. We do not read your private fitness goals, progress, medical information or matching preferences. Turn this off to browse without personalized ranking.</p>
+    </details>
+    <div className="flex flex-wrap gap-2" aria-label="Active program filters">{(Object.keys(defaults) as (keyof Filters)[]).filter(k=>k!=="query"&&k!=="goals"&&f[k]!==defaults[k]).map(k=><button key={k} type="button" className="chip chip-active" onClick={()=>change(k,defaults[k])}>{k}: {String(f[k])} ×</button>)}{f.goals.map(g=><button key={g} type="button" className="chip chip-active" onClick={()=>change("goals",f.goals.filter(v=>v!==g))}>{DISCOVERY.goal.find(([id])=>id===g)?.[1]??g} ×</button>)}</div>
+    <button type="button" className="btn btn-outline" onClick={reset}>Clear program filters</button>
+    {!valid?<p role="alert">Choose a valid price range.</p>:loading?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
+    {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
+    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
+  </section>;
+}
+function DirectoryCard({row}:{row:Row}) {
+  return <article className="card overflow-hidden p-5 space-y-2">
+    {row.cover_url?<img src={row.cover_url} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-video w-full rounded object-cover"/>:<div className="aspect-video rounded bg-secondary grid place-items-center text-sm">Program</div>}
+    <h3 className="text-lg font-bold"><Link to="/programs/$id" params={{id:row.id}}>{row.title}</Link></h3>
+    <Link className="text-sm underline" to="/trainers/$id" params={{id:row.trainer_id}}>{row.trainer_name}</Link>
+    <p className="line-clamp-3 text-sm text-muted-foreground">{row.description}</p>
+    <p className="text-sm">{formats[row.media_format]??"Program"} · {row.duration_weeks} weeks · {row.difficulty}</p>
+    <p className="text-sm">{row.daily_minutes==null?"Daily time not specified":`Up to ${row.daily_minutes} minutes per scheduled training day`}</p>
+    <p className="font-semibold">{row.access_mode==="free"?"Free enrollment":row.access_mode==="members"?"Membership required":row.access_mode==="external"?"External seller · confirm price":`$${(row.price_cents/100).toFixed(2)} · one-time purchase`}</p>
+    <p className="text-xs">{row.access_mode==="members"?"Access depends on eligible membership":row.access_period==="lifetime"?"Lifetime access":`${row.access_period} days from confirmation`}</p>
+    <Link className="btn btn-outline" to="/programs/$id" params={{id:row.id}}>View program</Link>
+  </article>;
 }
 
 function programCard(p: Tables<"trainer_programs">) {
@@ -257,6 +144,7 @@ function programCard(p: Tables<"trainer_programs">) {
     </article>
   );
 }
+
 
 function ProgramLibrary({ userId }: { userId: string }) {
   const [page, setPage] = useState(0);
@@ -316,7 +204,7 @@ function ProgramLibrary({ userId }: { userId: string }) {
 
   const current = result?.page === page ? result : null;
   if (current && !current.rows.length && page === 0 && !current.hasNext)
-    return null;
+    return <p className="card p-5">Your enrolled programs will appear here. Browse the directory to find a program.</p>;
 
   return (
     <section aria-label="My programs">
