@@ -51,6 +51,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<"saved" | "error" | null>(null);
+  const [quietDirty,setQuietDirty]=useState(false);
 
   useEffect(() => {
     let active = true;
@@ -131,6 +132,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
         .upsert({ user_id: userId, ...settings }, { defaultToNull: false });
       if (response.error) throw response.error;
       setQuiet(settings);
+      setQuietDirty(false);
       setResult("saved");
       window.dispatchEvent(new Event("tryumph-notification-settings"));
     } catch {
@@ -149,7 +151,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
   }
 
   function fromTime(time: string) {
-    if (!time) return null;
+    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) return null;
     const [hour, minute] = time.split(":").map(Number);
     return (hour ?? 0) * 60 + (minute ?? 0);
   }
@@ -223,13 +225,13 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
               <input
                 required
                 type="time"
+                disabled={busy}
                 value={asTime(quiet.quiet_start)}
-                onChange={(event) =>
-                  setQuiet({
-                    ...quiet,
-                    quiet_start: fromTime(event.currentTarget.value),
-                  })
-                }
+                onChange={(event) => {
+                  setQuiet({...quiet,quiet_start:fromTime(event.currentTarget.value)});
+                  setQuietDirty(true);
+                  setResult(null);
+                }}
               />
             </label>
             <label>
@@ -237,16 +239,17 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
               <input
                 required
                 type="time"
+                disabled={busy}
                 value={asTime(quiet.quiet_end)}
-                onChange={(event) =>
-                  setQuiet({
-                    ...quiet,
-                    quiet_end: fromTime(event.currentTarget.value),
-                  })
-                }
+                onChange={(event) => {
+                  setQuiet({...quiet,quiet_end:fromTime(event.currentTarget.value)});
+                  setQuietDirty(true);
+                  setResult(null);
+                }}
               />
             </label>
           </div>
+          {quietDirty&&<p role="status">Quiet hours have unsaved changes.</p>}
           <button
             type="submit"
             className="btn btn-outline"

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/contact")({
 const destination = CONTACT_EMAIL;
 const topics = contactTopics;
 type Topic = (typeof topics)[number];
-function Contact() {
+export function Contact() {
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [topic, setTopic] = useState<Topic>("General question");
   const [message, setMessage] = useState("");
@@ -40,7 +40,7 @@ function Contact() {
     setBusy(true);
     setError("");
     try {
-      const { data: auth } = await supabase.auth.getSession();
+      const auth = topic === "Refund request" ? (await supabase.auth.getSession()).data : { session: null };
       if (topic === "Refund request" && !auth.session?.access_token) {
         throw new Error(
           "Please sign in to request a refund so we can identify the correct account.",
@@ -65,6 +65,7 @@ function Contact() {
       });
       setSent(true);
       setMessage("");
+      setBookingReference("");
     } catch (e) {
       setError(
         e instanceof Error
@@ -114,7 +115,8 @@ function Contact() {
             </button>
           </div>
         ) : (
-          <form className="space-y-3" onSubmit={(e) => void submit(e)}>
+          <form className="space-y-3" onSubmit={(e) => void submit(e)} aria-busy={busy}>
+            <fieldset disabled={busy} className="space-y-3">
             <label className="block text-sm font-medium">
               Your email
               <input
@@ -132,7 +134,7 @@ function Contact() {
               <select
                 className="field mt-1"
                 value={topic}
-                onChange={(e) => setTopic(e.target.value as Topic)}
+                onChange={(e) => { setTopic(e.target.value as Topic); setBookingReference(""); }}
               >
                 {topics.map((x) => (
                   <option key={x}>{x}</option>
@@ -200,6 +202,7 @@ function Contact() {
                     submittedFingerprint.current = null;
                     setRequestId(crypto.randomUUID());
                     setMessage("");
+                    setBookingReference("");
                     setError("");
                   }}
                 >
@@ -214,6 +217,7 @@ function Contact() {
               Please don't include passwords, payment-card numbers or sensitive
               medical records.
             </p>
+            </fieldset>
           </form>
         )}
       </section>

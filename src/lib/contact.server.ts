@@ -59,7 +59,7 @@ export async function deliverContactMessage(
     to: [CONTACT_EMAIL],
     reply_to: data.email,
     subject: `Tryumph Gym Contact: ${data.topic}`,
-    text: `Topic: ${data.topic}\nFrom: ${data.email}\n${verifiedAccountId ? `Verified account ID: ${verifiedAccountId}\n` : ""}${data.bookingReference ? `Booking reference (user supplied): ${data.bookingReference}\n` : ""}\n${data.message}`,
+    text: `Topic: ${data.topic}\nFrom: ${data.email}\n${verifiedAccountId ? `Verified account ID: ${verifiedAccountId}\n` : ""}${data.topic === "Refund request" && data.bookingReference ? `Booking reference (user supplied): ${data.bookingReference}\n` : ""}\n${data.message}`,
   };
   const serialized = JSON.stringify(payload);
   const claim = await supabaseAdmin.rpc("claim_categorized_contact_delivery", {

@@ -113,3 +113,22 @@ it("clears the previous member's settings and does not permit edits until the ne
   await screen.findByText("Notification preferences saved.");
   expect(db.upsert).toHaveBeenCalledWith({user_id:"member-b",weekly_partner_checkin:true},{defaultToNull:false});
 });
+
+
+it("keeps quiet-hour fields locked during a save and distinguishes unsaved edits",async()=>{
+  db.load.mockResolvedValue({data:{quiet_start:1320,quiet_end:420,quiet_timezone:"America/Chicago"}});
+  let finish!:(value:unknown)=>void;
+  db.upsert.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
+  render(<NotificationPreferences userId="member-a"/>);
+  const start=await screen.findByLabelText("Start");
+  const end=screen.getByLabelText("End");
+  fireEvent.change(start,{target:{value:"21:00"}});
+  expect(screen.getByText("Quiet hours have unsaved changes.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button",{name:"Save quiet hours"}));
+  expect(start).toBeDisabled();
+  expect(end).toBeDisabled();
+  expect(db.upsert).toHaveBeenCalledWith({user_id:"member-a",quiet_start:1260,quiet_end:420,quiet_timezone:expect.any(String)},{defaultToNull:false});
+  await act(async()=>finish({error:null}));
+  expect(start).not.toBeDisabled();
+  expect(screen.queryByText("Quiet hours have unsaved changes.")).not.toBeInTheDocument();
+});

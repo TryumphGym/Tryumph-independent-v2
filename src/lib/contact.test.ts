@@ -219,3 +219,12 @@ it("passes only the validated category into the existing idempotent delivery cla
   expect(JSON.stringify(f.rpc.mock.calls)).not.toContain(data().email);
   expect(JSON.stringify(f.rpc.mock.calls)).not.toContain(data().message);
 });
+
+
+it("does not forward irrelevant booking references or session tokens from public support requests",async()=>{
+  await deliverContactMessage({...data(),bookingReference:"stale-booking-reference",accessToken:"stale-session-token"},"192.0.2.1");
+  const body=send.mock.calls[0]![1].body as string;
+  expect(body).not.toContain("stale-booking-reference");
+  expect(body).not.toContain("stale-session-token");
+  expect(f.auth).not.toHaveBeenCalled();
+});
