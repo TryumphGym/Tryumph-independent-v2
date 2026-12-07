@@ -10,6 +10,12 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
     Tables: {
+      member_progress_photo_annotations: {
+        Row:{owner_id:string;photo_key:string;note:string;measurement_kind:string|null;measurement_value:number|null};
+        Insert:{owner_id:string;photo_key:string;note?:string;measurement_kind?:string|null;measurement_value?:number|null};
+        Update:{note?:string;measurement_kind?:string|null;measurement_value?:number|null};
+        Relationships:[];
+      };
       coaching_progress_access_log: {
         Row: {
           id: string;
@@ -4139,6 +4145,7 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      save_private_progress_photo_annotation:{Args:{p_owner:string;p_photo_key:string;p_note:string;p_kind:string|null;p_value:number|null};Returns:undefined};
       my_earned_tryumph_share_options: { Args: { p_owner: string }; Returns: Json };
       share_my_earned_tryumph: {
         Args: { p_owner: string; p_achievement: string; p_audience: string; p_target: string };

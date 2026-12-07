@@ -102,3 +102,10 @@ export function cleanProgressPhoto(bytes: Uint8Array) {
   }
   return cleaned;
 }
+
+export const progressPhotoMeasurementKinds=["weight_lb","weight_kg","waist_in","waist_cm"] as const;
+export const progressPhotoAnnotation=z.object({
+ note:z.string().trim().max(2000),
+ measurement:z.object({kind:z.enum(progressPhotoMeasurementKinds),value:z.number().positive().max(2000).refine(v=>Math.abs(v*100-Math.round(v*100))<0.000001)}).nullable(),
+});
+export type ProgressPhotoAnnotation=z.infer<typeof progressPhotoAnnotation>;

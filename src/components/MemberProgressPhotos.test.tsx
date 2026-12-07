@@ -15,6 +15,8 @@ const photos = vi.hoisted(() => ({
   readProgressPhoto: vi.fn(),
   saveProgressPhoto: vi.fn(),
   deleteProgressPhoto: vi.fn(),
+  readProgressPhotoAnnotation:vi.fn(),
+  saveProgressPhotoAnnotation:vi.fn(),
 }));
 vi.mock("@/lib/member-progress-photos.functions", () => photos);
 afterEach(() => {
@@ -197,4 +199,23 @@ it("does not report deletion success when the refreshed private list still inclu
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm the photo operation");
   expect(screen.queryByText("Photo deleted.")).not.toBeInTheDocument();
   result.unmount();client.clear();
+});
+
+it("loads and saves notes only on explicit action and clears them on account changes",async()=>{
+ photos.listProgressPhotos.mockResolvedValue({enabled:true,photos:[older]});
+ photos.readProgressPhotoAnnotation.mockResolvedValue({note:"Private synthetic note",measurement:null});
+ photos.saveProgressPhotoAnnotation.mockResolvedValue(true);
+ const {client,result}=galleryView("owner");
+ fireEvent.click(await screen.findByRole("button",{name:"Private notes and measurement"}));
+ const note=await screen.findByLabelText("Private photo notes");
+ expect(note).toHaveValue("Private synthetic note");
+ fireEvent.change(note,{target:{value:"Updated note"}});
+ fireEvent.change(screen.getByLabelText("Measurement type"),{target:{value:"waist_cm"}});
+ fireEvent.change(screen.getByLabelText("Measurement value"),{target:{value:"81.25"}});
+ fireEvent.click(screen.getByRole("button",{name:"Save private notes"}));
+ expect(await screen.findByText("Private notes saved.")).toBeInTheDocument();
+ expect(photos.saveProgressPhotoAnnotation).toHaveBeenCalledWith({data:{owner:"owner",...older,annotation:{note:"Updated note",measurement:{kind:"waist_cm",value:81.25}}}});
+ result.rerender(<QueryClientProvider client={client}><MemberProgressPhotos userId="other"/></QueryClientProvider>);
+ expect(screen.queryByLabelText("Private photo notes")).not.toBeInTheDocument();
+ result.unmount();client.clear();
 });

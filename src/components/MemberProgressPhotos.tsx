@@ -7,6 +7,8 @@ import {
   progressPhotoKey,
   progressPhotoMaxDimension,
   progressPhotoOriginalLimit,
+  progressPhotoAnnotation,
+  type ProgressPhotoAnnotation,
   type ProgressPhotoIdentity,
 } from "@/lib/member-progress-photos";
 import {
@@ -14,6 +16,8 @@ import {
   listProgressPhotos,
   readProgressPhoto,
   saveProgressPhoto,
+  readProgressPhotoAnnotation,
+  saveProgressPhotoAnnotation,
 } from "@/lib/member-progress-photos.functions";
 
 type LoadedPhoto = {
@@ -68,6 +72,7 @@ function PhotoGallery({userId}:{userId:string}) {
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
   const [preview, setPreview] = useState<LoadedPhoto & { owner: string }>();
+  const [annotationKey,setAnnotationKey]=useState<string|null>(null);
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [comparison, setComparison] = useState<{
@@ -122,6 +127,7 @@ function PhotoGallery({userId}:{userId:string}) {
     imageRequest.current?.abort();
     setPreview(undefined);
     setComparison(undefined);
+    setAnnotationKey(null);
   }
 
   function loadImages<Result>(
@@ -398,6 +404,8 @@ function PhotoGallery({userId}:{userId:string}) {
                     Delete photo
                   </button>
                 </div>
+                <button type="button" className="btn btn-outline" disabled={busy} onClick={()=>setAnnotationKey(old=>old===key?null:key)}>{annotationKey===key?"Close private notes":"Private notes and measurement"}</button>
+                {annotationKey===key&&<PhotoAnnotation key={key} owner={userId} photo={photo}/>}
                 {visiblePreview && <PrivatePhotoImage {...visiblePreview} />}
               </div>
             );
@@ -412,4 +420,38 @@ function PhotoGallery({userId}:{userId:string}) {
       )}
     </details>
   );
+}
+
+const measurementLabels={weight_lb:"Weight (lb)",weight_kg:"Weight (kg)",waist_in:"Waist (in)",waist_cm:"Waist (cm)"} as const;
+function PhotoAnnotation({owner,photo}:{owner:string;photo:ProgressPhotoIdentity}){
+ const q=useQuery({queryKey:["private-photo-annotation",owner,progressPhotoKey(photo)],gcTime:0,retry:false,queryFn:({signal})=>readProgressPhotoAnnotation({data:{owner,...photo},signal})});
+ if(q.isPending)return <p role="status">Loading private notes…</p>;
+ if(q.isError)return <p role="alert">Private notes unavailable. <button type="button" onClick={()=>void q.refetch()} className="underline">Retry notes</button></p>;
+ return <PhotoAnnotationEditor initial={q.data} owner={owner} photo={photo}/>;
+}
+function PhotoAnnotationEditor({initial,owner,photo}:{initial:ProgressPhotoAnnotation;owner:string;photo:ProgressPhotoIdentity}){
+ const [note,setNote]=useState(initial.note),[kind,setKind]=useState(initial.measurement?.kind??""),[value,setValue]=useState(initial.measurement?String(initial.measurement.value):"");
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[failed,setFailed]=useState(false);
+ const lock=useRef(false);
+ const mounted=useRef(true);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ async function save(){
+  if(lock.current)return;
+  const parsed=progressPhotoAnnotation.safeParse({note,measurement:kind?{kind,value:Number(value)}:null});
+  if(!parsed.success){setFailed(true);setMessage("Enter a valid optional measurement and notes up to 2,000 characters.");return;}
+  lock.current=true;setBusy(true);setMessage("");setFailed(false);
+  try{await saveProgressPhotoAnnotation({data:{owner,...photo,annotation:parsed.data}});if(mounted.current)setMessage("Private notes saved.");}
+  catch{if(mounted.current){setFailed(true);setMessage("Could not save private notes. Retry.");}}
+  finally{lock.current=false;if(mounted.current)setBusy(false);}
+ }
+ return <form className="space-y-2 rounded border p-3" aria-label="Private photo annotation" onSubmit={e=>{e.preventDefault();void save();}}>
+  <p className="text-xs">Only you can access these optional records. They are not medical assessments or shared with trainers.</p>
+  <fieldset disabled={busy} className="grid gap-2">
+   <label>Private photo notes<textarea className="field block" maxLength={2000} value={note} onChange={e=>{setNote(e.target.value);setMessage("");}}/></label>
+   <label>Measurement type<select className="field block" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);setValue("");setMessage("");}}><option value="">No measurement</option>{Object.entries(measurementLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+   {kind&&<label>Measurement value<input className="field block" type="number" min="0.01" max="2000" step="0.01" required value={value} onChange={e=>{setValue(e.target.value);setMessage("");}}/></label>}
+   <button type="submit" className="btn btn-outline">Save private notes</button>
+  </fieldset>
+  {message&&<p role={failed?"alert":"status"}>{message}</p>}
+ </form>;
 }

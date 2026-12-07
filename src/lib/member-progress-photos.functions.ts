@@ -8,6 +8,7 @@ import {
   progressPhotoIdentity,
   progressPhotoKey,
   progressPhotoStoredLimit,
+  progressPhotoAnnotation,
 } from "./member-progress-photos";
 
 const identity = progressPhotoIdentity.extend({ owner: z.uuid() });
@@ -109,3 +110,29 @@ export const deleteProgressPhoto = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Could not delete private photo");
     return true;
   });
+
+export const readProgressPhotoAnnotation=createServerFn({method:"POST"})
+ .middleware([requireSupabaseAuth]).inputValidator(identity)
+ .handler(async({data,context})=>{
+  setResponseHeader("Cache-Control","private, no-store");
+  if(!(await enabled()))throw new Error("Private photos unavailable");
+  await ownedPhotos(context.userId,data.owner);
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const key=progressPhotoKey(data);
+  const result=await supabaseAdmin.from("member_progress_photo_annotations").select("note,measurement_kind,measurement_value").eq("owner_id",context.userId).eq("photo_key",key).maybeSingle();
+  if(result.error)throw new Error("Private photo notes unavailable");
+  const row=result.data;
+  return progressPhotoAnnotation.parse({note:row?.note??"",measurement:row?.measurement_kind?{kind:row.measurement_kind,value:row.measurement_value}:null});
+ });
+export const saveProgressPhotoAnnotation=createServerFn({method:"POST"})
+ .middleware([requireSupabaseAuth]).inputValidator(identity.extend({annotation:progressPhotoAnnotation}))
+ .handler(async({data,context})=>{
+  setResponseHeader("Cache-Control","private, no-store");
+  if(!(await enabled()))throw new Error("Private photos unavailable");
+  await ownedPhotos(context.userId,data.owner);
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const annotation=progressPhotoAnnotation.parse(data.annotation);
+  const result=await supabaseAdmin.rpc("save_private_progress_photo_annotation",{p_owner:context.userId,p_photo_key:progressPhotoKey(data),p_note:annotation.note,p_kind:annotation.measurement?.kind??null,p_value:annotation.measurement?.value??null});
+  if(result.error)throw new Error("Could not save private photo notes");
+  return true;
+ });
