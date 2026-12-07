@@ -151,7 +151,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
   }
 
   function fromTime(time: string) {
-    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) return null;
+    if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)) return null;
     const [hour, minute] = time.split(":").map(Number);
     return (hour ?? 0) * 60 + (minute ?? 0);
   }
