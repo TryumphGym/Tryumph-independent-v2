@@ -48,3 +48,11 @@ describe("Trainer School welcome guides", () => {
     }
   });
 });
+
+it("offers practical searchable business lessons and uses the approved live-inclusive membership split",()=>{
+  for(const [query,title] of [["content creation","Content creation"],["marketing","Marketing"],["pricing","Pricing"],["business management","Business management"]]) {
+    expect(trainerWelcomeMatch(query!).guides.some(g=>g.title.includes(title!)&&g.steps.length>=4)).toBe(true);
+  }
+  const earning=trainerWelcomeGuides.find(g=>g.title.includes("earning options"));
+  expect(earning?.steps.join(" ")).toContain("memberships with included lives use 80% / 20%");
+});
