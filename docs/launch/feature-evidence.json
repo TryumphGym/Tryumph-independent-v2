@@ -1602,33 +1602,33 @@
   },
   "Allow appropriate visibility settings and revocable sharing permissions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account, coach consent controls and private gallery",
-    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
-    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Account offers separate opt-in biography, earned achievement, public Trybe affiliation, partner calendar/goal summary, scoped coaching and individual photo permissions",
+    "backend": "0124, 0149, 0155, 0165, 0169, 0176 and 0177 preserve owner-scoped grants and separate audiences; individual photo grant is exact-version-bound, revocable and audited; block/end removes coaching grants",
+    "local": "821/821 regression tests passed at cc260a7 (run 47923309770), including private progress, exact-photo grants, coaching consent, account-bound and friend-discovery tests. Additional integrated cross-role regression authored in e333e35; validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete photo sharing and broader privacy inventory."
+    "remaining": "Hosted scope and audience revocation, timing of media withdrawal, and opt-in sharing gate approval remain open; core observations and photo annotations remain owner-only."
   },
   "Never expose sensitive information simply because another person is a friend, follower, accountability partner, trainer or fellow Trybe member": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account, coach consent controls and private gallery",
-    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
-    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Voluntary friend discovery and community membership provide no implicit private progress access; accepted coaching relationships expose individually permitted data only",
+    "backend": "Owner-only direct records, protected scoped reads and separate partner summaries; photo-specific grants, no default coach read, blocking revocation, and private storage denies browser signing; member discovery returns only curated public opt-in fields",
+    "local": "821/821 regression tests passed at cc260a7 (run 47923309770), including private progress, exact-photo grants, coaching consent, account-bound and friend-discovery tests. Additional integrated cross-role regression authored in e333e35; validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete photo sharing and broader privacy inventory."
+    "remaining": "Hosted cross-role privacy matrix and provider boundaries remain open; the added cross-role test is pending. No broad legal or provider-compliance claim."
   },
   "Keep fitness goals, workout history, weight, measurements, progress photos, health-related information, private notes, email addresses and payment information private by default": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account, coach consent controls and private gallery",
-    "backend": "Owner-bound policies, explicit coaching scopes and private payment operation access",
-    "local": "Private journal, coaching revocation, payments and photo access regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes private owner records separately from social directory; individual photo permissions and private photo notes exist, and no health or payment fields are included in voluntary discovery",
+    "backend": "Owner-only profiles, fitness journals, goals and workout log; service-only private photo storage and annotations; explicit coaching and partner summaries; no public email or raw payment fields; documented data class inventory in MEMBER_PRIVACY_BOUNDARIES.md",
+    "local": "821/821 regression tests passed at cc260a7 (run 47923309770), including private progress, exact-photo grants, coaching consent, account-bound and friend-discovery tests. Additional integrated cross-role regression authored in e333e35; validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete photo sharing and broader privacy inventory."
+    "remaining": "Hosted negative authorization matrix, private media gate-on acceptance, complete provider review and independent privacy approval remain open."
   },
   "Prominent search": {
     "origin": "Existing",
