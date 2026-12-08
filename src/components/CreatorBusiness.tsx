@@ -386,7 +386,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
           )}
           <CreatorMembershipGrowth report={growth==="unavailable"?null:growth} failed={growth==="unavailable"}/>
           <CreatorContentOutcomes report={contentOutcomes==="unavailable"?null:contentOutcomes} failed={contentOutcomes==="unavailable"}/>
-          <CreatorWorkoutCompletionMetric owner={accountId} start={reportingDays.firstDay+"T00:00:00Z"} end={new Date(Date.parse(reportingDays.lastDay+"T00:00:00Z")+86400000).toISOString()}/>
+          <CreatorWorkoutCompletionMetric key={accountId} owner={accountId} />
           <h3 className="text-xl font-bold">Trainer earnings after fees</h3>
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {[

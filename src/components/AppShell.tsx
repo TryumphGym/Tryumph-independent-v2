@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Coins, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { ReminderWatcher } from "@/components/ReminderWatcher";
 import { Avatar } from "@/components/Avatar";
@@ -35,6 +35,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { s } = useStore();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const menuDestination = useRef<string | null>(null);
   const userId = useUserId();
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
@@ -54,6 +56,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [s.signedIn, userId]);
   const loc = useLocation();
+  useEffect(() => {
+    if (menuDestination.current === loc.pathname) {
+      menuDestination.current = null;
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [loc.pathname]);
+
+  const navigateFromMenu = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    setOpen(false);
+    if (event.currentTarget.pathname === loc.pathname) {
+      main.current?.focus({ preventScroll: true });
+    } else {
+      menuDestination.current = event.currentTarget.pathname;
+      menuButton.current?.focus({ preventScroll: true });
+    }
+  };
   const [hideNudge, setHideNudge] = useState(false);
   useEffect(() => {
     if (localStorage.getItem("tryumph-nudge-later")) setHideNudge(true);
@@ -103,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-6">{children}</main>
+        <main ref={main} id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-6">{children}</main>
       </div>
     );
   return (
@@ -210,7 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {!(s.signedIn && s.role === "trainer") && (
               <Link
                 to="/for-trainers"
-                onClick={() => setOpen(false)}
+                onClick={navigateFromMenu}
                 className="rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"
               >
                 Become a Trainer →
@@ -220,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to="/trybes"
                 search={{ t: `coach-${userId}` }}
-                onClick={() => setOpen(false)}
+                onClick={navigateFromMenu}
                 className="rounded-lg px-3 py-2 text-sm"
               >
                 My Trybe
@@ -230,8 +249,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={n.to}
                 to={n.to}
-                onClick={() => setOpen(false)}
+                onClick={navigateFromMenu}
                 className="rounded-lg px-3 py-2 text-sm"
+                activeOptions={{ exact: n.to === "/" }}
                 activeProps={{ className: "bg-secondary" }}
               >
                 {n.label}
@@ -240,7 +260,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {isAdmin && (
               <Link
                 to="/admin"
-                onClick={() => setOpen(false)}
+                onClick={navigateFromMenu}
                 className="rounded-lg px-3 py-2 text-sm"
               >
                 Admin dashboard
@@ -272,7 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-8">{children}</main>
+      <main ref={main} id="main-content" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-4 py-8">{children}</main>
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <p>© 2026 Tryumph Gym — bring the gym home.</p>

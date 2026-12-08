@@ -2913,7 +2913,7 @@
   "Appropriate keyboard navigation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu.",
+    "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
     "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
     "hosted": "Pending hosted acceptance",
@@ -6824,8 +6824,8 @@
     "origin": "Existing",
     "implementation": "Fully implemented",
     "frontend": "Creator Studio has a separately labeled self-reported completion report; member workout progress offers an explicit, default-off, per-workout aggregate contribution option and withdrawal",
-    "backend": "0180 uses separate service-only consent rows bound to current completion marks, only approved public workout eligibility, account-bound opt-in, verified trainer ownership, ten-member threshold and rounded count; clearing or withdrawing removes contribution",
-    "local": "Database and member component regressions authored; new integration CI pending. Existing playback progress regressions passed in 821/821 baseline.",
+    "backend": "0180 uses separate service-only consent rows bound to current completion marks, only approved public workout eligibility, account-bound opt-in, verified trainer ownership, ten-member threshold and rounded count; clearing or withdrawing removes contribution. Migration 0182 restricts reporting to non-overlapping closed UTC months and preserves current consent and withdrawal.",
+    "local": "Completion SQL and Studio month-selector regressions verify closed windows, scoped ownership, suppression and withdrawal.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted consent, actual player sources and creator cohort reporting require acceptance. This measures opt-in retained marks, not verified exercise or a completion rate."
@@ -6994,8 +6994,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Messaging and social controls display blocked-account boundaries.",
-    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks.",
-    "local": "Source reviewed",
+    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones.",
+    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish bypass regression matrix across each interaction and notification path."

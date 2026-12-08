@@ -4153,7 +4153,7 @@ export type Database = {
     Functions: {
       set_workout_completion_metric_consent:{Args:{p_owner:string;p_video:string;p_share:boolean};Returns:boolean};
       my_workout_completion_metric_consent:{Args:{p_owner:string;p_video:string};Returns:boolean};
-      creator_workout_completion_metric:{Args:{p_owner:string;p_start:string;p_end:string};Returns:Json};
+      creator_workout_completion_metric: { Args: { p_month: string; p_owner: string }; Returns: Json };
       record_public_search_outcome:{Args:{p_owner:string;p_source:string;p_outcome:string};Returns:undefined};
       founder_public_search_outcomes:{Args:{p_days?:number};Returns:Json};
       save_friend_discovery_profile:{Args:{p_owner:string;p_enabled:boolean;p_interest:string;p_username:string;p_connections:boolean};Returns:undefined};

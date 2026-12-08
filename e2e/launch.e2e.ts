@@ -404,6 +404,14 @@ test("keyboard users can bypass navigation and dismiss the mobile menu", async (
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+    await expect(navigation.getByRole("link", { name: "Home", exact: true })).not.toHaveAttribute("aria-current", "page");
+    await navigation.getByRole("link", { name: "Live Classes" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/live");
+    await expect(page.getByRole("main")).toBeFocused();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
   }
 });
 
