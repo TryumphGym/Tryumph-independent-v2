@@ -1,3 +1,4 @@
+import { CreatorWorkoutSearchStarts } from "./CreatorWorkoutSearchStarts";
 import type {z} from "zod";
 import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessionComparisonSchema,demandReportSchema} from "@/lib/creator-report-validation";
 import { CATEGORIES } from "@/lib/data";
@@ -431,10 +432,10 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
 type DemandRow=z.infer<typeof demandReportSchema>["rows"][number];
 export function AudienceDemandInsights() {
   const accountId = useUserId();
-  return accountId ? <AudienceDemandInsightsReport key={accountId} /> : null;
+  return accountId ? <AudienceDemandInsightsReport key={accountId} accountId={accountId} /> : null;
 }
 
-function AudienceDemandInsightsReport() {
+function AudienceDemandInsightsReport({ accountId }: { accountId: string }) {
   const [days, setDays] = useState(30),
     [tab, setTab] = useState("Trending"),
     [report, setReport] = useState<{
@@ -509,6 +510,7 @@ function AudienceDemandInsightsReport() {
           ))}
         </select>
       </label>
+      <CreatorWorkoutSearchStarts accountId={accountId} days={days} />
       {error && (
         <p role="alert">
           {error}{" "}

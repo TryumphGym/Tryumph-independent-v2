@@ -1,7 +1,7 @@
 import { beforeEach, it, expect, vi } from "vitest";
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
-import { trackDiscoveryDemand } from "./demand";
+import { isPublicWorkoutAttributionTerm, trackDiscoveryDemand } from "./demand";
 beforeEach(() => {
   rpc.mockReset();
   rpc.mockResolvedValue({ data: null, error: null });
@@ -61,4 +61,12 @@ it("records only bucketed outcomes for explicit allowlisted public searches, wit
  trackDiscoveryDemand({source:"programs",query:"weight loss",observed:{owner:"member",resultCount:0}});
  trackDiscoveryDemand({source:"programs",observed:{owner:"member",resultCount:0}});
  expect(rpc.mock.calls.filter(c=>c[0]==="record_public_search_outcome")).toHaveLength(0);
+});
+
+it("limits workout attribution to allowlisted general search terms", () => {
+  expect(isPublicWorkoutAttributionTerm("  General    Wellness ")).toBe(true);
+  expect(isPublicWorkoutAttributionTerm("weight loss")).toBe(false);
+  expect(isPublicWorkoutAttributionTerm("prenatal yoga")).toBe(false);
+  expect(isPublicWorkoutAttributionTerm("fitness@example.invalid")).toBe(false);
+  expect(isPublicWorkoutAttributionTerm("")).toBe(false);
 });

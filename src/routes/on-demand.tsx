@@ -4,7 +4,7 @@ import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveD
 import { eligibleWaterBreakCount } from "@/lib/adBreaks";
 import { useUserId } from "@/lib/community";
 import { contentId } from "@/lib/trybe-content-reference";
-import { trackDiscoveryDemand } from "@/lib/demand";
+import { isPublicWorkoutAttributionTerm, trackDiscoveryDemand } from "@/lib/demand";
 import { PickForMe } from "@/components/PickForMe";
 import { EverydayTryumphs } from "@/components/EverydayTryumphs";
 import { CommunityTagBadges } from "@/components/WorkoutFeedback";
@@ -96,7 +96,10 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   const [dur, setDur] = useState("Any length"),
     [tab, setTab] = useState<Tab>("all");
   const [communityTags, setCommunityTags] = useState<CommunityTags>({});
-  const [open, setOpen] = useState<Uploaded | null>(null);
+  const [open, setOpen] = useState<{
+    video: Uploaded;
+    fromPublicWorkoutSearch: boolean;
+  } | null>(null);
   const preferences: WorkoutPreferences = s.signedIn
     ? {
         goals: s.extra.goals,
@@ -182,7 +185,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
     };
   }, [rows]);
   useEffect(() => {
-    if (v) setOpen(rows.find((row) => row.id === v) ?? linkedWorkout.data ?? null);
+    if (!v) return;
+    const video = rows.find((row) => row.id === v) ?? linkedWorkout.data ?? null;
+    setOpen(video ? { video, fromPublicWorkoutSearch: false } : null);
   }, [v, rows, linkedWorkout.data]);
   const norm = (x: Uploaded): WorkoutMatch => ({
     ...x,
@@ -252,9 +257,15 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
     return () => clearTimeout(timer); // explicit controls only; private profile preferences are excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandKey, catalog.isSuccess, s.signedIn, tab, publicOutcomeEligible, visible.length]);
-  const openVideo = (x: Uploaded) => {
+  const openVideo = (x: Uploaded, clickedLibraryResult = false) => {
+    const fromPublicWorkoutSearch = clickedLibraryResult && publicOutcomeEligible
+      && s.signedIn && s.role === "member" && tab === "all" && !selectedTrainer
+      && catalog.isSuccess && x.access_scope === "public"
+      && focus.length === 0 && cat.length === 0 && eq.length === 0
+      && dur === "Any length" && lvl === "All levels"
+      && isPublicWorkoutAttributionTerm(query);
     watch(x.id);
-    setOpen(x);
+    setOpen({ video: x, fromPublicWorkoutSearch });
   };
   const save = (id: string) => {
     if (!s.signedIn) {
@@ -282,7 +293,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           {group.map((x) => (
             <article className="group min-w-0 overflow-hidden rounded-xl border border-border bg-card" key={x.id}>
               <button
-                onClick={() => openVideo(x)}
+                onClick={() => openVideo(x, true)}
                 className="relative grid aspect-video w-full place-items-center overflow-hidden bg-brand"
                 aria-label={`Play ${x.title}`}
               >
@@ -303,7 +314,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
               </button>
               <div className="space-y-2 p-4">
                 <p className="text-xs font-medium text-primary">{x.category} · {x.level}{x.pregnancy_safe ? " · Prenatal focus" : ""}</p>
-                <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" onClick={() => openVideo(x)}>{x.title}</button>
+                <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" onClick={() => openVideo(x, true)}>{x.title}</button>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
                 {x.user_id&&<Link to="/programs" search={{trainer:x.user_id}} className="text-sm text-primary underline">Programs by this trainer</Link>}
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
@@ -312,7 +323,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 </div>
                 <CommunityTagBadges value={communityTags[x.id]} />
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <button type="button" className="text-sm font-semibold text-primary" onClick={() => openVideo(x)}>Watch workout →</button>
+                  <button type="button" className="text-sm font-semibold text-primary" onClick={() => openVideo(x, true)}>Watch workout →</button>
                   <button type="button" onClick={() => save(x.id)} aria-label={s.watchLater.includes(x.id) ? "Remove saved workout" : "Save workout"} className="text-primary">
                     {s.watchLater.includes(x.id) ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
                   </button>
@@ -362,8 +373,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
 
       {open && (
         <OnDemandPlayer
-          key={open.id}
-          video={open}
+          key={open.video.id}
+          video={open.video}
+          fromPublicWorkoutSearch={open.fromPublicWorkoutSearch}
           memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
           onClose={() => setOpen(null)}
         />

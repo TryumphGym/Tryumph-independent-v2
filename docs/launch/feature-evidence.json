@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -6994,8 +6994,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Messaging and social controls display blocked-account boundaries.",
-    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones.",
-    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL.",
+    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones. Migration 0184 denies new direct comments, reactions and creator replies across account blocks.",
+    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL. The direct interaction regression covers blocks in both directions, creator replies and successful unrelated interactions.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish bypass regression matrix across each interaction and notification path."
@@ -7662,13 +7662,13 @@
   },
   "Discovery conversion": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Discovery surfaces collect demand inputs. Studio reports playback starts and demand independently.",
-    "backend": "record_discovery_demand and playback data do not establish a reviewed search-to-workout, program or booking conversion numerator and denominator.",
-    "local": "demand.ts, on-demand.tsx, ProgramCatalog.tsx, 0069 and 0118 reviewed.",
+    "implementation": "Partially implemented",
+    "frontend": "Studio shows a scoped count of members who started public workouts after selected general search clicks.",
+    "backend": "Migration 0183 derives scoped starts from an account-owned playback, uses trainer-scoped pseudonyms and suppresses small cohorts. It stores no query, private filter or result impressions.",
+    "local": "19 focused playback, discovery and SQL tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define conversion and consent/minimization, then implement privacy-safe attribution and a result-versus-search report."
+    "remaining": "A conversion rate needs a meaningful impression denominator and independent program and booking attribution. Hosted reporting remains pending."
   },
   "Cancellations": {
     "origin": "Existing",

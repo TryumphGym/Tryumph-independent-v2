@@ -76,6 +76,13 @@ function Privacy() {
           guarantee content performance.
         </p>
         <p>
+          Starting a public workout from selected general searches can contribute
+          to that trainer’s aggregate playback report. For this report, Tryumph
+          keeps a trainer-specific pseudonymous member key and day for up to 90
+          days. The report excludes search text, filters and individual activity
+          histories, and hides counts based on fewer than 20 members.
+        </p>
+        <p>
           When signed in, opening a public trainer profile can count toward
           that trainer’s aggregate visit report. The counter stores only the
           trainer, UTC day and total visits. It does not store visitor IDs,

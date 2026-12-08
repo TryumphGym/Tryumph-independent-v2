@@ -1,3 +1,4 @@
+vi.mock("./MemberWorkoutPlaybackProgress", () => ({ MemberWorkoutPlaybackProgress: () => null }));
 import {
   act,
   cleanup,
@@ -26,6 +27,7 @@ vi.mock("./WorkoutFeedback", () => ({ WorkoutFeedback: () => null }));
 vi.mock("./WorkoutComments", () => ({ WorkoutComments: () => null }));
 import { OnDemandPlayer } from "./OnDemandPlayer";
 import { getVideoUrl } from "@/lib/videos.functions";
+import { supabase } from "@/integrations/supabase/client";
 afterEach(cleanup);
 describe("Bunny player synchronization without changing marked-water-break rules", () => {
   it("seeks a newly selected demonstration to the existing step time and accepts events only from its own frame", async () => {
@@ -365,4 +367,32 @@ it("exposes keyboard-accessible play and pause buttons, disabled until the trust
  fireEvent.click(play);fireEvent.click(pause);
  expect(send).toHaveBeenCalledWith(expect.objectContaining({method:"play"}),"https://iframe.mediadelivery.net");
  expect(send).toHaveBeenCalledWith(expect.objectContaining({method:"pause"}),"https://iframe.mediadelivery.net");
+});
+
+it("attributes a search launch only after an authorized playback start", async () => {
+  const rpc = vi.mocked(supabase.rpc);
+  rpc.mockClear();
+  rpc.mockResolvedValueOnce({ data: "accepted-playback", error: null } as never);
+  render(
+    <OnDemandPlayer
+      video={{ id: "search-fixture", title: "Search result", minutes: 20, breaks: [], break_seconds: 0 }}
+      memberOwner="signed-in-member"
+      fromPublicWorkoutSearch
+      onClose={() => {}}
+    />,
+  );
+  const frame = await screen.findByTitle<HTMLIFrameElement>("Search result");
+  expect(rpc).not.toHaveBeenCalledWith("record_public_workout_search_start", expect.anything());
+  await act(async () => {
+    for (const seconds of [1, 2]) {
+      window.dispatchEvent(new MessageEvent("message", {
+        origin: "https://iframe.mediadelivery.net",
+        source: frame.contentWindow,
+        data: { context: "player.js", event: "timeupdate", value: { seconds } },
+      }));
+    }
+  });
+  expect(rpc.mock.calls.filter(([name]) => name === "record_public_workout_search_start")).toEqual([
+    ["record_public_workout_search_start", { p_playback: "accepted-playback" }],
+  ]);
 });

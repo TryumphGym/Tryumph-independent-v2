@@ -26,6 +26,7 @@ type OnDemandPlayerProps = {
   };
   initialUrl?: string;
   memberOwner?: string | undefined;
+  fromPublicWorkoutSearch?: boolean;
   synchronization?: {
     elapsed: number;
     paused: boolean;
@@ -44,6 +45,7 @@ function WorkoutPlayback({
   onClose,
   initialUrl,
   memberOwner,
+  fromPublicWorkoutSearch,
   synchronization,
 }: OnDemandPlayerProps) {
   const titleId = useId();
@@ -139,7 +141,13 @@ function WorkoutPlayback({
     metric.started = true;
     void supabase.rpc("start_creator_playback", { p_video: video.id }).then(
       ({ data, error }) => {
-        if (!error && data && playback.current === metric) metric.id = data;
+        if (!error && data && playback.current === metric) {
+          metric.id = data;
+          if (memberOwner && fromPublicWorkoutSearch && !synchronizationRef.current) {
+            void supabase.rpc("record_public_workout_search_start", { p_playback: data })
+              .then(() => undefined, () => undefined);
+          }
+        }
       },
       () => {},
     );

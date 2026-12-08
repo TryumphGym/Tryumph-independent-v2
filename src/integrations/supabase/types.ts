@@ -5347,6 +5347,14 @@ export type Database = {
         Returns: string;
       };
       record_creator_releases: { Args: Record<never, never>; Returns: number };
+      record_public_workout_search_start: {
+        Args: { p_playback: string };
+        Returns: undefined;
+      };
+      creator_public_workout_search_starts: {
+        Args: { p_days: number };
+        Returns: number | null;
+      };
       record_discovery_demand: {
         Args: {
           p_source: string;

@@ -30,6 +30,11 @@ const terms = new Set([
   "general wellness",
   "weight loss",
 ]);
+export function isPublicWorkoutAttributionTerm(query: string) {
+  const term = query.trim().toLowerCase().replace(/\s+/g, " ");
+  return term !== "weight loss" && terms.has(term);
+}
+
 const nonSensitiveGoals = new Set([
   "weight_loss",
   "strength",
