@@ -7572,13 +7572,13 @@
   },
   "Appropriate class capacity controls": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Class reservations and admission paths exist.",
-    "backend": "Existing guards validate availability window, verified trainer, entitlement and attendance. No configured maximum class capacity or atomic seat quota was found.",
-    "local": "live-booking.functions.ts, live-access.server.ts and migration schema source review.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer scheduling, subscriber-live creation, class capacity editing and member directory availability.",
+    "backend": "0194 serializes seat checks on class row; counts distinct pending/paid reservations and active/attended subscriber holds, supports release and reconnect, rejects unsafe reductions.",
+    "local": "CI 48358577186: 932/932 tests (234 files), including capacity and membership-coaching SQL regressions; migration replay, typecheck, build and lint passed. Application browser matrix passed in 48351292516; only a test SQL quotation changed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Agree the intended capacity control and prove race-safe seat denial and release with concurrent synthetic reservations."
+    "remaining": "Hosted and concurrent multi-session PostgreSQL acceptance, including checkout races and provider admission; no provider capacity guarantee established."
   },
   "Provide appropriate trainer hosting functionality and preserve existing classroom capabilities": {
     "origin": "Existing",
@@ -7592,13 +7592,13 @@
   },
   "Optional personalized coaching benefits": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Existing trainer coaching relationships and benefit wording are separate surfaces.",
-    "backend": "Tier checkout entitlement constraints and private coaching admission do not include an enforced personalized coaching membership benefit.",
-    "local": "0080_creator_tier_checkout.sql, src/lib/creators.ts and coaching relationship/private payment source review.",
+    "implementation": "Fully implemented",
+    "frontend": "Tier wizard selects optional written check-ins; member requests and withdrawal, trainer fulfillment and private feedback inbox.",
+    "backend": "0195 snapshots purchased allowances, checks valid paid receipts, mutual consent, blocks, refunds, disputes and quotas; no complimentary private appointment or automatic data sharing.",
+    "local": "CI 48358577186: 932/932 tests (234 files), including capacity and membership-coaching SQL regressions; migration replay, typecheck, build and lint passed. Application browser matrix passed in 48351292516; only a test SQL quotation changed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Approve exact optional benefit terms, entitlement, fulfillment and payment interaction before implementing; do not infer a complimentary session from text."
+    "remaining": "Founder approval of written-check-in terms and 0–10 allowance, account export/retention review, hosted two-account and provider acceptance. Creation/publication gate remains disabled."
   },
   "Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it": {
     "origin": "Existing",
@@ -7802,13 +7802,13 @@
   },
   "Allow personalized coaching to be an optional membership benefit": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Membership tiers and private coaching controls are separate.",
-    "backend": "0080 tier snapshots preserve benefits, but no distinct personalized coaching entitlement was established.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Tier wizard selects optional written check-ins; member requests and withdrawal, trainer fulfillment and private feedback inbox.",
+    "backend": "0195 snapshots purchased allowances, checks valid paid receipts, mutual consent, blocks, refunds, disputes and quotas; no complimentary private appointment or automatic data sharing.",
+    "local": "CI 48358577186: 932/932 tests (234 files), including capacity and membership-coaching SQL regressions; migration replay, typecheck, build and lint passed. Application browser matrix passed in 48351292516; only a test SQL quotation changed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement eligible opt-in entitlement without changing booking prices or obligations."
+    "remaining": "Founder approval of written-check-in terms and 0–10 allowance, account export/retention review, hosted two-account and provider acceptance. Creation/publication gate remains disabled."
   },
   "Avoid oversized filter panels, excessive visible options, horizontal overflow and inconsistent layouts": {
     "origin": "Existing",
