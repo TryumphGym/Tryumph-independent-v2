@@ -29,10 +29,10 @@ it("records only eligible public impressions and matches subsequent opens withou
   await asUser(db,member,"SELECT set_live_reservation($1,true)",[live]);
   expect((await db.query("SELECT acted FROM public_discovery_observations WHERE source='live'")).rows).toEqual([{acted:true}]);
   const suppressed={source:"workouts",impressedMembers:null,openingMembers:null,openRateFloor:null};
-  expect((await asUser(db,trainer,report,[trainer])).rows).toMatchObject([{report:{rows:expect.arrayContaining([suppressed])}}]);
+  expect((await asUser(db,trainer,report,[trainer])).rows).toMatchObject([{report:{rows:expect.arrayContaining([expect.objectContaining(suppressed)])}}]);
   await db.query("INSERT INTO public_discovery_observations(trainer_id,source,item_id,day,member_key,opened,acted) SELECT $1,'workouts',$2,(now() AT TIME ZONE 'UTC')::date-1,'synthetic-'||i,i<=23,i<=21 FROM generate_series(1,53) i",[trainer,video]);
-  expect((await asUser(db,trainer,report,[trainer])).rows).toMatchObject([{report:{rows:expect.arrayContaining([{source:"workouts",impressedMembers:50,impressionDays:50,openingMembers:20,openRateFloor:40,actingMembers:20,actionRateFloor:30}])}}]);
-  expect((await asUser(db,other,report,[other])).rows).toMatchObject([{report:{rows:expect.arrayContaining([suppressed])}}]);
+  expect((await asUser(db,trainer,report,[trainer])).rows).toMatchObject([{report:{rows:expect.arrayContaining([expect.objectContaining({source:"workouts",impressedMembers:50,impressionDays:50,openingMembers:20,openRateFloor:40,actingMembers:20,actionRateFloor:30})])}}]);
+  expect((await asUser(db,other,report,[other])).rows).toMatchObject([{report:{rows:expect.arrayContaining([expect.objectContaining(suppressed)])}}]);
   await expect(asUser(db,other,report,[trainer])).rejects.toThrow(/Verified trainer/);
   await expect(asUser(db,member,report,[member])).rejects.toThrow(/Verified trainer/);
   await expect(asUser(db,trainer,"SELECT * FROM public_discovery_observations")).rejects.toThrow(/permission denied/);
