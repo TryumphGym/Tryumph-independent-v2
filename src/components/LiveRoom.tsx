@@ -92,12 +92,12 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
         };
         room.on(RoomEvent.ParticipantPermissionsChanged, () => {
           if(cancelled||roomRef.current!==room)return;
-          const permitted=room?.localParticipant.permissions?.canPublish===true;
+          const permitted=room?.localParticipant.permissions?.canPublish===true&&(serverHost||isPrivate||camerasGrant===true);
           setCanPublish(permitted);
           if(!permitted){
             setCam(false);setMic(false);
-            void room?.localParticipant.setCameraEnabled(false).catch(()=>{});
-            void room?.localParticipant.setMicrophoneEnabled(false).catch(()=>{});
+            void Promise.resolve(room?.localParticipant.setCameraEnabled(false)).catch(()=>{});
+            void Promise.resolve(room?.localParticipant.setMicrophoneEnabled(false)).catch(()=>{});
           }
           setCanSubscribe(
             room?.localParticipant.permissions?.canSubscribe === true,
@@ -218,7 +218,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
     const next = !cam;
     try {
       await room.localParticipant.setCameraEnabled(next);
-      if(roomRef.current===room)setCam(next);
+      if(roomRef.current===room)setCam(next&&room.localParticipant.permissions?.canPublish===true);
     } catch {
       toast.error(
         "Camera access was blocked. Allow camera permission and try again.",
