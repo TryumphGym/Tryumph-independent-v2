@@ -56,6 +56,7 @@ function Trainers() {
   const page=pageSelection.key===filterKey?pageSelection.page:0;
   const pageSize=12;
   const changePage=(next:number)=>setPageSelection({key:filterKey,page:next});
+  useEffect(()=>{setPageSelection(old=>old.key===filterKey?old:{key:filterKey,page:0});},[filterKey]);
   function clearFilters() { setFocus([]); setService("all"); setQuery(""); setSpec("All"); setPrice("Any price"); setSort("name"); }
 
   useEffect(() => {
@@ -90,7 +91,7 @@ function Trainers() {
     )
     .filter(
       (t) =>
-        (max === Infinity || (t.rate > 0 && t.rate < max)) &&
+        (max === Infinity || (t.services?.includes("coaching") && t.rate > 0 && t.rate < max)) &&
         matchesDiscovery(t, focus) &&
         (service === "all" || t.services?.includes(service)) &&
         `${t.name} ${t.bio} ${t.specialties.join(" ")}`
@@ -99,7 +100,7 @@ function Trainers() {
     )
     .sort((a, b) =>
       sort === "low" || sort === "high"
-        ? compareTrainerRates(a,b,sort)
+        ? compareTrainerRates({...a,rate:a.services?.includes("coaching")?a.rate:0},{...b,rate:b.services?.includes("coaching")?b.rate:0},sort)
         : a.name.localeCompare(b.name),
     );
   const visible=list.slice(page*pageSize,(page+1)*pageSize);
