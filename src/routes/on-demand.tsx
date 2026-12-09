@@ -1,3 +1,4 @@
+import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { WorkoutEquipmentStore, WorkoutEquipmentSummary } from "@/components/TrainerStorefront";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { sortWorkoutResults } from "@/lib/discovery-sort";
@@ -292,9 +293,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       ) : (
         <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {group.map((x) => (
-            <article className="group min-w-0 overflow-hidden rounded-xl border border-border bg-card" key={x.id}>
+            <DiscoveryObservationCard className="group min-w-0 overflow-hidden rounded-xl border border-border bg-card" key={x.id} source="workouts" item={x.id} owner={publicOutcomeEligible&&s.role==="member"&&tab==="all"&&!v&&!selectedTrainer&&catalog.isSuccess&&x.access_scope==="public"&&!preferences.goals?.length&&!preferences.styles.length&&!preferences.gear.length&&!focus.length&&!cat.length&&!eq.length&&dur==="Any length"&&lvl==="All levels"&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?viewer:null}>
               <button
-                onClick={() => openVideo(x, true)}
+                data-discovery-open="" onClick={() => openVideo(x, true)}
                 className="relative grid aspect-video w-full place-items-center overflow-hidden bg-brand"
                 aria-label={`Play ${x.title}`}
               >
@@ -315,7 +316,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
               </button>
               <div className="space-y-2 p-4">
                 <p className="text-xs font-medium text-primary">{x.category} · {x.level}{x.pregnancy_safe ? " · Prenatal focus" : ""}</p>
-                <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" onClick={() => openVideo(x, true)}>{x.title}</button>
+                <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>{x.title}</button>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
                 {x.user_id&&<Link to="/programs" search={{trainer:x.user_id}} className="text-sm text-primary underline">Programs by this trainer</Link>}
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
@@ -324,7 +325,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 </div>
                 <CommunityTagBadges value={communityTags[x.id]} />
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <button type="button" className="text-sm font-semibold text-primary" onClick={() => openVideo(x, true)}>Watch workout →</button>
+                  <button type="button" className="text-sm font-semibold text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>Watch workout →</button>
                   <button type="button" onClick={() => save(x.id)} aria-label={s.watchLater.includes(x.id) ? "Remove saved workout" : "Save workout"} className="text-primary">
                     {s.watchLater.includes(x.id) ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
                   </button>
@@ -341,7 +342,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                   {x.spotify_url?.startsWith("https://open.spotify.com/playlist/") && <a className="mt-2 inline-block text-primary underline" href={x.spotify_url} target="_blank" rel="noopener noreferrer">Spotify playlist</a>}
                 </details>
               </div>
-            </article>
+            </DiscoveryObservationCard>
           ))}
         </div>
       )}
