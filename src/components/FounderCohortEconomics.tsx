@@ -28,15 +28,16 @@ function Calculator({kind}:{kind:"cac"|"ltv"}){
  const [from,setFrom]=useState("");
  const [until,setUntil]=useState("");
  const [confirmed,setConfirmed]=useState(false);
+ const [closurePolicy,setClosurePolicy]=useState("");
  const today=new Date().toISOString().slice(0,10);
  const validPeriod=Boolean(from&&until&&from<=until&&until<today);
- const validSource=kind==="ltv"||sources.some(value=>value===source);
+ const validSource=kind==="ltv"?closurePolicy.trim().length>=10:sources.some(value=>value===source);
  const value=cohortEconomics({amount,customers,confirmed:confirmed&&validPeriod&&validSource,kind});
- const label=kind==="cac"?"Customer acquisition cost":"Realized closed-cohort customer value";
- const clear=()=>{setAmount("");setCustomers("");setSource("");setFrom("");setUntil("");setConfirmed(false);};
+ const label=kind==="cac"?"Customer acquisition cost":"Historical customer lifetime value";
+ const clear=()=>{setAmount("");setCustomers("");setSource("");setFrom("");setUntil("");setClosurePolicy("");setConfirmed(false);};
  return <section className="rounded border p-3 space-y-3" aria-label={label}>
   <h4 className="font-semibold">{label}</h4>
-  <p className="text-xs text-muted-foreground">{kind==="cac"?"Use reconciled acquisition spend and independently attributed new paying customers for the same channel and completed period. Voluntary signup answers are not attribution.":"Use an independently reconciled closed cohort of at least 20 paying customers, including every customer in the denominator. Enter total retained Tryumph revenue after applicable refunds, reversals, fees and trainer obligations. Do not enter gross marketplace receipts. This is historical realized revenue per customer, not predicted lifetime value or profit."}</p>
+  <p className="text-xs text-muted-foreground">{kind==="cac"?"Use reconciled acquisition spend and independently attributed new paying customers for the same channel and completed period. Voluntary signup answers are not attribution.":"Use an independently reconciled cohort of at least 20 paying customers whose entire customer lifetimes have ended under your documented closure policy. Include every paying customer in the cohort, from first purchase through final recognized revenue and adjustments. Enter total retained Tryumph revenue after applicable refunds, reversals, fees and trainer obligations. Do not enter gross marketplace receipts. A calendar period ending does not mean customers have finished their lifetimes. This is historical realized lifetime revenue per customer, not forecast lifetime value or profit."}</p>
   {kind==="cac"&&<label className="block">Acquisition channel<select className="field" value={source} onChange={e=>{setSource(e.target.value);setConfirmed(false);}}><option value="">Choose measured channel</option>{sources.map(s=><option key={s}>{s}</option>)}</select></label>}
   <div className="grid gap-3 sm:grid-cols-2">
    <label>{kind==="cac"?"Period start (UTC)":"Cohort measurement start (UTC)"}<input type="date" className="field" value={from} max={today} onChange={e=>{setFrom(e.target.value);setConfirmed(false);}}/></label>
@@ -44,9 +45,10 @@ function Calculator({kind}:{kind:"cac"|"ltv"}){
    <label>{kind==="cac"?"Reconciled acquisition spend (USD)":"Reconciled retained platform revenue (USD)"}<input type="text" inputMode="decimal" className="field" value={amount} onChange={e=>{setAmount(e.target.value);setConfirmed(false);}}/></label>
    <label>{kind==="cac"?"Attributed new paying customers":"All paying customers in closed cohort"}<input type="text" inputMode="numeric" className="field" value={customers} onChange={e=>{setCustomers(e.target.value);setConfirmed(false);}}/></label>
   </div>
-  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/><span>{kind==="cac"?"I reconciled the costs and independently verified customer attribution for this same completed period and channel.":"I verified that the cohort is closed, includes all its paying customers, and the retained revenue amount is reconciled."}</span></label>
-  <p role="status" className="font-semibold">{value===null?"Unavailable — complete and confirm valid reconciled inputs":money(value)+" per paying customer"}</p>
-  {confirmed&&value===null&&<p role="alert" className="text-sm">Use a completed date range, valid USD amount and positive whole customer count{kind==="ltv"?" of at least 20":", and select a measured channel"}.</p>}
+  {kind==="ltv"&&<label className="block text-sm">Documented customer lifetime closure policy (no customer identifiers)<textarea className="field" value={closurePolicy} maxLength={1000} onChange={e=>{setClosurePolicy(e.target.value);setConfirmed(false);}}/></label>}
+  <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/><span>{kind==="cac"?"I reconciled the costs and independently verified customer attribution for this same completed period and channel.":"I verified under our documented closure policy that every customer lifetime in the cohort has ended, all paying customers and their complete lifetime revenue are included, and all adjustments have been reconciled."}</span></label>
+  <p role="status" className="font-semibold">{value===null?"Unavailable — complete and confirm valid reconciled inputs":money(value)+(kind==="ltv"?" realized lifetime revenue per paying customer":" per paying customer")}</p>
+  {confirmed&&value===null&&<p role="alert" className="text-sm">Use a completed date range, valid USD amount and positive whole customer count{kind==="ltv"?" of at least 20, and document the lifetime closure policy":", and select a measured channel"}.</p>}
   <button type="button" className="btn btn-outline" onClick={clear}>Clear {kind==="cac"?"acquisition":"cohort"} inputs</button>
  </section>;
 }
