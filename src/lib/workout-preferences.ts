@@ -78,3 +78,15 @@ export function matchesWorkout(workout: WorkoutMatch, p: WorkoutPreferences) {
     return false;
   return true;
 }
+
+
+export type ExplicitWorkoutFilters={level:string;styles:readonly string[];gear:readonly string[];needs:readonly string[]};
+/** Temporary discovery filters never overwrite the member's saved preferences.
+ * Explicit safety choices may narrow, but never relax, saved safety restrictions. */
+export function matchesWorkoutBrowseFilters(workout:WorkoutMatch,saved:WorkoutPreferences,filters:ExplicitWorkoutFilters){
+ if(!isSafetyCompatible(workout,saved))return false;
+ return matchesWorkout(workout,{
+  level:filters.level,styles:[...filters.styles],gear:[...filters.gear],
+  needs:[...filters.needs],quiet:false,equipmentChosen:filters.gear.length>0,
+ });
+}
