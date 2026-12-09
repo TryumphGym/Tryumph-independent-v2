@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,6 +57,8 @@ export function AdminSafetyCenter() {
   const [note, setNote] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [listingBusy,setListingBusy]=useState(false);
+  const listingLock=useRef(false);
   const load = useCallback(async () => {
     setLoading(true);
     const [u, p, c, r, a] = await Promise.all([
@@ -126,6 +128,18 @@ export function AdminSafetyCenter() {
     });
     if (result.error) return void toast.error("Could not moderate this post.");
     void load();
+  }
+  async function moderateListing(report:Report,hold:boolean){
+    const reason=(note[report.id]??"").trim();
+    if(listingLock.current||!reason||reason.length>1000)return;
+    listingLock.current=true;setListingBusy(true);
+    try{
+      const result=await supabase.rpc("moderate_store_listing",{p_report:report.id,p_hold:hold,p_note:reason});
+      if(result.error)throw result.error;
+      toast.success(hold?"Listing held and unpublished":"Hold released; listing remains unpublished");
+      await load();
+    }catch{toast.error("Could not confirm listing moderation.");}
+    finally{listingLock.current=false;setListingBusy(false);}
   }
   async function moderateTrainerReview(
     report: Report,
@@ -372,7 +386,7 @@ export function AdminSafetyCenter() {
               </p>
               {r.evidence && (
                 <blockquote className="mt-2 border-l p-2">
-                  Participant-reported evidence: {r.evidence}
+                  {r.target_type==="store_listing"?"Server-captured listing at report time:":"Participant-reported evidence:"} {r.evidence}
                 </blockquote>
               )}
               {pollState.polls[r.target_id] && (
@@ -414,6 +428,11 @@ export function AdminSafetyCenter() {
                 }
               />
               <div className="mt-2 flex flex-wrap gap-2">
+                {r.target_type==="store_listing"&&<>
+                  <p className="basis-full text-xs text-muted-foreground">A hold removes this listing from public browsing and prevents the trainer republishing it. Releasing a hold does not publish it. Enter a reason before acting.</p>
+                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>1000} onClick={()=>void moderateListing(r,true)}>Hold reported store listing</button>
+                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>1000} onClick={()=>void moderateListing(r,false)}>Release listing hold</button>
+                </>}
                 {r.target_type === "trainer_review" && (
                   <>
                     <button
