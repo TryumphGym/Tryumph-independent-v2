@@ -12,7 +12,7 @@ it("keeps free class creation gated and verified attendance separate from paid a
   const create="INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,price_cents,seat_capacity) VALUES($1,'Fixture','Free community',now()+interval '5 minutes',0,1) RETURNING id";
   await expect(asUser(db,t,create,[t])).rejects.toThrow(/creation is not enabled/);
   await db.query("UPDATE free_community_live_policy SET creation_enabled=true");
-  const id=(await asUser<{id:string}>(db,t,create,[t])).rows[0]!.id;
+  const id=String((await asUser(db,t,create,[t])).rows[0]!.id);
   await db.query("UPDATE free_community_live_policy SET creation_enabled=false");
   await expect(asUser(db,t,"UPDATE live_sessions SET price_cents=500 WHERE id=$1",[id])).rejects.toThrow(/immutable/);
   await expect(db.query("SELECT get_live_checkout_intent($1,$2)",[m,id])).rejects.toThrow(/no checkout/);
