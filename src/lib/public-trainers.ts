@@ -24,3 +24,22 @@ export function trainerExperienceLabel(years:number|null|undefined):string {
   const n=publicTrainerExperience(years);
   return n===null?"Not provided":n===0?"Less than one year":n===1?"1 year":n+" years";
 }
+
+/** Treat malformed public directory responses as unavailable rather than rendering partial data. */
+export function isPublicTrainerDirectory(value: unknown): value is {trainers: PublicTrainer[]} {
+  if (!value || typeof value !== "object" || !("trainers" in value) || !Array.isArray(value.trainers)) return false;
+  const strings = (input: unknown): input is string[] => Array.isArray(input) && input.every(item => typeof item === "string");
+  return value.trainers.every((row: unknown) => {
+    if (!row || typeof row !== "object") return false;
+    const t = row as Record<string, unknown>;
+    return typeof t.id === "string" && t.id.length > 0 && typeof t.name === "string" && typeof t.bio === "string"
+      && strings(t.specialties) && strings(t.qualifications)
+      && typeof t.rate === "number" && Number.isFinite(t.rate) && t.rate >= 0
+      && (t.services === undefined || strings(t.services))
+      && (t.focus_tags == null || strings(t.focus_tags))
+      && (t.avatarUrl == null || typeof t.avatarUrl === "string")
+      && (t.website == null || typeof t.website === "string")
+      && (t.instagram == null || typeof t.instagram === "string")
+      && (t.achievements === undefined || strings(t.achievements));
+  });
+}
