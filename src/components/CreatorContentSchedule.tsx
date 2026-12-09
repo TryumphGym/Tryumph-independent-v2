@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-const kinds:Record<string,string>={live:"Live class",workout_release:"Workout public release",trybe_post:"Trybe post"};
+const kinds:Record<string,string>={live:"Live class",workout_release:"Workout public release",trybe_post:"Trybe post",program_release:"Program public release"};
 export function CreatorContentSchedule({owner}:{owner:string}) {
   return <ScheduleForOwner key={owner} owner={owner}/>;
 }
@@ -24,7 +24,7 @@ function ScheduleForOwner({owner}:{owner:string}) {
   const rows=(schedule.data??[]).slice(0,500).filter(row=>kind==="all"||row.kind===kind);
   return <section className="card space-y-3 p-5" aria-label="Unified content schedule">
     <h2 className="text-xl font-bold">Upcoming content schedule</h2>
-    <p className="text-sm text-muted-foreground">Review your live classes, scheduled Trybe posts and early-access workout release dates in one place. Dates use your device time zone. A planned release does not guarantee approval or publication.</p>
+    <p className="text-sm text-muted-foreground">Review your live classes, scheduled Trybe posts, approved program releases and early-access workout release dates in one place. Dates use your device time zone. A planned release does not guarantee approval or publication.</p>
     <nav className="flex flex-wrap items-center justify-between gap-2" aria-label="Content schedule months">
       <button type="button" className="btn btn-outline" onClick={()=>changeMonth(-1)}>Previous month</button>
       <strong>{month.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</strong>
@@ -37,9 +37,9 @@ function ScheduleForOwner({owner}:{owner:string}) {
     {schedule.isSuccess&&(rows.length?<ul className="space-y-2">{rows.map(row=><li key={row.kind+row.item_id} className="rounded border p-3">
       <p className="text-xs text-muted-foreground">{kinds[row.kind]??row.kind} · {new Date(row.scheduled_for).toLocaleString()}</p>
       <h3 className="break-words font-medium">{row.title}</h3><p className="text-sm">Status: {row.state}</p>
-      <Link className="text-sm underline" to="/studio" search={row.kind==="live"?{section:"live-studio",view:"classes"}:row.kind==="workout_release"?{section:"content-library",view:"visibility"}:{section:"trybe-community",view:"posts"}}>Manage in Studio</Link>
+      <Link className="text-sm underline" to="/studio" search={row.kind==="live"?{section:"live-studio",view:"classes"}:row.kind==="workout_release"?{section:"content-library",view:"visibility"}:row.kind==="program_release"?{section:"programs",view:"builder"}:{section:"trybe-community",view:"posts"}}>Manage in Studio</Link>
     </li>)}</ul>:<p>{kind==="all"?"No scheduled content in this month.":"No matching content in the displayed schedule."}</p>)}
     {schedule.isSuccess&&schedule.data.length>500&&<p>Only the first 500 items in this month are shown.</p>}
-    <p className="text-xs text-muted-foreground">Program scheduled publication is not available here. Use Bookings &amp; Clients for private appointments. This view never publishes, cancels or changes an item.</p>
+    <p className="text-xs text-muted-foreground">Manage approved program release dates in the program builder. Use Bookings &amp; Clients for private appointments. This view never publishes, cancels or changes an item.</p>
   </section>;
 }
