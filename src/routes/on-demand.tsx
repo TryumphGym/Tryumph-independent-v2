@@ -1,4 +1,4 @@
-import { WorkoutEquipmentStore } from "@/components/TrainerStorefront";
+import { WorkoutEquipmentStore, WorkoutEquipmentSummary } from "@/components/TrainerStorefront";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { sortWorkoutResults } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
@@ -319,7 +319,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
                 {x.user_id&&<Link to="/programs" search={{trainer:x.user_id}} className="text-sm text-primary underline">Programs by this trainer</Link>}
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                  <span>{(x.required_equipment ?? gearOf(x.equipment)).join(", ") || "No equipment"}</span>
+                  <WorkoutEquipmentSummary required={x.required_equipment??gearOf(x.equipment)} optional={x.optional_equipment??[]}/>
                   <span>· {eligibleWaterBreakCount(x.breaks, x.minutes) ? `${eligibleWaterBreakCount(x.breaks, x.minutes)} water breaks` : "Ad-free"}</span>
                 </div>
                 <CommunityTagBadges value={communityTags[x.id]} />
