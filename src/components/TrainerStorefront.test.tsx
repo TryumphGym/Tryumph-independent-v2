@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { TrainerStorefront, WorkoutEquipmentStore, matchesStoreEquipment } from "./TrainerStorefront";
+import { TrainerStorefront, WorkoutEquipmentStore, WorkoutEquipmentSummary, matchesStoreEquipment } from "./TrainerStorefront";
 
 vi.mock("./ReportContent",()=>({ReportContent:({targetId,trainerStoreListing,label}:{targetId:string;trainerStoreListing:{id:string;title:string};label:string})=><button data-trainer={targetId} data-listing={trainerStoreListing.id}>{label}</button>}));
 
@@ -193,4 +193,16 @@ it("provides a separate safety report action for each valid store listing withou
   expect(report.closest("a")).toBeNull();
   expect(screen.getAllByRole("button",{name:"Report store listing"})).toHaveLength(1);
  }finally{view.unmount();client.clear();}
+});
+
+it("shows trainer-selected required and recommended gear before playback without accessing the store",()=>{
+ api.fetch.mockClear();
+ const view=render(<WorkoutEquipmentSummary required={["Mat","Mat"]} optional={["Mat","Resistance bands"]}/>);
+ expect(screen.getByText("Required equipment: Mat")).toBeInTheDocument();
+ expect(screen.getByText("Trainer-recommended optional equipment: Resistance bands")).toBeInTheDocument();
+ expect(api.fetch).not.toHaveBeenCalled();
+ view.rerender(<WorkoutEquipmentSummary required={["No equipment"]} optional={[]}/>);
+ expect(screen.getByText("Required equipment: No equipment")).toBeInTheDocument();
+ expect(screen.queryByText(/Trainer-recommended optional equipment/)).toBeNull();
+ view.unmount();
 });
