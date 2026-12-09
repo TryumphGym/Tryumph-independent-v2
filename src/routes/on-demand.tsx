@@ -1,3 +1,4 @@
+import { WorkoutEquipmentStore } from "@/components/TrainerStorefront";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { sortWorkoutResults } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
@@ -372,13 +373,16 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       <EverydayTryumphs />
 
       {open && (
-        <OnDemandPlayer
-          key={open.video.id}
-          video={open.video}
-          fromPublicWorkoutSearch={open.fromPublicWorkoutSearch}
-          memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
-          onClose={() => setOpen(null)}
-        />
+        <>
+          <OnDemandPlayer
+            key={open.video.id}
+            video={open.video}
+            fromPublicWorkoutSearch={open.fromPublicWorkoutSearch}
+            memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
+            onClose={() => setOpen(null)}
+          />
+          {open.video.user_id && open.video.access_scope === "public" && <WorkoutEquipmentStore key={open.video.id} trainerId={open.video.user_id} required={open.video.required_equipment??gearOf(open.video.equipment)} optional={open.video.optional_equipment??[]}/>}
+        </>
       )}
       <nav className="mb-5 flex flex-wrap gap-2 border-b border-border pb-3" aria-label="Browse workout library">
         {(["all", "programs", "later", "history"] as Tab[])
