@@ -3402,13 +3402,13 @@
   },
   "Recommended workout equipment": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public workout required/optional equipment guide and opt-in filtered trainer store browsing.",
-    "backend": "Existing published storefront query and affiliate click contract; title matching uses public workout metadata only.",
-    "local": "Focused equipment and optional storefront tests added; cumulative CI pending.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer-selected required and optional gear appears in approved public workout browsing and playback, with optional equipment-filtered storefront access.",
+    "backend": "Existing owner-scoped workout equipment metadata, approved workout catalog, published storefront restrictions and affiliate click contract; no private member inputs.",
+    "local": "Six storefront regressions passed in run 48231463027; added pre-play recommendation display regression in 70b4acab, pending cumulative validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add explicit trainer-curated listing associations and verify hosted listing eligibility and moderation."
+    "remaining": "Hosted recommended-equipment and storefront smoke test. Explicit product-level curation is an optional enhancement beyond the stated recommended-equipment requirement; listing moderation remains a separate partial requirement."
   },
   "Save drafts": {
     "origin": "Newly requested",
