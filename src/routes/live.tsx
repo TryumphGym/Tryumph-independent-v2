@@ -382,6 +382,11 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <p className="whitespace-pre-wrap text-sm">
                   {l.modification_notes}
                 </p>
+                {l.session_type !== "subscriber" && !subscribed.has(l.trainerId) && (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Eligible drop-ins may show sponsored content during trainer-led water breaks.
+                  </p>
+                )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button
                     className="btn btn-ghost"

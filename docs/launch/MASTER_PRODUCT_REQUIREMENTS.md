@@ -742,6 +742,15 @@ Eligible workout advertising revenue is split 50/50 between trainer and Tryumph 
 
 Community advertising revenue remains 100% Tryumph.
 
+### Live-class water-break sponsorships
+
+- Hosting trainers can start and end timed group-class water breaks without disconnecting LiveKit or altering attendance.
+- Optional, disclosed live sponsorships appear only during trainer-initiated water breaks and respect trainer opt-out, ad-free access and private coaching exclusions.
+- Founder HQ manages approved live sponsorship images and short videos, targeting classes, trainers, categories or platform inventory with schedules, inventory limits and viewer frequency caps.
+- Live sponsorship placement uses a provider-independent interface and excludes private fitness, health and camera data from targeting.
+- Live sponsorship views are deduplicated across reconnects and reported to the hosting trainer and Founder HQ separately from attendance and admission earnings.
+- Live sponsorship revenue reconciliation uses verified proceeds and a founder-approved revenue policy separately from live admission.
+
 Do not use sensitive health information for advertising targeting.
 
 Do not introduce unapproved advertising contracts, categories, spending or financially consequential advertising policies.

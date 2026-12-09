@@ -13,6 +13,7 @@ import { FounderDeletionReview } from "./FounderDeletionReview";
 import { FounderLaunchReadiness } from "./FounderLaunchReadiness";
 import { FounderReconciledStreams } from "./FounderReconciledStreams";
 import { FounderCohortEconomics } from "./FounderCohortEconomics";
+import { LiveSponsorReport } from "./LiveSponsorReport";
 import { FounderMarketplaceReceipts } from "./FounderMarketplaceReceipts";
 import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
@@ -347,6 +348,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           <FounderMarketplaceReceipts report={snapshot.marketplaceReceipts} />
           <FounderCohortEconomics />
           <FounderReconciledStreams />
+          <LiveSponsorReport view="founder" />
           <FounderOperatingRecords />
           </div>
           <div id="hq-overview-deletion" tabIndex={-1} className="scroll-m-4"><FounderDeletionReview /></div>

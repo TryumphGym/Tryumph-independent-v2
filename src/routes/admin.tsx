@@ -22,6 +22,7 @@ import { MemberEducationDesk } from "@/components/MemberEducation";
 import { AdminSafetyCenter } from "@/components/AdminSafetyCenter";
 import { AdminAnnouncements } from "@/components/AdminAnnouncements";
 import { AdminSponsorCampaigns } from "@/components/AdminSponsorCampaigns";
+import { AdminLiveSponsorCampaigns } from "@/components/AdminLiveSponsorCampaigns";
 import {
   interestLabel,
   referralLabel,
@@ -319,7 +320,12 @@ function AdminAccountScope({ me }: { me: string | null }) {
         </button>
       </section>
       )}
-      {hqTab === "growth" && <AdminSponsorCampaigns />}
+      {hqTab === "growth" && (
+        <>
+          <AdminSponsorCampaigns />
+          <AdminLiveSponsorCampaigns />
+        </>
+      )}
       {hqTab === "operations" && <div id="hq-operations"><AdminOperations /></div>}
       {hqTab === "growth" && <AdminAnnouncements />}
       {hqTab === "safety" && <div id="hq-safety"><AdminSafetyCenter /></div>}

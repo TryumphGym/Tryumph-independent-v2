@@ -11,6 +11,7 @@ import { useStore } from "@/lib/store";
 import { PrivatePaymentGate } from "./PrivatePaymentGate";
 import { LiveMemberCameraControls } from "./LiveMemberCameraControls";
 import { LiveClassChat } from "./LiveClassChat";
+import { LiveWaterBreak } from "./LiveWaterBreak";
 import { Avatar } from "@/components/Avatar";
 
 // Real LiveKit video room. Loaded only on the client (dynamic import from the route).
@@ -39,6 +40,8 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
   const galleryRef=useRef<HTMLDivElement>(null);
   const groupRoom=roomId.startsWith("live-");
   const [canSubscribe, setCanSubscribe] = useState(false);
+  const [waterBreakConnection, setWaterBreakConnection] = useState(0);
+  const connectionSequence = useRef(0);
   const [cam, setCam] = useState(false);
   const [mic, setMic] = useState(false);
   const roomRef = useRef<LKRoom | null>(null);
@@ -54,6 +57,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
     setStatus("connecting");setParticipants([]);setAuthorizedHost(false);setCanPublish(false);setCam(false);setMic(false);setMediaBusy(false);mediaLock.current=false;
     setClassroomChat(false);setClassroomCameras(false);
     setCanSubscribe(false);
+    setWaterBreakConnection(0);
     const attached=new Map<RemoteTrack,HTMLMediaElement>();
     const clearTracks=()=>{for(const [track,element] of attached){track.detach(element);element.remove();}attached.clear();};
     (async () => {
@@ -98,6 +102,14 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           setCanSubscribe(
             room?.localParticipant.permissions?.canSubscribe === true,
           );
+        });
+        const suspendWaterBreak = () => {
+          if (!cancelled && roomRef.current === room) setWaterBreakConnection(0);
+        };
+        room.on(RoomEvent.SignalReconnecting, suspendWaterBreak);
+        room.on(RoomEvent.Reconnecting, suspendWaterBreak);
+        room.on(RoomEvent.Reconnected, () => {
+          if (!cancelled && roomRef.current === room) setWaterBreakConnection(++connectionSequence.current);
         });
         room.on(RoomEvent.Disconnected, () => {
           if (!cancelled) {clearTracks();roomRef.current=null;selfRef.current?.replaceChildren();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setStatus("error");}
@@ -144,6 +156,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           return;
         }
         setStatus("live");
+        setWaterBreakConnection(++connectionSequence.current);
         setCanSubscribe(
           room.localParticipant.permissions?.canSubscribe === true,
         );
@@ -311,6 +324,21 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             Leave room
           </button>
         </div>
+        {status === "live" &&
+          canSubscribe &&
+          waterBreakConnection > 0 &&
+          chatSession &&
+          s.accountId &&
+          roomRef.current && (
+            <LiveWaterBreak
+              key={waterBreakConnection}
+              sessionId={chatSession}
+              accountId={s.accountId}
+              room={roomRef.current}
+              hostControls={authorizedHost}
+              connectionEpoch={waterBreakConnection}
+            />
+          )}
       </div>
       <div className="space-y-4 min-w-0">
         <div className={classroomCameras&&status==="live"?"card p-3 space-y-2":"hidden"} aria-label="Optional member cameras">

@@ -171,3 +171,11 @@ Migration `0122` and the Trainer Studio attendance and bookings report are local
 Candidate application `15367b8` includes migrations `0122`–`0126`. Owner-led Trybe announcements, friend-only optional biographies, aggregate poll participation and the authenticated in-program PDF viewer advance four requirements to implementation green. Signed-in trainer profile visits are approximate and move from missing to partial. Hosted and production statuses remain separate. The retained QA environment still serves `aeacb86` through `0121`. [Consolidated packet](QA_INTEGRATED_CANDIDATE.md#consolidated-trybe-member-biography-and-trainer-reporting-candidate) · [Requirement evidence](FEATURE_COMPLETION_TRACKER.md)
 
 The approved gate-off application `15367b8` is hosted on Worker version `12f2d133-81d1-4e40-be47-556b2c8dc101` through migration `0126`. Hosted acceptance and fixture cleanup are recorded in the rollout packet. [QA evidence](QA_INTEGRATED_CANDIDATE.md#consolidated-trybe-member-biography-and-trainer-reporting-candidate)
+
+### Live-class water-break sponsorships
+
+The existing direct sponsor inventory and on-demand settlement were retained. Migrations 0189–0192 add timed trainer-controlled breaks, live placement configuration, pseudonymous delivery deduplication and role-scoped reports. The browser keeps the live stage, audio and classroom chat mounted. Subscriber classes, subscription admission, private coaching and attendance-only QA rooms do not serve sponsorships. Delivery metrics are first-party browser signals and carry no financial value.
+
+Local review covers a gate-off candidate only. Neither `LIVE_CLASS_WATER_BREAKS_ENABLED` nor `LIVE_CLASS_WATER_BREAK_ADS_ENABLED` is enabled. No production or hosted QA changes are included. A separate hosted approval must identify the isolated group class configuration and a synthetic creative. Run trainer resume, provider reconnect and class admission cases before considering sponsor delivery approval.
+
+The 50/50 split after applicable transaction fees and before hosting costs is editable as a draft. Approval of the commercial terms, source of verified proceeds and fee allocation, sponsor creative hosting controls, and data retention policy remain open. Founder HQ does not recognize revenue from impression counts. There is no new financial settlement path.

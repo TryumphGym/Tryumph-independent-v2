@@ -1,12 +1,12 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 809/809. Documented implementation: 698/809 (86.3%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
+**Reviewed rows: 815/815. Documented implementation: 703/815 (86.3%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 698 | 107 | 3 | 0 | 1 |
-| Testing | 61 | 747 | 0 | 0 | 1 |
-| Production | 0 | 804 | 4 | 0 | 1 |
+| Implementation | 703 | 108 | 3 | 0 | 1 |
+| Testing | 61 | 753 | 0 | 0 | 1 |
+| Production | 0 | 810 | 4 | 0 | 1 |
 
 Implementation GREEN means the required product behavior is built. Testing GREEN requires relevant hosted acceptance. Production GREEN requires a release-ready record. YELLOW identifies work or evidence still open. RED identifies a confirmed gap or an explicit blocker for that dimension. UNASSESSED means the evidence review has not happened. GRAY identifies explicitly deferred work.
 
@@ -34,7 +34,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Messaging, Notifications And Community Safety | 32/32 | 27/32 | 3/32 |
 | Discovery, Search And Filtering | 43/43 | 37/43 | 0/43 |
 | On-Demand Workouts And Playback | 20/20 | 19/20 | 3/20 |
-| Advertising And Sponsorships | 17/17 | 17/17 | 0/17 |
+| Advertising And Sponsorships | 23/23 | 22/23 | 0/23 |
 | Live Class Discovery, Reservations And Attendance | 34/34 | 31/34 | 0/34 |
 | Live Classroom And Recordings | 19/19 | 12/19 | 0/19 |
 | Private 1-On-1 Training | 13/13 | 13/13 | 0/13 |
@@ -470,6 +470,12 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F15-973b810f1b | Do not fabricate advertising revenue from impressions, unverified events or hypothetical sponsorships | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Sponsor and creator reporting distinguish measured activity and payable totals | Server-verified playback identities deduplicate impressions and block synthetic payable earnings | Launch security signed measurement and replay tests | Pending hosted acceptance | Pending release | Hosted signed measurement and settlement authorization. |
 | F15-805bd396e7 | Eligible workout advertising revenue is split 50/50 between trainer and Tryumph after applicable transaction fees and before hosting costs | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer earnings reflect the recognized workout ad allocation. | 0026 requires half of net-after-fee cents, with integer rounding, before recording trainer share. | Source reviewed | Pending hosted acceptance | Pending release | Verify provider receipt and ledger parity under separate approval. |
 | F15-8be13a5b27 | Community advertising revenue remains 100% Tryumph | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Community feed inserts disclosed sponsored cards only when eligible | No ads in sparse feeds, first after six organic posts, global and community limits; no trainer earning writes | Community media and ads regression suite | Pending hosted acceptance | Pending release | Controlled gated hosted community ads acceptance. |
+| F15-8c8c8b5a7c | Live-class water-break sponsorships — Hosting trainers can start and end timed group-class water breaks without disconnecting LiveKit or altering attendance | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Not hosted verified | Pending release | Hosted multi-participant start, early resume, reconnect and room continuity still require a separately approved QA fixture. |
+| F15-91713d80a9 | Live-class water-break sponsorships — Optional, disclosed live sponsorships appear only during trainer-initiated water breaks and respect trainer opt-out, ad-free access and private coaching exclusions | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Not hosted verified | Pending release | Hosted creative failure, ad-free entitlement and opt-out cases remain gated. |
+| F15-7d8275385c | Live-class water-break sponsorships — Founder HQ manages approved live sponsorship images and short videos, targeting classes, trainers, categories or platform inventory with schedules, inventory limits and viewer frequency caps | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Not hosted verified | Pending release | Hosted campaign administration and review of immutable creative hosting are pending. |
+| F15-08a98fd3cc | Live-class water-break sponsorships — Live sponsorship placement uses a provider-independent interface and excludes private fitness, health and camera data from targeting | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Not hosted verified | Pending release | VAST delivery is a future adapter. Hosted verification still requires approval. |
+| F15-51868be0db | Live-class water-break sponsorships — Live sponsorship views are deduplicated across reconnects and reported to the hosting trainer and Founder HQ separately from attendance and admission earnings | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Not hosted verified | Pending release | Hosted reporting and simultaneous delivery still require QA acceptance. Client view signals are non-financial. |
+| F15-bc0c63d012 | Live-class water-break sponsorships — Live sponsorship revenue reconciliation uses verified proceeds and a founder-approved revenue policy separately from live admission | YELLOW | YELLOW | YELLOW | Newly requested | Partial | Partial | Partial | Partially verified | Not hosted verified | Pending release | Draft policy only. Verified sponsor proceeds, fee attribution, reconciliation and settlement remain pending founder approval and implementation. |
 | F15-badeb18c4c | Do not use sensitive health information for advertising targeting | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Water-break and community ads are contextual and marked; privacy copy excludes health-profile targeting. | Current sponsor selection endpoints use content/surface selectors and no private journal, body metrics or health-profile fields. | WaterBreakSponsor, sponsor functions, community-ads.functions.ts and privacy policy source review. | Pending hosted acceptance | Pending release | Validate real creative/provider payloads and privacy configuration before activation. |
 | F15-2e33135a2b | Do not introduce unapproved advertising contracts, categories, spending or financially consequential advertising policies | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Sponsor setup remains inactive by default. Approval is required for financially consequential provider or contract changes. | Recognized ads require a separate webhook secret; no browser impression can generate earnings. No premium services were activated in this sprint. | AdminSponsorCampaigns, ads webhook, FD-007 and provider acceptance packet. | Pending hosted acceptance | Pending release | Retain approval controls and check actual billing settings before launch. |
 ## 16. Live Class Discovery, Reservations And Attendance

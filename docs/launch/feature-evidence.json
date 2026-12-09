@@ -8089,5 +8089,65 @@
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted recommendation privacy, media signer and payment gate acceptance; no paid feature activation."
+  },
+  "Hosting trainers can start and end timed group-class water breaks without disconnecting LiveKit or altering attendance": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "Hosted multi-participant start, early resume, reconnect and room continuity still require a separately approved QA fixture."
+  },
+  "Optional, disclosed live sponsorships appear only during trainer-initiated water breaks and respect trainer opt-out, ad-free access and private coaching exclusions": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "Hosted creative failure, ad-free entitlement and opt-out cases remain gated."
+  },
+  "Founder HQ manages approved live sponsorship images and short videos, targeting classes, trainers, categories or platform inventory with schedules, inventory limits and viewer frequency caps": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "Hosted campaign administration and review of immutable creative hosting are pending."
+  },
+  "Live sponsorship placement uses a provider-independent interface and excludes private fitness, health and camera data from targeting": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "VAST delivery is a future adapter. Hosted verification still requires approval."
+  },
+  "Live sponsorship views are deduplicated across reconnects and reported to the hosting trainer and Founder HQ separately from attendance and admission earnings": {
+    "origin": "Newly requested",
+    "implementation": "Fully implemented",
+    "frontend": "Complete",
+    "backend": "Complete",
+    "local": "Locally verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "Hosted reporting and simultaneous delivery still require QA acceptance. Client view signals are non-financial."
+  },
+  "Live sponsorship revenue reconciliation uses verified proceeds and a founder-approved revenue policy separately from live admission": {
+    "origin": "Newly requested",
+    "implementation": "Partial",
+    "frontend": "Partial",
+    "backend": "Partial",
+    "local": "Partially verified",
+    "hosted": "Not hosted verified",
+    "release": "Pending release",
+    "remaining": "Draft policy only. Verified sponsor proceeds, fee attribution, reconciliation and settlement remain pending founder approval and implementation."
   }
 }

@@ -1,3 +1,5 @@
+import { TrainerLiveSponsorshipPreference } from "@/components/TrainerLiveSponsorshipPreference";
+import { LiveSponsorReport } from "@/components/LiveSponsorReport";
 import { WorkoutComments } from "@/components/WorkoutComments";
 import { CreatorContentSchedule } from "@/components/CreatorContentSchedule";
 import { CreatorTrybePublisher } from "@/components/CreatorTrybePublisher";
@@ -257,7 +259,13 @@ function StudioForIdentity({ me }: { me: string | null }) {
             </div>
           )}
           {activeView(["profile","credentials","preferences"],"profile")==="preferences" && (
-            <div className="card p-6"><p className="mb-3 text-sm text-muted-foreground">Infrequently changed notifications and workout preferences are kept with your main account.</p><Link to="/account" className="btn btn-outline">Open Account Settings</Link></div>
+            <>
+              <div className="card p-6">
+                <p className="mb-3 text-sm text-muted-foreground">Infrequently changed notifications and workout preferences are kept with your main account.</p>
+                <Link to="/account" className="btn btn-outline">Open Account Settings</Link>
+              </div>
+              {me && <TrainerLiveSponsorshipPreference key={me} trainerId={me} />}
+            </>
           )}
         </>
       )}
@@ -311,10 +319,11 @@ function StudioForIdentity({ me }: { me: string | null }) {
       )}
       {tab === "Analytics" && (
         <>
-          {subnav([{id:"business",label:"Business overview"},{id:"programs",label:"Program analytics"},{id:"demand",label:"Audience demand"}], "business")}
-          {activeView(["business","programs","demand"],"business")==="business" && <CreatorAnalytics />}
-          {activeView(["business","programs","demand"],"business")==="programs" && <CreatorProgramAnalytics />}
-          {activeView(["business","programs","demand"],"business")==="demand" && <AudienceDemandInsights />}
+          {subnav([{id:"business",label:"Business overview"},{id:"programs",label:"Program analytics"},{id:"demand",label:"Audience demand"},{id:"sponsorships",label:"Live sponsorships"}], "business")}
+          {activeView(["business","programs","demand","sponsorships"],"business")==="business" && <CreatorAnalytics />}
+          {activeView(["business","programs","demand","sponsorships"],"business")==="programs" && <CreatorProgramAnalytics />}
+          {activeView(["business","programs","demand","sponsorships"],"business")==="demand" && <AudienceDemandInsights />}
+          {activeView(["business","programs","demand","sponsorships"],"business")==="sponsorships" && <LiveSponsorReport view="trainer" />}
         </>
       )}
       {tab === "Bookings & Clients" && (
@@ -742,6 +751,7 @@ function Payouts() {
           </span>
         </div>
       </div>
+      <p className="mt-3 text-sm text-muted-foreground">Live sponsorship earnings are unavailable while sponsorship settlement is disabled.</p>
       {st?.enabled ? (
         <p className="mt-2 flex items-center gap-2 text-sm text-primary">
           <ShieldCheck className="h-4 w-4" />

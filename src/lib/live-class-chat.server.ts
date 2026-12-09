@@ -18,17 +18,30 @@ export async function classroomChatActor(userId: string, session: string) {
     !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(session)
   )
     throw new Error("Classroom chat unavailable");
-  const participant = await roomService()
-    .getParticipant(`live-${session}`, userId)
-    .catch(() => null);
-  if (
-    participant?.identity !== userId ||
-    participant.state !== ParticipantInfo_State.ACTIVE ||
-    participant.permission?.canSubscribe !== true
-  )
+  if (!(await liveClassParticipantActive(userId, session)))
     throw new Error("Connect to the classroom to use chat");
   return {
     database: supabaseAdmin,
     scope: { p_actor: userId, p_session: session },
   };
+}
+
+/** Shared read-only provider presence check for active group classrooms. */
+export async function liveClassParticipantActive(
+  userId: string,
+  session: string,
+) {
+  if (
+    usesQaLiveKitIsolation() ||
+    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(session)
+  )
+    return false;
+  const participant = await roomService()
+    .getParticipant(`live-${session}`, userId)
+    .catch(() => null);
+  return (
+    participant?.identity === userId &&
+    participant.state === ParticipantInfo_State.ACTIVE &&
+    participant.permission?.canSubscribe === true
+  );
 }

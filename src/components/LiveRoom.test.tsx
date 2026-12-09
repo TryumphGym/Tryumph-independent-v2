@@ -8,9 +8,10 @@ vi.mock("@/lib/livekit.functions",()=>({getLiveKitToken:f.token}));
 vi.mock("@/lib/recordings.functions",()=>({startClassRecording:f.start}));
 vi.mock("./PrivatePaymentGate",()=>({PrivatePaymentGate:()=>null}));
 vi.mock("./LiveClassChat",()=>({LiveClassChat:()=>null}));
+vi.mock("./LiveWaterBreak",()=>({LiveWaterBreak:({connectionEpoch}:{connectionEpoch:number})=><div>Water break connection {connectionEpoch}</div>}));
 vi.mock("sonner",()=>({toast:{error:vi.fn()}}));
 vi.mock("livekit-client",()=>({
- RoomEvent:{ParticipantPermissionsChanged:"permissions",Disconnected:"disconnect",ParticipantConnected:"join",ParticipantDisconnected:"leave",TrackSubscribed:"subscribed",TrackUnsubscribed:"unsubscribed",LocalTrackPublished:"localPublished",LocalTrackUnpublished:"localUnpublished"},
+ RoomEvent:{ParticipantPermissionsChanged:"permissions",Disconnected:"disconnect",Reconnecting:"reconnecting",SignalReconnecting:"signalReconnecting",Reconnected:"reconnected",ParticipantConnected:"join",ParticipantDisconnected:"leave",TrackSubscribed:"subscribed",TrackUnsubscribed:"unsubscribed",LocalTrackPublished:"localPublished",LocalTrackUnpublished:"localUnpublished"},
  Room:class{
   handlers=new Map<string,(...args:unknown[])=>void>();
   remoteParticipants=new Map();
@@ -59,4 +60,23 @@ it("labels trainer-only capture and resets controls after a provider disconnect"
  expect(screen.getByRole("alert")).toBeInTheDocument();
  expect(screen.getByRole("button",{name:"Mic off"})).toBeDisabled();
  expect(screen.queryByText("● LIVE")).not.toBeInTheDocument();
+});
+
+it("withholds water-break content on reconnect and excludes private and QA rooms",async()=>{
+ const ui=render(<LiveRoom {...props}/>);
+ expect(await screen.findByText("Water break connection 1")).toBeInTheDocument();
+ const handlers=f.rooms[0]!.handlers;
+ act(()=>handlers.get("reconnecting")!());
+ expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
+ expect(screen.getByText("● LIVE")).toBeInTheDocument();
+ act(()=>handlers.get("reconnected")!());
+ expect(screen.getByText("Water break connection 2")).toBeInTheDocument();
+ act(()=>handlers.get("signalReconnecting")!());
+ expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
+ expect(screen.getByText("● LIVE")).toBeInTheDocument();
+ for (const prefix of ["oneonone-","qa-attendance-"]) {
+  ui.rerender(<LiveRoom {...props} roomId={props.roomId.replace("live-",prefix)}/>);
+  expect(await screen.findByText("● LIVE")).toBeInTheDocument();
+  expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
+ }
 });

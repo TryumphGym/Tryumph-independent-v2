@@ -3927,6 +3927,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      live_sponsor_campaigns: {
+        Row: { campaign_id: string; enabled: boolean; creative_approved: boolean; sponsor_eligible: boolean; video_seconds: number | null; starts_at: string; ends_at: string; scope: string; class_id: string | null; trainer_id: string | null; category: string | null; max_impressions: number; viewer_daily_cap: number };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       water_break_campaigns: {
         Row: {
           id: string;
@@ -4871,6 +4877,9 @@ export type Database = {
       set_member_calendar_reminder: { Args:{p_owner:string;p_plan:string;p_minutes:number};Returns:undefined };
       queue_private_calendar_reminders: { Args:{p_now:string};Returns:number };
       my_live_privacy_overrides: { Args: { p_owner:string }; Returns: { session_id:string }[] };
+      get_my_live_sponsor_opt_out: { Args: Record<PropertyKey, never>; Returns: boolean };
+      set_my_live_sponsor_opt_out: { Args: { p_owner: string; p_opted_out: boolean }; Returns: boolean };
+      save_live_sponsor_campaign: { Args: { p_campaign: string; p_creative: Json; p_config: Json }; Returns: undefined };
       set_my_live_reservation_private: { Args: { p_owner:string; p_session:string; p_private:boolean }; Returns: undefined };
       list_member_program_calendar: { Args: { p_owner:string; p_from: string; p_until: string }; Returns: { edition_id: string; step_id: string; activity_day: string; program_title: string; workout_title: string; completed: boolean }[] };
       my_live_share_options:{Args:{p_owner:string;p_session:string};Returns:{audience:string;target:string;label:string;shared:boolean}[]};
@@ -4891,6 +4900,22 @@ export type Database = {
       };
       read_trainer_reviews: {
         Args: { p_trainer: string; p_before?: string };
+        Returns: Json;
+      };
+      issue_live_sponsor_slot: {
+        Args: { p_actor: string; p_session: string; p_break: string }
+        Returns: Json
+      }
+      record_live_sponsor_delivery: {
+        Args: { p_actor: string; p_session: string; p_break: string; p_slot: string; p_event: string }
+        Returns: boolean
+      }
+      read_live_water_break: {
+        Args: { p_actor: string; p_session: string };
+        Returns: Json;
+      };
+      set_live_water_break: {
+        Args: { p_actor: string; p_session: string; p_break: string; p_action: string };
         Returns: Json;
       };
       read_live_class_chat: {
