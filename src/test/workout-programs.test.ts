@@ -1274,7 +1274,7 @@ describe("member program discovery directory", () => {
     try {
       expect((await db.query("SELECT id FROM search_program_directory(p_query=>'Strength discovery fixture')")).rows).toEqual([{id:a.id}]);
     } finally {await db.exec("RESET ROLE");}
-    await owner("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",[trainer]);
+    await owner("UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",[trainer]);
     expect(await actor(stranger,"SELECT id FROM search_program_directory()")).toEqual([]);
     expect(await actor(stranger,"SELECT id FROM discoverable_programs")).toEqual([]);
   });
