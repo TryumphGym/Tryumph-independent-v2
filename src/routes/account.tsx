@@ -6,6 +6,7 @@ import { MemberFitnessDataExport } from "@/components/MemberFitnessDataExport";
 import { MemberProgressPhotos } from "@/components/MemberProgressPhotos";
 import { MemberCoreObservations } from "@/components/MemberCoreObservations";
 import { CoachingFeedbackInbox } from "@/components/CoachingFeedback";
+import { MembershipCoachingInbox } from "@/components/MembershipCoaching";
 import { MemberProgressHistory } from "@/components/MemberProgressHistory";
 import { MemberFitnessGoals } from "@/components/MemberFitnessGoals";
 import { MemberEducation, MemberEducationDesk } from "@/components/MemberEducation";
@@ -604,6 +605,7 @@ function SignedInAccount() {
             <MemberFitnessCalendar userId={s.accountId} />
           </div>
           <CoachingRelationships userId={s.accountId} />
+          <MembershipCoachingInbox key={s.accountId} owner={s.accountId}/>
           <CoachingFeedbackInbox userId={s.accountId} />
           <MemberFitnessDataExport key={s.accountId} userId={s.accountId} />
         </>

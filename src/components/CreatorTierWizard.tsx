@@ -15,6 +15,7 @@ type Benefits = {
   earlyAccess: boolean;
   trybePosts: boolean;
   autoIncludeNewPrograms: boolean;
+  coachingCheckIns?: number;
 };
 type Tier = {
   trainer_id: string;
@@ -31,6 +32,7 @@ type Policy = {
   unlimited_min_cents: number;
   standard_commission_bps: number;
   live_commission_bps: number;
+  coaching_benefits_enabled?: boolean;
 };
 const DEFAULT_POLICY: Policy = {
   four_class_min_cents: 999,
@@ -49,6 +51,7 @@ const emptyBenefits = (): Benefits => ({
   earlyAccess: false,
   trybePosts: true,
   autoIncludeNewPrograms: false,
+  coachingCheckIns: 0,
 });
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 const errorText = (error: unknown) =>
@@ -377,6 +380,7 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
               </label>
             )}
           </fieldset>
+          <fieldset className="space-y-2 rounded-lg border p-4"><legend className="px-2 font-semibold">Optional written personalized coaching</legend><label className="block text-sm">Included written check-ins per paid billing period<select className="field" value={benefits.coachingCheckIns??0} onChange={e=>setBenefits(old=>({...old,coachingCheckIns:Number(e.target.value)}))}>{Array.from({length:11},(_,n)=><option key={n} value={n}>{n===0?"Not included":n}</option>)}</select></label><p className="text-xs text-muted-foreground">Each check-in includes a private member question and one written trainer response. Requires mutual coaching consent. No private appointment, medical advice or automatic progress sharing is included. Your existing membership split applies.</p>{!policy.coaching_benefits_enabled&&<p className="text-sm">You can save this benefit in a draft. Publishing it requires separate founder approval.</p>}</fieldset>
           {invalidPrice && hasLive && (
             <p role="alert" className="text-sm text-destructive">
               The selected live allowance requires at least {dollars(requiredPrice)}/month.
@@ -407,6 +411,7 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
             <p><strong>Videos:</strong> {[benefits.memberVideos && "subscriber-only",
               benefits.earlyAccess && "early access"].filter(Boolean).join(", ") || "Not included"}</p>
             <p><strong>Community:</strong> {benefits.trybePosts ? "Members-only Trybe posts" : "Not included"}</p>
+            <p><strong>Written coaching:</strong> {benefits.coachingCheckIns?`${benefits.coachingCheckIns} check-in(s) per paid period`:"Not included"}</p>
             <p><strong>Revenue split:</strong> {revenueShare}% trainer / {100 - revenueShare}% Tryumph after payment-processing fees</p>
             {hasLive && <p className="text-xs text-muted-foreground">
               Including live classes may reduce drop-in income for subscribing members.
@@ -431,7 +436,7 @@ function CreatorTierWizardForTrainer({ trainerId }: { trainerId: string }) {
                 <button
                   type="button"
                   className="btn btn-outline"
-                  disabled={busy}
+                  disabled={busy || (!!tiers.find(t=>t.tier_no===current)?.benefits.coachingCheckIns&&!policy.coaching_benefits_enabled)}
                   onClick={() => void publish(true)}
                 >
                   Publish saved draft

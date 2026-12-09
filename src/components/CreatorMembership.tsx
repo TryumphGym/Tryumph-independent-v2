@@ -22,6 +22,7 @@ import {
 } from "@/lib/creator.functions";
 import { OnDemandPlayer } from "./OnDemandPlayer";
 import { CreatorTierWizard } from "./CreatorTierWizard";
+import { MembershipCoachingPanel } from "./MembershipCoaching";
 const msg = (e: unknown) =>
   e instanceof Error ? e.message : "Membership action failed";
 function useMembershipAction(viewer: string | null) {
@@ -191,10 +192,12 @@ function CreatorMembershipForViewer({
           {benefits.memberVideos && <li>Subscriber workouts</li>}
           {benefits.earlyAccess && <li>Early workout access</li>}
           {benefits.trybePosts && <li>Subscriber Trybe posts</li>}
+          {!!benefits.coachingCheckIns&&<li>{benefits.coachingCheckIns} private written coaching check-in(s) per paid billing period. No private session included.</li>}
         </ul>
       ) : (
         <p className="text-sm">{MEMBERSHIP_POLICY}</p>
       )}
+      {me&&me!==trainerId&&offer?.subscribed&&<MembershipCoachingPanel key={me+":"+trainerId} owner={me} trainer={trainerId}/>}
       {offer?.subscribed ? (
         <p>
           Subscriber access is active.{" "}

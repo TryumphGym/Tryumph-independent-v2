@@ -1048,6 +1048,7 @@ export type Database = {
           unlimited_min_cents: number;
           standard_commission_bps: number;
           live_commission_bps: number;
+          coaching_benefits_enabled: boolean;
           updated_at: string;
         };
         Insert: {
@@ -1057,6 +1058,7 @@ export type Database = {
           unlimited_min_cents?: number;
           standard_commission_bps?: number;
           live_commission_bps?: number;
+          coaching_benefits_enabled?: boolean;
           updated_at?: string;
         };
         Update: {
@@ -1066,6 +1068,7 @@ export type Database = {
           unlimited_min_cents?: number;
           standard_commission_bps?: number;
           live_commission_bps?: number;
+          coaching_benefits_enabled?: boolean;
           updated_at?: string;
         };
         Relationships: [];
@@ -5640,6 +5643,11 @@ export type Database = {
       assert_live_seat_available: { Args: { p_user: string; p_session: string }; Returns: undefined };
       live_capacity_status: { Args: { p_sessions: string[] }; Returns: { session_id: string; capacity: number | null; full: boolean }[] };
       start_subscriber_live_with_capacity: { Args: { p_title: string; p_minutes: number; p_category: string; p_level: string; p_tags: string[]; p_description: string; p_recording: boolean; p_capacity: number | null }; Returns: string };
+      my_membership_coaching_status: { Args: { p_owner: string; p_trainer: string }; Returns: { allowance: number; remaining: number; period_end: string; relationship_active: boolean }[] };
+      request_membership_coaching: { Args: { p_owner: string; p_trainer: string; p_request: string; p_question: string }; Returns: string };
+      withdraw_membership_coaching: { Args: { p_owner: string; p_request: string }; Returns: undefined };
+      fulfill_membership_coaching: { Args: { p_owner: string; p_request: string; p_body: string }; Returns: string };
+      list_membership_coaching: { Args: { p_owner: string; p_page: number }; Returns: { id: string; other_name: string; question: string | null; state: string; created_at: string; fulfilled_at: string | null }[] };
       start_subscriber_live: {
         Args: {
           p_title: string;

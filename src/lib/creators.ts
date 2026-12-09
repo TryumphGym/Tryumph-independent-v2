@@ -12,6 +12,7 @@ export type CreatorMembershipTier = {
     memberVideos: boolean;
     earlyAccess: boolean;
     trybePosts: boolean;
+    coachingCheckIns?: number;
   };
 };
 export type CreatorOffer = {
