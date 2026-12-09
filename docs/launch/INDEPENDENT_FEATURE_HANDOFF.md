@@ -451,3 +451,9 @@ Implementation remains **683/809 (84.4%)**, 46 additional complete rows required
 ### Validated capacity and coaching source integration
 
 Run 48358577186 passed all 932 regression tests across 234 files, isolated migration replay through 0195, TypeScript, lint and build. Prior run 48351292516 passed its browser matrix against the same application source: compare 19de04d..54c0832 changes only the capacity test SQL keyword quotation. Latest redundant browser job was still running when recorded. Three implementation rows are credited for the built gated scope (716/815); hosted acceptance stays 61 and release-ready stays zero. Founder approval, hosted/concurrent acceptance and commercial activation remain outstanding. Free-class candidate remains separate.
+
+### Reviewed workout thumbnails and free classroom repair
+
+- Reconciled the integration tip at 716/815. Migration `0197` reuses the independently reviewed Studio image library. A trainer can preview, assign or remove an approved image. A public card gets a short-lived URL only while the workout remains eligible and the image approved. Private workout playback is unaffected.
+- Fixed the SQL replay break in undeployed migration `0196`. Free classes remain gated. Local tests verify capacity, no-charge admission and attendance reconciliation. Directory status, retry and reset are shared across workouts, programs, trainers and live classes, with keyboard focus recovery.
+- Verification passed: 20 targeted feature tests, 13 Stripe Connect contract and event tests without provider calls, eight isolated desktop/mobile Chromium cases, TypeScript and ordered PostgreSQL replay through `0197`. Hosted totals remain 61 and no feature was activated. Centralized merchandise remains explicitly deferred.

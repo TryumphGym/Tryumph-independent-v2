@@ -5773,12 +5773,12 @@
   "Clear error messages": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states",
+    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Desktop and mobile workout error/retry browser regressions plus existing program catalog regression",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Programs recovered on hosted desktop/mobile. On-demand workout catalog failure and retry passed locally. Hosted workout and remaining route coverage is open."
+    "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
   },
   "Preserve automatic official trainer Trybes and subscriber-exclusive Trybes": {
     "origin": "Existing",
@@ -6702,13 +6702,13 @@
   },
   "Free live classes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Live discovery and attendance surfaces exist.",
-    "backend": "Hosted QA attendance is free and isolated. Paid drop-ins and subscriber seats have separate paths.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio creation remains gated; the live directory identifies free classes and offers reservation and entry without a purchase.",
+    "backend": "0196 enforces class policy, capacity and verified admission; denies checkout and member quota writes; respects existing reminders and classroom access.",
+    "local": "Free community class database regression passed, including the gate, capacity denial, verified attendance replay and financial isolation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify production-facing free community-class creation and reservation policy before crediting the complete workflow."
+    "remaining": "Separate approval for hosted creation and LiveKit attendance acceptance."
   },
   "Automatically log qualifying completed platform workouts, live classes, private sessions and program activities": {
     "origin": "Existing",
@@ -7313,12 +7313,12 @@
   "Useful loading states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states.",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Source reviewed",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete remaining route and accessibility checks."
+    "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
   },
   "Prepare necessary privacy, legal, health, advertising and consumer protection policies for founder review": {
     "origin": "Existing",
@@ -7872,23 +7872,23 @@
   },
   "Custom thumbnails": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Program builder supports uploaded covers and approved asset display.",
-    "backend": "Program covers have separate storage and review rules. Workout cover workflows vary.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Studio assigns, previews and clears independently reviewed library images; home and workout results render them with a default fallback.",
+    "backend": "0197 binds the video and reviewed image to one owner and returns short-lived image access only for currently eligible public workouts.",
+    "local": "Workout thumbnail editor and isolated database tests passed for assignment, removal, rejection and cross-account denial.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish workout-specific custom thumbnail management and hosted moderation acceptance."
+    "remaining": "Hosted upload, independent review and public card acceptance."
   },
   "Appropriate empty states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states.",
+    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
     "backend": "Fetch state and authorization differ by surface.",
-    "local": "Source reviewed",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify remaining empty and restricted cases with synthetic accounts."
+    "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
   },
   "Community safety": {
     "origin": "Existing",

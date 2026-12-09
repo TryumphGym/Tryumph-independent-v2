@@ -1,3 +1,5 @@
+import { DiscoveryResultState } from "@/components/DiscoveryResultState";
+import { useUserId } from "@/lib/community";
 import { SpotlightDirectoryPlacement } from "@/components/SpotlightPlacement";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { compareTrainerRates } from "@/lib/discovery-sort";
@@ -40,6 +42,10 @@ const PRICES = [
   { label: "Under $75", max: 75 },
 ];
 function Trainers() {
+  const account = useUserId();
+  return <TrainerDirectory key={account ?? "guest"} />;
+}
+function TrainerDirectory() {
   const { s } = useStore();
   const [trainers, setTrainers] = useState<PublicTrainer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -215,19 +221,10 @@ function Trainers() {
         ...(sort!=="name"?[{id:"sort",label:sort==="low"?"Price: low to high":"Price: high to low",remove:()=>setSort("name")}]:[]),
         ...activeFocusFilters(focus, id => setFocus(old => old.filter(value => value !== id)))
       ]}/>
-      {loading && (
-        <p role="status" className="card p-8 text-center">Loading verified trainers…</p>
-      )}
-      {error && (
-        <p role="alert" className="card p-8 text-center">Unable to load trainers right now. <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>Retry trainers</button></p>
-      )}
-      {!loading && !error && list.length === 0 && (
-        <p className="card p-8 text-center text-muted-foreground">
-          No verified coaches match those filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
-        </p>
-      )}
-      <h2 ref={resultsHeading} tabIndex={-1} className="mb-2 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-primary">Trainer results</h2>
-      {!loading&&!error&&<p role="status" className="mb-2 text-sm text-muted-foreground">{list.length} verified trainers match your filters. {list.length>pageSize?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,list.length)}.`:""}</p>}
+      <DiscoveryResultState headingRef={resultsHeading} label="Trainer results" pending={loading} error={error} count={list.length}
+        loadingText="Loading verified trainers…" errorText="Unable to load trainers right now."
+        emptyText="No verified coaches match those filters yet." resultText={`${list.length} verified trainers match your filters. ${list.length>pageSize?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,list.length)}.`:""}`}
+        onRetry={() => setAttempt(n => n + 1)} onReset={clearFilters} retryLabel="Retry trainers" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
         {!loading && !error && visible.map((t) => (
           <article key={t.id} className="card min-w-0 break-words p-5 transition hover:border-primary">

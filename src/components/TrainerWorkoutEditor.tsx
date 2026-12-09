@@ -1,3 +1,4 @@
+import { WorkoutThumbnailEditor } from "./WorkoutThumbnailEditor";
 import { PrivateVideoPreview } from "./PrivateVideoPreview";
 import { useEffect, useRef, useState } from "react";
 import { useUserId } from "@/lib/community";
@@ -31,6 +32,7 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
   const locked = useRef(false);
   const original = useRef<Tables<"trainer_videos"> | null>(null);
   const [status,setStatus]=useState("");
+  const [showThumbnail, setShowThumbnail] = useState(false);
   const opening=useRef(false);
   const active=useRef(true);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
@@ -130,6 +132,9 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
   return (
     <div>
       <PrivateVideoPreview id={id} />
+      <button type="button" className="btn btn-ghost" aria-expanded={showThumbnail}
+        onClick={() => setShowThumbnail((value) => !value)}>Manage workout thumbnail</button>
+      {showThumbnail && <WorkoutThumbnailEditor owner={owner} id={id} />}
       <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void open()}>
         Edit workout
       </button>

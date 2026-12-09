@@ -187,31 +187,31 @@ GRANT EXECUTE ON FUNCTION public.reserve_live_class(uuid,uuid),public.consume_at
 ALTER FUNCTION public.admit_creator_live(uuid,uuid) RENAME TO admit_creator_live_v195;
 REVOKE ALL ON FUNCTION public.admit_creator_live_v195(uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION public.admit_creator_live(p_user uuid,p_session uuid)
-RETURNS timestamptz LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS timestamptz LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF EXISTS(SELECT 1 FROM public.live_sessions WHERE id=p_session AND price_cents=0) THEN RETURN NULL; END IF;
  RETURN public.admit_creator_live_v195(p_user,p_session);
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.admit_creator_live(uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.admit_creator_live(uuid,uuid) TO service_role;
 
 CREATE FUNCTION tryumph_internal.guard_free_subscriber_admission()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF EXISTS(SELECT 1 FROM public.live_sessions WHERE id=NEW.session_id AND price_cents=0) THEN
   RAISE EXCEPTION 'Free classes do not use membership live allowances';
  END IF;
  RETURN NEW;
 END;
-$;
+$$;
 CREATE TRIGGER guard_free_subscriber_admission BEFORE INSERT OR UPDATE ON public.subscriber_live_access
  FOR EACH ROW EXECUTE FUNCTION tryumph_internal.guard_free_subscriber_admission();
 REVOKE ALL ON FUNCTION tryumph_internal.guard_free_subscriber_admission() FROM PUBLIC,anon,authenticated,service_role;
 
 -- Preserve the existing notification authority, preference checks and dedupe.
 CREATE OR REPLACE FUNCTION public.generate_live_session_reminders()
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE r record;
 BEGIN
  FOR r IN SELECT a.user_id,s.id,s.title,s.price_cents FROM public.live_room_access a JOIN public.live_sessions s ON s.id=a.session_id
@@ -221,7 +221,7 @@ BEGIN
     ELSE ' starts within 10 minutes. Reservation is free; a token is spent on verified entry.' END,'/live');
  END LOOP;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.generate_live_session_reminders() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.generate_live_session_reminders() TO service_role;
 

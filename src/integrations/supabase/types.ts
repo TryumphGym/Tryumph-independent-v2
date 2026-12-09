@@ -3144,6 +3144,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      workout_thumbnails: {
+        Row: { video_id: string; image_id: string }
+        Insert: { video_id: string; image_id: string }
+        Update: { video_id?: string; image_id?: string }
+        Relationships: []
+      }
       spotlight_campaigns: {
         Row: {
           id: string;
@@ -5562,6 +5568,11 @@ export type Database = {
         Args: { p_program_id: string; p_video_ids: string[] };
         Returns: undefined;
       };
+      set_workout_thumbnail: {
+        Args: { p_owner: string; p_video: string; p_image: string | null }
+        Returns: undefined
+      }
+      public_workout_thumbnail_path: { Args: { p_video: string }; Returns: string | null }
       configure_spotlight_placement: {
         Args: { p_campaign: string; p_reviewed_at: string; p_start: string; p_end: string; p_limit: number; p_enabled: boolean }
         Returns: undefined

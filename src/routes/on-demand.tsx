@@ -1,3 +1,5 @@
+import { DiscoveryResultState } from "@/components/DiscoveryResultState";
+import { WorkoutThumbnail } from "@/components/WorkoutThumbnail";
 import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { WorkoutEquipmentStore, WorkoutEquipmentSummary } from "@/components/TrainerStorefront";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
@@ -26,7 +28,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { CATEGORIES, LEVELS, EQUIPMENT, DURATIONS, gearOf } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { thumbFor, workoutThumbFor } from "@/lib/thumbs";
 import { PageHeader } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import { ChoiceDropdown, MultiDropdown } from "@/components/WorkoutFilters";
@@ -299,16 +300,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 className="relative grid aspect-video w-full place-items-center overflow-hidden bg-brand"
                 aria-label={`Play ${x.title}`}
               >
-                <img
-                  src={workoutThumbFor(x.path, x.category)}
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = thumbFor(x.category);
-                  }}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
+                <WorkoutThumbnail key={x.id} id={x.id} path={x.path} category={x.category} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 grid place-items-center bg-black/10 transition-colors group-hover:bg-black/30">
                   <Play className="h-9 w-9 text-white drop-shadow" />
                 </span>
@@ -477,23 +469,20 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           <section className="card p-5 space-y-2"><h2 className="text-xl font-bold">Discover structured programs</h2><p>Explore programs by format, price, duration and fitness focus, or open your personal program library.</p><Link to="/programs" search={selectedTrainer?{trainer:selectedTrainer}:{}} className="btn btn-primary">Open Programs directory</Link></section>
           <PublicPrograms onPlay={openVideo} workouts={safe} />
         </>
-      ) : catalog.isPending ? (
-        <p role="status" className="card p-6">Loading approved workouts…</p>
-      ) : catalog.isError ? (
-        <div role="alert" className="card p-6">
-          <p>Approved workouts are unavailable right now.</p>
-          <Button variant="outline" onClick={() => void catalog.refetch()}>
-            Retry workouts
-          </Button>
-        </div>
       ) : (
         <>
-          <p role="status" className="mb-3 text-sm text-muted-foreground">{visible.length} approved workouts match your current browsing filters.</p>
-          {tab === "all" && !best.length && !close.length && !explore.length && (
-            <div className="card mb-4 p-4"><p>No approved workouts match your current preferences.</p><p className="text-sm text-muted-foreground">Review your filters or browse again after resetting them. Safety preferences are never automatically relaxed.</p><button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset workout filters</button></div>
-          )}
-          {tab === "later" && !visible.length && <p role="status" className="card mb-4 p-4">No saved workouts match these filters. Browse the library to save a workout, or reset your browsing filters.</p>}
-          {tab === "history" && !visible.length && <p role="status" className="card mb-4 p-4">No workout history matches these filters. Your history will appear here when you open workouts.</p>}
+          <DiscoveryResultState label="Workout results" pending={catalog.isPending} error={catalog.isError}
+            count={visible.length} loadingText="Loading approved workouts…"
+            errorText="Approved workouts are unavailable right now."
+            emptyText={tab === "later"
+              ? "No saved workouts match these filters. Browse the library to save a workout."
+              : tab === "history"
+                ? "No workout history matches these filters. Your history will appear here when you open workouts."
+                : "No approved workouts match your current preferences. Safety preferences are never automatically relaxed."}
+            resultText={`${visible.length} approved workouts match your current browsing filters.`}
+            onRetry={() => void catalog.refetch()} retryLabel="Retry workouts"
+            onReset={clearFilters} resetLabel="Reset workout filters" />
+          {!catalog.isPending && !catalog.isError && <>
           {renderGroup(
             "Best Matches",
             "Meets your workout and safety preferences.",
@@ -509,6 +498,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
             "Additional approved workouts that pass your safety preferences.",
             sortWorkoutResults(explore,sort),
           )}
+          </>}
         </>
       )}
     </div>

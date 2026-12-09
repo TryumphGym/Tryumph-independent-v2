@@ -1,3 +1,4 @@
+import { DiscoveryResultState } from "@/components/DiscoveryResultState";
 import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
@@ -340,10 +341,12 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
         </div>
       )}
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
-      {listLoading&&<p role="status">Loading live classes…</p>}
-      {listError&&<p role="alert">Live classes unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry classes</button></p>}
-      {!listLoading&&!listError&&!visibleLives.length&&<div className="card p-4"><p>{classId?"This class is not currently listed or available.":"No live classes match these filters."}</p>{!classId&&<button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset live class filters</button>}</div>}
-      {!listLoading&&!listError&&<p role="status" className="mb-2 text-sm text-muted-foreground">{visibleLives.length} matching live classes on this page{hasNext?"; more results available":""}.</p>}
+      <DiscoveryResultState label="Live class results" pending={listLoading} error={listError} count={visibleLives.length}
+        loadingText="Loading live classes…" errorText="Live classes unavailable."
+        emptyText={classId ? "This class is not currently listed or available." : "No live classes match these filters."}
+        resultText={`${visibleLives.length} matching live classes on this page${hasNext ? "; more results available" : ""}.`}
+        onRetry={() => setAttempt(n => n + 1)} retryLabel="Retry classes"
+        onReset={classId ? undefined : clearFilters} resetLabel="Reset live class filters" />
       <div className="grid gap-4 md:grid-cols-2" aria-busy={listLoading}>
         {visibleLives.map((l) => {
           const free = l.priceCents===0;
@@ -457,7 +460,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             );
           })}
       </div>
-      {!classId&&(page>0||(!listLoading&&!listError&&hasNext))&&<nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Live class pages"><button type="button" className="btn btn-outline" disabled={page===0||listLoading} onClick={()=>setPage(n=>n-1)}>Previous classes</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={listLoading||listError||!hasNext||page>=1000} onClick={()=>setPage(n=>n+1)}>Next classes</button></nav>}
+      {!classId&&(page>0||(!listLoading&&!listError&&hasNext))&&<nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Live class pages"><button type="button" className="btn btn-outline" disabled={page===0||listLoading||listError} onClick={()=>setPage(n=>n-1)}>Previous classes</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={listLoading||listError||!hasNext||page>=1000} onClick={()=>setPage(n=>n+1)}>Next classes</button></nav>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { WorkoutThumbnail } from "@/components/WorkoutThumbnail";
 import { PickForMe } from "@/components/PickForMe";
 import { EverydayTryumphs } from "@/components/EverydayTryumphs";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -18,7 +19,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { isLaunchWorkout } from "@/lib/launch";
 import { gearOf } from "@/lib/data";
 import { matchesWorkout } from "@/lib/workout-preferences";
-import { thumbFor, workoutThumbFor } from "@/lib/thumbs";
 import { useStore, streak } from "@/lib/store";
 import { Waitlist } from "@/components/Waitlist";
 import { MemberDashboard } from "@/components/MemberDashboard";
@@ -349,18 +349,7 @@ function PublicHome() {
               className="card w-64 shrink-0 snap-start overflow-hidden transition hover:border-primary"
             >
               <div className="relative aspect-video overflow-hidden">
-                <img
-                  src={workoutThumbFor(v.path, v.category)}
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = thumbFor(v.category);
-                  }}
-                  alt=""
-                  loading="lazy"
-                  width={1088}
-                  height={608}
-                  className="h-full w-full object-cover"
-                />
+                <WorkoutThumbnail key={v.id} id={v.id} path={v.path} category={v.category} className="h-full w-full object-cover" />
                 <span className="absolute inset-0 grid place-items-center">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Play className="h-4 w-4" />

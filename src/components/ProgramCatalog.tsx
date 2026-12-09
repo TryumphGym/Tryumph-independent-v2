@@ -1,3 +1,4 @@
+import { DiscoveryResultState } from "./DiscoveryResultState";
 import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
@@ -108,10 +109,17 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
       ...(f.sort!=="relevance"?[{id:"sort",label:({newest:"Newest",price_low:"Price: low to high",price_high:"Price: high to low",popularity:"Popularity"} as Record<string,string>)[f.sort]??f.sort,remove:()=>change("sort","relevance")}]:[]),
       ...(personal?[{id:"personal",label:"Optional recommendations",remove:()=>{setPersonal(false);setPage(0);}}]:[])
     ]}/>
-    {valid&&!loading&&!queryPending&&!error&&<p role="status" className="text-sm text-muted-foreground">{rows.length} matching programs on this page{hasNext?"; more results available":""}.</p>}
-    {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row} observationOwner={!trainerId&&!personal&&Object.entries(defaults).every(([key,value])=>key==="query"||JSON.stringify(f[key as keyof Filters])===JSON.stringify(value))&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?owner:null}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
+    {!valid ? <p role="alert">Choose a valid price range.</p> : (
+      <DiscoveryResultState label="Program results" pending={loading || queryPending} error={error} count={rows.length}
+        loadingText="Loading programs…" errorText="Programs are unavailable right now."
+        emptyText="No published programs match these filters yet."
+        resultText={`${rows.length} matching programs on this page${hasNext ? "; more results available" : ""}.`}
+        onRetry={() => setAttempt(n => n + 1)} retryLabel="Retry programs" onReset={reset}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row} observationOwner={!trainerId&&!personal&&Object.entries(defaults).every(([key,value])=>key==="query"||JSON.stringify(f[key as keyof Filters])===JSON.stringify(value))&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?owner:null}/>)}</div>
+      </DiscoveryResultState>
+    )}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
-    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending||!valid} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error||!valid||page>=1000} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
+    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending||error||!valid} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error||!valid||page>=1000} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
   </section>;
 }
 function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|null}) {
