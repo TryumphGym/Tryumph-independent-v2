@@ -131,7 +131,7 @@ export function AdminSafetyCenter() {
   }
   async function moderateListing(report:Report,hold:boolean){
     const reason=(note[report.id]??"").trim();
-    if(listingLock.current||!reason||reason.length>1000)return;
+    if(listingLock.current||!reason||reason.length>900)return;
     listingLock.current=true;setListingBusy(true);
     try{
       const result=await supabase.rpc("moderate_store_listing",{p_report:report.id,p_hold:hold,p_note:reason});
@@ -430,8 +430,8 @@ export function AdminSafetyCenter() {
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.target_type==="store_listing"&&<>
                   <p className="basis-full text-xs text-muted-foreground">A hold removes this listing from public browsing and prevents the trainer republishing it. Releasing a hold does not publish it. Enter a reason before acting.</p>
-                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>1000} onClick={()=>void moderateListing(r,true)}>Hold reported store listing</button>
-                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>1000} onClick={()=>void moderateListing(r,false)}>Release listing hold</button>
+                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>900} onClick={()=>void moderateListing(r,true)}>Hold reported store listing</button>
+                  <button type="button" className="btn btn-outline" disabled={listingBusy||loading||!note[r.id]?.trim()||note[r.id]!.trim().length>900} onClick={()=>void moderateListing(r,false)}>Release listing hold</button>
                 </>}
                 {r.target_type === "trainer_review" && (
                   <>
