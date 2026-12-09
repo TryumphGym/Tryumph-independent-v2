@@ -17,7 +17,7 @@ it("requires a sufficient closed cohort and allows a negative retained result wi
 });
 it("does not produce a CAC result until dates, channel and reconciliation are entered and clears confirmation after edits",()=>{
  render(<FounderCohortEconomics/>);
- const panel=within(screen.getByRole("region",{name:"Customer acquisition cost",exact:true}));
+ const panel=within(screen.getByRole("region",{name:"Customer acquisition cost"}));
  expect(panel.getByRole("status")).toHaveTextContent("Unavailable");
  fireEvent.change(panel.getByLabelText("Acquisition channel"),{target:{value:"Paid search"}});
  fireEvent.change(panel.getByLabelText("Period start (UTC)"),{target:{value:"2020-01-01"}});
