@@ -32,3 +32,13 @@ it("supports an explicit unpublished draft without creating a payment or publish
  expect(await screen.findByText("Draft listing saved.")).toBeInTheDocument();
  expect(f.write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({trainer_id:"first",title:"Resistance band",published:false}));
 });
+
+it("explains a listing hold and disables republishing and removal without writing anything",async()=>{
+ f.read.mockResolvedValue({data:[{...fixture,moderation_held:true}],error:null});
+ setup();
+ expect(await screen.findByText(/Held for safety review/)).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"Publish",exact:true})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Remove",exact:true})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Edit",exact:true})).toBeEnabled();
+ expect(f.write).not.toHaveBeenCalled();
+});
