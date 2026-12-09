@@ -91,14 +91,14 @@ function StoreManagerForOwner({owner}:{owner:string}) {
       {!items.data.length&&<p>No store listings yet.</p>}
       <ul className="space-y-2">{items.data.map(item=><li key={item.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
         {item.image_url&&safeExternalUrl(item.image_url)&&<img src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-14 w-14 object-cover"/>}
-        <span className="min-w-0 flex-1 break-words"><strong>{item.title}</strong><span className="block text-xs">{(item.price_cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"})} · {item.item_type} · {item.published?"Published":"Draft"}</span></span>
+        <span className="min-w-0 flex-1 break-words"><strong>{item.title}</strong><span className="block text-xs">{(item.price_cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"})} · {item.item_type} · {item.moderation_held?"Held for safety review":item.published?"Published":"Draft"}</span></span>
         {safeExternalUrl(item.external_url)?<a href={item.external_url} target="_blank" rel="noopener noreferrer" className="text-primary underline">View seller</a>:<span className="text-xs">Invalid seller link</span>}
         <button type="button" disabled={busy||items.isFetching} onClick={()=>{setEditing(item.id);setTitle(item.title);setDescription(item.description);setPrice(String(item.price_cents/100));setLink(item.external_url);setImage(item.image_url??"");setKind(item.item_type);setPhoto(null);setFileKey(k=>k+1);}}>Edit</button>
-        <button type="button" disabled={busy||items.isFetching||(!item.published&&!safeExternalUrl(item.external_url))} onClick={()=>void change(async()=>{
+        <button type="button" disabled={busy||items.isFetching||item.moderation_held||(!item.published&&!safeExternalUrl(item.external_url))} onClick={()=>void change(async()=>{
           const result=await supabase.from("trainer_store_items").update({published:!item.published}).eq("id",item.id).eq("trainer_id",owner).select("id").single();
           if(result.error||!result.data)throw new Error("Listing visibility could not be confirmed.");
         },item.published?"Listing unpublished.":"Listing published.")}>{item.published?"Unpublish":"Publish"}</button>
-        <button type="button" disabled={busy||items.isFetching} className="text-destructive" onClick={()=>{if(window.confirm("Remove this store listing? This does not affect any external purchase."))void change(async()=>{
+        <button type="button" disabled={busy||items.isFetching||item.moderation_held} className="text-destructive" onClick={()=>{if(window.confirm("Remove this store listing? This does not affect any external purchase."))void change(async()=>{
           const result=await supabase.from("trainer_store_items").delete().eq("id",item.id).eq("trainer_id",owner).select("id").single();
           if(result.error||!result.data)throw new Error("Listing removal could not be confirmed.");
           if(mounted.current&&editing===item.id)reset();
