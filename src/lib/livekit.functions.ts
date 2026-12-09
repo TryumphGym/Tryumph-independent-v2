@@ -15,3 +15,11 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
     const { issueLiveRoomToken } = await import("./live-token.server");
     return issueLiveRoomToken(context.userId, data.room, data.name);
   });
+
+export const setLiveMemberCameraPermission=createServerFn({method:"POST"})
+ .middleware([requireSupabaseAuth])
+ .inputValidator(z.object({session:z.uuid(),target:z.uuid(),allow:z.boolean()}))
+ .handler(async({data,context})=>{
+  const {setClassroomCameraPermission}=await import("./classroom-camera.server");
+  return setClassroomCameraPermission(context.userId,data.session,data.target,data.allow);
+ });
