@@ -361,6 +361,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           id="workout-search"
           type="search"
           className="field min-w-0 flex-1"
+          maxLength={120}
           placeholder="Search workouts, styles and levels…"
           value={query}
           onChange={e => setQuery(e.target.value)}
@@ -487,6 +488,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         </div>
       ) : (
         <>
+          <p role="status" className="mb-3 text-sm text-muted-foreground">{visible.length} approved workouts match your current browsing filters.</p>
           {tab === "all" && !best.length && !close.length && !explore.length && (
             <div className="card mb-4 p-4"><p>No approved workouts match your current preferences.</p><p className="text-sm text-muted-foreground">Review your filters or browse again after resetting them. Safety preferences are never automatically relaxed.</p><button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset workout filters</button></div>
           )}
