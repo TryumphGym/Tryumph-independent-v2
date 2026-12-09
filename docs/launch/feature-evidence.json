@@ -3393,22 +3393,22 @@
   "Product moderation and safety safeguards": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
-    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
-    "local": "Storefront ownership tests and listing source reviewed",
+    "frontend": "Individual store listing report actions using the existing trainer safety queue, safe-link checks and affiliate disclosure.",
+    "backend": "Existing account-bound report flow carries a member-reported listing reference, not a verified independent moderation record.",
+    "local": "Focused listing report and account/target draft isolation tests added; cumulative CI pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+    "remaining": "Implement independently verified listing-level review and removal/restore controls; hosted acceptance."
   },
   "Recommended workout equipment": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Storefront listing and external links exist with owner controls and disclosure",
-    "backend": "Public published listings and verified owner restrictions; dedicated storefront click and moderation models absent",
-    "local": "Storefront ownership tests and listing source reviewed",
+    "frontend": "Public workout required/optional equipment guide and opt-in filtered trainer store browsing.",
+    "backend": "Existing published storefront query and affiliate click contract; title matching uses public workout metadata only.",
+    "local": "Focused equipment and optional storefront tests added; cumulative CI pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete listing review, privacy-conscious analytics and equipment linkage."
+    "remaining": "Add explicit trainer-curated listing associations and verify hosted listing eligibility and moderation."
   },
   "Save drafts": {
     "origin": "Newly requested",
@@ -7772,23 +7772,23 @@
   },
   "Customer acquisition costs where measurable": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Founder HQ has no customer acquisition cost report.",
-    "backend": "Operational aggregates do not pair attributable approved ad spend with acquired users in the same period.",
-    "local": "FounderHQ, getFounderHQSnapshot and sponsor/Spotlight draft configuration reviewed.",
+    "implementation": "Partially implemented",
+    "frontend": "Owner-only manual channel CAC calculator with completed-period and reconciliation confirmation.",
+    "backend": "Existing owner-authorized HQ gates access; aggregate inputs remain ephemeral. Automatic spend and attribution reconciliation not implemented.",
+    "local": "Focused calculation and input regression tests added; cumulative CI pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Only report CAC for measured channels and periods with verified costs and attributable acquisition. Keep unavailable otherwise."
+    "remaining": "Validate independently attributable customer counts and reconciled channel costs; automatic reporting remains open."
   },
   "Customer lifetime value where sufficient data exists": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Founder HQ has no customer lifetime value report.",
-    "backend": "Existing actual receipts and payout ledgers do not power an owner-only cohort value computation adjusted for refunds, reversals and platform-only economics.",
-    "local": "FounderHQ, getFounderHQSnapshot and 0069/0081 reviewed.",
+    "implementation": "Partially implemented",
+    "frontend": "Owner-only manual realized closed-cohort value calculator with minimum cohort and reconciliation checks.",
+    "backend": "No customer identifiers or writes; does not automatically reconcile receipts and liabilities or forecast lifetime value.",
+    "local": "Focused calculation and input regression tests added; cumulative CI pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define cash/recognized revenue basis and sufficient cohort threshold. Distinguish actual realized cohort value from forecast lifetime value."
+    "remaining": "Implement reliable closed-cohort reconciliation and qualified lifetime-value reporting; preserve distinction from historical revenue."
   },
   "Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information": {
     "origin": "Existing",
