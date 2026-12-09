@@ -1,3 +1,4 @@
+import {FounderSupportDeliveryQueue} from "./FounderSupportDeliveryQueue";
 import {FounderMemberAcquisition} from "./FounderMemberAcquisition";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -342,6 +343,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               {snapshot.supportDelivery.byTopic.length ? <ul className="space-y-2">{snapshot.supportDelivery.byTopic.map(row=><li key={row.topic} className="flex flex-wrap justify-between gap-2 border-b py-2"><span>{row.topic}</span><span className="text-sm">{row.pending} pending · {row.failed} failed</span></li>)}</ul> : <p>No unconfirmed delivery requests.</p>}
               <p className="text-xs text-muted-foreground">No message content or contact details are stored in these metrics. No email is retried automatically from this panel.</p>
             </> : <p>Support delivery details unavailable. Refresh to retry.</p>}
+            <FounderSupportDeliveryQueue/>
           </section>
           <div id="hq-overview-readiness" tabIndex={-1} className="scroll-m-4"><FounderLaunchReadiness report={snapshot.launchReadiness} /></div>
           <div id="hq-overview-finances" tabIndex={-1} className="space-y-3 scroll-m-4" role="group" aria-label="Financial reports">
