@@ -11,6 +11,7 @@ import {
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 import { FounderDeletionReview } from "./FounderDeletionReview";
 import { FounderLaunchReadiness } from "./FounderLaunchReadiness";
+import { FounderCohortEconomics } from "./FounderCohortEconomics";
 import { FounderMarketplaceReceipts } from "./FounderMarketplaceReceipts";
 import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
@@ -329,6 +330,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
           </section>
           <FounderLaunchReadiness report={snapshot.launchReadiness} />
           <FounderMarketplaceReceipts report={snapshot.marketplaceReceipts} />
+          <FounderCohortEconomics />
           <FounderOperatingRecords />
           <FounderDeletionReview />
           <p className="text-xs text-muted-foreground">
