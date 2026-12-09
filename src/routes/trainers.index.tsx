@@ -88,7 +88,7 @@ function Trainers() {
         (service === "all" || t.services?.includes(service)) &&
         `${t.name} ${t.bio} ${t.specialties.join(" ")}`
           .toLowerCase()
-          .includes(query.toLowerCase()),
+          .includes(query.trim().toLowerCase()),
     )
     .sort((a, b) =>
       sort === "low" || sort === "high"
@@ -122,6 +122,7 @@ function Trainers() {
         Search trainers
         <input
           type="search"
+          maxLength={120}
           className="field"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -198,7 +199,7 @@ function Trainers() {
         ...activeFocusFilters(focus, id => setFocus(old => old.filter(value => value !== id)))
       ]}/>
       {loading && (
-        <p className="card p-8 text-center">Loading verified trainers…</p>
+        <p role="status" className="card p-8 text-center">Loading verified trainers…</p>
       )}
       {error && (
         <p role="alert" className="card p-8 text-center">Unable to load trainers right now. <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>Retry trainers</button></p>
@@ -208,13 +209,14 @@ function Trainers() {
           No verified coaches match those filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {!loading&&!error&&<p role="status" className="mb-2 text-sm text-muted-foreground">{list.length} verified trainers match your filters.</p>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
         {!loading && !error && list.map((t) => (
           <Link
             key={t.id}
             to="/trainers/$id"
             params={{ id: t.id }}
-            className="card p-6 transition hover:border-primary"
+            className="card min-w-0 break-words p-6 transition hover:border-primary"
           >
             {t.avatarUrl ? (
               <img
