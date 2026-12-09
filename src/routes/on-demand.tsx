@@ -386,7 +386,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           .map((t) => (
             <Button
               key={t}
+              type="button"
               variant={tab === t ? "secondary" : "ghost"}
+              aria-pressed={tab === t}
               onClick={() => setTab(t)}
             >
               {t === "all"
