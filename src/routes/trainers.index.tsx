@@ -262,7 +262,7 @@ function Trainers() {
             </p>
             <div className="mt-4 text-sm font-semibold">
               {t.rate > 0 && t.services?.includes("coaching")
-                ? `${t.rate}/coaching session`
+                ? `$${t.rate}/coaching session`
                 : "Explore available services"}
             </div>
             </Link>
