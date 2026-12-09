@@ -73,7 +73,7 @@ it("does not request or log the previous search while a new query is pending",as
  f.demand.mockClear();
  fireEvent.change(screen.getByLabelText("Search programs"),{target:{value:"strength"}});
  fireEvent.click(screen.getByRole("button",{name:/^Free$/}));
- expect(screen.getByRole("status")).toBeTruthy();
+ expect(screen.getByText("Loading programs…")).toHaveAttribute("role","status");
  expect(f.rpc).not.toHaveBeenCalled();
  expect(f.demand).not.toHaveBeenCalled();
  await waitFor(()=>expect(f.rpc).toHaveBeenLastCalledWith("search_program_directory",expect.objectContaining({p_query:"strength",p_access:"free",p_page:0})));
