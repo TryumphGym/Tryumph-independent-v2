@@ -1,16 +1,21 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SpotlightAdmin, TryumphSpotlight } from "./TryumphSpotlight";
+import { toast } from "sonner";
 
-const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn()}));
+const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn(),write:vi.fn()}));
 vi.mock("@/lib/community",()=>({useUserId:()=>"owner"}));
 vi.mock("sonner",()=>({toast:{success:vi.fn(),error:vi.fn()}}));
 vi.mock("@/integrations/supabase/client",()=>({supabase:{
   rpc:api.rpc,
   from:(table:string)=>{
+    const filters:Record<string,unknown>={};
+    let payload:unknown;
     const builder={
-      select:()=>builder, eq:()=>builder, gt:()=>builder, order:()=>builder, limit:()=>builder,
-      then:(resolve:(value:unknown)=>unknown,reject:(error:unknown)=>unknown)=>Promise.resolve().then(()=>api.read(table)).then(resolve,reject),
+      select:()=>builder, eq:(key:string,value:unknown)=>{filters[key]=value;return builder;},
+      gt:()=>builder, order:()=>builder, limit:()=>builder,
+      update:(value:unknown)=>{payload=value;return builder;},
+      then:(resolve:(value:unknown)=>unknown,reject:(error:unknown)=>unknown)=>Promise.resolve().then(()=>payload===undefined?api.read(table):api.write(table,payload,filters)).then(resolve,reject),
     };
     return builder;
   }
@@ -21,7 +26,7 @@ const oldDraft={id:"draft",status:"draft",target_type:"workout",target_id:"remov
 function data(table:string,packages:unknown[]=[pkg],drafts:unknown[]=[]){
   return {data:table==="spotlight_packages"?packages:table==="spotlight_campaigns"?drafts:[],error:null};
 }
-beforeEach(()=>{api.read.mockReset();api.rpc.mockReset();api.rpc.mockResolvedValue({data:"draft",error:null});});
+beforeEach(()=>{api.read.mockReset();api.rpc.mockReset();api.write.mockReset();vi.mocked(toast.error).mockClear();api.rpc.mockResolvedValue({data:"draft",error:null});});
 
 describe("Spotlight draft recovery",()=>{
   it("does not permit saving when no packages exist",async()=>{
@@ -83,4 +88,20 @@ describe("Spotlight administration recovery",()=>{
     expect(screen.queryByRole("button",{name:"Save eligibility"})).not.toBeInTheDocument();
     expect(screen.queryByRole("button",{name:"Save test package"})).not.toBeInTheDocument();
   });
+});
+
+it("does not review a cancelled campaign and rejects a stale draft update",async()=>{
+ const draft={...oldDraft,updated_at:"2026-12-01T00:00:00Z"};
+ const cancelled={...draft,id:"cancelled",status:"cancelled"};
+ let rows=[draft,cancelled];
+ api.read.mockImplementation((table:string)=>data(table,[],rows));
+ api.write.mockImplementation(()=>{rows=[cancelled];return {data:[],error:null};});
+ render(<SpotlightAdmin/>);
+ const review=await screen.findByRole("button",{name:"Save eligibility"});
+ expect(screen.getAllByRole("button",{name:"Save eligibility"})).toHaveLength(1);
+ fireEvent.click(review);
+ await waitFor(()=>expect(api.write).toHaveBeenCalledWith("spotlight_campaigns",expect.objectContaining({admin_eligible:false}),{id:"draft",status:"draft",updated_at:draft.updated_at}));
+ expect(await screen.findByText("No campaigns awaiting review.")).toBeInTheDocument();
+ expect(toast.error).toHaveBeenCalledWith("Campaign changed or is no longer a draft. Review the refreshed details.");
+ expect(api.rpc).not.toHaveBeenCalled();
 });
