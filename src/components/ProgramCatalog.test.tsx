@@ -9,7 +9,7 @@ vi.mock("@/lib/demand",()=>({trackDiscoveryDemand:f.demand}));
 vi.mock("./TrainerDiscoveryFilter",()=>({TrainerDiscoveryFilter:()=>null}));
 vi.mock("@/integrations/supabase/client",()=>({supabase:{rpc:f.rpc,from:f.from}}));
 function setup(){
- f.rpc.mockImplementation(async()=>({data:f.fail?null:[],error:f.fail?new Error("Unavailable"):null}));
+ f.rpc.mockImplementation(()=>({abortSignal:()=>Promise.resolve({data:f.fail?null:[],error:f.fail?new Error("Unavailable"):null})}));
  f.from.mockImplementation((table:string)=>{
    let account="";
    const q={
@@ -89,4 +89,19 @@ it("opens a trainer-filtered public directory without locking the filter or hidi
  expect(screen.getByRole("button",{name:"My program library"})).toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"Remove Selected trainer filter"}));
  await waitFor(()=>expect(f.rpc.mock.calls.at(-1)?.[1]).not.toHaveProperty("p_trainer"));
+});
+
+it("aborts the obsolete catalog request and ignores its late result",async()=>{
+ setup();
+ const pending:Array<{signal:AbortSignal;resolve:(value:{data:unknown[];error:null})=>void}>=[];
+ f.rpc.mockImplementation(()=>({abortSignal:(signal:AbortSignal)=>new Promise(resolve=>pending.push({signal,resolve}))}));
+ render(<ProgramCatalog/>);
+ await waitFor(()=>expect(pending.length).toBe(1));
+ fireEvent.click(screen.getByRole("button",{name:/^Free$/}));
+ await waitFor(()=>expect(pending.length).toBe(2));
+ expect(pending[0]!.signal.aborted).toBe(true);
+ pending[0]!.resolve({data:[],error:null});
+ expect(screen.getByText("Loading programs…")).toBeInTheDocument();
+ pending[1]!.resolve({data:[],error:null});
+ await screen.findByText(/No published programs match these filters yet/);
 });
