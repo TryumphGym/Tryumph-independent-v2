@@ -1245,7 +1245,7 @@ it("restricts Spotlight workout drafts to currently discoverable owned content a
  await expect(as(other,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'])",[trainer,video,pkg])).rejects.toThrow(/Expected trainer account/);
  await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['postpartum'])",[trainer,video,pkg])).rejects.toThrow(/eligible/);
  await expect(as(admin,"UPDATE spotlight_campaigns SET budget_cents=999 WHERE id=$1",[draft])).rejects.toThrow(/permission denied/);
- await q("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",[trainer]);
+ await q("UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",[trainer]);
  await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4)",[trainer,video,pkg,draft])).rejects.toThrow(/eligible/);
  await as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4,true)",[trainer,video,pkg,draft]);
  expect(await q("SELECT status,admin_eligible FROM spotlight_campaigns WHERE id=$1",[draft])).toEqual([{status:"cancelled",admin_eligible:false}]);
