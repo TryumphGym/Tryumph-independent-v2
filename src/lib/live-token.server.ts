@@ -6,6 +6,7 @@ import {
 } from "./qa-livekit.server";
 import { authorizeLiveRoom } from "./live-access.server";
 import { runtimeEnv } from "./runtime-env.server";
+import { classroomCamerasEnabled } from "./classroom-camera.server";
 import { classroomChatEnabled } from "./live-class-chat.server";
 export async function issueLiveRoomToken(
   userId: string,
@@ -18,11 +19,14 @@ export async function issueLiveRoomToken(
     return {
       ...(await issueQaLiveKitToken(userId, room)),
       classroomChat: false,
+      classroomCameras: false,
+      hostIdentity: null,
     };
-  const { isHost, isPrivate, waiting, expiresAt } = await authorizeLiveRoom(
+  const access = await authorizeLiveRoom(
     userId,
     room,
   );
+  const {isHost,isPrivate,waiting,expiresAt}=access;
   const key = runtimeEnv("LIVEKIT_API_KEY"),
     secret = runtimeEnv("LIVEKIT_API_SECRET"),
     url = runtimeEnv("LIVEKIT_URL");
@@ -60,5 +64,7 @@ export async function issueLiveRoomToken(
     isPrivate,
     waiting,
     classroomChat: !qa && !isPrivate && classroomChatEnabled(),
+    classroomCameras: !qa && !isPrivate && classroomCamerasEnabled(),
+    hostIdentity: !isPrivate && 'hostIdentity' in access ? access.hostIdentity??null : null,
   };
 }
