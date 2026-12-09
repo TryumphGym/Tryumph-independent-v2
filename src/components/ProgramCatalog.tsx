@@ -1,10 +1,11 @@
+import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
-import { trackDiscoveryDemand } from "@/lib/demand";
+import { isPublicWorkoutAttributionTerm, trackDiscoveryDemand } from "@/lib/demand";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DISCOVERY } from "@/lib/discovery";
 import { EQUIPMENT } from "@/lib/data";
@@ -105,23 +106,23 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
       ...(f.sort!=="relevance"?[{id:"sort",label:({newest:"Newest",price_low:"Price: low to high",price_high:"Price: high to low",popularity:"Popularity"} as Record<string,string>)[f.sort]??f.sort,remove:()=>change("sort","relevance")}]:[]),
       ...(personal?[{id:"personal",label:"Optional recommendations",remove:()=>{setPersonal(false);setPage(0);}}]:[])
     ]}/>
-    {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
+    {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row} observationOwner={!trainerId&&!personal&&Object.entries(defaults).every(([key,value])=>key==="query"||JSON.stringify(f[key as keyof Filters])===JSON.stringify(value))&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?owner:null}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
     <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
   </section>;
 }
-function DirectoryCard({row}:{row:Row}) {
-  return <article className="card overflow-hidden p-5 space-y-2">
+function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|null}) {
+  return <DiscoveryObservationCard source="programs" item={row.id} owner={observationOwner} className="card overflow-hidden p-5 space-y-2">
     {row.cover_url?<img src={row.cover_url} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-video w-full rounded object-cover"/>:<div className="aspect-video rounded bg-secondary grid place-items-center text-sm">Program</div>}
-    <h3 className="text-lg font-bold"><Link to="/programs/$id" params={{id:row.id}}>{row.title}</Link></h3>
+    <h3 className="text-lg font-bold"><Link data-discovery-open="" to="/programs/$id" params={{id:row.id}}>{row.title}</Link></h3>
     <Link className="text-sm underline" to="/trainers/$id" params={{id:row.trainer_id}}>{row.trainer_name}</Link>
     <p className="line-clamp-3 text-sm text-muted-foreground">{row.description}</p>
     <p className="text-sm">{formats[row.media_format]??"Program"} · {row.duration_weeks} weeks · {row.difficulty}</p>
     <p className="text-sm">{row.daily_minutes==null?"Daily time not specified":row.media_format==="pdf"?`Trainer estimate: ${row.daily_minutes} minutes per day`:`Up to ${row.daily_minutes} minutes per scheduled training day`}</p>
     <p className="font-semibold">{row.access_mode==="free"?"Free enrollment":row.access_mode==="members"?"Membership required":row.access_mode==="external"?"External seller · confirm price":`$${(row.price_cents/100).toFixed(2)} · one-time purchase`}</p>
     <p className="text-xs">{row.access_mode==="members"?"Access depends on eligible membership":row.access_period==="lifetime"?"Lifetime access":`${row.access_period} days from confirmation`}</p>
-    <Link className="btn btn-outline" to="/programs/$id" params={{id:row.id}}>View program</Link>
-  </article>;
+    <Link data-discovery-open="" className="btn btn-outline" to="/programs/$id" params={{id:row.id}}>View program</Link>
+  </DiscoveryObservationCard>;
 }
 
 function programCard(p: Tables<"trainer_programs">) {
