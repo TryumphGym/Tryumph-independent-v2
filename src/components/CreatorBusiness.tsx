@@ -602,6 +602,7 @@ function AudienceDemandInsightsReport({ accountId }: { accountId: string }) {
   );
 }
 export function SubscriberLive() {
+  const [seatCapacity,setSeatCapacity]=useState("");
   const [category, setCategory] = useState("Strength"),
     [level, setLevel] = useState("All levels"),
     [tags, setTags] = useState<string[]>([]),
@@ -624,7 +625,9 @@ export function SubscriberLive() {
           e.preventDefault();
           setBusy(true);
           try {
-            const r = await supabase.rpc("start_subscriber_live", {
+            const capacity=seatCapacity.trim()===""?null:Number(seatCapacity);
+            if(capacity!==null&&(!Number.isInteger(capacity)||capacity<1||capacity>10000))throw new Error("Enter a whole seat limit from 1 to 10,000.");
+            const r = await supabase.rpc("start_subscriber_live_with_capacity", {
               p_title: title,
               p_minutes: 45,
               p_category: category,
@@ -632,6 +635,7 @@ export function SubscriberLive() {
               p_tags: tags,
               p_description: description,
               p_recording: recording,
+              p_capacity: capacity,
             });
             if (r.error) throw r.error;
             setSession(r.data);
@@ -695,6 +699,7 @@ export function SubscriberLive() {
           Save a private recording for independent review. Subscribers will see
           the recording notice.
         </label>
+        <label>Member seat limit (optional)<input className="field" type="number" min={1} max={10000} step={1} value={seatCapacity} onChange={e=>setSeatCapacity(e.target.value)}/></label>
         <button className="btn btn-primary" disabled={busy}>
           Create subscriber live
         </button>

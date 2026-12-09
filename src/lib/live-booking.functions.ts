@@ -57,6 +57,8 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
       .eq("status", "paid")
       .maybeSingle();
     if (existing) return { alreadyBooked: true, url: null };
+    const capacity=await supabaseAdmin.rpc("assert_live_seat_available",{p_user:context.userId,p_session:session.id});
+    if(capacity.error)throw new Error(capacity.error.message);
     const key = runtimeEnv("STRIPE_SECRET_KEY");
     if (!key) throw new Error("Stripe not configured");
     const { stripe } = createStripeClient();

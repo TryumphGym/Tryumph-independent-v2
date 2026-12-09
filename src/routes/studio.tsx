@@ -381,6 +381,7 @@ function Overview() {
     when: "",
     description: "",
   });
+  const [seatCapacity,setSeatCapacity]=useState("");
   const [live, setLive] = useState(false);
   const [approvedCount, setApprovedCount] = useState(0);
   const [cprApproved, setCprApproved] = useState(false);
@@ -543,6 +544,7 @@ function Overview() {
                   maxLength={2000}
                 />
               </label>
+              <label className="block">Member seat limit (optional)<input className="field" type="number" min={1} max={10000} step={1} value={seatCapacity} onChange={e=>setSeatCapacity(e.target.value)}/><span className="text-xs text-muted-foreground">Leave blank for no configured limit. The host does not count toward seats.</span></label>
               {!st?.enabled && (
                 <p className="text-sm">
                   Connect an eligible payout account before scheduling a new
@@ -560,6 +562,8 @@ function Overview() {
                     );
                     return;
                   }
+                  const capacity=seatCapacity.trim()===""?null:Number(seatCapacity);
+                  if(capacity!==null&&(!Number.isInteger(capacity)||capacity<1||capacity>10000)){toast.error("Enter a whole seat limit from 1 to 10,000.");return;}
                   const when = new Date(f.when);
                   if (
                     Number.isNaN(when.getTime()) ||
@@ -582,6 +586,7 @@ function Overview() {
                       intensity: liveIntensity,
                       equipment_notes: equipmentNotes,
                       modification_notes: modifications,
+                      seat_capacity: capacity,
                     });
                   if (error) {
                     toast.error(
@@ -623,6 +628,7 @@ function Overview() {
                     when: "",
                     description: "",
                   });
+                  setSeatCapacity("");
                   toast.success("Class scheduled");
                 }}
               >

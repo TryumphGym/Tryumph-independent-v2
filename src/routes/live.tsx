@@ -66,6 +66,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     | null
   >(null);
   const [subscribed, setSubscribed] = useState<Set<string>>(new Set());
+  const [capacityByClass,setCapacityByClass]=useState<Record<string,{capacity:number|null;full:boolean}>>({});
   const [focus, setFocus] = useState<string[]>([]);
   const [selectedTrainer, setSelectedTrainer] = useState(initialTrainer??"");
   const [search, setSearch] = useState("");
@@ -144,7 +145,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
   >([]);
   useEffect(() => {
     const controller=new AbortController();
-    setLoadedKey("");setFailedKey("");setHasNext(false);
+    setLoadedKey("");setFailedKey("");setHasNext(false);setCapacityByClass({});
     const args = {p_query:search.trim(),p_state:classState,p_max_minutes:maxMinutes,p_tags:focus,p_page:page,
       ...(selectedTrainer?{p_trainer:selectedTrainer}:{}),...(classId?{p_class:classId}:{})};
     const start=classDay?new Date(classDay+"T00:00:00"):null;
@@ -188,6 +189,9 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
           r.equipment_notes !== null &&
           r.modification_notes !== null,
       );
+      const capacityResult=await supabase.rpc("live_capacity_status",{p_sessions:candidates.map(r=>r.id)}).abortSignal(controller.signal);
+      if(controller.signal.aborted)return;
+      if(!capacityResult.error&&Array.isArray(capacityResult.data))setCapacityByClass(Object.fromEntries(capacityResult.data.map(r=>[r.session_id,{capacity:r.capacity,full:r.full}])));
       const trainerIds = [...new Set(candidates.map((r) => r.trainer_id))];
       const checks = await Promise.all(
         trainerIds.map(async (id) => {
@@ -348,6 +352,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             };
             const reserved = s.reservations.includes(l.id);
             const paid = access.has(l.id);
+            const seat=capacityByClass[l.id];
             return (
               <DiscoveryObservationCard key={l.id} className="card min-w-0 break-words flex flex-col p-6" item={l.id} source="live" owner={s.signedIn&&s.role==="member"&&!classId&&!selectedTrainer&&!classDay&&classState==="all"&&!focus.length&&!maxMinutes&&l.session_type==="scheduled"&&(!search.trim()||isPublicWorkoutAttributionTerm(search))?s.accountId??null:null}>
                 <div className="flex flex-wrap items-center gap-3">
@@ -384,6 +389,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <p className="whitespace-pre-wrap text-sm">
                   {l.modification_notes}
                 </p>
+                {seat?.capacity!=null&&<p className="text-sm font-medium">{seat.full?"Class full — no new seats available":`Member seat limit: ${seat.capacity}`}</p>}
                 {sponsorDisclosure && (
                   <p id={sponsorDisclosure} className="mt-2 text-sm text-muted-foreground">
                     Eligible drop-ins may show sponsored content during trainer-led water breaks.
@@ -394,6 +400,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                     className="btn btn-ghost"
                     aria-describedby={sponsorDisclosure}
                     aria-pressed={reserved}
+                    disabled={!!seat?.full&&!reserved}
                     aria-label={`${reserved?"Remove reservation for":"Reserve"} ${l.title}`}
                     onClick={() => {
                       if (!s.signedIn) {
@@ -402,15 +409,13 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                         return;
                       }
                       void reserve(l.id)
-                        .then(() =>
-                          toast.success(
+                        .then(() => {setAttempt(n=>n+1);return toast.success(
                             reserved
                               ? "Reservation removed"
                               : subscribed.has(l.trainerId)
                                 ? "Reserved with your subscription. No token is spent."
                                 : "Reserved free. One token will be spent only on verified entry.",
-                          ),
-                        )
+                          );})
                         .catch((error) => toast.error(error.message));
                     }}
                   >
@@ -428,7 +433,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                       void join(l);
                     }}
                     disabled={
-                      busyCheckout === l.id ||
+                      busyCheckout === l.id || !!seat?.full ||
                       (l.session_type === "subscriber" &&
                         !subscribed.has(l.trainerId) &&
                         s.role !== "trainer")

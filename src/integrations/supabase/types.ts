@@ -1507,6 +1507,7 @@ export type Database = {
           modification_notes: string;
           intensity: string;
           session_type: string;
+          seat_capacity: number | null;
         };
         Insert: {
           id?: string;
@@ -1527,6 +1528,7 @@ export type Database = {
           modification_notes?: string;
           intensity?: string;
           session_type?: string;
+          seat_capacity?: number | null;
         };
         Update: {
           id?: string;
@@ -1547,6 +1549,7 @@ export type Database = {
           modification_notes?: string;
           intensity?: string;
           session_type?: string;
+          seat_capacity?: number | null;
         };
         Relationships: [];
       };
@@ -5634,6 +5637,9 @@ export type Database = {
         };
         Returns: string;
       };
+      assert_live_seat_available: { Args: { p_user: string; p_session: string }; Returns: undefined };
+      live_capacity_status: { Args: { p_sessions: string[] }; Returns: { session_id: string; capacity: number | null; full: boolean }[] };
+      start_subscriber_live_with_capacity: { Args: { p_title: string; p_minutes: number; p_category: string; p_level: string; p_tags: string[]; p_description: string; p_recording: boolean; p_capacity: number | null }; Returns: string };
       start_subscriber_live: {
         Args: {
           p_title: string;

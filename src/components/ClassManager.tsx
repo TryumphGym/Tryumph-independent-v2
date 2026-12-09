@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
 import {
   manageClass,
@@ -7,6 +8,10 @@ import {
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 export function ClassManager() {
+  const me=useUserId();
+  return me?<ClassManagerForOwner key={me} owner={me}/>:null;
+}
+function ClassManagerForOwner({owner}:{owner:string}) {
   const [rows, setRows] = useState<Tables<"live_sessions">[]>([]);
   const [registrations, setRegistrations] = useState<
     Record<string, Awaited<ReturnType<typeof listClassRegistrations>>>
@@ -109,6 +114,7 @@ export function ClassManager() {
             />
             Record this community class for review
           </label>
+          {["scheduled","live"].includes(row.status)&&<ClassCapacityEditor key={row.id+":"+String(row.seat_capacity)} owner={owner} session={row.id} initial={row.seat_capacity} onSaved={load}/>}
           {row.status === "scheduled" && (
             <>
               <button
@@ -176,4 +182,12 @@ export function ClassManager() {
       ))}
     </section>
   );
+}
+
+function ClassCapacityEditor({owner,session,initial,onSaved}:{owner:string;session:string;initial:number|null;onSaved:()=>Promise<void>}){
+ const [value,setValue]=useState(initial===null?"":String(initial));
+ const [busy,setBusy]=useState(false);const lock=useRef(false);
+ const capacity=value.trim()===""?null:Number(value);
+ const valid=capacity===null||(Number.isInteger(capacity)&&capacity>=1&&capacity<=10000);
+ return <form className="flex flex-wrap items-end gap-2" onSubmit={async event=>{event.preventDefault();if(!valid||lock.current)return;lock.current=true;setBusy(true);try{const auth=await supabase.auth.getUser();if(auth.error||auth.data.user?.id!==owner)throw new Error("Account changed.");const result=await supabase.from("live_sessions").update({seat_capacity:capacity}).eq("id",session).eq("trainer_id",owner).in("status",["scheduled","live"]).select("id").single();if(result.error||!result.data)throw new Error(result.error?.message??"Class unavailable");await onSaved();toast.success("Seat limit updated");}catch(error){toast.error(error instanceof Error?error.message:"Unable to change capacity");}finally{lock.current=false;setBusy(false);}}}><label>Member seat limit (blank = no limit)<input className="field" type="number" min={1} max={10000} step={1} value={value} disabled={busy} onChange={e=>setValue(e.target.value)}/></label><button type="submit" className="btn btn-outline" disabled={busy||!valid||capacity===initial}>Save seat limit</button></form>;
 }
