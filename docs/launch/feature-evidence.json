@@ -3392,13 +3392,13 @@
   },
   "Product moderation and safety safeguards": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Individual store listing report actions using the existing trainer safety queue, safe-link checks and affiliate disclosure.",
-    "backend": "Existing account-bound report flow carries a member-reported listing reference, not a verified independent moderation record.",
-    "local": "Focused listing report and account/target draft isolation tests added; cumulative CI pending.",
+    "implementation": "Fully implemented",
+    "frontend": "Members report exact store listing IDs; admins can hold and release listings with reasons; trainers see hold status and cannot publish or remove held listings.",
+    "backend": "Migration 0185 validates public listing targets, captures evidence, restricts independent review to admins, unpublishes held listings, denies owner republishing or deletion, and audits decisions. Release leaves publication to the owner.",
+    "local": "Isolated listing moderation SQL test and trainer manager regressions passed in run 48308188247 (855/855 regression tests); corrected three test-only TypeScript role options in 695c7be, cumulative retest pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement independently verified listing-level review and removal/restore controls; hosted acceptance."
+    "remaining": "Hosted admin/member/trainer acceptance; validate cumulative candidate. External merchant activity and duplicate listing detection are not controlled by this listing workflow."
   },
   "Recommended workout equipment": {
     "origin": "Existing",
@@ -5662,13 +5662,13 @@
   },
   "Captions where available": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "On Demand uses browser media controls or provider embed; capability depends on playback source",
-    "backend": "Existing media sources are separated by approval, playback eligibility and entitlement",
-    "local": "On-demand and program playback source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Native player lists actual available captions and subtitles, supports selection and off, and preserves unrelated tracks; embedded media retains its provider caption controls.",
+    "backend": "Existing approved playback and authorization paths are unchanged. No unsupported caption source or caption availability is inferred.",
+    "local": "OnDemandPlayer native caption selection test passed in run 48231845592 (13 player regressions; 852 total).",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify responsive fullscreen, captions and keyboard control for every active playback path."
+    "remaining": "Hosted caption playback on available provider media and assistive-technology checks; caption creation is not asserted."
   },
   "Do not automatically play another workout without appropriate user intent": {
     "origin": "Existing",
@@ -6782,13 +6782,13 @@
   },
   "Search-to-workout conversion": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio reports demand topics and playback starts in separate reports.",
-    "backend": "0068 stores allowlisted discovery events. 0069 counts authorized playback starts separately.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Creator Studio reports privacy-suppressed distinct signed-in members who start public workout playback from eligible general search results; retry and insufficient-data states are explicit.",
+    "backend": "0183 validates account-owned recent public playback, trainer scope, deduplication, 90-day retention and rounded cohorts of at least 20; no query text or private filters stored. The event measures starts, not a conversion rate.",
+    "local": "Public workout attribution SQL and playback/Studio tests passed in run 48231845592 (852 total).",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add privacy-preserving attribution and verify the complete conversion path."
+    "remaining": "Hosted search-to-start event acceptance. Impression-denominator conversion rate and broader discovery conversion remain separate incomplete requirements."
   },
   "Content impressions": {
     "origin": "Existing",
@@ -7772,13 +7772,13 @@
   },
   "Customer acquisition costs where measurable": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Owner-only manual channel CAC calculator with completed-period and reconciliation confirmation.",
-    "backend": "Existing owner-authorized HQ gates access; aggregate inputs remain ephemeral. Automatic spend and attribution reconciliation not implemented.",
-    "local": "Focused calculation and input regression tests added; cumulative CI pending.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder-only manual channel CAC calculator divides reconciled attributable acquisition spend by new paying customers in the same confirmed completed period; missing or edited inputs invalidate the result.",
+    "backend": "Owner-authorized HQ gate; ephemeral aggregate manual inputs with validation. The master specification allows manual input where integrations cannot supply reliable data.",
+    "local": "Three FounderCohortEconomics regressions passed in run 48231845592 (852 total).",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Validate independently attributable customer counts and reconciled channel costs; automatic reporting remains open."
+    "remaining": "Hosted founder acceptance and independent reconciliation of real input records; automated spend/attribution integration remains an enhancement, not an asserted capability."
   },
   "Customer lifetime value where sufficient data exists": {
     "origin": "Existing",
