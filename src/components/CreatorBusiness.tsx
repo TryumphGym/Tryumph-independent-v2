@@ -1,3 +1,4 @@
+import { CreatorCancellationHistory } from "./CreatorCancellationHistory";
 import { CreatorWorkoutSearchStarts } from "./CreatorWorkoutSearchStarts";
 import type {z} from "zod";
 import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessionComparisonSchema,demandReportSchema} from "@/lib/creator-report-validation";
@@ -372,6 +373,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
             previousRange={sessionSummary === "unavailable" || !sessionSummary ? "" : new Date(sessionSummary.previousStart).toLocaleString()+" to "+new Date(sessionSummary.previousEnd).toLocaleString()+" (exclusive)"}
             failed={sessionSummary === "unavailable"}
           />
+          <CreatorCancellationHistory owner={accountId}/>
           {metrics.trybeParticipants !== undefined && (
             <CreatorTrybeEngagement
               participants={metrics.trybeParticipants}
