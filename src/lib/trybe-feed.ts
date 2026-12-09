@@ -39,3 +39,12 @@ export function isFromFollowedTrainer(
 ) {
   return post.official !== true && post.author_id !== null && followed.includes(post.author_id);
 }
+
+
+/** Local-only narrowing of already authorized, loaded posts. Never performs
+ * a new read or searches private replies, photos, or hidden content. */
+export function filterLoadedTrybePosts<T extends {text:string;author_name:string;kind:string}>(posts:readonly T[],query:string,kind:string){
+ const term=query.trim().toLocaleLowerCase();
+ return posts.filter(post=>(kind==="all"||post.kind.toLocaleLowerCase()===kind)&&
+  (!term||[post.text,post.author_name,post.kind].some(value=>value.toLocaleLowerCase().includes(term))));
+}
