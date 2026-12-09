@@ -3544,6 +3544,7 @@ export type Database = {
           external_url: string;
           item_type: string;
           published: boolean;
+          moderation_held: boolean;
           created_at: string;
         };
         Insert: {
@@ -3556,6 +3557,7 @@ export type Database = {
           external_url: string;
           item_type?: string;
           published?: boolean;
+          moderation_held?: boolean;
           created_at?: string;
         };
         Update: {
@@ -3568,6 +3570,7 @@ export type Database = {
           external_url?: string;
           item_type?: string;
           published?: boolean;
+          moderation_held?: boolean;
           created_at?: string;
         };
         Relationships: [];
@@ -5450,6 +5453,10 @@ export type Database = {
           p_active: boolean;
           p_reason: string;
         };
+        Returns: undefined;
+      };
+      moderate_store_listing: {
+        Args: { p_report: string; p_hold: boolean; p_note: string };
         Returns: undefined;
       };
       review_content_report: {
