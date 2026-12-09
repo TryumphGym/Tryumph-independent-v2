@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TryumphSpotlight } from "./TryumphSpotlight";
+import { SpotlightAdmin, TryumphSpotlight } from "./TryumphSpotlight";
 
 const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn()}));
 vi.mock("@/lib/community",()=>({useUserId:()=>"owner"}));
@@ -9,7 +9,7 @@ vi.mock("@/integrations/supabase/client",()=>({supabase:{
   rpc:api.rpc,
   from:(table:string)=>{
     const builder={
-      select:()=>builder, eq:()=>builder, gt:()=>builder, order:()=>builder,
+      select:()=>builder, eq:()=>builder, gt:()=>builder, order:()=>builder, limit:()=>builder,
       then:(resolve:(value:unknown)=>unknown,reject:(error:unknown)=>unknown)=>Promise.resolve().then(()=>api.read(table)).then(resolve,reject),
     };
     return builder;
@@ -59,5 +59,28 @@ describe("Spotlight draft recovery",()=>{
     fireEvent.click(screen.getByRole("button",{name:"Save draft — no charge"}));
     await waitFor(()=>expect(api.rpc).toHaveBeenCalledWith("save_spotlight_draft_for_account",expect.objectContaining({p_owner:"owner",p_type:"profile",p_target:"owner",p_package:"package",p_id:"draft",p_cancel:false})));
     expect(api.rpc).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Spotlight administration recovery",()=>{
+  it("recovers a rejected admin load without exposing stale review actions",async()=>{
+    let offline=true;
+    api.read.mockImplementation((table:string)=>{if(offline)throw new Error("offline");return data(table,[],[]);});
+    render(<SpotlightAdmin/>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Spotlight administration unavailable");
+    expect(screen.queryByRole("button",{name:"Save eligibility"})).not.toBeInTheDocument();
+    offline=false;
+    fireEvent.click(screen.getByRole("button",{name:"Retry administration"}));
+    expect(await screen.findByText("No test packages configured.")).toBeInTheDocument();
+    expect(screen.getByText("No campaigns awaiting review.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(api.rpc).not.toHaveBeenCalled();
+  });
+  it("does not display partial results when a review read fails",async()=>{
+    api.read.mockImplementation((table:string)=>table==="spotlight_campaigns"?{data:[oldDraft],error:new Error("denied")}:data(table));
+    render(<SpotlightAdmin/>);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("button",{name:"Save eligibility"})).not.toBeInTheDocument();
+    expect(screen.queryByRole("button",{name:"Save test package"})).not.toBeInTheDocument();
   });
 });
