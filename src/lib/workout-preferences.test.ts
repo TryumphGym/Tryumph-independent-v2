@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesWorkout, type WorkoutPreferences } from "./workout-preferences";
+import { matchesWorkoutBrowseFilters, matchesWorkout, type WorkoutPreferences } from "./workout-preferences";
 
 const base: WorkoutPreferences = { level: "All levels", styles: [], gear: [], needs: [], quiet: false };
 const workout = { category: "Pilates", level: "Intermediate", equipment: "Mat, Yoga ball, Sliders" };
@@ -35,4 +35,23 @@ describe("profile and guest workout matching", () => {
     expect(matchesWorkout(workout, { ...base, postpartum: true })).toBe(false);
     expect(matchesWorkout({ ...workout, postpartum: true }, { ...base, postpartum: true })).toBe(true);
   });
+});
+describe("temporary discovery filters",()=>{
+ const unrestricted={level:"All levels",styles:[],gear:[],needs:[]};
+ it("applies explicit level, style and equipment filters to all results without changing saved ranking preferences",()=>{
+  const saved={...base,level:"Beginner",styles:["Strength"],gear:["Mat"]};
+  expect(matchesWorkoutBrowseFilters(workout,saved,unrestricted)).toBe(true);
+  expect(matchesWorkoutBrowseFilters(workout,saved,{...unrestricted,level:"Beginner"})).toBe(false);
+  expect(matchesWorkoutBrowseFilters(workout,saved,{...unrestricted,styles:["Strength"]})).toBe(false);
+  expect(matchesWorkoutBrowseFilters(workout,saved,{...unrestricted,gear:["Mat"]})).toBe(false);
+  expect(matchesWorkoutBrowseFilters(workout,saved,{...unrestricted,gear:["Mat","Yoga ball","Sliders"]})).toBe(true);
+  expect(saved).toEqual({...base,level:"Beginner",styles:["Strength"],gear:["Mat"]});
+ });
+ it("never relaxes saved safety restrictions on reset and permits additional temporary restrictions",()=>{
+  const saved={...base,pregnant:true};
+  expect(matchesWorkoutBrowseFilters(workout,saved,unrestricted)).toBe(false);
+  expect(matchesWorkoutBrowseFilters({...workout,pregnancySafe:true},saved,unrestricted)).toBe(true);
+  expect(matchesWorkoutBrowseFilters({...workout,pregnancySafe:true},saved,{...unrestricted,needs:["Knee friendly"]})).toBe(false);
+  expect(matchesWorkoutBrowseFilters({...workout,category:"HIIT"},{...base,quiet:true},unrestricted)).toBe(false);
+ });
 });
