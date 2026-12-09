@@ -55,7 +55,7 @@ BEGIN
  IF trainer IS NOT NULL AND kind IS NOT NULL THEN
   INSERT INTO public.creator_cancellation_days(trainer_id,day,kind,events)
    VALUES(trainer,(now() AT TIME ZONE 'UTC')::date,kind,1)
-   ON CONFLICT(trainer_id,day,kind) DO UPDATE SET events=public.creator_cancellation_days.events+1;
+   ON CONFLICT ON CONSTRAINT creator_cancellation_days_pkey DO UPDATE SET events=public.creator_cancellation_days.events+1;
  END IF;
  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
  RETURN NEW;
@@ -72,6 +72,23 @@ CREATE TRIGGER capture_live_member_withdrawal AFTER DELETE ON public.live_room_a
 CREATE TRIGGER capture_subscriber_live_withdrawal AFTER DELETE ON public.subscriber_live_access
  FOR EACH ROW EXECUTE FUNCTION tryumph_internal.capture_creator_cancellation();
 REVOKE ALL ON FUNCTION tryumph_internal.capture_creator_cancellation() FROM PUBLIC,anon,authenticated,service_role;
+
+-- Preserve the existing scheduled analytics cleanup chain; retain only the
+-- 90-day reporting horizon for these non-identifying daily aggregates.
+ALTER FUNCTION public.purge_discovery_demand() RENAME TO purge_discovery_demand_v183;
+REVOKE ALL ON FUNCTION public.purge_discovery_demand_v183() FROM PUBLIC,anon,authenticated,service_role;
+CREATE FUNCTION public.purge_discovery_demand()
+RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+DECLARE previous_count bigint; removed bigint;
+BEGIN
+ previous_count:=public.purge_discovery_demand_v183();
+ DELETE FROM public.creator_cancellation_days WHERE day<(now() AT TIME ZONE 'UTC')::date-90;
+ GET DIAGNOSTICS removed=ROW_COUNT;
+ RETURN previous_count+removed;
+END;
+$;
+REVOKE ALL ON FUNCTION public.purge_discovery_demand() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.purge_discovery_demand() TO service_role;
 
 CREATE FUNCTION public.creator_cancellation_report(p_owner uuid,p_days integer)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
