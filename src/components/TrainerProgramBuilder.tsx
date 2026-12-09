@@ -1,3 +1,4 @@
+import { CreatorProgramRelease } from "./CreatorProgramRelease";
 import { ProgramDownloadEditor } from "./ProgramDownloads";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -1205,6 +1206,7 @@ function ProgramBuilderForViewer({ me }: { me: string | null }) {
           )}
         </fieldset>
       </form>
+      {me&&selected&&programs.filter(p=>p.id===selected&&p.current_edition).map(p=><CreatorProgramRelease key={p.id+":"+p.current_edition} owner={me} program={p.id} edition={p.current_edition!} published={p.published} blocked={p.blocked}/>)}
       {editions.length > 0 && (
         <section className="card p-5">
           <h3 className="font-bold">Edition history</h3>
