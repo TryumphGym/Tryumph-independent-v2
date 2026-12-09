@@ -4362,33 +4362,33 @@
   },
   "Gross marketplace transaction volume": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Completed-period gross member purchase volume by marketplace category and combined total, with duplicate, unused-token and external-sale exclusions.",
+    "backend": "Owner-authorized Founder HQ; manual aggregate input is expressly permitted by the master specification when integrations cannot supply reliable records. Calculations are local and exportable, do not write ledgers, and require explicit complete-period reconciliation; automatic provider verification is not claimed.",
+    "local": "FounderReconciledStreams has three focused regression cases; build, lint, migrations and types passed in run 48310127237. Regression/browser validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Hosted founder acceptance with independently reconciled transaction records."
   },
   "Actual platform revenue": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Founder-entered recognized Tryumph revenue by category and combined actuals, separate from gross receipts and forecasts; requires reconciled refunds, fees and trainer shares.",
+    "backend": "Owner-authorized Founder HQ; manual aggregate input is expressly permitted by the master specification when integrations cannot supply reliable records. Calculations are local and exportable, do not write ledgers, and require explicit complete-period reconciliation; automatic provider verification is not claimed.",
+    "local": "FounderReconciledStreams has three focused regression cases; build, lint, migrations and types passed in run 48310127237. Regression/browser validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Hosted founder acceptance and approved accounting-basis reconciliation."
   },
   "Trainer obligations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Founder-entered unpaid earned trainer obligations by stream at the period end, with a distinct total; balances are not deducted twice from recognized platform revenue.",
+    "backend": "Owner-authorized Founder HQ; manual aggregate input is expressly permitted by the master specification when integrations cannot supply reliable records. Calculations are local and exportable, do not write ledgers, and require explicit complete-period reconciliation; automatic provider verification is not claimed.",
+    "local": "FounderReconciledStreams has three focused regression cases; build, lint, migrations and types passed in run 48310127237. Regression/browser validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Hosted founder acceptance with independently reconciled unpaid obligations."
   },
   "Transaction fees": {
     "origin": "Existing",
@@ -4402,13 +4402,13 @@
   },
   "Revenue by product category": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder operational summary and trainer earnings panels expose scoped existing records",
-    "backend": "Gross, fees and net splits are represented in settlement ledgers",
-    "local": "FounderHQ and earnings source reviewed; financial reconciliation tests validate ledgers",
+    "implementation": "Fully implemented",
+    "frontend": "Reconciled recognized revenue broken out for live drop-ins, private training, programs, memberships, ads, Spotlight and other revenue; export contains each category.",
+    "backend": "Owner-authorized Founder HQ; manual aggregate input is expressly permitted by the master specification when integrations cannot supply reliable records. Calculations are local and exportable, do not write ledgers, and require explicit complete-period reconciliation; automatic provider verification is not claimed.",
+    "local": "FounderReconciledStreams has three focused regression cases; build, lint, migrations and types passed in run 48310127237. Regression/browser validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Build accurate founder-wide summaries and distinct accounting views."
+    "remaining": "Hosted founder acceptance and independently reconciled category amounts."
   },
   "Distinguish actual financial data from estimates and forecasts": {
     "origin": "Existing",
@@ -5942,13 +5942,13 @@
   },
   "Profitability by revenue stream": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ explicitly marks unconnected operating information unavailable",
-    "backend": "Operational counts and settlement data exist without complete cost or cash-flow inputs",
-    "local": "Founder HQ, privacy and analytics source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Per-stream operating profit after all direct and allocated operating expenses, distinct from accounting net income and cash flow; incomplete reconciliation suppresses results.",
+    "backend": "Owner-authorized Founder HQ; manual aggregate input is expressly permitted by the master specification when integrations cannot supply reliable records. Calculations are local and exportable, do not write ledgers, and require explicit complete-period reconciliation; automatic provider verification is not claimed.",
+    "local": "FounderReconciledStreams has three focused regression cases; build, lint, migrations and types passed in run 48310127237. Regression/browser validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Add reconciled, reviewed inputs or demonstrate approved unavailable behavior for each measure."
+    "remaining": "Hosted founder acceptance; confirm allocation method and real operating expense completeness."
   },
   "Profit and cash flow as separate measures": {
     "origin": "Existing",
@@ -7782,13 +7782,13 @@
   },
   "Customer lifetime value where sufficient data exists": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Owner-only manual realized closed-cohort value calculator with minimum cohort and reconciliation checks.",
-    "backend": "No customer identifiers or writes; does not automatically reconcile receipts and liabilities or forecast lifetime value.",
-    "local": "Focused calculation and input regression tests added; cumulative CI pending.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder-only historical realized lifetime revenue per paying customer, with at least 20 completed lifetimes, documented closure criteria, a completed period and explicit reconciliation; unavailable when incomplete.",
+    "backend": "Owner-authorized Founder HQ; manually reconciled aggregate lifetime revenue divided by all paying customers in the completed cohort; no identity-level records or ledger changes. Manual entry permitted by master specification.",
+    "local": "Existing cohort calculation regressions passed in run 48231845592; whole-lifetime closure UI and threshold test added at a62edd0; cumulative validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Implement reliable closed-cohort reconciliation and qualified lifetime-value reporting; preserve distinction from historical revenue."
+    "remaining": "Hosted founder acceptance of mature cohort evidence; no predictive LTV or automatically verified cohort claimed."
   },
   "Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information": {
     "origin": "Existing",
