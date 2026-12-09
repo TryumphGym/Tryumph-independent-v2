@@ -10,15 +10,12 @@ type ReportProps = {
   targetType: ReportTarget;
   targetId: string;
   label?: string;
-  trainerStoreListing?: { id: string; title: string };
 };
 export function ReportContent(props: ReportProps) {
   const owner = useUserId();
-  return <ReportEditor key={JSON.stringify([owner,props.targetType,props.targetId,props.trainerStoreListing?.id])} {...props} owner={owner}/>;
+  return <ReportEditor key={JSON.stringify([owner,props.targetType,props.targetId])} {...props} owner={owner}/>;
 }
-function ReportEditor({targetType,targetId,label="Report",owner,trainerStoreListing}: ReportProps & {owner:string|null}) {
-  const listingContext = targetType==="trainer"&&trainerStoreListing ? ("Store listing reference (reported by member): "+trainerStoreListing.id+" — "+trainerStoreListing.title).slice(0,300)+"\n" : "";
-  const detailLimit=2000-listingContext.length;
+function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & {owner:string|null}) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("inappropriate_content");
   const [details, setDetails] = useState("");
@@ -43,7 +40,7 @@ function ReportEditor({targetType,targetId,label="Report",owner,trainerStoreList
         target_type: targetType,
         target_id: targetId,
         reason,
-        details: listingContext+details.trim().slice(0,detailLimit),
+        details: details.trim().slice(0,2000),
       });
       if (!mounted.current) return;
       if (error) throw error;
@@ -92,13 +89,12 @@ function ReportEditor({targetType,targetId,label="Report",owner,trainerStoreList
               <option value="other">Other concern</option>
             </select>
           </label>
-          {listingContext&&<span className="block text-xs mt-2 break-words">This is a report about the trainer’s store. Listing reference: {trainerStoreListing?.title}. A reviewer must verify the listing.</span>}
           <textarea
             className="field mt-2"
             aria-label="Optional report details"
             placeholder="Optional details for our review team"
             disabled={busy}
-            maxLength={detailLimit}
+            maxLength={2000}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
           />
