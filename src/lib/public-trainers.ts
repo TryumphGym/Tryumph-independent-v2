@@ -32,14 +32,14 @@ export function isPublicTrainerDirectory(value: unknown): value is {trainers: Pu
   return value.trainers.every((row: unknown) => {
     if (!row || typeof row !== "object") return false;
     const t = row as Record<string, unknown>;
-    return typeof t.id === "string" && t.id.length > 0 && typeof t.name === "string" && typeof t.bio === "string"
-      && strings(t.specialties) && strings(t.qualifications)
-      && typeof t.rate === "number" && Number.isFinite(t.rate) && t.rate >= 0
-      && (t.services === undefined || strings(t.services))
-      && (t.focus_tags == null || strings(t.focus_tags))
-      && (t.avatarUrl == null || typeof t.avatarUrl === "string")
-      && (t.website == null || typeof t.website === "string")
-      && (t.instagram == null || typeof t.instagram === "string")
-      && (t.achievements === undefined || strings(t.achievements));
+    return typeof t["id"] === "string" && t["id"].length > 0 && typeof t["name"] === "string" && typeof t["bio"] === "string"
+      && strings(t["specialties"]) && strings(t["qualifications"])
+      && typeof t["rate"] === "number" && Number.isFinite(t["rate"]) && t["rate"] >= 0
+      && (t["services"] === undefined || strings(t["services"]))
+      && (t["focus_tags"] == null || strings(t["focus_tags"]))
+      && (t["avatarUrl"] == null || typeof t["avatarUrl"] === "string")
+      && (t["website"] == null || typeof t["website"] === "string")
+      && (t["instagram"] == null || typeof t["instagram"] === "string")
+      && (t["achievements"] === undefined || strings(t["achievements"]));
   });
 }
