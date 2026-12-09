@@ -438,3 +438,26 @@ test("compact discovery quick filters are keyboard-operable and reset without ho
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
  }
 });
+
+test("removing the final discovery filter with a keyboard restores focus",async({page})=>{
+ const paths=[
+  {path:"/on-demand",quick:"Quick workout filters",choice:"15 min or less",active:"Active workout filters"},
+  {path:"/live",quick:"Quick live filters",choice:"Live now",active:"Active live class filters"},
+  {path:"/trainers",quick:"Quick trainer filters",choice:"Coaching",active:"Active trainer filters"},
+ ];
+ for(const row of paths){
+  await page.goto(row.path);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+  const quick=page.getByRole("group",{name:row.quick}).getByRole("button",{name:row.choice,exact:true});
+  await quick.focus();
+  await page.keyboard.press("Enter");
+  const active=page.getByRole("group",{name:row.active});
+  const remove=active.getByRole("button",{name:/^Remove .* filter$/});
+  await expect(remove).toHaveCount(1);
+  await remove.focus();
+  await page.keyboard.press("Enter");
+  await expect(active).toHaveCount(0);
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(quick).toHaveAttribute("aria-pressed","false");
+ }
+});
