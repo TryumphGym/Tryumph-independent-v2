@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceDropdown, MultiDropdown } from "@/components/WorkoutFilters";
 import {
   matchesWorkout,
-  isSafetyCompatible,
+  matchesWorkoutBrowseFilters,
   SAFETY_OPTIONS,
   type WorkoutMatch,
   type WorkoutPreferences,
@@ -209,7 +209,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       (!selectedTrainer || x.user_id === selectedTrainer) &&
       isLaunchWorkout(x) &&
       matchesDiscovery(x, focus) &&
-      isSafetyCompatible(norm(x), preferences) &&
+      matchesWorkoutBrowseFilters(norm(x), preferences,{level:lvl,styles:cat,gear:eq,needs}) &&
       matchesDuration(x.minutes) &&
       (!query.trim() || [x.title,x.category,x.level,x.description].join(" ").toLowerCase().includes(query.trim().toLowerCase())),
   );
@@ -316,8 +316,8 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
               </button>
               <div className="space-y-2 p-4">
                 <p className="text-xs font-medium text-primary">{x.category} · {x.level}{x.pregnancy_safe ? " · Prenatal focus" : ""}</p>
-                <button type="button" className="block text-left text-base font-semibold leading-snug hover:text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>{x.title}</button>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{x.description}</p>
+                <button type="button" className="block max-w-full break-words text-left text-base font-semibold leading-snug hover:text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>{x.title}</button>
+                <p className="line-clamp-2 break-words text-sm text-muted-foreground">{x.description}</p>
                 {x.user_id&&<Link to="/programs" search={{trainer:x.user_id}} className="text-sm text-primary underline">Programs by this trainer</Link>}
                 <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                   <WorkoutEquipmentSummary required={x.required_equipment??gearOf(x.equipment)} optional={x.optional_equipment??[]}/>
@@ -326,7 +326,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 <CommunityTagBadges value={communityTags[x.id]} />
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                   <button type="button" className="text-sm font-semibold text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>Watch workout →</button>
-                  <button type="button" onClick={() => save(x.id)} aria-label={s.watchLater.includes(x.id) ? "Remove saved workout" : "Save workout"} className="text-primary">
+                  <button type="button" onClick={() => save(x.id)} aria-label={`${s.watchLater.includes(x.id) ? "Remove saved workout" : "Save workout"}: ${x.title}`} aria-pressed={s.watchLater.includes(x.id)} className="text-primary">
                     {s.watchLater.includes(x.id) ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
                   </button>
                 </div>
@@ -407,9 +407,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           ))}
       </nav>
       <details className="card mb-3 p-3"><summary className="cursor-pointer font-semibold">More workout filters</summary>
+      <p className="mt-2 text-xs text-muted-foreground">These filters apply to this browsing session only. Saved safety restrictions remain in effect, even after resetting the filters.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {!s.signedIn && (
-          <>
+        <>
             <ChoiceDropdown
               label="Level"
               value={lvl}
@@ -439,7 +439,6 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
               onChange={setNeeds}
             />
           </>
-        )}
         <ChoiceDropdown
           label="Time"
           value={dur}
@@ -491,6 +490,8 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           {tab === "all" && !best.length && !close.length && !explore.length && (
             <div className="card mb-4 p-4"><p>No approved workouts match your current preferences.</p><p className="text-sm text-muted-foreground">Review your filters or browse again after resetting them. Safety preferences are never automatically relaxed.</p><button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset workout filters</button></div>
           )}
+          {tab === "later" && !visible.length && <p role="status" className="card mb-4 p-4">No saved workouts match these filters. Browse the library to save a workout, or reset your browsing filters.</p>}
+          {tab === "history" && !visible.length && <p role="status" className="card mb-4 p-4">No workout history matches these filters. Your history will appear here when you open workouts.</p>}
           {renderGroup(
             "Best Matches",
             "Meets your workout and safety preferences.",
