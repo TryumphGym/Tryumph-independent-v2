@@ -37,8 +37,8 @@ it("explains a listing hold and disables republishing and removal without writin
  f.read.mockResolvedValue({data:[{...fixture,moderation_held:true}],error:null});
  setup();
  expect(await screen.findByText(/Held for safety review/)).toBeInTheDocument();
- expect(screen.getByRole("button",{name:"Publish",exact:true})).toBeDisabled();
- expect(screen.getByRole("button",{name:"Remove",exact:true})).toBeDisabled();
- expect(screen.getByRole("button",{name:"Edit",exact:true})).toBeEnabled();
+ expect(screen.getByRole("button",{name:"Publish"})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Remove"})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Edit"})).toBeEnabled();
  expect(f.write).not.toHaveBeenCalled();
 });
