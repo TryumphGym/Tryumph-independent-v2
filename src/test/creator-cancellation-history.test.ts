@@ -24,6 +24,13 @@ it("records observed cancellation transitions without reconstructing old records
   await db.query("UPDATE creator_orders SET renewal_stop_requested=true WHERE trainer_id=$1",[a]);
   await db.query("UPDATE creator_orders SET billing_status='canceled' WHERE trainer_id=$1",[a]);
   expect((await db.query("SELECT kind,events::int AS events FROM creator_cancellation_days WHERE trainer_id=$1 ORDER BY kind",[a])).rows).toEqual([{kind:"live_class",events:1},{kind:"membership_cancelled",events:1},{kind:"membership_stop_requested",events:1},{kind:"private_booking",events:1}]);
+  const future="a1860000-0000-4000-8000-000000000011";
+  await db.query("INSERT INTO live_sessions(id,trainer_id,trainer_name,title,starts_at,status) VALUES($1,$2,'Trainer','Future withdrawal',now()+interval '3 days','scheduled')",[future,a]);
+  await db.query("INSERT INTO live_room_access(session_id,user_id,status) VALUES($1,$2,'pending')",[future,m]);
+  await asUser(db,m,"SELECT set_live_reservation($1,false)",[future]);
+  expect((await db.query("SELECT kind,events::int AS events FROM creator_cancellation_days WHERE trainer_id=$1 AND kind='member_live_withdrawal'",[a])).rows).toEqual([{kind:"member_live_withdrawal",events:1}]);
+  await asUser(db,m,"SELECT set_live_reservation($1,false)",[future]);
+  expect((await db.query("SELECT events::int AS events FROM creator_cancellation_days WHERE trainer_id=$1 AND kind='member_live_withdrawal'",[a])).rows).toEqual([{events:1}]);
   expect((await asUser(db,a,report,[a])).rows).toMatchObject([{report:{liveClasses:null,privateBookings:null}}]);
   await db.query("UPDATE creator_cancellation_coverage SET started_at=now()-interval '10 days'");
   await db.query("UPDATE creator_cancellation_days SET day=(now() AT TIME ZONE 'UTC')::date-1 WHERE trainer_id=$1",[a]);
@@ -34,5 +41,9 @@ it("records observed cancellation transitions without reconstructing old records
   await expect(asUser(db,b,report,[a])).rejects.toThrow(/Trainer and valid/);
   await expect(asUser(db,m,report,[m])).rejects.toThrow(/Trainer and valid/);
   await expect(asUser(db,a,"SELECT * FROM creator_cancellation_days")).rejects.toThrow(/permission denied/);
+  await db.query("INSERT INTO creator_cancellation_days(trainer_id,day,kind,events) VALUES($1,(now() AT TIME ZONE 'UTC')::date-91,'live_class',1)",[a]);
+  await db.exec("SET ROLE service_role");
+  try{await db.query("SELECT purge_discovery_demand()");}finally{await db.exec("RESET ROLE");}
+  expect((await db.query("SELECT count(*)::int AS n FROM creator_cancellation_days WHERE day<(now() AT TIME ZONE 'UTC')::date-90")).rows).toEqual([{n:0}]);
  }finally{await db.close();}
 },60000);
