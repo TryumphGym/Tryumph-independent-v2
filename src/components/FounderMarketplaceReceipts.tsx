@@ -2,6 +2,15 @@ import type { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
 type Report=Awaited<ReturnType<typeof getFounderHQSnapshot>>["marketplaceReceipts"];
 const labels={checkout:"Token purchase receipts",live_checkout:"Direct live checkout receipts",legacy_booking:"Legacy booking checkout receipts",recognized_ads:"Verified ad settlement records",private:"Private booking payments",programs:"Native program purchases",memberships:"Creator membership receipts"};
 const money=(c:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+type ReceiptRow=NonNullable<Report>["rows"][number];
+/** Source-specific subtotal only; never an accounting revenue or cash flow figure. */
+export function recordedReceiptSubtotal(row:ReceiptRow):number|null{
+ if(row.receipts<=0||row.missingFees!==0||row.source==="recognized_ads")return null;
+ if(![row.gross,row.refunds,row.knownFees].every(n=>Number.isSafeInteger(n)&&n>=0))return null;
+ if(row.refunds>row.gross)return null;
+ const remainder=row.gross-row.refunds-row.knownFees;
+ return Number.isSafeInteger(remainder)?remainder:null;
+}
 export function FounderMarketplaceReceipts({report}:{report:Report}){
  const feesComplete=report!==null&&report.rows.every(row=>row.missingFees===0);
  return <section className="rounded-lg border p-4 space-y-3" aria-label="Marketplace receipt reporting">
@@ -17,9 +26,11 @@ export function FounderMarketplaceReceipts({report}:{report:Report}){
      <div><dt>Current refunds against these receipts</dt><dd>{row.source==="recognized_ads"?"Not tracked by this source":money(row.refunds)}</dd></div>
      <div><dt>Known processing fees</dt><dd>{money(row.knownFees)}{row.missingFees>0?" · incomplete":""}</dd></div>
      {row.missingFees>0&&<div><dt>Receipts with unknown fees</dt><dd>{row.missingFees}</dd></div>}
+     <div><dt>Recorded subtotal after refunds and processing fees</dt><dd>{recordedReceiptSubtotal(row)===null?"Unavailable — incomplete source evidence":money(recordedReceiptSubtotal(row)!)}</dd></div>
+
     </dl>}
    </article>)}</div>
-   <p className="text-xs text-muted-foreground">No cross-source total is calculated before receipt reconciliation. Refunds may occur after the reporting period. This report excludes external sales, unrecorded provider transactions and any ad revenue not present in verified settlement records. Token purchases are not earned live-class revenue.</p>
+   <p className="text-xs text-muted-foreground">Subtotals exclude trainer obligations, operating expenses and other untracked adjustments. Negative subtotals are possible when fees are retained after a refund. No cross-source total is calculated before receipt reconciliation. Refunds may occur after the reporting period. This report excludes external sales, unrecorded provider transactions and any ad revenue not present in verified settlement records. Token purchases are not earned live-class revenue.</p>
   </>}
   <section aria-label="Accounting measures" className="space-y-2 border-t pt-3">
    <h4 className="font-semibold">Accounting measures</h4>
