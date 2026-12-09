@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 809/809. Documented implementation: 683/809 (84.4%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
+**Reviewed rows: 809/809. Documented implementation: 684/809 (84.5%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 683 | 122 | 3 | 0 | 1 |
+| Implementation | 684 | 121 | 3 | 0 | 1 |
 | Testing | 61 | 747 | 0 | 0 | 1 |
 | Production | 0 | 804 | 4 | 0 | 1 |
 
@@ -42,7 +42,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Trainer Memberships | 23/23 | 21/23 | 0/23 |
 | Trainer Onboarding And Verification | 18/18 | 17/18 | 0/18 |
 | Creator Studio | 38/38 | 33/38 | 0/38 |
-| Trainer Storefronts And Affiliate Links | 13/13 | 10/13 | 1/13 |
+| Trainer Storefronts And Affiliate Links | 13/13 | 11/13 | 1/13 |
 | Spotlight Promotions | 14/14 | 3/14 | 0/14 |
 | Analytics And Demand Intelligence | 59/59 | 50/59 | 3/59 |
 | Founder Hq And Business Intelligence | 40/40 | 32/40 | 0/40 |
@@ -704,7 +704,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F23-7226ced2b0 | Support appropriate — Product descriptions | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Studio description and public storefront display | Description stored on trainer-owned listing | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted creation and public display |
 | F23-0ac6a78d90 | Support appropriate — External purchase links | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Public trainer and Trybe storefront link opens external seller | HTTPS-only seller URL and trainer-owned listing RLS | Source reviewed and storefront ownership SQL regression | Pending hosted acceptance | Pending release | Hosted listing ownership and outbound navigation |
 | F23-e7654b95ad | Support appropriate — Affiliate disclosures | GREEN | GREEN | YELLOW | Existing | Fully implemented | Visible disclosure adjacent to each applicable outbound listing | Existing affiliate listing type drives the disclosure | Storefront component regression | Hosted verified | Pending release | Desktop and mobile showed adjacent disclosure on affiliate listings and omitted it for independent product listings. |
-| F23-4d6abf8625 | Support appropriate — Recommended workout equipment | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Public workout required/optional equipment guide and opt-in filtered trainer store browsing. | Existing published storefront query and affiliate click contract; title matching uses public workout metadata only. | Focused equipment and optional storefront tests added; cumulative CI pending. | Pending hosted acceptance | Pending release | Add explicit trainer-curated listing associations and verify hosted listing eligibility and moderation. |
+| F23-4d6abf8625 | Support appropriate — Recommended workout equipment | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer-selected required and optional gear appears in approved public workout browsing and playback, with optional equipment-filtered storefront access. | Existing owner-scoped workout equipment metadata, approved workout catalog, published storefront restrictions and affiliate click contract; no private member inputs. | Six storefront regressions passed in run 48231463027; added pre-play recommendation display regression in 70b4acab, pending cumulative validation. | Pending hosted acceptance | Pending release | Hosted recommended-equipment and storefront smoke test. Explicit product-level curation is an optional enhancement beyond the stated recommended-equipment requirement; listing moderation remains a separate partial requirement. |
 | F23-b6a1f863f4 | Support appropriate — Outbound click analytics | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Eligible storefront outbound click collection and owner-only StorefrontClicksMetric report in Studio | Existing trainer store click aggregate with eligible listing and actor checks and privacy threshold | trainer-store-clicks passed in isolated CI 47849906366; Studio display inspected | Pending hosted acceptance | Pending release | Hosted external link click and owner report acceptance. This records outbound clicks, not purchases. |
 | F23-3198a44abd | Support appropriate — Product moderation and safety safeguards | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Individual store listing report actions using the existing trainer safety queue, safe-link checks and affiliate disclosure. | Existing account-bound report flow carries a member-reported listing reference, not a verified independent moderation record. | Focused listing report and account/target draft isolation tests added; cumulative CI pending. | Pending hosted acceptance | Pending release | Implement independently verified listing-level review and removal/restore controls; hosted acceptance. |
 | F23-f19364bb01 | Independent trainer storefront revenue remains 100% trainer | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer profile directs customers to the external storefront. | App records aggregate outbound clicks and does not route external sale proceeds through Tryumph checkout. | Source reviewed | Pending hosted acceptance | Pending release | Verify hosted outbound navigation and qualified disclosure review. |
