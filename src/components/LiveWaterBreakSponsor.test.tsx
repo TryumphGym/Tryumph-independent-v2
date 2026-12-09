@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { LiveWaterBreakSponsor } from "./LiveWaterBreakSponsor";
 
@@ -18,6 +24,8 @@ const placement = {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
   vi.resetAllMocks();
 });
 
@@ -52,4 +60,51 @@ it("removes failed creative without recording a view or refetching on countdown 
   expect(screen.queryByLabelText("Sponsored content")).toBeNull();
   expect(sponsor.issue).toHaveBeenCalledOnce();
   expect(sponsor.record).not.toHaveBeenCalled();
+});
+
+it("records a visible image impression and cancels completion when the break ends early", async () => {
+  vi.useFakeTimers();
+  let visibility: IntersectionObserverCallback | undefined;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        visibility = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  sponsor.issue.mockResolvedValue({
+    id: "slot",
+    title: "Visible sponsor",
+    url: "https://example.invalid/creative",
+    kind: "image",
+    durationSeconds: 5,
+    expiresAt: new Date(Date.now() + 20_000).toISOString(),
+  });
+  sponsor.record.mockResolvedValue(true);
+  const renderable = render(<LiveWaterBreakSponsor {...placement} />);
+  await act(async () => {});
+  fireEvent.load(screen.getByRole("img", { name: "Visible sponsor" }));
+  act(() =>
+    visibility?.(
+      [{ intersectionRatio: 1 } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    ),
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(2_200);
+  });
+  expect(sponsor.record).toHaveBeenCalledOnce();
+  expect(sponsor.record).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ event: "impression", slotId: "slot" }),
+    }),
+  );
+  renderable.unmount();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5_000);
+  });
+  expect(sponsor.record).toHaveBeenCalledOnce();
 });
