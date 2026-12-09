@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { TrainerStorefront } from "./TrainerStorefront";
+import { TrainerStorefront, WorkoutEquipmentStore, matchesStoreEquipment } from "./TrainerStorefront";
 
 const api = vi.hoisted(() => ({
   fetch: vi.fn(),
@@ -123,4 +123,55 @@ it("distinguishes a failed storefront request from an empty store and retries", 
   fireEvent.click(screen.getByRole("button",{name:"Retry store"}));
   expect(await screen.findByRole("link",{name:/Recovered listing/})).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+
+it("matches only equipment title words and never treats a general storefront as a product match",()=>{
+  expect(matchesStoreEquipment("Adjustable DUMBBELLS set","Dumbbells")).toBe(true);
+  expect(matchesStoreEquipment("Doorway pull-up bar","Pull-up bar")).toBe(true);
+  expect(matchesStoreEquipment("Mathematics workbook","Mat")).toBe(false);
+  expect(matchesStoreEquipment("Generic product","No equipment")).toBe(false);
+});
+
+it("loads optional workout shopping only after opening it, distinguishes required gear, and limits results to published trainer listings",async()=>{
+  api.fetch.mockReset();
+  api.getSession.mockClear();
+  api.rpc.mockClear();
+  api.fetch.mockResolvedValue({data:[
+    {id:"band",title:"Resistance band set",item_type:"affiliate",external_url:"https://seller.example/band",description:"",image_url:null,price_cents:1200},
+    {id:"mat",title:"Yoga mat",item_type:"product",external_url:"https://seller.example/mat",description:"",image_url:null,price_cents:500},
+    {id:"store",title:"Resistance bands shop",item_type:"external_store",external_url:"https://seller.example/store",description:"",image_url:null,price_cents:0},
+    {id:"unsafe",title:"Resistance bands",item_type:"affiliate",external_url:"javascript:alert(1)",description:"",image_url:null,price_cents:0},
+  ],error:null});
+  const client=new QueryClient();
+  const view=render(<QueryClientProvider client={client}><WorkoutEquipmentStore trainerId="equipment-owner" required={["Resistance bands","No equipment"]} optional={["Mat","Resistance bands","unrecognized"]}/></QueryClientProvider>);
+  try{
+    expect(api.fetch).not.toHaveBeenCalled();
+    expect(screen.getByText("Required equipment: Resistance bands")).toBeInTheDocument();
+    expect(screen.getByText("Optional equipment: Mat")).toBeInTheDocument();
+    const disclosure=screen.getByText("Equipment & trainer store").closest("details")!;
+    disclosure.open=true;
+    fireEvent(disclosure,new Event("toggle"));
+    const listing=await screen.findByRole("link",{name:/Resistance band set/});
+    expect(within(listing).getByText(/may earn a commission/)).toBeInTheDocument();
+    expect(screen.queryByRole("link",{name:/Yoga mat/})).not.toBeInTheDocument();
+    expect(screen.queryByRole("link",{name:/Resistance bands shop/})).not.toBeInTheDocument();
+    const select=screen.getByLabelText("Find equipment in this trainer’s store");
+    fireEvent.change(select,{target:{value:"Mat"}});
+    expect(screen.getByRole("link",{name:/Yoga mat/})).toBeInTheDocument();
+    expect(screen.queryByRole("link",{name:/Resistance band set/})).not.toBeInTheDocument();
+    fireEvent.change(select,{target:{value:""}});
+    expect(screen.getByRole("link",{name:/Resistance bands shop/})).toBeInTheDocument();
+    expect(screen.queryByRole("link",{name:/Resistance bands Visit seller/})).not.toBeInTheDocument();
+    expect(api.fetch).toHaveBeenCalledWith("equipment-owner",expect.anything());
+    expect(api.rpc).not.toHaveBeenCalled();
+    expect(api.getSession).not.toHaveBeenCalled();
+  }finally{view.unmount();client.clear();}
+});
+it("omits shopping when no supported workout equipment is specified",()=>{
+  api.fetch.mockClear();
+  const result=render(<WorkoutEquipmentStore trainerId="owner" required={["No equipment"]} optional={[]}/>);
+  expect(result.container).toBeEmptyDOMElement();
+  expect(api.fetch).not.toHaveBeenCalled();
+  result.unmount();
 });
