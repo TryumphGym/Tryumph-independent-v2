@@ -59,7 +59,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
   }
   const { data: session, error } = await supabaseAdmin
     .from("live_sessions")
-    .select("id,trainer_id,starts_at,status,minutes,session_type")
+    .select("id,trainer_id,starts_at,status,minutes,session_type,price_cents")
     .eq("id", match[1]!)
     .single();
   if (error || !session || !["scheduled", "live"].includes(session.status))
@@ -87,6 +87,11 @@ export async function authorizeLiveRoom(userId: string, room: string) {
       waiting: false,
       expiresAt: start + (session.minutes + 15) * 60000,
     };
+  if(session.price_cents===0){
+    const free=await supabaseAdmin.rpc("authorize_free_live_member",{p_member:userId,p_session:session.id});
+    if(free.error||!free.data)throw new Error("Free reservation required or class unavailable");
+    return {isHost:false,isPrivate:false,hostIdentity:session.trainer_id,waiting:true,expiresAt:start+(session.minutes+15)*60000};
+  }
   const subscription = await supabaseAdmin.rpc("admit_creator_live", {
     p_user: userId,
     p_session: session.id,

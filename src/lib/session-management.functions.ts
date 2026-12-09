@@ -98,7 +98,7 @@ export const listClassRegistrations = createServerFn({ method: "POST" })
       await import("@/integrations/supabase/client.server");
     const session = await supabaseAdmin
       .from("live_sessions")
-      .select("trainer_id")
+      .select("trainer_id,price_cents")
       .eq("id", data.sessionId)
       .single();
     if (session.error || session.data.trainer_id !== context.userId)
@@ -118,7 +118,7 @@ export const listClassRegistrations = createServerFn({ method: "POST" })
     return registrations.data.map((row) => ({
       id: row.user_id,
       name: profiles.data.find((p) => p.id === row.user_id)?.name ?? "Member",
-      status: row.status,
+      status: session.data.price_cents===0&&row.status==="pending"?"free reservation":row.status,
       attended: row.first_joined_at !== null,
     }));
   });

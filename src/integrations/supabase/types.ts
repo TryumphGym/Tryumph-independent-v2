@@ -5641,6 +5641,8 @@ export type Database = {
         Returns: string;
       };
       assert_live_seat_available: { Args: { p_user: string; p_session: string }; Returns: undefined };
+      free_community_live_creation_enabled: { Args: Record<never, never>; Returns: boolean };
+      authorize_free_live_member: { Args: { p_member: string; p_session: string }; Returns: boolean };
       live_capacity_status: { Args: { p_sessions: string[] }; Returns: { session_id: string; capacity: number | null; full: boolean }[] };
       start_subscriber_live_with_capacity: { Args: { p_title: string; p_minutes: number; p_category: string; p_level: string; p_tags: string[]; p_description: string; p_recording: boolean; p_capacity: number | null }; Returns: string };
       my_membership_coaching_status: { Args: { p_owner: string; p_trainer: string }; Returns: { allowance: number; remaining: number; period_end: string; relationship_active: boolean }[] };

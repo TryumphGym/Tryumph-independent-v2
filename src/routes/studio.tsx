@@ -383,6 +383,8 @@ function Overview() {
     description: "",
   });
   const [seatCapacity,setSeatCapacity]=useState("");
+  const [freeEnabled,setFreeEnabled]=useState(false),[freeClass,setFreeClass]=useState(false);
+  useEffect(()=>{let active=true;setFreeEnabled(false);setFreeClass(false);if(me)void supabase.rpc("free_community_live_creation_enabled").then(r=>{if(active)setFreeEnabled(!r.error&&r.data===true);});return()=>{active=false;};},[me]);
   const [live, setLive] = useState(false);
   const [approvedCount, setApprovedCount] = useState(0);
   const [cprApproved, setCprApproved] = useState(false);
@@ -546,6 +548,7 @@ function Overview() {
                 />
               </label>
               <label className="block">Member seat limit (optional)<input className="field" type="number" min={1} max={10000} step={1} value={seatCapacity} onChange={e=>setSeatCapacity(e.target.value)}/><span className="text-xs text-muted-foreground">Leave blank for no configured limit. The host does not count toward seats.</span></label>
+              {freeEnabled&&<label className="flex items-center gap-2"><input type="checkbox" checked={freeClass} onChange={e=>setFreeClass(e.target.checked)}/>Offer this community class free ($0; no token or membership allowance)</label>}
               {!st?.enabled && (
                 <p className="text-sm">
                   Connect an eligible payout account before scheduling a new
@@ -588,6 +591,7 @@ function Overview() {
                       equipment_notes: equipmentNotes,
                       modification_notes: modifications,
                       seat_capacity: capacity,
+                      price_cents: freeEnabled&&freeClass?0:500,
                     });
                   if (error) {
                     toast.error(
@@ -629,7 +633,7 @@ function Overview() {
                     when: "",
                     description: "",
                   });
-                  setSeatCapacity("");
+                  setSeatCapacity("");setFreeClass(false);
                   toast.success("Class scheduled");
                 }}
               >

@@ -4,6 +4,7 @@ import { TokenVerifier } from "livekit-server-sdk";
 const state = vi.hoisted(() => ({
   rows: [] as unknown[],
   eligible: true,
+  freeAllowed: true,
   deadline: null as string | null,
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
@@ -25,7 +26,9 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       data:
         name === "account_can_act"
           ? true
-          : name === "admit_creator_live"
+          : name === "authorize_free_live_member"
+            ? state.freeAllowed
+            : name === "admit_creator_live"
             ? state.deadline
             : state.eligible,
       error: null,
@@ -53,6 +56,7 @@ beforeEach(() => {
   state.rows = [];
   state.deadline = null;
   state.eligible = true;
+  state.freeAllowed = true;
 });
 async function verify(token: string) {
   return new TokenVerifier(
@@ -201,4 +205,15 @@ it("rejects non-subscribers from spontaneous rooms even if they hold a paid drop
   await expect(issueLiveRoomToken("member", `live-${id}`, "M")).rejects.toThrow(
     "Active subscription",
   );
+});
+
+
+it("issues a free-class waiting token without requiring a wallet or subscription and denies unreserved entry",async()=>{
+  state.rows=[{...session(),price_cents:0,session_type:"scheduled"}];
+  const result=await issueLiveRoomToken("member",`live-${id}`,"Free member");
+  expect(result.waiting).toBe(true);
+  expect((await verify(result.token)).video).toMatchObject({canSubscribe:false,canPublish:false,canPublishData:false,roomAdmin:false});
+  expect(state.rows).toHaveLength(0);
+  state.rows=[{...session(),price_cents:0,session_type:"scheduled"}];state.freeAllowed=false;
+  await expect(issueLiveRoomToken("member",`live-${id}`,"Free member")).rejects.toThrow("Free reservation required");
 });
