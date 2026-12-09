@@ -8,12 +8,13 @@ const mock=vi.hoisted(()=>({rpc:vi.fn()}));
 vi.mock("@/integrations/supabase/client",()=>({supabase:mock}));
 vi.mock("@tanstack/react-router",()=>({Link:({children,search}:{children:ReactNode;search:unknown})=><a data-destination={JSON.stringify(search)}>{children}</a>}));
 afterEach(()=>{cleanup();vi.resetAllMocks();});
-it("filters all three schedule sources, changes month and isolates the next trainer",async()=>{
+it("filters all four schedule sources, changes month and isolates the next trainer",async()=>{
  mock.rpc.mockImplementation((_name:string,args:{p_owner:string;p_from:string})=>({
   abortSignal:async()=>({error:null,data:args.p_owner==="trainer-a"?[
    {kind:"live",item_id:"1",title:"Synthetic live",scheduled_for:args.p_from,state:"scheduled"},
    {kind:"workout_release",item_id:"2",title:"Synthetic release",scheduled_for:args.p_from,state:"pending"},
    {kind:"trybe_post",item_id:"3",title:"Synthetic post",scheduled_for:args.p_from,state:"scheduled"},
+   {kind:"program_release",item_id:"4",title:"Synthetic program release",scheduled_for:args.p_from,state:"scheduled"},
   ]:[]}),
  }));
  const client=new QueryClient();
@@ -23,6 +24,10 @@ it("filters all three schedule sources, changes month and isolates the next trai
   await screen.findByText("Synthetic live");
   expect(screen.getByText("Synthetic release")).toBeInTheDocument();
   expect(screen.getByText("Synthetic post")).toBeInTheDocument();
+  expect(screen.getByText("Synthetic program release")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Content type"),{target:{value:"program_release"}});
+  expect(screen.getByText("Synthetic program release")).toBeInTheDocument();
+  expect(screen.getByText("Manage in Studio")).toHaveAttribute("data-destination",JSON.stringify({section:"programs",view:"builder"}));
   fireEvent.change(screen.getByLabelText("Content type"),{target:{value:"workout_release"}});
   expect(screen.queryByText("Synthetic live")).toBeNull();
   expect(screen.getByText("Synthetic release")).toBeInTheDocument();
