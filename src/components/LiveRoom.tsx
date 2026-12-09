@@ -9,6 +9,7 @@ import { getLiveKitToken } from "@/lib/livekit.functions";
 import { startClassRecording } from "@/lib/recordings.functions";
 import { useStore } from "@/lib/store";
 import { PrivatePaymentGate } from "./PrivatePaymentGate";
+import { LiveMemberCameraControls } from "./LiveMemberCameraControls";
 import { LiveClassChat } from "./LiveClassChat";
 import { Avatar } from "@/components/Avatar";
 
@@ -34,6 +35,9 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
   const [authorizedHost, setAuthorizedHost] = useState(false),
     [canPublish, setCanPublish] = useState(false);
   const [classroomChat, setClassroomChat] = useState(false);
+  const [classroomCameras,setClassroomCameras]=useState(false);
+  const galleryRef=useRef<HTMLDivElement>(null);
+  const groupRoom=roomId.startsWith("live-");
   const [canSubscribe, setCanSubscribe] = useState(false);
   const [cam, setCam] = useState(false);
   const [mic, setMic] = useState(false);
@@ -48,7 +52,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
     let cancelled = false;
     let room: LKRoom | null = null;
     setStatus("connecting");setParticipants([]);setAuthorizedHost(false);setCanPublish(false);setCam(false);setMic(false);setMediaBusy(false);mediaLock.current=false;
-    setClassroomChat(false);
+    setClassroomChat(false);setClassroomCameras(false);
     setCanSubscribe(false);
     const attached=new Map<RemoteTrack,HTMLMediaElement>();
     const clearTracks=()=>{for(const [track,element] of attached){track.detach(element);element.remove();}attached.clear();};
@@ -61,11 +65,14 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           isPrivate,
           waiting,
           classroomChat: chatGrant,
+          classroomCameras: camerasGrant,
+          hostIdentity,
         } = await getLiveKitToken({ data: { room: roomId, name: s.name } });
         if (cancelled) return;
         setAuthorizedHost(serverHost);
         setCanPublish(!waiting && (serverHost || isPrivate));
         setClassroomChat(chatGrant);
+        setClassroomCameras(camerasGrant===true);
         const { Room, RoomEvent } = await import("livekit-client");
         if(cancelled)return;
         room = new Room();
@@ -81,9 +88,13 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
         };
         room.on(RoomEvent.ParticipantPermissionsChanged, () => {
           if(cancelled||roomRef.current!==room)return;
-          setCanPublish(
-            Boolean(room?.localParticipant.permissions?.canPublish),
-          );
+          const permitted=room?.localParticipant.permissions?.canPublish===true;
+          setCanPublish(permitted);
+          if(!permitted){
+            setCam(false);setMic(false);
+            void room?.localParticipant.setCameraEnabled(false).catch(()=>{});
+            void room?.localParticipant.setMicrophoneEnabled(false).catch(()=>{});
+          }
           setCanSubscribe(
             room?.localParticipant.permissions?.canSubscribe === true,
           );
@@ -94,16 +105,22 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
         room.on(RoomEvent.ParticipantConnected, refreshNames);
         room.on(RoomEvent.ParticipantDisconnected, refreshNames);
 
-        const attach = (track:RemoteTrack) => {
+        const attach = (track:RemoteTrack,participant?:{identity:string;name?:string}) => {
           if(cancelled||roomRef.current!==room||attached.has(track))return;
-          const container=track.kind==="video"?stageRef.current:track.kind==="audio"?audioRef.current:null;
+          const groupMember=!isPrivate&&!!hostIdentity&&participant?.identity!==hostIdentity;
+          // Group participant video never replaces the instructor stage; member audio is never attached.
+          if(groupMember&&(track.kind!=="video"||!camerasGrant||!participant))return;
+          const container=track.kind==="video"?(groupMember?galleryRef.current:stageRef.current):track.kind==="audio"?audioRef.current:null;
           if(!container)return;
           const element=track.attach();
-          if(track.kind==="video")element.className="absolute inset-0 h-full w-full object-cover";
+          if(track.kind==="video"){
+            element.className=groupMember?"aspect-video w-full min-w-0 rounded border object-cover":"absolute inset-0 h-full w-full object-cover";
+            if(groupMember)element.setAttribute("aria-label",(participant?.name||"Member")+" camera");
+          }
           attached.set(track,element);
           container.appendChild(element);
         };
-        room.on(RoomEvent.TrackSubscribed, track=>attach(track));
+        room.on(RoomEvent.TrackSubscribed, (track,_publication,participant)=>attach(track,participant));
         room.on(RoomEvent.TrackUnsubscribed, track=>{
           const element=attached.get(track);
           if(element){track.detach(element);element.remove();attached.delete(track);}
@@ -133,7 +150,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
         refreshNames();
         // Attach both audio and video already published before we joined.
         room.remoteParticipants.forEach((p) =>
-          p.trackPublications.forEach(pub=>{if(pub.track)attach(pub.track);}),
+          p.trackPublications.forEach(pub=>{if(pub.track)attach(pub.track,p);}),
         );
         if (serverHost && !waiting) {
           mediaLock.current=true;setMediaBusy(true);
@@ -197,7 +214,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
   };
   const toggleMic = async () => {
     const room = roomRef.current;
-    if (!room||status!=="live"||!canPublish||mediaLock.current) return;
+    if (!room||status!=="live"||!canPublish||mediaLock.current||(groupRoom&&!authorizedHost)) return;
     mediaLock.current=true;setMediaBusy(true);
     const next = !mic;
     try {
@@ -212,7 +229,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
 
   const chatSession = /^live-([0-9a-f-]{36})$/.exec(roomId)?.[1];
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="card overflow-hidden">
         <div className="relative aspect-video bg-secondary">
           {status==="live"&&<span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">● LIVE</span>}
@@ -285,7 +302,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             className="btn btn-ghost"
             type="button" aria-pressed={mic}
             onClick={toggleMic}
-            disabled={status !== "live" || !canPublish || mediaBusy}
+            disabled={status !== "live" || !canPublish || mediaBusy || (groupRoom&&!authorizedHost)}
           >
             {mic ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
             Mic {mic ? "on" : "off"}
@@ -295,7 +312,12 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           </button>
         </div>
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4 min-w-0">
+        <div className={classroomCameras&&status==="live"?"card p-3 space-y-2":"hidden"} aria-label="Optional member cameras">
+          <h3 className="font-semibold">Member cameras</h3>
+          <p className="text-xs text-muted-foreground">Members may choose to share their camera after the trainer permits it. Your camera is initially off; turning it on shares your video with people in the class, not the recording.</p>
+          <div ref={galleryRef} className="grid grid-cols-2 gap-2"/>
+        </div>
         {roomId.startsWith("oneonone-") && <PrivatePaymentGate room={roomId} />}
         {status === "live" &&
           classroomChat &&
@@ -317,12 +339,13 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
               <span className="text-xs text-muted-foreground">(you)</span>
             </li>
             {participants.map(({id,name}) => (
-              <li key={id} className="flex items-center gap-2 text-sm">
+              <li key={id} className="flex min-w-0 items-center gap-2 break-words text-sm">
                 <Avatar size="sm" initials={name.slice(0, 2).toUpperCase()} />
                 {name}
               </li>
             ))}
           </ul>
+          {status==="live"&&authorizedHost&&classroomCameras&&chatSession&&<LiveMemberCameraControls session={chatSession} participants={participants}/>}
           {status==="live" && participants.length === 0 && (
             <p className="mt-3 text-xs text-muted-foreground">
               You're the first one here — others will appear as they join.
