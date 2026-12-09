@@ -97,16 +97,17 @@ $$;
 
 CREATE FUNCTION public.moderate_store_listing(p_report uuid,p_hold boolean,p_note text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE actor uuid:=auth.uid(); listing uuid; target_owner uuid;
+DECLARE actor uuid:=auth.uid(); listing uuid; target_owner uuid; currently_held boolean;
 BEGIN
  IF actor IS NULL OR NOT public.has_role(actor,'admin') OR NOT public.account_can_act(actor,false)
- OR p_hold IS NULL OR p_note IS NULL OR char_length(btrim(p_note)) NOT BETWEEN 1 AND 1000
+ OR p_hold IS NULL OR p_note IS NULL OR char_length(btrim(p_note)) NOT BETWEEN 1 AND 900
  THEN RAISE EXCEPTION 'Authorized listing review and reason required' USING ERRCODE='42501'; END IF;
  SELECT target_id INTO listing FROM public.content_reports
  WHERE id=p_report AND target_type='store_listing' FOR UPDATE;
  IF listing IS NULL THEN RAISE EXCEPTION 'Store listing report not found'; END IF;
- SELECT trainer_id INTO target_owner FROM public.trainer_store_items WHERE id=listing FOR UPDATE;
+ SELECT trainer_id,moderation_held INTO target_owner,currently_held FROM public.trainer_store_items WHERE id=listing FOR UPDATE;
  IF target_owner IS NULL OR target_owner=actor THEN RAISE EXCEPTION 'Independent listing review required'; END IF;
+ IF currently_held=p_hold THEN RAISE EXCEPTION 'Listing already has requested moderation state'; END IF;
  UPDATE public.trainer_store_items SET moderation_held=p_hold,published=false WHERE id=listing;
  -- Restore removes the hold, but never publishes the trainer's content.
  -- Existing report review auditing records actor, reason and decision.
