@@ -41,7 +41,7 @@ import {
   useUserId,
 } from "@/lib/community";
 import { ProgramCatalog } from "@/components/ProgramCatalog";
-import { distinctTrybePlacements, followedTrainerIds, inTrybeFeed, isFromFollowedTrainer } from "@/lib/trybe-feed";
+import { filterLoadedTrybePosts, distinctTrybePlacements, followedTrainerIds, inTrybeFeed, isFromFollowedTrainer } from "@/lib/trybe-feed";
 import { Button } from "@/components/ui/button";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { useTrybePolls } from "@/lib/use-trybe-polls";
@@ -327,6 +327,14 @@ function Trybes() {
     (a, b) => Number(!!b.is_pinned) - Number(!!a.is_pinned),
   );
   const posts = aggregateFeed ? distinctTrybePlacements(sortedPosts) : sortedPosts;
+  const filterScope=JSON.stringify([me,trybe,audienceTab,focusedPoll]);
+  const [feedFilter,setFeedFilter]=useState({scope:"",query:"",kind:"all"});
+  const feedQuery=feedFilter.scope===filterScope?feedFilter.query:"";
+  const feedKind=feedFilter.scope===filterScope?feedFilter.kind:"all";
+  const displayedPosts=filterLoadedTrybePosts(posts,feedQuery,feedKind);
+  const feedFiltered=!!feedQuery.trim()||feedKind!=="all";
+  const updateFeedFilter=(query:string,kind:string)=>setFeedFilter({scope:filterScope,query,kind});
+  useEffect(()=>{setFeedFilter({scope:filterScope,query:"",kind:"all"});},[filterScope]);
   const adPostIds = JSON.stringify(posts.slice(-20).map((p) => p.id));
   useEffect(() => {
     let active = true;
@@ -1048,6 +1056,13 @@ function Trybes() {
                   </div>
                 </div>
               )}
+              <section className="card p-3 space-y-2" aria-label="Filter loaded Trybe posts">
+                <label className="block text-sm">Search loaded posts<input className="field" type="search" maxLength={120} value={feedQuery} onChange={e=>updateFeedFilter(e.target.value,feedKind)}/></label>
+                <label className="block text-sm">Post type<select className="field" value={feedKind} onChange={e=>updateFeedFilter(feedQuery,e.target.value)}><option value="all">All post types</option>{Array.from(new Set(posts.map(p=>p.kind.toLocaleLowerCase()))).sort().map(kind=><option key={kind} value={kind}>{kind==="text"?"Post":kind}</option>)}{feedKind!=="all"&&!posts.some(p=>p.kind.toLocaleLowerCase()===feedKind)&&<option value={feedKind}>{feedKind}</option>}</select></label>
+                <p className="text-xs text-muted-foreground">Searches only posts already loaded in this feed. Your search stays on this device and never changes access. Load more posts to search additional available results.</p>
+                {feedFiltered&&<><p role="status">{displayedPosts.length} matching loaded posts.</p><button type="button" className="btn btn-outline" onClick={()=>updateFeedFilter("","all")}>Clear post filters</button></>}
+              </section>
+              {feedFiltered&&!displayedPosts.length&&!feedLoading&&!feedError&&<p className="text-sm">No loaded posts match. Clear the filters or load more posts when available.</p>}
               {posts.length === 0 && !feedError && !feedLoading && (
                 <p className="text-sm text-muted-foreground">
                   {followingFeed
@@ -1057,7 +1072,7 @@ function Trybes() {
                     : "No posts here yet — be the first!"}
                 </p>
               )}
-              {posts.map((p) => (
+              {displayedPosts.map((p) => (
                 <Fragment key={p.id}>
                   <article id={`post-${p.id}`} className="card rounded-2xl border border-border p-5">
                     <div className="flex flex-wrap items-center gap-3">
@@ -1124,7 +1139,7 @@ function Trybes() {
                         </p>
                       )
                     ) : (
-                      p.text && <p className="mt-3">{p.text}</p>
+                      p.text && <p className="mt-3 break-words whitespace-pre-wrap">{p.text}</p>
                     )}
                     <TrybeContentLink kind={p.shared_content_kind} id={p.shared_content_id} />
                     <CommunityPostPhotos
@@ -1212,7 +1227,7 @@ function Trybes() {
                     ))}
                     <TrybeReply send={(text) => reply(p.id, text)} />
                   </article>
-                  {adSlot?.afterPost === p.id && (
+                  {!feedFiltered && adSlot?.afterPost === p.id && (
                     <CommunityFeedAd creative={adSlot.creative} />
                   )}
                 </Fragment>
