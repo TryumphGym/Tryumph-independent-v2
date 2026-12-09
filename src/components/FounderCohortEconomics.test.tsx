@@ -36,3 +36,21 @@ it("does not produce a CAC result until dates, channel and reconciliation are en
  expect(panel.getByRole("status")).toHaveTextContent("Unavailable");
  expect(panel.getByLabelText("Reconciled acquisition spend (USD)")).toHaveValue("");
 });
+
+it("requires a documented completed-lifetime cohort, not merely an ended reporting period",()=>{
+ render(<FounderCohortEconomics/>);
+ const panel=within(screen.getByRole("region",{name:"Historical customer lifetime value"}));
+ fireEvent.change(panel.getByLabelText("Cohort measurement start (UTC)"),{target:{value:"2020-01-01"}});
+ fireEvent.change(panel.getByLabelText("Closed cohort end (UTC, inclusive)"),{target:{value:"2025-01-31"}});
+ fireEvent.change(panel.getByLabelText("Reconciled retained platform revenue (USD)"),{target:{value:"1000"}});
+ fireEvent.change(panel.getByLabelText("All paying customers in closed cohort"),{target:{value:"20"}});
+ fireEvent.click(panel.getByRole("checkbox"));
+ expect(panel.getByRole("status")).toHaveTextContent("Unavailable");
+ fireEvent.change(panel.getByLabelText("Documented customer lifetime closure policy (no customer identifiers)"),{target:{value:"Verified full lifetime closure after final payment and adjustments."}});
+ expect(panel.getByRole("checkbox")).not.toBeChecked();
+ fireEvent.click(panel.getByRole("checkbox"));
+ expect(panel.getByRole("status")).toHaveTextContent("$50.00 realized lifetime revenue per paying customer");
+ fireEvent.change(panel.getByLabelText("All paying customers in closed cohort"),{target:{value:"19"}});
+ fireEvent.click(panel.getByRole("checkbox"));
+ expect(panel.getByRole("status")).toHaveTextContent("Unavailable");
+});
