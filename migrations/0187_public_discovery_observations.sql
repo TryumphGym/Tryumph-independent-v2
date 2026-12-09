@@ -8,6 +8,7 @@ CREATE TABLE public.public_discovery_observations (
  day date NOT NULL DEFAULT (now() AT TIME ZONE 'UTC')::date,
  member_key text NOT NULL,
  opened boolean NOT NULL DEFAULT false,
+ acted boolean NOT NULL DEFAULT false,
  PRIMARY KEY(trainer_id,source,item_id,day,member_key)
 );
 CREATE INDEX public_discovery_observations_day ON public.public_discovery_observations(day);
@@ -44,6 +45,46 @@ BEGIN
  END IF;
 END;
 $$;
+-- Match authoritative subsequent platform actions to an existing impression.
+-- This is same-day observed association, not proof that discovery caused a sale.
+CREATE FUNCTION tryumph_internal.match_public_discovery_action()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE trainer uuid; member uuid:=NEW.user_id; item uuid; surface text; member_hash text;
+BEGIN
+ IF TG_TABLE_NAME='creator_playbacks' THEN
+  surface:='workouts';item:=NEW.video_id;
+  SELECT user_id INTO trainer FROM public.public_workout_catalog WHERE id=item AND access_scope='public' AND user_id=NEW.trainer_id;
+ ELSIF TG_TABLE_NAME IN ('program_enrollments','program_subscription_enrollments') THEN
+  IF TG_TABLE_NAME='program_enrollments' AND to_jsonb(NEW)->>'state'<>'active' THEN RETURN NEW; END IF;
+  IF TG_OP='UPDATE' AND to_jsonb(OLD)->>'state'='active' THEN RETURN NEW; END IF;
+  surface:='programs';item:=NEW.program_id;
+  SELECT trainer_id INTO trainer FROM public.discoverable_programs WHERE id=item;
+ ELSE
+  IF TG_TABLE_NAME='live_room_access' AND to_jsonb(NEW)->>'status' NOT IN ('pending','paid') THEN RETURN NEW; END IF;
+  surface:='live';item:=NEW.session_id;
+  SELECT trainer_id INTO trainer FROM public.discoverable_lives WHERE id=item AND session_type='scheduled';
+ END IF;
+ IF trainer IS NULL OR trainer=member OR NOT public.account_can_act(member,false)
+ OR public.has_role(member,'admin') OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=member AND role='member') THEN RETURN NEW; END IF;
+ SELECT encode(sha256(convert_to(salt||':public-discovery-observation:'||trainer::text||':'||surface||':'||member::text,'UTF8')),'hex')
+ INTO member_hash FROM public.discovery_privacy WHERE singleton;
+ UPDATE public.public_discovery_observations SET acted=true
+ WHERE trainer_id=trainer AND source=surface AND item_id=item AND day=(now() AT TIME ZONE 'UTC')::date AND member_key=member_hash;
+ RETURN NEW;
+END;
+$$;
+CREATE TRIGGER match_workout_discovery_action AFTER INSERT ON public.creator_playbacks
+ FOR EACH ROW EXECUTE FUNCTION tryumph_internal.match_public_discovery_action();
+CREATE TRIGGER match_program_discovery_action AFTER INSERT OR UPDATE OF state ON public.program_enrollments
+ FOR EACH ROW EXECUTE FUNCTION tryumph_internal.match_public_discovery_action();
+CREATE TRIGGER match_subscription_program_discovery_action AFTER INSERT ON public.program_subscription_enrollments
+ FOR EACH ROW EXECUTE FUNCTION tryumph_internal.match_public_discovery_action();
+CREATE TRIGGER match_live_discovery_action AFTER INSERT OR UPDATE OF status ON public.live_room_access
+ FOR EACH ROW EXECUTE FUNCTION tryumph_internal.match_public_discovery_action();
+CREATE TRIGGER match_subscriber_live_discovery_action AFTER INSERT ON public.subscriber_live_access
+ FOR EACH ROW EXECUTE FUNCTION tryumph_internal.match_public_discovery_action();
+REVOKE ALL ON FUNCTION tryumph_internal.match_public_discovery_action() FROM PUBLIC,anon,authenticated,service_role;
+
 CREATE FUNCTION public.creator_public_discovery_report(p_owner uuid,p_days integer)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 DECLARE today date:=(now() AT TIME ZONE 'UTC')::date;
@@ -52,15 +93,18 @@ BEGIN
  OR p_days IS NULL OR p_days NOT IN (7,30,90) THEN RAISE EXCEPTION 'Verified trainer and supported reporting period required' USING ERRCODE='42501'; END IF;
  RETURN (
  WITH members AS (
- SELECT source,member_key,bool_or(opened) AS opened FROM public.public_discovery_observations
+ SELECT source,member_key,bool_or(opened) AS opened,bool_or(acted) AS acted,count(*) AS impressions FROM public.public_discovery_observations
  WHERE trainer_id=p_owner AND day>=today-p_days AND day<today GROUP BY source,member_key
  ), totals AS (
- SELECT source,count(*) AS viewers,count(*) FILTER(WHERE opened) AS opens FROM members GROUP BY source
+ SELECT source,count(*) AS viewers,count(*) FILTER(WHERE opened) AS opens,count(*) FILTER(WHERE acted) AS actions,sum(impressions) AS impressions FROM members GROUP BY source
  ), sources AS (SELECT unnest(ARRAY['workouts','programs','live']) AS source)
  SELECT jsonb_build_object('from',today-p_days,'until',today,'rows',jsonb_agg(jsonb_build_object(
  'source',s.source,'impressedMembers',CASE WHEN t.viewers>=20 THEN t.viewers/10*10 END,
+ 'impressionDays',CASE WHEN t.viewers>=20 THEN trunc(t.impressions/10)*10 END,
  'openingMembers',CASE WHEN t.opens>=20 AND t.viewers-t.opens>=20 THEN t.opens/10*10 END,
- 'openRateFloor',CASE WHEN t.opens>=20 AND t.viewers-t.opens>=20 THEN (100*t.opens/t.viewers)/10*10 END
+ 'openRateFloor',CASE WHEN t.opens>=20 AND t.viewers-t.opens>=20 THEN (100*t.opens/t.viewers)/10*10 END,
+ 'actingMembers',CASE WHEN t.actions>=20 AND t.viewers-t.actions>=20 THEN t.actions/10*10 END,
+ 'actionRateFloor',CASE WHEN t.actions>=20 AND t.viewers-t.actions>=20 THEN (100*t.actions/t.viewers)/10*10 END
  ) ORDER BY s.source)) FROM sources s LEFT JOIN totals t ON t.source=s.source
  );
 END;
