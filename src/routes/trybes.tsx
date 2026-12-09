@@ -845,11 +845,13 @@ function Trybes() {
       )}
       {me&&s.signedIn&&!aggregateFeed&&joined&&<SharedLiveReservations viewer={me} trybe={trybe}/>}
       {trybe.startsWith("coach-") && (
-        <nav className="mb-4 flex gap-2" aria-label="Trybe audiences">
+        <nav className="mb-4 flex flex-wrap gap-2 min-w-0" aria-label="Trybe audiences">
           {(["community", "public", "subscribers"] as const).map((tab) => (
             <button
-              className={`chip ${audienceTab === tab ? "chip-active" : ""}`}
+              type="button"
+              className={`chip max-w-full whitespace-normal ${audienceTab === tab ? "chip-active" : ""}`}
               key={tab}
+              aria-pressed={audienceTab === tab}
               onClick={() => setAudienceTab(tab)}
             >
               {tab === "community"
@@ -872,7 +874,8 @@ function Trybes() {
         )}
       </nav>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <section className="min-w-0 space-y-5" aria-label="Trybe feed">
+        <section className="min-w-0 space-y-5" aria-label="Trybe feed" aria-busy={feedLoading}>
+          {feedLoading && !feedError && <p role="status" className="text-sm text-muted-foreground">Loading Trybe posts…</p>}
           {me && s.signedIn && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
             <TrybeMemberRoster trybe={trybe} viewer={me} key={`${me}:${trybe}:members`} />
           )}
