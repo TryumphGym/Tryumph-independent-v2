@@ -306,3 +306,16 @@ it("suppresses sponsorship after creative edits and for subscriber classrooms", 
   await service("SELECT set_live_water_break($1,$2,$3,'start')", [host, subscribers, second]);
   expect(await issue(member, second, subscribers)).toBeNull();
 });
+
+it("keeps subscriber admission ad-free in a public drop-in class", async () => {
+  await sponsorFixture();
+  await db.exec(`
+    INSERT INTO trainer_live_sponsor_preferences VALUES('${host}',false);
+    INSERT INTO subscriber_live_access(session_id,user_id,attended_at)
+      VALUES('${session}','${member}',now());
+    UPDATE live_room_access SET status='paid',first_joined_at=now()
+      WHERE user_id='${other}';
+  `);
+  expect(await issue(member)).toBeNull();
+  expect(await issue(other)).toMatchObject({ kind: "image" });
+});
