@@ -78,7 +78,7 @@ REVOKE ALL ON FUNCTION tryumph_internal.capture_creator_cancellation() FROM PUBL
 ALTER FUNCTION public.purge_discovery_demand() RENAME TO purge_discovery_demand_v183;
 REVOKE ALL ON FUNCTION public.purge_discovery_demand_v183() FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION public.purge_discovery_demand()
-RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE previous_count bigint; removed bigint;
 BEGIN
  previous_count:=public.purge_discovery_demand_v183();
@@ -86,7 +86,7 @@ BEGIN
  GET DIAGNOSTICS removed=ROW_COUNT;
  RETURN previous_count+removed;
 END;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.purge_discovery_demand() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.purge_discovery_demand() TO service_role;
 
