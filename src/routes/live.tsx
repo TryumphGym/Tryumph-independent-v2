@@ -1,9 +1,10 @@
+import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { z } from "zod";
 import { contentId } from "@/lib/trybe-content-reference";
 import { useUserId } from "@/lib/community";
-import { trackDiscoveryDemand } from "@/lib/demand";
+import { isPublicWorkoutAttributionTerm, trackDiscoveryDemand } from "@/lib/demand";
 import { TrainerDiscoveryFilter } from "@/components/TrainerDiscoveryFilter";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import {
@@ -345,7 +346,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             const reserved = s.reservations.includes(l.id);
             const paid = access.has(l.id);
             return (
-              <div key={l.id} className="card flex flex-col p-6">
+              <DiscoveryObservationCard key={l.id} className="card flex flex-col p-6" item={l.id} source="live" owner={s.signedIn&&s.role==="member"&&!classId&&!selectedTrainer&&!classDay&&classState==="all"&&!focus.length&&!maxMinutes&&l.session_type==="scheduled"&&(!search.trim()||isPublicWorkoutAttributionTerm(search))?s.accountId??null:null}>
                 <div className="flex items-center gap-3">
                   <Avatar initials={t.initials} />
                   <div>
@@ -358,7 +359,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 </div>
                 <h3 className="mt-4 text-xl font-bold">
                   {!classId && l.session_type === "scheduled"
-                    ? <Link to="/live" search={{ classId: l.id }} className="hover:underline">{l.title}</Link>
+                    ? <Link data-discovery-open="" to="/live" search={{ classId: l.id }} className="hover:underline">{l.title}</Link>
                     : l.title}
                 </h3>
                 <p className="mt-1 flex-1 text-sm text-muted-foreground">
@@ -432,7 +433,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                             : "Book class · $5"}
                   </button>
                 </div>
-              </div>
+              </DiscoveryObservationCard>
             );
           })}
       </div>
