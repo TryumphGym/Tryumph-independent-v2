@@ -21,7 +21,7 @@ it("counts current trainer readiness separately from signed-in visits and exclud
   await db.exec("SET ROLE anon");
   try{await expect(db.query(query)).rejects.toThrow(/permission denied/);}
   finally{await db.exec("RESET ROLE");}
-  await db.query("UPDATE certifications SET expires=(current_date-1)::text WHERE user_id=$1",[listed]);
+  await db.query("UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",[listed]);
   expect((await db.query(query)).rows).toMatchObject([{result:{currentlyVerified:1,verifiedWithListings:0,verifiedRecentVisitors:0}}]);
  }finally{await db.close();}
 },60000);
