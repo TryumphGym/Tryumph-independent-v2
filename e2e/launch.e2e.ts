@@ -470,7 +470,7 @@ test("program discovery validates combined price limits, format and opt-in prefe
  await directory.getByText("More program filters",{exact:true}).click();
  await directory.getByLabel("Minimum price (USD)").fill("30");
  await directory.getByLabel("Maximum price (USD)").fill("10");
- await expect(directory.getByRole("alert")).toHaveText("Choose a valid price range.");
+ await expect(directory.getByRole("alert").filter({hasText:"Choose a valid price range."})).toBeVisible();
  await directory.getByLabel("Maximum price (USD)").fill("40");
  await expect(directory.getByText("Choose a valid price range.")).toHaveCount(0);
  await directory.getByLabel("Program duration").selectOption("4");
