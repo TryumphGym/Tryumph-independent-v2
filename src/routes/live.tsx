@@ -340,6 +340,8 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
       {!listLoading&&!listError&&<p role="status" className="mb-2 text-sm text-muted-foreground">{visibleLives.length} matching live classes on this page{hasNext?"; more results available":""}.</p>}
       <div className="grid gap-4 md:grid-cols-2" aria-busy={listLoading}>
         {visibleLives.map((l) => {
+          const sponsorDisclosure = l.session_type !== "subscriber" && !subscribed.has(l.trainerId)
+            ? `live-sponsor-disclosure-${l.id}` : undefined;
             const t = {
               name: l.hostName || "Verified trainer",
               initials: (l.hostName || "VT").slice(0, 2).toUpperCase(),
@@ -382,14 +384,15 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <p className="whitespace-pre-wrap text-sm">
                   {l.modification_notes}
                 </p>
-                {l.session_type !== "subscriber" && !subscribed.has(l.trainerId) && (
-                  <p className="mt-2 text-sm text-muted-foreground">
+                {sponsorDisclosure && (
+                  <p id={sponsorDisclosure} className="mt-2 text-sm text-muted-foreground">
                     Eligible drop-ins may show sponsored content during trainer-led water breaks.
                   </p>
                 )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button
                     className="btn btn-ghost"
+                    aria-describedby={sponsorDisclosure}
                     aria-pressed={reserved}
                     aria-label={`${reserved?"Remove reservation for":"Reserve"} ${l.title}`}
                     onClick={() => {
@@ -420,6 +423,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                   </button>
                   <button
                     className="btn btn-primary"
+                    aria-describedby={sponsorDisclosure}
                     onClick={() => {
                       void join(l);
                     }}

@@ -541,3 +541,39 @@ test("Trybe loaded-feed filters are local, clearable and reset when changing aud
  await expect(input).toHaveValue("");
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+
+test("eligible drop-ins disclose live sponsorship before reservation and checkout", async ({ page }) => {
+  const trainer = "a1990000-0000-4000-8000-000000000001";
+  const rows = ["scheduled", "subscriber"].map((session_type, index) => ({
+    id: `a1990000-0000-4000-8000-00000000000${index + 2}`,
+    trainer_id: trainer,
+    trainer_name: "Synthetic Trainer",
+    title: index === 0 ? "Synthetic drop-in" : "Synthetic subscriber class",
+    starts_at: new Date(Date.now() + 3_600_000).toISOString(),
+    status: "scheduled",
+    session_type,
+    category: "Strength",
+    level: "All levels",
+    minutes: 30,
+    description: "Synthetic class",
+    discovery_tags: [],
+    equipment_notes: "",
+    modification_notes: "",
+  }));
+  const headers = { "access-control-allow-origin": "*" };
+  await page.route("http://127.0.0.1:43179/rest/v1/rpc/search_live_directory", (route) =>
+    route.fulfill({ json: rows, headers }),
+  );
+  await page.route("http://127.0.0.1:43179/rest/v1/rpc/trainer_is_eligible", (route) =>
+    route.fulfill({ json: true, headers }),
+  );
+  await page.route("http://127.0.0.1:43179/rest/v1/rpc/is_creator_subscriber", (route) =>
+    route.fulfill({ json: false, headers }),
+  );
+  await page.goto("/live");
+  const disclosure = "Eligible drop-ins may show sponsored content during trainer-led water breaks.";
+  await expect(page.getByRole("button", { name: "Reserve Synthetic drop-in" })).toHaveAccessibleDescription(disclosure);
+  await expect(page.getByRole("button", { name: "Book class · $5" })).toHaveAccessibleDescription(disclosure);
+  await expect(page.getByRole("button", { name: "Reserve Synthetic subscriber class" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reserve Synthetic subscriber class" })).toHaveAccessibleDescription("");
+});
