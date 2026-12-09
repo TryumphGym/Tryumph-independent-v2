@@ -51,6 +51,11 @@ function Trainers() {
   const [price, setPrice] = useState("Any price");
   const [sort, setSort] = useState("name");
   const [attempt, setAttempt] = useState(0);
+  const [pageSelection,setPageSelection]=useState({key:"",page:0});
+  const filterKey=JSON.stringify([query.trim(),spec,price,sort,focus,service,attempt]);
+  const page=pageSelection.key===filterKey?pageSelection.page:0;
+  const pageSize=12;
+  const changePage=(next:number)=>setPageSelection({key:filterKey,page:next});
   function clearFilters() { setFocus([]); setService("all"); setQuery(""); setSpec("All"); setPrice("Any price"); setSort("name"); }
 
   useEffect(() => {
@@ -64,6 +69,7 @@ function Trainers() {
       })
       .then((r) => {
         if (controller.signal.aborted) return;
+        if(!Array.isArray(r.trainers))throw new Error("Invalid trainer directory");
         setTrainers(r.trainers);
         setError(false);
       })
@@ -96,6 +102,7 @@ function Trainers() {
         ? compareTrainerRates(a,b,sort)
         : a.name.localeCompare(b.name),
     );
+  const visible=list.slice(page*pageSize,(page+1)*pageSize);
   return (
     <div>
       <PageHeader
@@ -120,7 +127,7 @@ function Trainers() {
         </div>
       )}
       {s.signedIn && s.accountId && !loading && !error && !query.trim()
-        && !focus.length && service === "all" && spec === "All" && price === "Any price" && (
+        && !focus.length && service === "all" && spec === "All" && price === "Any price" && sort==="name" && page===0 && (
           <SpotlightDirectoryPlacement key={s.accountId} owner={s.accountId} />
         )}
       <label className="block">
@@ -214,15 +221,11 @@ function Trainers() {
           No verified coaches match those filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
         </p>
       )}
-      {!loading&&!error&&<p role="status" className="mb-2 text-sm text-muted-foreground">{list.length} verified trainers match your filters.</p>}
+      {!loading&&!error&&<p role="status" className="mb-2 text-sm text-muted-foreground">{list.length} verified trainers match your filters. {list.length>pageSize?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,list.length)}.`:""}</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
-        {!loading && !error && list.map((t) => (
-          <Link
-            key={t.id}
-            to="/trainers/$id"
-            params={{ id: t.id }}
-            className="card min-w-0 break-words p-6 transition hover:border-primary"
-          >
+        {!loading && !error && visible.map((t) => (
+          <article key={t.id} className="card min-w-0 break-words p-5 transition hover:border-primary">
+            <Link to="/trainers/$id" params={{ id: t.id }} className="block rounded focus-visible:outline-2 focus-visible:outline-primary">
             {t.avatarUrl ? (
               <img
                 src={t.avatarUrl}
@@ -252,13 +255,22 @@ function Trainers() {
               Verified qualifications: {t.qualifications.join(" · ")}
             </p>
             <div className="mt-4 text-sm font-semibold">
-              {t.rate > 0
-                ? `$${t.rate}/coaching session`
+              {t.rate > 0 && t.services?.includes("coaching")
+                ? `${t.rate}/coaching session`
                 : "Explore available services"}
             </div>
-          </Link>
+            </Link>
+            <nav aria-label={`Available services from ${t.name}`} className="mt-3 flex flex-wrap gap-2 border-t pt-3 text-sm">
+              {t.services?.includes("workouts")&&<Link className="underline text-primary" to="/on-demand" search={{trainer:t.id}}>Workouts</Link>}
+              {t.services?.includes("live")&&<Link className="underline text-primary" to="/live" search={{trainer:t.id}}>Live classes</Link>}
+              {t.services?.includes("programs")&&<Link className="underline text-primary" to="/programs" search={{trainer:t.id}}>Programs</Link>}
+              {t.services?.includes("community")&&<Link className="underline text-primary" to="/trybes" search={{t:`coach-${t.id}`}}>Trybe</Link>}
+              <Link className="underline text-primary" to="/trainers/$id" params={{id:t.id}}>View profile</Link>
+            </nav>
+          </article>
         ))}
       </div>
+      {!loading&&!error&&list.length>pageSize&&<nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Trainer directory pages"><button type="button" className="btn btn-outline" disabled={page===0} onClick={()=>changePage(page-1)}>Previous trainers</button><span role="status">Page {page+1} of {Math.ceil(list.length/pageSize)}</span><button type="button" className="btn btn-outline" disabled={(page+1)*pageSize>=list.length} onClick={()=>changePage(page+1)}>Next trainers</button></nav>}
     </div>
   );
 }
