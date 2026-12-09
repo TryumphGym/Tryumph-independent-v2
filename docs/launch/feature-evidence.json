@@ -7122,13 +7122,13 @@
   },
   "Content scheduling": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Creator Studio now includes exact approved unpublished program edition scheduling, cancel/refresh states and program-release filtering in the unified schedule alongside lives, workout releases and Trybe posts.",
     "backend": "0188 introduces revision-bound program release jobs, service-only bounded worker, owner and edition checks, eligibility/PDF/review rechecks, supersession on publication/moderation changes, and audit evidence. Maintenance hook defaults off pending separately approved activation.",
-    "local": "Program release lifecycle SQL, UI and four-source schedule regression tests authored; cumulative validation pending.",
+    "local": "Run 48317768928: 37 workout-program database tests, 2 CreatorProgramRelease UI tests and 1 CreatorContentSchedule test passed; build, lint, schema/types and browser jobs passed. Unrelated discovery assertion corrected at f4094e0, cumulative retest pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Validate cumulative candidate and hosted release timing using a separately approved scheduler window. This schedules already approved unpublished editions, not initial draft review. Code candidate implemented, not yet credited."
+    "remaining": "Hosted scheduler acceptance under separately approved maintenance activation. Exact approved unpublished edition scheduling; no automatic draft approval."
   },
   "Unified scheduling": {
     "origin": "Existing",
