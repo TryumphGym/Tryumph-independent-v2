@@ -35,6 +35,7 @@ export async function runMaintenance() {
             throw r.error;
         }),
       publishScheduledTrybePosts(),
+      publishScheduledProgramReleases(),
       deliverScheduledLivePushReminders(),
       supabaseAdmin.rpc("queue_optional_member_notices").then((r) => {
         if (r.error && !["42883", "PGRST202"].includes(r.error.code))
@@ -96,6 +97,17 @@ async function publishScheduledTrybePosts() {
       throw result.error;
     }
     if (!result.data) return;
+  }
+}
+async function publishScheduledProgramReleases() {
+  if (runtimeEnv("PROGRAM_SCHEDULE_ENABLED")!=="true") return;
+  for(let count=0;count<20;count++){
+    const result=await supabaseAdmin.rpc("publish_next_creator_program_release");
+    if(result.error){
+      if(["42883","PGRST202"].includes(result.error.code))return;
+      throw result.error;
+    }
+    if(!result.data)return;
   }
 }
 async function closeRooms() {
