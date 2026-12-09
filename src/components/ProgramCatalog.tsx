@@ -106,13 +106,14 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
       ...(f.sort!=="relevance"?[{id:"sort",label:({newest:"Newest",price_low:"Price: low to high",price_high:"Price: high to low",popularity:"Popularity"} as Record<string,string>)[f.sort]??f.sort,remove:()=>change("sort","relevance")}]:[]),
       ...(personal?[{id:"personal",label:"Optional recommendations",remove:()=>{setPersonal(false);setPage(0);}}]:[])
     ]}/>
+    {valid&&!loading&&!queryPending&&!error&&<p role="status" className="text-sm text-muted-foreground">{rows.length} matching programs on this page{hasNext?"; more results available":""}.</p>}
     {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row} observationOwner={!trainerId&&!personal&&Object.entries(defaults).every(([key,value])=>key==="query"||JSON.stringify(f[key as keyof Filters])===JSON.stringify(value))&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?owner:null}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
     <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
   </section>;
 }
 function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|null}) {
-  return <DiscoveryObservationCard source="programs" item={row.id} owner={observationOwner} className="card overflow-hidden p-5 space-y-2">
+  return <DiscoveryObservationCard source="programs" item={row.id} owner={observationOwner} className="card min-w-0 break-words overflow-hidden p-5 space-y-2">
     {row.cover_url?<img src={row.cover_url} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-video w-full rounded object-cover"/>:<div className="aspect-video rounded bg-secondary grid place-items-center text-sm">Program</div>}
     <h3 className="text-lg font-bold"><Link data-discovery-open="" to="/programs/$id" params={{id:row.id}}>{row.title}</Link></h3>
     <Link className="text-sm underline" to="/trainers/$id" params={{id:row.trainer_id}}>{row.trainer_name}</Link>
