@@ -15,8 +15,8 @@ it("enforces a shared seat limit across reservation and subscriber admission, re
   await expect(asUser(db,b,"SELECT set_live_reservation($1,true)",[id])).rejects.toThrow(/Class is full/);
   await expect(db.query("INSERT INTO subscriber_live_access(session_id,user_id,trainer_id,hold_until) VALUES($1,$2,$3,now()+interval '1 hour')",[id,b,t])).rejects.toThrow(/Class is full/);
   await db.query("INSERT INTO subscriber_live_access(session_id,user_id,trainer_id,hold_until) VALUES($1,$2,$3,now()+interval '1 hour')",[id,a,t]);
-  expect((await asUser(db,b,"SELECT full FROM live_capacity_status(ARRAY[$1::uuid])",[id])).rows).toEqual([{full:true}]);
-  expect((await asUser(db,a,"SELECT full FROM live_capacity_status(ARRAY[$1::uuid])",[id])).rows).toEqual([{full:false}]);
+  expect((await asUser(db,b,"SELECT \"full\" FROM live_capacity_status(ARRAY[$1::uuid])",[id])).rows).toEqual([{full:true}]);
+  expect((await asUser(db,a,"SELECT \"full\" FROM live_capacity_status(ARRAY[$1::uuid])",[id])).rows).toEqual([{full:false}]);
   await asUser(db,a,"SELECT set_live_reservation($1,false)",[id]);
   await db.query("UPDATE subscriber_live_access SET hold_until=now()-interval '1 minute' WHERE session_id=$1 AND user_id=$2",[id,a]);
   await asUser(db,b,"SELECT set_live_reservation($1,true)",[id]);
