@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ReportContent } from "./ReportContent";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { EQUIPMENT } from "@/lib/data";
@@ -94,8 +95,8 @@ export function TrainerStorefront({ trainerId, equipmentOptions }: { trainerId: 
       {equipmentOptions&&!listings.length&&<p role="status" className="text-sm">{activeEquipment?"No published listings match this equipment title.":"No published store listings are available."}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {listings.map((item) => (
+          <article key={item.id} className="min-w-0 break-words rounded-lg border p-3 hover:border-primary space-y-2">
           <a
-            key={item.id}
             href={item.external_url}
             target="_blank"
             rel="noopener noreferrer sponsored"
@@ -104,7 +105,7 @@ export function TrainerStorefront({ trainerId, equipmentOptions }: { trainerId: 
               if (event.button === 1)
                 void recordOutboundClick(item.id, trainerId);
             }}
-            className="min-w-0 break-words rounded-lg border p-3 hover:border-primary"
+            className="block min-w-0 break-words"
           >
             {item.image_url && safeExternalUrl(item.image_url) && (
               <img
@@ -130,6 +131,8 @@ export function TrainerStorefront({ trainerId, equipmentOptions }: { trainerId: 
               Visit seller
             </p>
           </a>
+          <ReportContent targetType="trainer" targetId={trainerId} trainerStoreListing={{id:item.id,title:item.title}} label="Report store listing"/>
+          </article>
         ))}
       </div>
     </section>
