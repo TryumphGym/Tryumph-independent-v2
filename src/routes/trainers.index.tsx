@@ -1,3 +1,4 @@
+import { SpotlightDirectoryPlacement } from "@/components/SpotlightPlacement";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { compareTrainerRates } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
@@ -118,6 +119,10 @@ function Trainers() {
           </Link>
         </div>
       )}
+      {s.signedIn && s.accountId && !loading && !error && !query.trim()
+        && !focus.length && service === "all" && spec === "All" && price === "Any price" && (
+          <SpotlightDirectoryPlacement key={s.accountId} owner={s.accountId} />
+        )}
       <label className="block">
         Search trainers
         <input

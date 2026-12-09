@@ -1,0 +1,132 @@
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const date = z.iso.datetime({ offset: true });
+const campaign = z.object({
+  campaignId: z.uuid(),
+  founder: z.boolean().default(false),
+});
+const actor = z.object({ owner: z.uuid() });
+const placement = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  type: z.enum(["profile", "program", "workout", "live"]),
+  targetId: z.uuid(),
+  expiresAt: date,
+});
+const report = z.object({
+  startsAt: date,
+  endsAt: date,
+  enabled: z.boolean(),
+  limit: z.number().int().positive(),
+  issued: z.number().int().nonnegative(),
+  impressions: z.number().int().nonnegative(),
+  clicks: z.number().int().nonnegative(),
+});
+
+async function deliveryEnabled() {
+  const { runtimeEnv } = await import("./runtime-env.server");
+  return runtimeEnv("SPOTLIGHT_PLACEMENT_ENABLED") === "true";
+}
+
+async function requireFounder(userId: string) {
+  const { runtimeEnv } = await import("./runtime-env.server");
+  if (runtimeEnv("PROGRAM_TERMS_OWNER_ID") !== userId)
+    throw new Error("Founder access required");
+  const { supabaseAdmin } =
+    await import("@/integrations/supabase/client.server");
+  const role = await supabaseAdmin.rpc("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  if (role.error || role.data !== true)
+    throw new Error("Founder access required");
+}
+
+export const getSpotlightPlacement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(actor)
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (context.userId !== data.owner || !(await deliveryEnabled()))
+      return null;
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("issue_spotlight_placement", {
+      p_actor: context.userId,
+    });
+    return result.error
+      ? null
+      : (placement.safeParse(result.data).data ?? null);
+  });
+
+export const recordSpotlightDelivery = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    actor.extend({ slotId: z.uuid(), event: z.enum(["impression", "click"]) }),
+  )
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (context.userId !== data.owner || !(await deliveryEnabled()))
+      return false;
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("record_spotlight_delivery", {
+      p_actor: context.userId,
+      p_slot: data.slotId,
+      p_event: data.event,
+    });
+    return !result.error && result.data === true;
+  });
+
+export const getSpotlightPlacementReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(campaign.extend(actor.shape))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Account changed");
+    if (data.founder) await requireFounder(context.userId);
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("read_spotlight_placement", {
+      p_campaign: data.campaignId,
+      p_trainer: data.founder ? null : context.userId,
+    });
+    if (result.error) throw new Error("Could not load Spotlight delivery");
+    return result.data === null ? null : report.parse(result.data);
+  });
+
+export const saveSpotlightPlacement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    actor.extend({
+      campaignId: z.uuid(),
+      reviewedAt: date,
+      startsAt: date,
+      endsAt: date,
+      limit: z.number().int().min(1).max(1_000_000),
+      enabled: z.boolean(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Account changed");
+    await requireFounder(context.userId);
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("configure_spotlight_placement", {
+      p_campaign: data.campaignId,
+      p_reviewed_at: data.reviewedAt,
+      p_start: data.startsAt,
+      p_end: data.endsAt,
+      p_limit: data.limit,
+      p_enabled: data.enabled,
+    });
+    if (result.error)
+      throw new Error(
+        "Campaign changed or its schedule or target is ineligible. Refresh and review.",
+      );
+    return true;
+  });

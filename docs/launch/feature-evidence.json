@@ -2283,102 +2283,102 @@
   "Campaign management": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "frontend": "Existing drafts and eligibility review plus founder schedule, limit and disable controls.",
+    "backend": "Service-only configuration tied to the reviewed draft revision.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted schedule and revocation acceptance, paid campaign fulfillment and approved terms remain open."
   },
   "Eligibility controls": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Founder scheduling binds to a reviewed draft and shows ineligibility.",
+    "backend": "Rechecks the exact reviewed revision, trainer eligibility, public target, blocks, schedule and capacity at delivery.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Promotion reporting": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio and Founder HQ show offer, visible impression and open counts.",
+    "backend": "Scope-bound campaign aggregates remain available after short-lived exposure identifiers are purged.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Impression and click tracking": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Visible sponsored cards measure a one-second observation and track opening the destination.",
+    "backend": "Account-bound, expiring offers deduplicate impressions and opens independently. No activity enters financial ledgers.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Conversion reporting where measurable": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "frontend": "Reporting distinguishes opens from purchase conversions.",
+    "backend": "No downstream conversion attribution or payment processing added.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Verified downstream attribution policy and approved commercial workflow remain open."
   },
   "Placement frequency safeguards": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Shows at most one separate sponsored card in the unfiltered signed-in directory.",
+    "backend": "One offer per account per UTC day, short expiry and a locked campaign offer limit.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Privacy-conscious audience categories": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "frontend": "Placement is separate from personalized search and appears only in the unfiltered signed-in trainer directory.",
+    "backend": "Selection takes no search terms, preferences, health information or member audience attributes.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Future audience categories require approved context and dedicated acceptance."
   },
   "Support appropriate promotion of eligible trainer content, profiles, programs or live classes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Sponsored directory card links to the existing profile, workout, program or live detail.",
+    "backend": "Reuses existing public listings and trainer ownership and eligibility rules.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Promoted placements must be clearly identified": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "implementation": "Fully implemented",
+    "frontend": "Directory card has visible Sponsored text and an accessible Sponsored Spotlight label.",
+    "backend": "Gated placement API returns only a distinct, minimal sponsored placement payload.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Hosted directory and account-switch acceptance under separate gate approval."
   },
   "Preserve Spotlight as part of the approved launch scope": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Trainer Spotlight draft and admin test configuration",
-    "backend": "Validated trainer-owned drafts and approved general context, paid activation disabled",
-    "local": "Creator Studio draft tests and Spotlight source review",
+    "frontend": "Trainer Studio draft and report, founder schedule, and labeled directory placement.",
+    "backend": "Gated no-charge directory delivery, inventory, expiry and caps.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Actual placements, campaign measurement and execution need product acceptance."
+    "remaining": "Paid fulfillment, conversion and separate hosted approval remain open."
   },
   "Do not enable paid Spotlight transactions until applicable terms, pricing, financial safeguards and required approvals are satisfied": {
     "origin": "Existing",
@@ -6863,12 +6863,12 @@
   "Spotlight performance": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio lists packages and campaigns and explicitly describes the absence of fulfilled-placement performance.",
-    "backend": "Existing draft and campaign constraints retain the payment activation boundary.",
-    "local": "Source reviewed",
+    "frontend": "Studio shows reported offers, visible impressions and opens for selected campaigns.",
+    "backend": "Owner-scoped delivery aggregates use expiring pseudonymous offers.",
+    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify authorized impressions, clicks and conversion attribution before reporting performance."
+    "remaining": "Hosted acceptance and downstream conversion attribution remain open."
   },
   "External storefront clicks": {
     "origin": "Existing",

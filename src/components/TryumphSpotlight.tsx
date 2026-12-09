@@ -1,3 +1,4 @@
+import { SpotlightCampaignDelivery } from "./SpotlightPlacement";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
@@ -19,6 +20,7 @@ function SpotlightForOwner({me}:{me:string}) {
       { id: string; type: string; title: string }[]
     >([]);
   const [loading,setLoading]=useState(true);
+  const [reportId, setReportId] = useState("");
   const [reloadKey,setReloadKey]=useState(0);
   const lock=useRef(false);
   const load = async () => {
@@ -66,16 +68,14 @@ function SpotlightForOwner({me}:{me:string}) {
     void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
   const current = campaigns.find((c) => c.id === selected);
+  const reportingCampaign = campaigns.find((c) => c.id === reportId);
   const unavailableTarget = !!current && !targets.some(t=>t.id===current.target_id&&t.type===current.target_type);
   const unavailablePackage = !!current && !packages.some(p=>p.id===current.package_id);
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">Tryumph Spotlight</h2>
       <p className="card p-5" role="status">
-        Campaign planning only. Paid campaigns and placement are unavailable
-        until inventory, billing, refunds, reporting and fulfillment pass
-        staging acceptance. Drafts do not purchase placement or reserve
-        inventory.
+        Drafts help plan campaigns. Directory delivery requires separate founder scheduling and site activation. Paid campaigns remain unavailable.
       </p>
       <p>
         Future placements must be clearly labeled Sponsored and use public content context, never private member attributes. Organic discovery remains
@@ -233,14 +233,28 @@ function SpotlightForOwner({me}:{me:string}) {
       </form>
       {current&&<button type="button" className="btn btn-outline" disabled={busy||loading||!!error} onClick={async()=>{if(lock.current||loading||error||!window.confirm("Cancel this draft? No payment or placement exists."))return;lock.current=true;setBusy(true);try{const r=await supabase.rpc("save_spotlight_draft_for_account",{p_owner:me,p_type:current.target_type,p_target:current.target_id,p_package:current.package_id,p_budget:current.budget_cents,p_tags:current.tags,p_id:current.id,p_cancel:true});if(r.error)throw r.error;setSelected("");setTags([]);await load();toast.success("Draft cancelled. No payment was made.");}catch{toast.error("Could not cancel draft. Refresh and retry.");}finally{lock.current=false;setBusy(false);}}}>Cancel selected draft</button>}
       <h3 className="text-xl font-bold">Campaign performance</h3>
-      <p>
-        No placements have been fulfilled. No campaign impressions, clicks or
-        conversions are reported.
-      </p>
+      {campaigns.length > 0 && (
+        <label className="block">Campaign delivery history
+          <select className="field" value={reportId} onChange={(event) => setReportId(event.target.value)}>
+            <option value="">Select a campaign</option>
+            {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>
+              {targets.find((target) => target.id === campaign.target_id && target.type === campaign.target_type)?.title ?? "Historical target unavailable"} · {campaign.status}
+            </option>)}
+          </select>
+        </label>
+      )}
+      {reportingCampaign && <SpotlightCampaignDelivery key={reportingCampaign.id} owner={me}
+        campaignId={reportingCampaign.id} reviewedAt={reportingCampaign.updated_at} />}
     </section>
   );
 }
 export function SpotlightAdmin() {
+  const owner = useUserId();
+  return owner ? <SpotlightAdminForAccount key={owner} owner={owner} /> : null;
+}
+
+function SpotlightAdminForAccount({ owner }: { owner: string }) {
+  const [placementCampaign, setPlacementCampaign] = useState<string>();
   const [items, setItems] = useState<Tables<"spotlight_packages">[]>([]),
     [campaigns, setCampaigns] = useState<Tables<"spotlight_campaigns">[]>([]),
     [error, setError] = useState(""),
@@ -278,9 +292,7 @@ export function SpotlightAdmin() {
     <section className="card space-y-4 p-5">
       <h2 className="text-2xl font-bold">Spotlight test pricing & inventory</h2>
       <p>
-        Planning configuration only. Availability does not activate checkout or
-        fulfillment. Campaigns cannot enter a paid or active state in this
-        release.
+        Test package settings are for planning. Directory placement schedules require separate site activation. Paid campaigns remain unavailable.
       </p>
       {loading && <p role="status">Loading Spotlight administration…</p>}
       {error && <p role="alert">{error} <button type="button" className="underline" disabled={busy || loading} onClick={() => void load()}>Retry administration</button></p>}
@@ -363,8 +375,8 @@ export function SpotlightAdmin() {
       <h3 className="text-xl font-bold">Eligibility review</h3>
       {!loading && !error && campaigns.length === 0 && <p role="status">No campaigns awaiting review.</p>}
       {!loading && !error && campaigns.map((c) => (
+        <div key={`${c.id}:${c.updated_at}`} className="space-y-3">
         <form
-          key={`${c.id}:${c.updated_at}`}
           className="rounded border p-3 space-y-2"
           onSubmit={async (e) => {
             e.preventDefault();
@@ -423,6 +435,13 @@ export function SpotlightAdmin() {
             Save eligibility
           </button>
         </form>
+        <button type="button" className="btn btn-outline" aria-expanded={placementCampaign === c.id}
+          onClick={() => setPlacementCampaign(placementCampaign === c.id ? undefined : c.id)}>
+          {placementCampaign === c.id ? "Hide placement" : "Manage placement"}
+        </button>
+        {placementCampaign === c.id && <SpotlightCampaignDelivery owner={owner}
+          campaignId={c.id} reviewedAt={c.updated_at} founder eligible={c.admin_eligible} />}
+        </div>
       ))}
     </section>
   );

@@ -5556,6 +5556,13 @@ export type Database = {
         Args: { p_program_id: string; p_video_ids: string[] };
         Returns: undefined;
       };
+      configure_spotlight_placement: {
+        Args: { p_campaign: string; p_reviewed_at: string; p_start: string; p_end: string; p_limit: number; p_enabled: boolean }
+        Returns: undefined
+      }
+      issue_spotlight_placement: { Args: { p_actor: string }; Returns: Json }
+      record_spotlight_delivery: { Args: { p_actor: string; p_slot: string; p_event: string }; Returns: boolean }
+      read_spotlight_placement: { Args: { p_campaign: string; p_trainer: string | null }; Returns: Json }
       save_spotlight_draft_for_account: { Args: { p_owner:string; p_type:string; p_target:string; p_package:string; p_budget:number; p_tags:string[]; p_id?:string; p_cancel?:boolean }; Returns:string };
       save_spotlight_draft: {
         Args: {
