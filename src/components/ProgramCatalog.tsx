@@ -42,27 +42,29 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
   const [page,setPage]=useState(0);
   const [attempt,setAttempt]=useState(0);
   const [rows,setRows]=useState<Row[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(false);
+  const [completedKey,setCompletedKey]=useState("");
+  const [failedKey,setFailedKey]=useState("");
   const [hasNext,setHasNext]=useState(false);
   const change=<K extends keyof Filters,>(key:K,value:Filters[K])=>{setPage(0);setF(old=>({...old,[key]:value}));};
   useEffect(()=>{const timer=window.setTimeout(()=>{setQuery(f.query.trim());setPage(0);},300);return()=>window.clearTimeout(timer);},[f.query]);
   const min=Math.round(Number(f.minPrice||0)*100),max=Math.round(Number(f.maxPrice||10000)*100);
   const valid=Number.isSafeInteger(min)&&Number.isSafeInteger(max)&&min>=0&&max>=min&&max<=1000000;
   const queryPending=f.query.trim()!==query;
+  const requestKey=JSON.stringify([query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,owner,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
+  const error=failedKey===requestKey;
+  const loading=valid&&!error&&completedKey!==requestKey;
   useEffect(()=>{
-    let active=true;setRows([]);setHasNext(false);setError(false);
-    if(!valid){setLoading(false);return;}
-    setLoading(true);
-    if(queryPending)return;
+    if(!valid||queryPending)return;
+    const controller=new AbortController();
+    let active=true;setRows([]);setHasNext(false);setFailedKey("");setCompletedKey("");
     void supabase.rpc("search_program_directory",{
       p_query:query,p_format:f.format,p_access:f.access,p_min_price:min,p_max_price:max,p_difficulty:f.difficulty,
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
       p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
-    }).then(result=>{if(!active)return;if(result.error){setError(true);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!f.trainer&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment?[f.equipment]:[],category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty,...(owner?{observed:{owner,resultCount:result.data.length}}:{})});}setLoading(false);},()=>{if(active){setError(true);setLoading(false);}});
-    return()=>{active=false;};
-  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,owner,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending]);
+    }).abortSignal(controller.signal).then(result=>{if(!active)return;if(result.error){setFailedKey(requestKey);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!f.trainer&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment?[f.equipment]:[],category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty,...(owner?{observed:{owner,resultCount:result.data.length}}:{})});setCompletedKey(requestKey);}},()=>{if(active)setFailedKey(requestKey);});
+    return()=>{active=false;controller.abort();};
+  },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,owner,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending,requestKey]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
   return <section className="space-y-4" aria-label="Program discovery directory">
     <p className="text-sm text-muted-foreground">Explore published programs from currently verified trainers. Browsing never grants paid access.</p>
@@ -109,7 +111,7 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
     {valid&&!loading&&!queryPending&&!error&&<p role="status" className="text-sm text-muted-foreground">{rows.length} matching programs on this page{hasNext?"; more results available":""}.</p>}
     {!valid?<p role="alert">Choose a valid price range.</p>:loading||queryPending?<p role="status">Loading programs…</p>:error?<p role="alert">Programs are unavailable right now. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry programs</button></p>:rows.length?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(row=><DirectoryCard key={row.id} row={row} observationOwner={!trainerId&&!personal&&Object.entries(defaults).every(([key,value])=>key==="query"||JSON.stringify(f[key as keyof Filters])===JSON.stringify(value))&&(!query.trim()||isPublicWorkoutAttributionTerm(query))?owner:null}/>)}</div>:<p className="card p-5">No published programs match these filters yet. <button type="button" className="underline" onClick={reset}>Reset filters</button></p>}
     {f.sort==="popularity"&&<p className="text-xs text-muted-foreground">Popularity uses distinct active-state enrollments and recorded membership enrollments, rounded down in groups of ten. Programs with insufficient data appear after measured programs, newest first. Not a count of sales.</p>}
-    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
+    <nav className="flex flex-wrap items-center gap-3" aria-label="Program catalog pages"><button type="button" className="btn btn-outline" disabled={page===0||loading||queryPending||!valid} onClick={()=>setPage(n=>n-1)}>Previous page</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={!hasNext||loading||queryPending||error||!valid||page>=1000} onClick={()=>setPage(n=>n+1)}>Next page</button></nav>
   </section>;
 }
 function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|null}) {
