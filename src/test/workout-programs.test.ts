@@ -177,6 +177,18 @@ afterEach(async () => {
   await db.exec("ROLLBACK");
 });
 describe("workout program creation, moderation, enrollment and immutable purchases", () => {
+  it("matches an approved public program impression with actual free enrollment and denies unlisted impressions",async()=>{
+    const p=await published(document());
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,false)",[p.id]);
+    await actor(member,"SELECT observe_public_discovery($1,'programs',$2,false)",[member,p.id]);
+    expect(await owner("SELECT count(*)::int AS n FROM public_discovery_observations WHERE item_id=$1",[p.id])).toEqual([{n:0}]);
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,true)",[p.id]);
+    await actor(member,"SELECT observe_public_discovery($1,'programs',$2,false)",[member,p.id]);
+    expect(await owner("SELECT acted FROM public_discovery_observations WHERE item_id=$1",[p.id])).toEqual([{acted:false}]);
+    await actor(member,"SELECT enroll_fitness_program($1)",[p.id]);
+    expect(await owner("SELECT acted FROM public_discovery_observations WHERE item_id=$1",[p.id])).toEqual([{acted:true}]);
+  });
+
   it("resubmits trainer modifications for independent review before public visibility", async () => {
     const modification = "Use a chair for the seated variation.";
     expect(
