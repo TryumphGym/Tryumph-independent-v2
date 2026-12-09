@@ -8,7 +8,7 @@ import { ProgramCatalog } from "@/components/ProgramCatalog";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
-import { trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
+import { isPublicTrainerDirectory, trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
 import { PrivateBookingForm } from "@/components/PrivateBookingForm";
 import { TrainerStorefront } from "@/components/TrainerStorefront";
 import { CoachingRequest } from "@/components/CoachingRelationships";
@@ -25,7 +25,8 @@ export const Route = createFileRoute("/trainers/$id")({
 });
 function TrainerProfile() {
   const { id } = Route.useParams();
-  return <TrainerProfileContent key={id} id={id} />;
+  const { s } = useStore();
+  return <TrainerProfileContent key={`${id}:${s.signedIn ? s.accountId ?? "pending" : "public"}`} id={id} />;
 }
 function TrainerProfileContent({ id }: { id: string }) {
   const { s } = useStore();
@@ -47,6 +48,7 @@ function TrainerProfileContent({ id }: { id: string }) {
       })
       .then((r) => {
         if (controller.signal.aborted) return;
+        if (!isPublicTrainerDirectory(r)) throw new Error("Invalid trainer directory");
         setTrainer(r.trainers.find((t) => t.id === id) ?? null);
         setError(false);
       })
@@ -58,12 +60,13 @@ function TrainerProfileContent({ id }: { id: string }) {
       });
     return () => controller.abort();
   }, [id, attempt]);
+  const offersCoaching = !!trainer && trainer.rate > 0 && (!trainer.services || trainer.services.includes("coaching"));
   return (
     <div className="space-y-6">
       <Link to="/trainers" className="text-sm text-muted-foreground">
         ← All trainers
       </Link>
-      {loading && <p className="card p-8">Loading trainer…</p>}
+      {loading && <p role="status" className="card p-8">Loading trainer…</p>}
       {error && (
         <div className="card p-8" role="alert">Unable to load this profile right now. <button type="button" className="btn btn-outline" onClick={() => setAttempt(n => n + 1)}>Retry profile</button></div>
       )}
@@ -94,7 +97,7 @@ function TrainerProfileContent({ id }: { id: string }) {
               size="lg"
             />
           )}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1 break-words">
             <p className="eyebrow">Verified trainer</p>
             <h1 className="mt-1 text-3xl font-bold">{trainer.name}</h1>
             <p className="mt-2 text-muted-foreground">
@@ -141,7 +144,7 @@ function TrainerProfileContent({ id }: { id: string }) {
                 medical clearance.
               </p>
             </div>
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex flex-wrap gap-3">
               {trainer.website && (
                 <a
                   className="text-primary underline"
@@ -171,16 +174,17 @@ function TrainerProfileContent({ id }: { id: string }) {
               </Link>
             </div>
           </div>
-          <div className="text-right">
+          {offersCoaching && <div className="text-right">
             <p className="font-display text-2xl font-bold">${trainer.rate}</p>
-            <p className="text-sm text-muted-foreground">per session</p>
-          </div>
+            <p className="text-sm text-muted-foreground">per coaching session</p>
+          </div>}
         </section>
       )}
       {trainer && (
         <section className="space-y-3">
           <button
             className="btn btn-outline"
+            aria-expanded={showMessages}
             onClick={() => setShowMessages((x) => !x)}
           >
             {showMessages ? "Close messages" : "Message Trainer"}
@@ -198,9 +202,7 @@ function TrainerProfileContent({ id }: { id: string }) {
             )}
         </section>
       )}
-      {trainer &&
-        trainer.rate > 0 &&
-        (!trainer.services || trainer.services.includes("coaching")) && (
+      {trainer && offersCoaching && (
           <PrivateBookingForm trainerId={trainer.id} rate={trainer.rate} />
         )}
       {trainer && <section aria-label="Trainer live availability"><TrainerUpcomingLives trainerId={trainer.id} /><Link className="btn btn-outline mt-2" to="/live" search={{trainer:trainer.id}}>Browse this trainer’s live schedule</Link></section>}
