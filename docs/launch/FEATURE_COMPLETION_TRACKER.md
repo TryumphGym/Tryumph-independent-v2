@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 809/809. Documented implementation: 694/809 (85.8%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
+**Reviewed rows: 809/809. Documented implementation: 695/809 (85.9%). Hosted acceptance: 61/809 (7.5%). Release-ready: 0/809.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 694 | 111 | 3 | 0 | 1 |
+| Implementation | 695 | 110 | 3 | 0 | 1 |
 | Testing | 61 | 747 | 0 | 0 | 1 |
 | Production | 0 | 804 | 4 | 0 | 1 |
 
@@ -45,7 +45,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Trainer Storefronts And Affiliate Links | 13/13 | 12/13 | 1/13 |
 | Spotlight Promotions | 14/14 | 3/14 | 0/14 |
 | Analytics And Demand Intelligence | 59/59 | 51/59 | 3/59 |
-| Founder Hq And Business Intelligence | 40/40 | 39/40 | 0/40 |
+| Founder Hq And Business Intelligence | 40/40 | 40/40 | 0/40 |
 | Financial Rules And Compensation | 27/27 | 25/27 | 0/27 |
 | Stripe Connect Accounts V2 | 16/16 | 8/16 | 1/16 |
 | Provider Integrations And Infrastructure | 31/31 | 18/31 | 3/31 |
@@ -797,7 +797,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F26-64af34c9a6 | Preserve and complete Founder HQ | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Founder snapshot reports registered profiles, approved videos, scheduled lives and review queues | Owner-only counts plus independent creator demand reporting | Source reviewed in FounderHQ and demand tests | Pending hosted acceptance | Pending release | Registered member segmentation, HQ demand views, explicit launch readiness and alerts require more coverage. |
+| F26-64af34c9a6 | Preserve and complete Founder HQ | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Founder overview combines segmented member activity, acquisition and activation, trainer recruitment and retention, demand gaps, operational alerts and review queues, launch readiness, manual reconciled financial reports, costs and credits. Report shortcuts move keyboard focus to the chosen section and readiness exposes the current 90% milestone. | Exact founder identity and admin authorization protect aggregate server reads. Explicit unavailable states, small-cohort suppression, source distinctions and manual reconciliation prevent fabricated financial figures. Existing review and feature-gate boundaries are preserved. | All five CI jobs passed in run 48310127237, including 858 regression cases and the financial reporting tests. Latest overview navigation and selectable readiness milestone tests committed at 0e01974; cumulative validation pending. | Pending hosted acceptance | Pending release | Hosted acceptance with founder account and authentic records, approved financial reconciliation, and external provider monitoring acceptance. No automatic provider reconciliation or release readiness asserted. |
 | F26-952759c189 | Provide actionable business intelligence covering — Registered members | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Founder HQ member activity with timeframe and cohort definitions. | Registered member profiles are counted separately from admins and trainer profiles. | Five focused SQL and UI tests passed. | Pending hosted acceptance | Pending release | Verify Founder HQ data and account-switch denial in hosted QA. |
 | F26-7af8a5fafd | Provide actionable business intelligence covering — Member acquisition sources | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Optional owner-only source selector; Founder HQ shows mature signup cohorts, source and first-week core action aggregates | 0174 restricts sources to six broad categories, permits withdrawal, denies foreign reads/writes, and exposes only a service-role aggregate with small-group suppression | member-acquisition-sources tests cover owner isolation, invalid input, withdrawal and threshold suppression; Passed isolated integration validation at b94f51a, run 47907103172 | Pending hosted acceptance | Pending release | Hosted account and founder report acceptance; actual marketing attribution and CAC remain separate. |
 | F26-9e39f26277 | Provide actionable business intelligence covering — Member activation | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Founder HQ shows mature signup cohorts, first-week recorded core-action activation and second-week repeat usage, with explicit denominators and unavailable states | 0157 service-only aggregate based on existing playback, enrollment, live entry and private delivery records; excludes administrators and small cohorts | founder-member-activation passed in fully green CI 47871819444 and 47872313957 (716/716) | Pending hosted acceptance | Pending release | Hosted owner-only report acceptance. Does not establish acquisition source, paid conversion or verified exercise. |
