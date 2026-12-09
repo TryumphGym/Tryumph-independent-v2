@@ -9,7 +9,7 @@ import {
 import { expect, it, vi } from "vitest";
 import { TrainerStorefront, WorkoutEquipmentStore, WorkoutEquipmentSummary, matchesStoreEquipment } from "./TrainerStorefront";
 
-vi.mock("./ReportContent",()=>({ReportContent:({targetId,trainerStoreListing,label}:{targetId:string;trainerStoreListing:{id:string;title:string};label:string})=><button data-trainer={targetId} data-listing={trainerStoreListing.id}>{label}</button>}));
+vi.mock("./ReportContent",()=>({ReportContent:({targetId,targetType,label}:{targetId:string;targetType:string;label:string})=><button data-target-type={targetType} data-listing={targetId}>{label}</button>}));
 
 const api = vi.hoisted(() => ({
   fetch: vi.fn(),
@@ -188,7 +188,7 @@ it("provides a separate safety report action for each valid store listing withou
  const view=render(<QueryClientProvider client={client}><TrainerStorefront trainerId="report-owner"/></QueryClientProvider>);
  try{
   const report=await screen.findByRole("button",{name:"Report store listing"});
-  expect(report).toHaveAttribute("data-trainer","report-owner");
+  expect(report).toHaveAttribute("data-target-type","store_listing");
   expect(report).toHaveAttribute("data-listing","reportable");
   expect(report.closest("a")).toBeNull();
   expect(screen.getAllByRole("button",{name:"Report store listing"})).toHaveLength(1);
