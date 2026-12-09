@@ -41,6 +41,17 @@ function knownEquipment(values:readonly string[]){
   return Array.from(new Set(values.filter(value=>value!=="No equipment"&&EQUIPMENT.some(known=>known===value))));
 }
 
+/** Display trainer-selected gear before playback, even when there is no shop. */
+export function WorkoutEquipmentSummary({required,optional}:{required:readonly string[];optional:readonly string[]}){
+  const clean=(values:readonly string[])=>Array.from(new Set(values.map(value=>value.trim()).filter(value=>value&&value!=="No equipment")));
+  const requiredGear=clean(required);
+  const optionalGear=clean(optional).filter(value=>!requiredGear.includes(value));
+  return <div className="min-w-0 break-words text-xs text-muted-foreground">
+    <p>Required equipment: {requiredGear.join(", ")||"No equipment"}</p>
+    {optionalGear.length>0&&<p>Trainer-recommended optional equipment: {optionalGear.join(", ")}</p>}
+  </div>;
+}
+
 /** Uses only the selected public workout's trainer-authored equipment fields.
  * No member preferences or health information are read or transmitted. */
 export function WorkoutEquipmentStore({trainerId,required,optional}:{trainerId:string;required:readonly string[];optional:readonly string[]}){
@@ -54,7 +65,7 @@ export function WorkoutEquipmentStore({trainerId,required,optional}:{trainerId:s
     <div className="mt-3 space-y-2">
       <p>Required equipment: {requiredGear.join(", ")||"None specified from the supported equipment list"}</p>
       <p>Optional equipment: {optionalGear.join(", ")||"None specified from the supported equipment list"}</p>
-      <p className="text-sm text-muted-foreground">Use equipment you already have. Shopping is optional. Matches are based on listing titles, not a verified endorsement, safety assessment, or a guarantee of suitability.</p>
+      <p className="text-sm text-muted-foreground">Use equipment you already have. Shopping is optional. Your trainer’s workout equipment choices are shown above. Store matches are based on listing titles, not a verified endorsement, safety assessment, or a guarantee of suitability.</p>
       {open&&<TrainerStorefront key={trainerId+":"+gear.join(",")} trainerId={trainerId} equipmentOptions={gear}/>}
     </div>
   </details>;
