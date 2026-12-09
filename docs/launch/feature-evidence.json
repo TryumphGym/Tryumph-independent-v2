@@ -6792,13 +6792,13 @@
   },
   "Content impressions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio reports authorized playback starts. Sponsor reports distinguish measured and recognized activity.",
-    "backend": "Content playback starts and ad impressions have different event contracts.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Eligible non-personalized public workout, program and live listing cards capture visible impressions and matched detail opens; Studio reports trainer-scoped impression cohorts, and the expanded report adds deduplicated member/item/day counts.",
+    "backend": "0187 verifies account-bound member identity and eligible public content, stores trainer/source-scoped pseudonyms and deduplicates by day/item, suppresses small cohorts and purges after 90 days. No query or private preference is transmitted.",
+    "local": "Run 48316221057 passed all five jobs including base impression SQL regression, and all 864 regression cases. Expanded impression totals and downstream-action tracking await cumulative validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify which catalog impressions are needed and add missing eligible counts."
+    "remaining": "Hosted visibility and browser observation coverage, expanded report validation; anonymous, personalized and private traffic excluded."
   },
   "Unique viewers": {
     "origin": "Existing",
@@ -7123,12 +7123,12 @@
   "Content scheduling": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio exposes explicit live class dates, and multi-Trybe scheduling exists.",
-    "backend": "Scheduled jobs and publication/state tracking vary by content type.",
-    "local": "Source reviewed",
+    "frontend": "Creator Studio now includes exact approved unpublished program edition scheduling, cancel/refresh states and program-release filtering in the unified schedule alongside lives, workout releases and Trybe posts.",
+    "backend": "0188 introduces revision-bound program release jobs, service-only bounded worker, owner and edition checks, eligibility/PDF/review rechecks, supersession on publication/moderation changes, and audit evidence. Maintenance hook defaults off pending separately approved activation.",
+    "local": "Program release lifecycle SQL, UI and four-source schedule regression tests authored; cumulative validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete the approved scheduling matrix across workouts, programs, Trybes and live classes."
+    "remaining": "Validate cumulative candidate and hosted release timing using a separately approved scheduler window. This schedules already approved unpublished editions, not initial draft review. Code candidate implemented, not yet credited."
   },
   "Unified scheduling": {
     "origin": "Existing",
@@ -7663,22 +7663,22 @@
   "Discovery conversion": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio shows a scoped count of members who started public workouts after selected general search clicks.",
-    "backend": "Migration 0183 derives scoped starts from an account-owned playback, uses trainer-scoped pseudonyms and suppresses small cohorts. It stores no query, private filter or result impressions.",
-    "local": "19 focused playback, discovery and SQL tests passed. The Studio retry regression verifies recovery without showing suppressed data as zero.",
+    "frontend": "Studio reports same-day matched detail-open and actual recorded platform-action rates for public workouts, programs and live classes, using observed impression cohorts as denominators.",
+    "backend": "0187 matches authoritative playback, active enrollment and reservation records to an existing eligible public impression; separate source pseudonyms, min cohort and non-converter thresholds, rounded rates, 90-day retention. Association is not causal or a purchase metric.",
+    "local": "Base impression SQL regression passed in run 48316221057; extended playback, program enrollment and reservation association tests authored, cumulative validation pending.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "A conversion rate needs a meaningful impression denominator and independent program and booking attribution. Hosted reporting remains pending."
+    "remaining": "Complete cumulative migration, downstream action and UI validation; hosted acceptance. Code candidate implemented, not yet credited."
   },
   "Cancellations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio Attendance and bookings shows cancelled live classes and cancelled private bookings for current and preceding reporting periods.",
-    "backend": "Trainer-scoped session summary counts current cancelled states by scheduled date. It does not infer withdrawal timestamps or subscription events.",
-    "local": "Creator session summary and comparison are covered by the 830-test regression run at 24f7069.",
+    "implementation": "Fully implemented",
+    "frontend": "Studio exposes historical cancellation events with 7/30/90 complete UTC-day windows, coverage dates, distinct cancellation categories and retry states, in addition to scheduled-date current-state comparisons.",
+    "backend": "Migration 0186 records non-identifying daily event aggregates for live/private cancellation transitions, member-initiated future reservation removals and linked membership stop/cancellation transitions. Owner-only reporting, small-event suppression and 90-day purge; no inferred backfill.",
+    "local": "All five CI jobs passed in run 48316221057 (864/864 regression cases), including cancellation transition, actual reservation removal, privacy and purge SQL checks and retry UI test. Later analytics-failure isolation change awaits cumulative validation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Historical withdrawal and subscription cancellation timing are open. Hosted acceptance remains pending."
+    "remaining": "Hosted trainer reporting and actual collection coverage; verify optional analytics failure isolation. No provider activation."
   },
   "Repeat attendees": {
     "origin": "Existing",
