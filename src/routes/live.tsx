@@ -337,7 +337,8 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
       {listLoading&&<p role="status">Loading live classes…</p>}
       {listError&&<p role="alert">Live classes unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry classes</button></p>}
       {!listLoading&&!listError&&!visibleLives.length&&<div className="card p-4"><p>{classId?"This class is not currently listed or available.":"No live classes match these filters."}</p>{!classId&&<button type="button" className="btn btn-outline mt-2" onClick={clearFilters}>Reset live class filters</button>}</div>}
-      <div className="grid gap-4 md:grid-cols-2">
+      {!listLoading&&!listError&&<p role="status" className="mb-2 text-sm text-muted-foreground">{visibleLives.length} matching live classes on this page{hasNext?"; more results available":""}.</p>}
+      <div className="grid gap-4 md:grid-cols-2" aria-busy={listLoading}>
         {visibleLives.map((l) => {
             const t = {
               name: l.hostName || "Verified trainer",
@@ -346,10 +347,10 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             const reserved = s.reservations.includes(l.id);
             const paid = access.has(l.id);
             return (
-              <DiscoveryObservationCard key={l.id} className="card flex flex-col p-6" item={l.id} source="live" owner={s.signedIn&&s.role==="member"&&!classId&&!selectedTrainer&&!classDay&&classState==="all"&&!focus.length&&!maxMinutes&&l.session_type==="scheduled"&&(!search.trim()||isPublicWorkoutAttributionTerm(search))?s.accountId??null:null}>
-                <div className="flex items-center gap-3">
+              <DiscoveryObservationCard key={l.id} className="card min-w-0 break-words flex flex-col p-6" item={l.id} source="live" owner={s.signedIn&&s.role==="member"&&!classId&&!selectedTrainer&&!classDay&&classState==="all"&&!focus.length&&!maxMinutes&&l.session_type==="scheduled"&&(!search.trim()||isPublicWorkoutAttributionTerm(search))?s.accountId??null:null}>
+                <div className="flex flex-wrap items-center gap-3">
                   <Avatar initials={t.initials} />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-semibold">{t.name}</p>
                     <p className="text-sm text-muted-foreground">
                       {l.when} · {l.minutes} min
@@ -384,6 +385,8 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <div className="mt-5 flex flex-wrap gap-2">
                   <button
                     className="btn btn-ghost"
+                    aria-pressed={reserved}
+                    aria-label={`${reserved?"Remove reservation for":"Reserve"} ${l.title}`}
                     onClick={() => {
                       if (!s.signedIn) {
                         toast.error("Sign in to reserve and get reminders.");
