@@ -17,7 +17,7 @@ import { payOutPending } from "@/lib/payouts.functions";
 import { PrivateVideoPreview } from "@/components/PrivateVideoPreview";
 import { AdminOperations } from "@/components/AdminOperations";
 import { FounderHQ } from "@/components/FounderHQ";
-import { HQNavigation, type HQSection } from "@/components/HQNavigation";
+import { HQNavigation, hqSearch, hqTargetSearch } from "@/components/HQNavigation";
 import { MemberEducationDesk } from "@/components/MemberEducation";
 import { AdminSafetyCenter } from "@/components/AdminSafetyCenter";
 import { AdminAnnouncements } from "@/components/AdminAnnouncements";
@@ -31,6 +31,7 @@ import {
 } from "@/lib/waitlist";
 
 export const Route = createFileRoute("/admin")({
+  validateSearch: hqSearch,
   head: () => ({
     meta: [
       { title: "Certification Review — Tryumph Gym Admin" },
@@ -82,8 +83,13 @@ function Admin() {
 }
 
 function AdminAccountScope({ me }: { me: string | null }) {
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [hqTab, setHqTab] = useState<HQSection>("overview");
+  const [access, setAccess] = useState<"loading" | "allowed" | "denied" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+  const { section: hqTab, destination } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (access === "allowed" && destination) document.getElementById(destination)?.focus();
+  }, [access, hqTab, destination]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [rows, setRows] = useState<Row[]>([]);
   const [reviewVideos, setReviewVideos] = useState<
@@ -163,7 +169,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
   };
   useEffect(() => {
     if (!me) {
-      setIsAdmin(false);
+      setAccess("denied");
       return;
     }
     let current = true;
@@ -171,14 +177,14 @@ function AdminAccountScope({ me }: { me: string | null }) {
       .rpc("has_role", { _user_id: me, _role: "admin" })
       .then(({ data, error }) => {
         if (!current) return;
-        const allowed = !error && data === true;
-        setIsAdmin(allowed);
-        if (allowed) void load();
-      });
+        if (error) { setAccess("error"); return; }
+        setAccess(data === true ? "allowed" : "denied");
+        if (data === true) void load();
+      }, () => { if (current) setAccess("error"); });
     return () => {
       current = false;
     };
-  }, [me, load]);
+  }, [me, load, attempt]);
   const openDocument = async (path: string) => {
     if (!path || !path.includes("/")) {
       toast.error("No document attached");
@@ -227,9 +233,17 @@ function AdminAccountScope({ me }: { me: string | null }) {
       load();
     }
   };
-  if (isAdmin === null)
-    return <p className="text-muted-foreground">Loading…</p>;
-  if (!isAdmin)
+  if (access === "loading") return <p role="status" className="text-muted-foreground">Checking admin access…</p>;
+  if (access === "error") return (
+    <section className="card space-y-3 p-5">
+      <p role="alert">Admin access could not be verified.</p>
+      <button type="button" className="btn btn-outline" onClick={() => {
+        setAccess("loading");
+        setAttempt((value) => value + 1);
+      }}>Retry access check</button>
+    </section>
+  );
+  if (access !== "allowed")
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
         <h1 className="text-2xl font-bold">Admins only</h1>
@@ -240,9 +254,10 @@ function AdminAccountScope({ me }: { me: string | null }) {
     );
   const pending = rows.filter((r) => r.status === "pending");
   return (
-    <HQNavigation active={hqTab} onSelect={setHqTab}>
+    <HQNavigation active={hqTab} onSelect={(section) => void navigate({ search: { section } })}>
       {hqTab === "overview" && <FounderHQ onOpenSection={(destination) => {
-        setHqTab(destination === "hq-operations" ? "operations" : destination === "hq-safety" ? "safety" : "reviews");
+        const search = hqTargetSearch(destination);
+        if (search) void navigate({ search });
       }} />}
       {hqTab === "growth" && (
       <section className="card space-y-3 p-5">
@@ -326,9 +341,9 @@ function AdminAccountScope({ me }: { me: string | null }) {
           <AdminLiveSponsorCampaigns />
         </>
       )}
-      {hqTab === "operations" && <div id="hq-operations"><AdminOperations /></div>}
+      {hqTab === "operations" && <div id="hq-operations" tabIndex={-1} className="scroll-mt-24" aria-label="Payments and operations"><AdminOperations /></div>}
       {hqTab === "growth" && <AdminAnnouncements />}
-      {hqTab === "safety" && <div id="hq-safety"><AdminSafetyCenter /></div>}
+      {hqTab === "safety" && <div id="hq-safety" tabIndex={-1} className="scroll-mt-24" aria-label="Safety reports"><AdminSafetyCenter /></div>}
       {hqTab === "creators" && <><ProgramAdmin /><CreatorAdmin /><CreatorResourcesAdmin /><CreatorPriceBounds /></>}
       {hqTab === "growth" && <SpotlightAdmin />}
       {hqTab === "safety" && <CommunitySafetyAdmin />}
@@ -391,7 +406,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
         </section>
       )}
       {hqTab === "reviews" && (
-      <section id="hq-videos" className="card space-y-3 p-5">
+      <section id="hq-videos" tabIndex={-1} className="card scroll-mt-24 space-y-3 p-5" aria-label="Workout video approvals">
         <h2 className="text-xl font-bold">Video approval queue</h2>
         <p className="text-sm text-muted-foreground">
           Review the video in Bunny's private dashboard before approving. Do not
@@ -451,12 +466,13 @@ function AdminAccountScope({ me }: { me: string | null }) {
       </section>
       )}
       {hqTab === "reviews" && (<>
-      <div id="hq-certifications" />
+      <div id="hq-certifications" tabIndex={-1} className="scroll-mt-24" aria-label="Certification review">
       <PageHeader
         eyebrow="Admin"
         title="Certification review"
         sub={`${pending.length} waiting for review`}
       />
+      </div>
       <div className="space-y-3">
         {rows.map((r) => (
           <div

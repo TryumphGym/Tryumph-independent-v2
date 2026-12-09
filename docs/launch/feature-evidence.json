@@ -1132,12 +1132,12 @@
   "Personal data access": {
     "origin": "Newly requested",
     "implementation": "Partially implemented",
-    "frontend": "Existing account fitness download expanded to private matching answers, calendar plans/reminders, own shared summaries, playback and notification settings; download cancels on account change",
-    "backend": "0150 preserves original invoker RLS export and adds explicitly owner-bound private table projection, excluding incoming partner summaries",
-    "local": "Prior owner export evidence retained; expanded export isolation fixtures authored, execution pending",
+    "frontend": "Account offers a private fitness download and a paginated account-record download for profile, authored posts, sent messages, live access and program or membership payment summaries.",
+    "backend": "0198 uses a fixed allowlist of owner-bound data and capped keyset pagination. Download rechecks account identity. Partner records, payment credentials, hidden posts and raw auth metadata are excluded.",
+    "local": "Isolated PostgreSQL owner, outsider, anonymous, pagination and field-minimization tests; UI retry and account-switch tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Previously hosted fitness download and account-switch denial passed. Verify expanded export, broader personal data access and separate deletion fulfillment; not a full account or payment archive."
+    "remaining": "Verify both export paths on hosted QA. Broader records and documents outside the self-service scope need a documented authorized fulfillment path."
   },
   "Account deletion": {
     "origin": "Newly requested",
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -2925,7 +2925,7 @@
     "implementation": "Partially implemented",
     "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Discovery filters accessibility regression and source review",
+    "local": "Discovery filters accessibility regression and source review Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -7903,12 +7903,12 @@
   "Consistent navigation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared header and trainer subnavigation cover primary routes.",
+    "frontend": "Shared header and trainer subnavigation cover primary routes. Founder HQ now exposes validated section links, browser-history navigation and focusable workflow destinations on both layouts.",
     "backend": "Role route policies remain separate.",
-    "local": "Source reviewed",
+    "local": "HQ section validation, compact and desktop selection, and Studio navigation targeted tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify mobile and deep links across all authorized views."
+    "remaining": "Verify authenticated HQ deep links, reload, browser Back and role change in hosted acceptance; continue remaining route checks."
   },
   "Oversized filter panels": {
     "origin": "Existing",
@@ -7933,12 +7933,12 @@
   "Inconsistent navigation": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared route headers and role tabs are in use.",
+    "frontend": "Shared route headers and role tabs are in use. Founder HQ now exposes validated section links, browser-history navigation and focusable workflow destinations on both layouts.",
     "backend": "Role and deep-link guards remain separate where routing requires it.",
-    "local": "Source reviewed",
+    "local": "HQ section validation, compact and desktop selection, and Studio navigation targeted tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify page transitions, back navigation and role changes in hosted QA."
+    "remaining": "Verify authenticated HQ deep links, reload, browser Back and role change in hosted acceptance; continue remaining route checks."
   },
   "Unnecessary animations": {
     "origin": "Existing",

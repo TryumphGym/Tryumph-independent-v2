@@ -1,3 +1,4 @@
+import { downloadOwnJson } from "@/lib/account-data-download";
 import { useEffect, useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,23 +28,8 @@ function FitnessDataExport({userId}:{userId:string}) {
       if (controller.signal.aborted) return;
       if (result.error || !result.data)
         throw new Error("Data export unavailable");
-      const { data, error } = await supabase.auth.getUser();
+      await downloadOwnJson(userId, controller.signal, "tryumph-fitness-data.json", result.data);
       if (controller.signal.aborted) return;
-      if (error || data.user?.id !== userId) throw new Error("Account changed");
-      const blob = new Blob([JSON.stringify(result.data, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "tryumph-fitness-data.json";
-      document.body.append(link);
-      try {
-        link.click();
-      } finally {
-        link.remove();
-        window.setTimeout(URL.revokeObjectURL.bind(URL, url), 1000);
-      }
       setStatus("saved");
     } catch {
       if (!controller.signal.aborted) setStatus("error");

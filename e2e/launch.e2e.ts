@@ -622,3 +622,21 @@ test("trainer directory recovers from malformed responses without displaying par
  await expect(page.getByText("1 verified trainers match your filters.")).toBeVisible();
  await expect(page.getByText("Unable to load trainers right now.")).toHaveCount(0);
 });
+
+test("forced colors keep keyboard focus and selected discovery controls distinct", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/programs");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const search = page.getByRole("searchbox", { name: "Search programs" });
+  await search.focus();
+  await expect(search).toBeFocused();
+  expect(await search.evaluate((input) => getComputedStyle(input).outlineWidth)).toBe("2px");
+  const free = page.getByRole("button", { name: "Free", exact: true });
+  await free.click();
+  await expect(free).toHaveAttribute("aria-pressed", "true");
+  expect(await free.evaluate((button) => getComputedStyle(button).borderTopWidth)).toBe("2px");
+  await page.goto("/");
+  const headline = page.locator(".text-gradient").first();
+  await expect(headline).toBeVisible();
+  expect(await headline.evaluate((element) => getComputedStyle(element).backgroundImage)).toBe("none");
+});

@@ -1,3 +1,4 @@
+import { AccountRecordsExport } from "@/components/AccountRecordsExport";
 import {MemberAcquisitionSource} from "@/components/MemberAcquisitionSource";
 import { MemberTrybeVisibility } from "@/components/MemberTrybeVisibility";
 import { MemberBiographyEditor } from "@/components/MemberBiography";
@@ -633,7 +634,10 @@ function SignedInAccount() {
         <><MemberAcquisitionSource owner={s.accountId}/><MemberBiographyEditor key={s.accountId} memberId={s.accountId} /><MemberTrybeVisibility key={`trybe-visibility:${s.accountId}`} owner={s.accountId}/></>
       )}
       {s.signedIn && s.accountId && (
-        <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />
+        <div>
+          <AccountRecordsExport key={`account-records:${s.accountId}`} owner={s.accountId} />
+          <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />
+        </div>
       )}
       <div className="card mb-6 flex flex-wrap items-center gap-4 p-6">
         <Avatar
