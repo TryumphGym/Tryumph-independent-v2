@@ -6,7 +6,7 @@ import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessi
 import { CATEGORIES } from "@/lib/data";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { TrainerWelcomeGuides, trainerWelcomeMatch } from "./TrainerWelcomeGuides";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,9 +25,13 @@ const fail = (e: unknown) =>
 const money = (n: number) =>
   (n / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 export function WorkWithMe({ trainerId }: { trainerId: string }) {
-  const me = useUserId(),
-    [open, setOpen] = useState(false),
-    [busy, setBusy] = useState(false);
+  const me = useUserId();
+  return <PartnershipInquiry key={`${me ?? "public"}:${trainerId}`} me={me} trainerId={trainerId}/>;
+}
+function PartnershipInquiry({me,trainerId}:{me:string|null;trainerId:string}) {
+  const [open,setOpen]=useState(false), [busy,setBusy]=useState(false);
+  const locked=useRef(false), mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   return (
     <section className="card my-4 p-5">
       <h2 className="text-xl font-bold">Work With Me</h2>
@@ -50,14 +54,19 @@ export function WorkWithMe({ trainerId }: { trainerId: string }) {
           </button>
         )
       )}
-      {open && (
+      {open && me && me!==trainerId && (
         <form
           className="mt-4 grid gap-3"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (locked.current || !me || me===trainerId) return;
+            locked.current=true;
             const form = new FormData(e.currentTarget);
             setBusy(true);
             try {
+              const auth=await supabase.auth.getUser();
+              if (!mounted.current) return;
+              if (auth.error || auth.data.user?.id!==me) throw new Error("Account changed. Sign in again before sending.");
               const r = await supabase.rpc("submit_creator_partnership", {
                 p_trainer: trainerId,
                 p_name: String(form.get("name")),
@@ -68,13 +77,15 @@ export function WorkWithMe({ trainerId }: { trainerId: string }) {
                 p_budget: String(form.get("budget")),
                 p_timeline: String(form.get("timeline")),
               });
+              if (!mounted.current) return;
               if (r.error) throw r.error;
               setOpen(false);
               toast.success("Inquiry sent privately to the trainer");
             } catch (e) {
-              fail(e);
+              if(mounted.current) fail(e);
             } finally {
-              setBusy(false);
+              locked.current=false;
+              if(mounted.current) setBusy(false);
             }
           }}
         >
@@ -124,39 +135,53 @@ export function WorkWithMe({ trainerId }: { trainerId: string }) {
   );
 }
 export function PartnershipInbox() {
-  const me = useUserId(),
-    [rows, setRows] = useState<Tables<"creator_partnerships">[]>([]),
+  const me=useUserId();
+  return me ? <PartnershipInboxContent key={me} me={me}/> : null;
+}
+function PartnershipInboxContent({me}:{me:string}) {
+  const [rows, setRows] = useState<Tables<"creator_partnerships">[]>([]),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false), [loading,setLoading]=useState(true), [attempt,setAttempt]=useState(0), [page,setPage]=useState(0), [hasMore,setHasMore]=useState(false);
+  const locked=useRef(false), mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(() => {
     let active = true;
+    const controller=new AbortController();
     setRows([]);
+    setLoading(true);
+    setError("");
+    setHasMore(false);
     if (me)
       void supabase
         .from("creator_partnerships")
         .select("*")
         .eq("trainer_id", me)
         .order("created_at", { ascending: false })
-        .limit(100)
+        .order("id", { ascending: false })
+        .range(page*25,page*25+25)
+        .abortSignal(controller.signal)
         .then((r) => {
           if (active) {
-            if (r.error) setError("Partnership inbox unavailable");
+            if (r.error || !Array.isArray(r.data) || r.data.some(row=>row.trainer_id!==me)) setError("Partnership inbox unavailable");
             else {
-              setRows(r.data);
-              setError("");
+              setRows(r.data.slice(0,25));
+              setHasMore(r.data.length>25);
             }
+            setLoading(false);
           }
-        });
+        },()=>{if(active){setError("Partnership inbox unavailable");setLoading(false);}});
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [me]);
+  }, [me,attempt,page]);
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-xl font-bold">Partnerships</h2>
-      {error && <p role="alert">{error}</p>}
-      {!error && !rows.length && <p>No professional inquiries yet.</p>}
-      {rows.map((r) => (
+      {error && <p role="alert">{error} <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry inquiries</button></p>}
+      {loading && <p role="status">Loading professional inquiries…</p>}
+      {!loading && !error && !rows.length && <p>{page===0?"No professional inquiries yet.":"No further inquiries on this page."}</p>}
+      {!loading && !error && rows.map((r) => (
         <article key={r.id} className="rounded border p-4 space-y-2">
           <h3 className="font-bold">
             {r.organization} · {r.collaboration}
@@ -180,20 +205,27 @@ export function PartnershipInbox() {
               disabled={busy}
               onChange={async (e) => {
                 const status = e.target.value;
+                if(locked.current || r.trainer_id!==me || status===r.status)return;
+                locked.current=true;
                 setBusy(true);
                 try {
+                  const auth=await supabase.auth.getUser();
+                  if(!mounted.current)return;
+                  if(auth.error || auth.data.user?.id!==me)throw new Error("Account changed. Refresh your inbox.");
                   const result = await supabase.rpc(
                     "update_creator_partnership",
                     { p_id: r.id, p_status: status },
                   );
+                  if(!mounted.current)return;
                   if (result.error) throw result.error;
                   setRows((v) =>
                     v.map((x) => (x.id === r.id ? { ...x, status } : x)),
                   );
                 } catch (e) {
-                  fail(e);
+                  if(mounted.current)fail(e);
                 } finally {
-                  setBusy(false);
+                  locked.current=false;
+                  if(mounted.current)setBusy(false);
                 }
               }}
             >
@@ -211,6 +243,7 @@ export function PartnershipInbox() {
           </time>
         </article>
       ))}
+      {(page>0||hasMore)&&<nav aria-label="Partnership inbox pages" className="flex flex-wrap items-center gap-2"><button type="button" className="btn btn-outline" disabled={busy||loading||page===0} onClick={()=>setPage(n=>n-1)}>Previous inquiries</button><span role="status">Page {page+1}</span><button type="button" className="btn btn-outline" disabled={busy||loading||!!error||!hasMore} onClick={()=>setPage(n=>n+1)}>Next inquiries</button></nav>}
     </section>
   );
 }
