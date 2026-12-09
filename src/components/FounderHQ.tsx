@@ -114,7 +114,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             Tryumph HQ
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Real database activity and review queues, not estimated metrics.
+            Operational records, review queues, and explicitly labeled financial and readiness reports.
           </p>
         </div>
         <button
@@ -152,6 +152,13 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             ))}
           </div>
 
+          <nav aria-label="Founder overview sections" className="rounded-lg border p-3">
+            <p className="font-semibold text-sm mb-2">Jump to a report</p>
+            <div className="flex flex-wrap gap-2">
+              {[["hq-overview-activity","Member growth"],["hq-overview-trainers","Trainer business"],["hq-overview-reviews","Review queues"],["hq-overview-demand","Demand and search"],["hq-support-delivery","Support delivery"],["hq-overview-readiness","Launch readiness"],["hq-overview-finances","Financial reports"],["hq-overview-deletion","Deletion review"]].map(([id,label])=><button key={id} type="button" className="btn btn-outline text-sm" onClick={()=>document.getElementById(id!)?.focus()}>{label}</button>)}
+            </div>
+          </nav>
+          <p className="text-sm text-muted-foreground">Live operational records, privacy-protected cohort reports, bundled implementation evidence and manually reconciled financial reports are separate sources. Missing reports are not zero activity.</p>
           <FounderOperationalAlerts counts={snapshot} onOpenSection={(destination) => {
             if (destination === "hq-support-delivery") {
               document.getElementById(destination)?.focus();
@@ -161,9 +168,12 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               document.getElementById(destination)?.scrollIntoView();
             }
           }} />
+          <div id="hq-overview-activity" tabIndex={-1} className="space-y-3 scroll-m-4" role="group" aria-label="Member growth">
           <FounderMemberActivity activity={snapshot.memberActivity} />
           <FounderMemberActivation activity={snapshot.memberActivation} />
           <FounderMemberAcquisition report={snapshot.memberAcquisition}/>
+          </div>
+          <div id="hq-overview-trainers" tabIndex={-1} className="space-y-3 scroll-m-4" role="group" aria-label="Trainer business">
           <section className="rounded-lg border p-4 space-y-2" aria-label="Trainer recruitment and readiness">
             <h3 className="font-semibold">Trainer recruitment and readiness</h3>
             {snapshot.trainerReadiness ? (
@@ -218,7 +228,8 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             ) : <p role="status">Trainer product retention unavailable. Refresh to try again.</p>}
           </section>
 
-          <div>
+          </div>
+          <div id="hq-overview-reviews" tabIndex={-1} className="scroll-m-4">
             <div className="mb-3 flex items-center gap-2">
               <ClipboardList className="h-5 w-5" aria-hidden="true" />
               <h3 className="text-lg font-semibold">Needs your review</h3>
@@ -292,6 +303,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               retrying anything.
             </p>
           )}
+          <div id="hq-overview-demand" tabIndex={-1} className="space-y-3 scroll-m-4" role="group" aria-label="Demand and search">
           <section className="rounded-lg border p-4 space-y-3" aria-label="Observed public search outcomes">
             <h3 className="font-semibold">Observed public search outcomes</h3>
             <p className="text-xs text-muted-foreground">Last 30 complete UTC days. Successful allowlisted, explicit public search observations; excludes private safety-filtered workouts and personalized program ranking. Source-level member counts are rounded down and may overlap. These are browser-reported outcome buckets, not independently verified search totals.</p>
@@ -314,6 +326,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             </article>)}</div>}
             <p className="text-xs text-muted-foreground">These are matching-supply estimates, not tracked impressions, sales forecasts or actual search-to-purchase conversion. Use them to investigate content gaps.</p>
           </section>
+          </div>
           <section id="hq-support-delivery" tabIndex={-1} className="scroll-m-4 rounded-lg border p-4 space-y-3" aria-label="Support delivery operations">
             <h3 className="font-semibold">Support delivery operations</h3>
             {snapshot.supportDelivery ? <>
@@ -329,12 +342,14 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
               <p className="text-xs text-muted-foreground">No message content or contact details are stored in these metrics. No email is retried automatically from this panel.</p>
             </> : <p>Support delivery details unavailable. Refresh to retry.</p>}
           </section>
-          <FounderLaunchReadiness report={snapshot.launchReadiness} />
+          <div id="hq-overview-readiness" tabIndex={-1} className="scroll-m-4"><FounderLaunchReadiness report={snapshot.launchReadiness} /></div>
+          <div id="hq-overview-finances" tabIndex={-1} className="space-y-3 scroll-m-4" role="group" aria-label="Financial reports">
           <FounderMarketplaceReceipts report={snapshot.marketplaceReceipts} />
           <FounderCohortEconomics />
           <FounderReconciledStreams />
           <FounderOperatingRecords />
-          <FounderDeletionReview />
+          </div>
+          <div id="hq-overview-deletion" tabIndex={-1} className="scroll-m-4"><FounderDeletionReview /></div>
           <p className="text-xs text-muted-foreground">
             Last checked: {new Date(snapshot.fetchedAt).toLocaleString()}.
             Deployment health, outreach, scheduled social posts, and external
