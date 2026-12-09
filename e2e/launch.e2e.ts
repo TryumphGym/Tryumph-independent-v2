@@ -502,3 +502,42 @@ test("public workout library and Trybe navigation expose their current selection
  await expect(page.getByRole("region",{name:"Trybe feed"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
+
+
+test("workout discovery temporary filters narrow real fixture results and reset independently",async({page})=>{
+ const trainer="a1990000-0000-4000-8000-000000000001";
+ const workouts=[
+ {id:"a1990000-0000-4000-8000-000000000010",title:"Fixture gentle Pilates",category:"Pilates",level:"Beginner",equipment:"No equipment",required_equipment:[],optional_equipment:[],minutes:15},
+ {id:"a1990000-0000-4000-8000-000000000011",title:"Fixture strength workout",category:"Strength",level:"Advanced",equipment:"Dumbbells",required_equipment:["Dumbbells"],optional_equipment:[],minutes:30},
+ ].map(row=>({...row,user_id:trainer,path:"fixture.mp4",description:"Synthetic approved workout",breaks:[],break_seconds:30,pregnancy_safe:false,access_scope:"public",playlist:"",spotify_url:null,discovery_tags:[],intensity:"",modification_notes:""}));
+ await page.route("http://127.0.0.1:43179/rest/v1/public_workout_catalog?*",route=>route.fulfill({json:workouts,headers:{"access-control-allow-origin":"*"}}));
+ await page.goto("/on-demand");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const pilates=page.getByRole("button",{name:"Play Fixture gentle Pilates"});
+ const strength=page.getByRole("button",{name:"Play Fixture strength workout"});
+ await expect(pilates).toBeVisible();await expect(strength).toBeVisible();
+ await page.getByText("More workout filters",{exact:true}).click();
+ await page.getByRole("combobox",{name:"Level",exact:true}).click();
+ await page.getByRole("option",{name:"Beginner",exact:true}).click();
+ await expect(pilates).toBeVisible();await expect(strength).toHaveCount(0);
+ await page.getByRole("button",{name:"Clear workout filters",exact:true}).click();
+ await expect(strength).toBeVisible();
+});
+
+test("Trybe loaded-feed filters are local, clearable and reset when changing audience feed",async({page})=>{
+ await page.goto("/trybes");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const feeds=page.getByRole("navigation",{name:"Community feeds"});
+ await feeds.getByRole("link",{name:"Public discovery"}).click();
+ const filter=page.getByRole("region",{name:"Filter loaded Trybe posts"});
+ await expect(filter).toBeVisible();
+ const input=filter.getByRole("searchbox",{name:"Search loaded posts"});
+ await input.fill("fixture no matching posts 98765");
+ await expect(filter.getByRole("status")).toHaveText("0 matching loaded posts.");
+ await filter.getByRole("button",{name:"Clear post filters"}).click();
+ await expect(input).toHaveValue("");
+ await input.fill("another private local query");
+ await feeds.getByRole("link",{name:"Joined Trybes"}).click();
+ await expect(input).toHaveValue("");
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
