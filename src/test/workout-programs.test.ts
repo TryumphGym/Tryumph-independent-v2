@@ -177,6 +177,46 @@ afterEach(async () => {
   await db.exec("ROLLBACK");
 });
 describe("workout program creation, moderation, enrollment and immutable purchases", () => {
+  it("schedules and publishes only the exact eligible reviewed edition, permits cancellation and rejects superseded releases",async()=>{
+    const p=await published(document());
+    const save="SELECT set_creator_program_release($1,$2,$3,now()+interval '1 day')";
+    await expect(actor(trainer,save,[trainer,p.id,p.edition])).rejects.toThrow(/eligible unpublished/);
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,false)",[p.id]);
+    await expect(actor(other,save,[other,p.id,p.edition])).rejects.toThrow(/Own program/);
+    await expect(actor(other,save,[trainer,p.id,p.edition])).rejects.toThrow(/Expected trainer/);
+    await actor(trainer,save,[trainer,p.id,p.edition]);
+    const status="SELECT state FROM my_creator_program_release($1,$2)";
+    expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"scheduled"}]);
+    expect(await actor(other,status,[other,p.id])).toEqual([]);
+    await expect(actor(trainer,"SELECT publish_next_creator_program_release()")).rejects.toThrow(/permission denied/);
+    expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:false}]);
+    expect(await actor(member,"SELECT id FROM discoverable_programs WHERE id=$1",[p.id])).toEqual([]);
+    await actor(trainer,"SELECT set_creator_program_release($1,$2,$3,NULL)",[trainer,p.id,p.edition]);
+    expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"cancelled"}]);
+    await actor(trainer,save,[trainer,p.id,p.edition]);
+    await owner("UPDATE creator_program_release_jobs SET scheduled_at=now()-interval '1 minute' WHERE program_id=$1",[p.id]);
+    expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:true}]);
+    expect(await actor(member,"SELECT id FROM discoverable_programs WHERE id=$1",[p.id])).toEqual([{id:p.id}]);
+    expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"published"}]);
+    expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:false}]);
+
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,false)",[p.id]);
+    await actor(trainer,save,[trainer,p.id,p.edition]);
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,true)",[p.id]);
+    await actor(trainer,"SELECT set_fitness_program_visibility($1,false)",[p.id]);
+    await owner("UPDATE creator_program_release_jobs SET scheduled_at=now()-interval '1 minute' WHERE program_id=$1",[p.id]);
+    expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:true}]);
+    expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"superseded"}]);
+    expect(await actor(member,"SELECT id FROM discoverable_programs WHERE id=$1",[p.id])).toEqual([]);
+
+    await actor(trainer,save,[trainer,p.id,p.edition]);
+    await owner("UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",[trainer]);
+    await owner("UPDATE creator_program_release_jobs SET scheduled_at=now()-interval '1 minute' WHERE program_id=$1",[p.id]);
+    expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:true}]);
+    expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"blocked"}]);
+    expect(await actor(member,"SELECT id FROM discoverable_programs WHERE id=$1",[p.id])).toEqual([]);
+  });
+
   it("matches an approved public program impression with actual free enrollment and denies unlisted impressions",async()=>{
     const p=await published(document());
     await actor(trainer,"SELECT set_fitness_program_visibility($1,false)",[p.id]);
