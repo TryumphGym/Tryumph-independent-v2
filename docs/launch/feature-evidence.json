@@ -1852,13 +1852,13 @@
   },
   "Member cameras optional": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Live room starts with camera off for non-host participants and exposes authorized controls",
-    "backend": "Public classes allow only host publication; private sessions can grant member publication",
-    "local": "Live token regression and source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Member camera defaults off; explicit opt-in after host permission, separate optional gallery, clear recording notice, revocation resets local camera and microphone.",
+    "backend": "Gated active trainer and subscribed participant authorization; camera-only provider grant, no member microphone or recording grant; fresh joins reset permission and isolated QA is excluded.",
+    "local": "Run 48329391813 passed LiveRoom, classroom-camera policy/server and trainer camera control tests; all five CI jobs green.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm whether optional member cameras are required for community classes and how consent would work without broadening recording scope."
+    "remaining": "Approve separate isolated hosted camera and trainer-only recording acceptance before enabling LIVE_CLASS_MEMBER_CAMERAS_ENABLED."
   },
   "Member microphones muted initially": {
     "origin": "Existing",
@@ -1982,13 +1982,13 @@
   },
   "Trainer-controlled participant interactions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "LiveRoom participant presence and camera/mic controls",
-    "backend": "Server derives host identity and participant grants",
-    "local": "Live room and live token source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer can grant or revoke an individual connected member camera permission; existing classroom chat supports pause and message hiding.",
+    "backend": "Host identity and provider presence verified server-side; camera-only grants, member opt-in, existing chat moderation authorization, no admission or recording changes.",
+    "local": "Run 48329391813 passed classroom-camera server, policy, LiveRoom, LiveMemberCameraControls and LiveClassChat regressions; all five CI jobs green.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+    "remaining": "Hosted role and media acceptance before activation. Durable participant removal/reentry bans and broader moderation remain separate requirements."
   },
   "Appropriate participant management": {
     "origin": "Existing",
@@ -6862,13 +6862,13 @@
   },
   "Spotlight performance": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Studio shows reported offers, visible impressions and opens for selected campaigns.",
     "backend": "Owner-scoped delivery aggregates use expiring pseudonymous offers.",
-    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
+    "local": "Run 48329391813 passed complete 915-test regression suite and all five CI jobs; focused Spotlight delivery and report tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted acceptance and downstream conversion attribution remain open."
+    "remaining": "Hosted verification of observed offers, impressions and opens; downstream conversion attribution remains separately tracked."
   },
   "External storefront clicks": {
     "origin": "Existing",
@@ -7662,13 +7662,13 @@
   },
   "Discovery conversion": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Studio reports same-day matched detail-open and actual recorded platform-action rates for public workouts, programs and live classes, using observed impression cohorts as denominators.",
     "backend": "0187 matches authoritative playback, active enrollment and reservation records to an existing eligible public impression; separate source pseudonyms, min cohort and non-converter thresholds, rounded rates, 90-day retention. Association is not causal or a purchase metric.",
-    "local": "Base impression SQL regression passed in run 48316221057; extended playback, program enrollment and reservation association tests authored, cumulative validation pending.",
+    "local": "Run 48329391813 passed all 915 regression tests, including public impression to workout playback, live reservation and free program enrollment, source suppression, ownership and purge; schema/types, browser, lint and build passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete cumulative migration, downstream action and UI validation; hosted acceptance. Code candidate implemented, not yet credited."
+    "remaining": "Hosted acceptance of actual public listing impression and subsequent authorized action; no causal attribution or sale claim."
   },
   "Cancellations": {
     "origin": "Existing",
