@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 const db = supabase;
 export type ReportTarget =
-  "trainer" | "user" | "post" | "comment" | "message" | "trainer_review" | "trybe";
+  "trainer" | "user" | "post" | "comment" | "message" | "trainer_review" | "trybe" | "store_listing";
 type ReportProps = {
   targetType: ReportTarget;
   targetId: string;
