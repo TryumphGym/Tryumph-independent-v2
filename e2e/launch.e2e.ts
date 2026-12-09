@@ -461,3 +461,44 @@ test("removing the final discovery filter with a keyboard restores focus",async(
   await expect(quick).toHaveAttribute("aria-pressed","false");
  }
 });
+
+test("program discovery validates combined price limits, format and opt-in preference reset", async ({page})=>{
+ await page.goto("/programs");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const directory=page.getByRole("region",{name:"Program discovery directory"});
+ await expect(directory).toBeVisible();
+ await directory.getByText("More program filters",{exact:true}).click();
+ await directory.getByLabel("Minimum price (USD)").fill("30");
+ await directory.getByLabel("Maximum price (USD)").fill("10");
+ await expect(directory.getByRole("alert")).toHaveText("Choose a valid price range.");
+ await directory.getByLabel("Maximum price (USD)").fill("40");
+ await expect(directory.getByText("Choose a valid price range.")).toHaveCount(0);
+ await directory.getByLabel("Program duration").selectOption("4");
+ await directory.getByText("Optional recommendations",{exact:true}).click();
+ await directory.getByLabel("Rank programs by preferences I choose here").check();
+ await directory.getByLabel("Preferred fitness focus").selectOption("strength");
+ await directory.getByRole("button",{name:"Clear program filters"}).click();
+ await expect(directory.getByLabel("Minimum price (USD)")).toHaveValue("");
+ await expect(directory.getByLabel("Maximum price (USD)")).toHaveValue("");
+ await expect(directory.getByLabel("Program duration")).toHaveValue("52");
+ await expect(directory.getByLabel("Rank programs by preferences I choose here")).not.toBeChecked();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
+test("public workout library and Trybe navigation expose their current selection",async({page})=>{
+ await page.goto("/on-demand");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const library=page.getByRole("navigation",{name:"Browse workout library"});
+ await expect(library.getByRole("button",{name:"Library",exact:true})).toHaveAttribute("aria-pressed","true");
+ await library.getByRole("button",{name:"Programs",exact:true}).click();
+ await expect(library.getByRole("button",{name:"Programs",exact:true})).toHaveAttribute("aria-pressed","true");
+ await library.getByRole("button",{name:"Library",exact:true}).click();
+ await expect(library.getByRole("button",{name:"Library",exact:true})).toHaveAttribute("aria-pressed","true");
+ await page.goto("/trybes");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const feeds=page.getByRole("navigation",{name:"Community feeds"});
+ await expect(feeds.getByRole("link",{name:"Joined Trybes"})).toHaveAttribute("aria-current","page");
+ await feeds.getByRole("link",{name:"Public discovery"}).click();
+ await expect(feeds.getByRole("link",{name:"Public discovery"})).toHaveAttribute("aria-current","page");
+ await expect(page.getByRole("region",{name:"Trybe feed"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
