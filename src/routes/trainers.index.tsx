@@ -3,7 +3,7 @@ import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { compareTrainerRates } from "@/lib/discovery-sort";
 import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveDiscoveryFilters";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar, PageHeader } from "@/components/Avatar";
 import { trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
@@ -55,7 +55,10 @@ function Trainers() {
   const filterKey=JSON.stringify([query.trim(),spec,price,sort,focus,service,attempt]);
   const page=pageSelection.key===filterKey?pageSelection.page:0;
   const pageSize=12;
-  const changePage=(next:number)=>setPageSelection({key:filterKey,page:next});
+  const resultsHeading=useRef<HTMLHeadingElement>(null);
+  const moveResultsFocus=useRef(false);
+  const changePage=(next:number)=>{moveResultsFocus.current=true;setPageSelection({key:filterKey,page:next});};
+  useEffect(()=>{if(moveResultsFocus.current){moveResultsFocus.current=false;resultsHeading.current?.focus();}},[page]);
   useEffect(()=>{setPageSelection(old=>old.key===filterKey?old:{key:filterKey,page:0});},[filterKey]);
   function clearFilters() { setFocus([]); setService("all"); setQuery(""); setSpec("All"); setPrice("Any price"); setSort("name"); }
 
@@ -63,6 +66,7 @@ function Trainers() {
     const controller = new AbortController();
     setLoading(true);
     setError(false);
+    setTrainers([]);
     fetch("/api/public/trainers", { signal: controller.signal })
       .then(async (r) => {
         if (!r.ok) throw new Error("Directory unavailable");
@@ -70,7 +74,7 @@ function Trainers() {
       })
       .then((r) => {
         if (controller.signal.aborted) return;
-        if(!Array.isArray(r.trainers))throw new Error("Invalid trainer directory");
+        if(!Array.isArray(r.trainers)||r.trainers.some(t=>!t||typeof t.id!=="string"||typeof t.name!=="string"||typeof t.bio!=="string"||!Array.isArray(t.specialties)||t.specialties.some(v=>typeof v!=="string")||!Array.isArray(t.qualifications)||t.qualifications.some(v=>typeof v!=="string")||typeof t.rate!=="number"||!Number.isFinite(t.rate)||(t.services!==undefined&&(!Array.isArray(t.services)||t.services.some(v=>typeof v!=="string")))||(t.focus_tags!=null&&(!Array.isArray(t.focus_tags)||t.focus_tags.some(v=>typeof v!=="string")))))throw new Error("Invalid trainer directory");
         setTrainers(r.trainers);
         setError(false);
       })
@@ -101,7 +105,7 @@ function Trainers() {
     .sort((a, b) =>
       sort === "low" || sort === "high"
         ? compareTrainerRates({...a,rate:a.services?.includes("coaching")?a.rate:0},{...b,rate:b.services?.includes("coaching")?b.rate:0},sort)
-        : a.name.localeCompare(b.name),
+        : a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
     );
   const visible=list.slice(page*pageSize,(page+1)*pageSize);
   return (
@@ -222,6 +226,7 @@ function Trainers() {
           No verified coaches match those filters yet. <button type="button" className="underline" onClick={clearFilters}>Reset filters</button>
         </p>
       )}
+      <h2 ref={resultsHeading} tabIndex={-1} className="mb-2 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-primary">Trainer results</h2>
       {!loading&&!error&&<p role="status" className="mb-2 text-sm text-muted-foreground">{list.length} verified trainers match your filters. {list.length>pageSize?`Showing ${page*pageSize+1}–${Math.min((page+1)*pageSize,list.length)}.`:""}</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
         {!loading && !error && visible.map((t) => (
