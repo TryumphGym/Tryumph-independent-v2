@@ -7665,20 +7665,20 @@
     "implementation": "Partially implemented",
     "frontend": "Studio shows a scoped count of members who started public workouts after selected general search clicks.",
     "backend": "Migration 0183 derives scoped starts from an account-owned playback, uses trainer-scoped pseudonyms and suppresses small cohorts. It stores no query, private filter or result impressions.",
-    "local": "19 focused playback, discovery and SQL tests passed.",
+    "local": "19 focused playback, discovery and SQL tests passed. The Studio retry regression verifies recovery without showing suppressed data as zero.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "A conversion rate needs a meaningful impression denominator and independent program and booking attribution. Hosted reporting remains pending."
   },
   "Cancellations": {
     "origin": "Existing",
-    "implementation": "Not started",
-    "frontend": "Appointment and membership interfaces can display individual cancel states; the creator analytics view has no period cancellation metric.",
-    "backend": "Live, private and recurring billing persist operational states, but 0069/0118 do not expose aggregate cancellation counts.",
-    "local": "live booking, private session and creator payment APIs plus CreatorBusiness reviewed.",
+    "implementation": "Partially implemented",
+    "frontend": "Studio Attendance and bookings shows cancelled live classes and cancelled private bookings for current and preceding reporting periods.",
+    "backend": "Trainer-scoped session summary counts current cancelled states by scheduled date. It does not infer withdrawal timestamps or subscription events.",
+    "local": "Creator session summary and comparison are covered by the 830-test regression run at 24f7069.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Define events for class, reservation, booking and subscription cancellation, separating future cancellation requests from effective cancellation."
+    "remaining": "Historical withdrawal and subscription cancellation timing are open. Hosted acceptance remains pending."
   },
   "Repeat attendees": {
     "origin": "Existing",

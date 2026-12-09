@@ -10,6 +10,7 @@ export function CreatorWorkoutSearchStarts({
 }) {
   const report = useQuery({
     queryKey: ["trainer-public-workout-search-starts", accountId, days],
+    retry: false,
     queryFn: async ({ signal }) => {
       const result = await supabase
         .rpc("creator_public_workout_search_starts", { p_days: days })
@@ -29,7 +30,12 @@ export function CreatorWorkoutSearchStarts({
             : `At least ${report.data}`}
         </strong>
       ) : report.isError ? (
-        <p>Search playback report unavailable.</p>
+        <p role="alert">
+          Search playback report unavailable.{" "}
+          <button type="button" className="underline" onClick={() => void report.refetch()}>
+            Retry search playback report
+          </button>
+        </p>
       ) : (
         <p role="status">Loading search playback report…</p>
       )}
