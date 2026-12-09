@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { EQUIPMENT } from "@/lib/data";
 import { safeExternalUrl } from "@/lib/launch-features";
 
 async function recordOutboundClick(itemId: string, trainerId: string) {
@@ -13,8 +15,54 @@ async function recordOutboundClick(itemId: string, trainerId: string) {
   }
 }
 
+const equipmentTitleTerms: Record<string, readonly string[]> = {
+  Dumbbells: ["dumbbell","dumbbells"],
+  Kettlebell: ["kettlebell","kettlebells"],
+  "Resistance bands": ["resistance band","resistance bands"],
+  "Mini loop bands": ["mini loop band","mini loop bands","mini band","mini bands"],
+  "Yoga ball": ["yoga ball","exercise ball","stability ball"],
+  "Yoga blocks": ["yoga block","yoga blocks"],
+  Mat: ["exercise mat","workout mat","yoga mat","fitness mat","mat","mats"],
+  Sliders: ["exercise slider","exercise sliders","gliding disc","gliding discs","core sliders"],
+  "Step / sturdy chair": ["exercise step","aerobic step","step platform","sturdy chair"],
+  "Pull-up bar": ["pull up bar","pullup bar"],
+  "Jump rope": ["jump rope","jump ropes","skipping rope"],
+  "Foam roller": ["foam roller","foam rollers"],
+  "Medicine ball": ["medicine ball","medicine balls"],
+};
+function normalizeTitle(value:string){
+  return " "+value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+}
+export function matchesStoreEquipment(title:string,equipment:string){
+  return (equipmentTitleTerms[equipment]??[]).some(term=>normalizeTitle(title).includes(normalizeTitle(term)));
+}
+function knownEquipment(values:readonly string[]){
+  return Array.from(new Set(values.filter(value=>value!=="No equipment"&&EQUIPMENT.some(known=>known===value))));
+}
+
+/** Uses only the selected public workout's trainer-authored equipment fields.
+ * No member preferences or health information are read or transmitted. */
+export function WorkoutEquipmentStore({trainerId,required,optional}:{trainerId:string;required:readonly string[];optional:readonly string[]}){
+  const [open,setOpen]=useState(false);
+  const requiredGear=knownEquipment(required);
+  const optionalGear=knownEquipment(optional).filter(gear=>!requiredGear.includes(gear));
+  const gear=[...requiredGear,...optionalGear];
+  if(!gear.length)return null;
+  return <details className="card mb-6 p-4" onToggle={event=>setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer font-semibold">Equipment &amp; trainer store</summary>
+    <div className="mt-3 space-y-2">
+      <p>Required equipment: {requiredGear.join(", ")||"None specified from the supported equipment list"}</p>
+      <p>Optional equipment: {optionalGear.join(", ")||"None specified from the supported equipment list"}</p>
+      <p className="text-sm text-muted-foreground">Use equipment you already have. Shopping is optional. Matches are based on listing titles, not a verified endorsement, safety assessment, or a guarantee of suitability.</p>
+      {open&&<TrainerStorefront key={trainerId+":"+gear.join(",")} trainerId={trainerId} equipmentOptions={gear}/>}
+    </div>
+  </details>;
+}
+
 /** Public, trainer-owned external links. Tryumph is not the merchant of record. */
-export function TrainerStorefront({ trainerId }: { trainerId: string }) {
+export function TrainerStorefront({ trainerId, equipmentOptions }: { trainerId: string; equipmentOptions?: readonly string[] }) {
+  const [equipment,setEquipment]=useState(equipmentOptions?.[0]??"");
+  const activeEquipment=equipmentOptions?.includes(equipment)?equipment:"";
   const storefront = useQuery({
     queryKey: ["public-trainer-storefront", trainerId],
     retry: false,
@@ -34,15 +82,18 @@ export function TrainerStorefront({ trainerId }: { trainerId: string }) {
   });
   if (storefront.isPending) return <p role="status" className="my-6 text-sm text-muted-foreground">Loading trainer store…</p>;
   if (storefront.isError) return <section className="card my-6 p-5" aria-label="Trainer store"><p role="alert">Trainer store unavailable.</p><button type="button" className="btn btn-outline" onClick={()=>void storefront.refetch()} disabled={storefront.isFetching}>Retry store</button></section>;
-  if (!storefront.data?.length) return null;
+  if (!storefront.data?.length && !equipmentOptions) return null;
+  const listings=(storefront.data??[]).filter(item=>!activeEquipment||(item.item_type!=="external_store"&&matchesStoreEquipment(item.title,activeEquipment)));
   return (
     <section className="card my-6 p-5">
       <h2 className="text-xl font-bold">Trainer’s Trybe Store</h2>
       <p className="mb-4 text-sm text-muted-foreground">
-        Purchases happen with the trainer or linked merchant.
+        Purchases happen with the trainer or linked merchant. Prices are listed by the trainer and may change at the seller.
       </p>
+      {equipmentOptions&&<label className="block text-sm">Find equipment in this trainer’s store<select className="field" value={activeEquipment} onChange={event=>setEquipment(event.currentTarget.value)}><option value="">All store listings</option>{equipmentOptions.map(gear=><option key={gear} value={gear}>{gear}</option>)}</select></label>}
+      {equipmentOptions&&!listings.length&&<p role="status" className="text-sm">{activeEquipment?"No published listings match this equipment title.":"No published store listings are available."}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {storefront.data.map((item) => (
+        {listings.map((item) => (
           <a
             key={item.id}
             href={item.external_url}
@@ -53,7 +104,7 @@ export function TrainerStorefront({ trainerId }: { trainerId: string }) {
               if (event.button === 1)
                 void recordOutboundClick(item.id, trainerId);
             }}
-            className="rounded-lg border p-3 hover:border-primary"
+            className="min-w-0 break-words rounded-lg border p-3 hover:border-primary"
           >
             {item.image_url && safeExternalUrl(item.image_url) && (
               <img
