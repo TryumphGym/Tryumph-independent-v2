@@ -142,7 +142,7 @@ export function TrainerStorefront({ trainerId, equipmentOptions }: { trainerId: 
               Visit seller
             </p>
           </a>
-          <ReportContent targetType="trainer" targetId={trainerId} trainerStoreListing={{id:item.id,title:item.title}} label="Report store listing"/>
+          <ReportContent targetType="store_listing" targetId={item.id} label="Report store listing"/>
           </article>
         ))}
       </div>
