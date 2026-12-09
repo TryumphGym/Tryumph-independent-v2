@@ -105,6 +105,7 @@ function Studio() {
 function StudioForIdentity({ me }: { me: string | null }) {
   const { s } = useStore();
   const [profileRole, setProfileRole] = useState<string | null>(null);
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const { section, view } = Route.useSearch();
   const navigate = Route.useNavigate();
   const tab = TABS.find((t) => sectionKey(t) === section) ?? "Dashboard";
@@ -121,18 +122,18 @@ function StudioForIdentity({ me }: { me: string | null }) {
     let active = true;
     setProfileRole(null);
     if (me)
-      void supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", me)
-        .single()
-        .then((r) => {
-          if (active) setProfileRole(r.error ? "unavailable" : r.data.role);
-        });
+      void (async () => {
+        try {
+          const r = await supabase.from("profiles").select("role").eq("id", me).single();
+          if (active) setProfileRole(r.error || !r.data ? "unavailable" : r.data.role);
+        } catch {
+          if (active) setProfileRole("unavailable");
+        }
+      })();
     return () => {
       active = false;
     };
-  }, [me]);
+  }, [me, profileAttempt]);
   const [credentialsVerified, setCredentialsVerified] = useState(false);
   const [certStatus, setCertStatus] = useState<CredentialRecord[]>([]);
   useEffect(() => {
@@ -163,7 +164,17 @@ function StudioForIdentity({ me }: { me: string | null }) {
       active = false;
     };
   }, [s.signedIn]);
-  if (!s.signedIn || profileRole !== "trainer") {
+  if (s.signedIn && me && (profileRole === null || profileRole === "unavailable")) {
+    return <section className="card mx-auto max-w-lg p-8 text-center" aria-label="Trainer Studio access">
+      <h1 className="text-2xl font-bold">Trainer Studio</h1>
+      {profileRole === null ? <p role="status">Checking your trainer account…</p> : <div role="alert" className="space-y-3">
+        <p>Unable to verify your trainer account. No creator tools have been opened.</p>
+        <button type="button" className="btn btn-outline" onClick={()=>{setProfileRole(null);setProfileAttempt(attempt=>attempt+1);}}>Retry account check</button>
+      </div>}
+      <Link to="/account" className="btn btn-ghost mt-3">Go to account</Link>
+    </section>;
+  }
+  if (!s.signedIn || !me || profileRole !== "trainer") {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
         <h1 className="text-2xl font-bold">Trainer Studio</h1>
@@ -638,24 +649,38 @@ function Payouts() {
   > | null>(null);
   const [busy, setBusy] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [attempt,setAttempt] = useState(0);
+  const setupLock = useRef(false);
+  const active = useRef(true);
+  useEffect(()=>{
+    active.current=true;
+    return()=>{active.current=false;};
+  },[]);
   useEffect(() => {
-    getPayoutStatus()
-      .then(setSt)
-      .catch(() => setUnavailable(true));
+    let current=true;
+    setSt(null);
+    setUnavailable(false);
+    void getPayoutStatus()
+      .then(value=>{if(current)setSt(value);})
+      .catch(()=>{if(current)setUnavailable(true);});
+    return()=>{current=false;};
+  }, [attempt]);
+  useEffect(()=>{
     const p = new URLSearchParams(window.location.search).get("payouts");
     if (p === "done")
       toast.success("Bank details saved — we're confirming them with Stripe.");
-  }, []);
+  },[]);
   if (unavailable)
     return (
       <section className="card p-6">
         <h2 className="text-xl font-bold">Earnings &amp; payouts</h2>
-        <p className="text-sm text-muted-foreground">
-          Your verified earnings could not be loaded. Please try again later.
+        <p className="text-sm text-muted-foreground" role="alert">
+          Your verified earnings could not be loaded. No balance is being reported.
         </p>
+        <button type="button" className="btn btn-outline mt-3" onClick={()=>{setUnavailable(false);setAttempt(value=>value+1);}}>Retry earnings report</button>
       </section>
     );
-  if (!st) return <p className="card p-6">Loading verified earnings…</p>;
+  if (!st) return <p className="card p-6" role="status">Loading verified earnings…</p>;
   const $ = (c: number) => `$${(c / 100).toFixed(2)}`;
   return (
     <section className="card p-6">
@@ -727,15 +752,21 @@ function Payouts() {
           className="btn btn-primary mt-2"
           disabled={busy}
           onClick={async () => {
+            if(setupLock.current)return;
+            setupLock.current=true;
             setBusy(true);
             try {
               const r = await startPayoutOnboarding();
+              if(!active.current)return;
               if (r.url) window.location.href = r.url;
+              else throw new Error("Payout setup did not return a destination.");
             } catch (e) {
-              toast.error(
+              if(active.current)toast.error(
                 e instanceof Error ? e.message : "Couldn't start payout setup",
               );
-              setBusy(false);
+            } finally {
+              setupLock.current=false;
+              if(active.current)setBusy(false);
             }
           }}
         >
