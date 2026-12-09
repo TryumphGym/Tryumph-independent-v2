@@ -4462,6 +4462,9 @@ export type Database = {
         Returns: undefined;
       };
       claim_categorized_contact_delivery: { Args: { p_request: string; p_requester_hash: string; p_payload_hash: string; p_topic: string }; Returns: string };
+      set_creator_program_release: { Args: { p_owner:string; p_program:string; p_edition:string|null; p_at:string|null }; Returns:undefined };
+      my_creator_program_release: { Args: { p_owner:string; p_program:string }; Returns:{edition_id:string;scheduled_at:string;state:string}[] };
+      publish_next_creator_program_release: { Args: Record<never,never>; Returns:boolean };
       my_creator_content_schedule: { Args: { p_owner: string; p_from: string; p_until: string }; Returns: { kind:string; item_id:string; title:string; scheduled_for:string; state:string }[] };
       search_program_directory: { Args: { p_query?: string; p_format?: string; p_access?: string; p_min_price?: number; p_max_price?: number; p_difficulty?: string; p_goals?: string[]; p_equipment?: string; p_max_weeks?: number; p_max_daily_minutes?: number; p_category?: string; p_trainer?: string; p_sort?: string; p_preferred_goal?: string; p_preferred_difficulty?: string; p_page?: number }; Returns: { id:string; trainer_id:string; trainer_name:string; title:string; description:string; cover_url:string; media_format:string; duration_weeks:number; difficulty:string; access_mode:string; price_cents:number; access_period:string; daily_minutes:number|null; popularity_floor:number|null }[] };
       founder_demand_snapshot: { Args: { p_days?: number }; Returns: Json };
