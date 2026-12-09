@@ -8,6 +8,18 @@ type Provider=typeof providers[number];
 type Unit=typeof units[number];
 const money=(c:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
 const dollars=(s:string)=>s.trim()&&/^\d+(\.\d{1,2})?$/.test(s.trim())?Math.round(Number(s)*100):NaN;
+type CostCategory="hosting"|"operating";
+type CostBasis="reported"|"estimate";
+// A positive sum proves there is an entry. A zero sum does not, especially
+// when the snapshot contains only the newest 100 records.
+export function describeOperatingCostTotal(
+ total:number,category:CostCategory,basis:CostBasis,basisCount:number,
+ costCount:number,costs:readonly {category:CostCategory;basis:CostBasis}[],
+){
+ if(total>0||costs.some(row=>row.category===category&&row.basis===basis))return money(total);
+ if(basisCount===0||costs.length===costCount)return "No entries";
+ return "Zero recorded sum · entry count unavailable";
+}
 export function FounderOperatingRecords(){
  const owner=useUserId();
  return owner?<Records key={owner} owner={owner}/>:null;
@@ -31,21 +43,22 @@ function Records({owner}:{owner:string}){
  const [error,setError]=useState(false);
  const lock=useRef(false);
  const retry=useRef<{fingerprint:string;id:string}|null>(null);
- const q=useQuery({queryKey:["founder-operating-records",owner,month],enabled:open&&/^\d{4}-\d{2}$/.test(month),gcTime:0,retry:false,queryFn:({signal})=>readFounderOperatingRecords({data:{owner,month},signal})});
+ const q=useQuery({queryKey:["founder-operating-records",owner,month],enabled:open&&/^\d{4}-(0[1-9]|1[0-2])$/.test(month),gcTime:0,retry:false,queryFn:({signal})=>readFounderOperatingRecords({data:{owner,month},signal})});
  async function change(action:()=>Promise<unknown>,success:string){
   if(lock.current)return;
   lock.current=true;setBusy(true);setNotice("");setError(false);
   try{await action();const refreshed=await q.refetch();if(refreshed.isError)throw refreshed.error;setNotice(success);}catch{setError(true);setNotice("Unable to confirm the current records. Refresh before retrying.");}
   finally{lock.current=false;setBusy(false);}
  }
- const saveCost=()=>{const cents=dollars(amount);if(!label.trim()||!Number.isSafeInteger(cents)||cents<0||cents>100000000)return;
+ const saveCost=()=>{if(lock.current)return;const cents=dollars(amount);if(!label.trim()||!Number.isSafeInteger(cents)||cents<0||cents>100000000){setError(true);setNotice("Enter a description and a valid USD amount.");return;}
+  if(basis==="reported"&&month>new Date().toISOString().slice(0,7)){setError(true);setNotice("Invoice-reported costs cannot be dated in a future month. Use an estimate instead.");return;}
   const fingerprint=JSON.stringify([month,category,basis,label.trim(),cents]);
   const pending=retry.current?.fingerprint===fingerprint?retry.current:{fingerprint,id:crypto.randomUUID()};
   retry.current=pending;
   void change(async()=>{await saveFounderCost({data:{owner,id:pending.id,month,category,basis,label,cents}});retry.current=null;setLabel("");setAmount("");},"Manual cost saved.");
  };
- const saveProvider=()=>{const u=usage.trim()?Number(usage):null,l=limit.trim()?Number(limit):null,c=credit.trim()?dollars(credit):null;
-  if((u===null&&c===null)||(u!==null&&(!Number.isFinite(u)||u<0||!unit))||(u===null&&(l!==null||unit!==""))||(l!==null&&(!Number.isFinite(l)||l<=0))||(c!==null&&(!Number.isSafeInteger(c)||c<0))||(expiry&&c===null))return;
+ const saveProvider=()=>{if(lock.current)return;const u=usage.trim()?Number(usage):null,l=limit.trim()?Number(limit):null,c=credit.trim()?dollars(credit):null;
+  if((u===null&&c===null)||(u!==null&&(!Number.isFinite(u)||u<0||!unit))||(u===null&&(l!==null||unit!==""))||(l!==null&&(!Number.isFinite(l)||l<=0))||(c!==null&&(!Number.isSafeInteger(c)||c<0))||(expiry&&c===null)){setError(true);setNotice("Enter usage with matching units, a credit balance, or both. An expiration requires a credit balance.");return;}
   void change(()=>saveFounderProviderObservation({data:{owner,provider,observed,amount:u,limit:l,unit,credit:c,expiry:expiry||null}}),"Manual provider observation saved.");
  };
  return <details className="rounded-lg border p-4" onToggle={e=>setOpen(e.currentTarget.open)}>
@@ -53,15 +66,15 @@ function Records({owner}:{owner:string}){
   {open&&<div className="mt-3 space-y-4">
    <p className="text-sm text-muted-foreground">Founder-entered records only. Invoice-reported costs are not independently verified. Estimates are separate. This register does not move money, consume credits or calculate profit or cash flow.</p>
    <label className="block">Cost reporting month<input type="month" className="field" value={month} disabled={busy} onChange={e=>setMonth(e.currentTarget.value)}/></label>
-   {q.isPending&&<p role="status">Loading manual operating records…</p>}
+   {!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)?<p role="status">Choose a valid reporting month.</p>:q.isPending&&<p role="status">Loading manual operating records…</p>}
    {q.isError&&<p role="alert">Operating records unavailable. <button type="button" className="underline" onClick={()=>void q.refetch()}>Retry</button></p>}
    {q.isSuccess&&<>
     <dl className="grid gap-2 sm:grid-cols-2">{([
-      ["Invoice-reported hosting",q.data.totals.reportedHosting,q.data.totals.reportedCount],
-      ["Invoice-reported operating",q.data.totals.reportedOperating,q.data.totals.reportedCount],
-      ["Estimated hosting",q.data.totals.estimatedHosting,q.data.totals.estimateCount],
-      ["Estimated operating",q.data.totals.estimatedOperating,q.data.totals.estimateCount],
-    ] as const).map(([name,value,count])=><div key={name} className="rounded border p-3"><dt className="text-sm">{name}</dt><dd className="font-semibold">{count?money(value):"No entries"}</dd></div>)}</dl>
+      ["Invoice-reported hosting",q.data.totals.reportedHosting,"hosting","reported",q.data.totals.reportedCount],
+      ["Invoice-reported operating",q.data.totals.reportedOperating,"operating","reported",q.data.totals.reportedCount],
+      ["Estimated hosting",q.data.totals.estimatedHosting,"hosting","estimate",q.data.totals.estimateCount],
+      ["Estimated operating",q.data.totals.estimatedOperating,"operating","estimate",q.data.totals.estimateCount],
+    ] as const).map(([name,value,category,basis,count])=><div key={name} className="rounded border p-3"><dt className="text-sm">{name}</dt><dd className="font-semibold">{describeOperatingCostTotal(value,category,basis,count,q.data.costCount,q.data.costs)}</dd></div>)}</dl>
     <p className="text-xs text-muted-foreground">Totals cover entered records only; missing invoices or credits are not assumed to be zero. Estimates may overlap invoice-reported entries and are never added to them.</p>
     <form className="space-y-2" onSubmit={e=>{e.preventDefault();saveCost();}}>
      <h3 className="font-semibold">Record a cost</h3>
