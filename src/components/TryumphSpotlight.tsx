@@ -245,18 +245,30 @@ export function SpotlightAdmin() {
     [campaigns, setCampaigns] = useState<Tables<"spotlight_campaigns">[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const lock = useRef(false);
   const load = async () => {
-    const [p, c] = await Promise.all([
-      supabase.from("spotlight_packages").select("*").order("days"),
-      supabase
-        .from("spotlight_campaigns")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100),
-    ]);
-    setItems(p.data ?? []);
-    setCampaigns(c.data ?? []);
-    setError(p.error || c.error ? "Spotlight administration unavailable" : "");
+    setLoading(true);
+    setError("");
+    try {
+      const [p, c] = await Promise.all([
+        supabase.from("spotlight_packages").select("*").order("days"),
+        supabase
+          .from("spotlight_campaigns")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(100),
+      ]);
+      if (p.error || c.error) throw new Error("Spotlight administration unavailable");
+      setItems(p.data ?? []);
+      setCampaigns(c.data ?? []);
+    } catch {
+      setItems([]);
+      setCampaigns([]);
+      setError("Spotlight administration unavailable");
+    } finally {
+      setLoading(false);
+    }
   };
   useEffect(() => {
     void load();
@@ -269,13 +281,17 @@ export function SpotlightAdmin() {
         fulfillment. Campaigns cannot enter a paid or active state in this
         release.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {items.map((p) => (
+      {loading && <p role="status">Loading Spotlight administration…</p>}
+      {error && <p role="alert">{error} <button type="button" className="underline" disabled={busy || loading} onClick={() => void load()}>Retry administration</button></p>}
+      {!loading && !error && items.length === 0 && <p role="status">No test packages configured.</p>}
+      {!loading && !error && items.map((p) => (
         <form
           key={`${p.id}:${p.updated_at}`}
           className="flex flex-wrap gap-3 rounded border p-3"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (lock.current || loading || error) return;
+            lock.current = true;
             setBusy(true);
             const f = new FormData(e.currentTarget);
             try {
@@ -296,6 +312,7 @@ export function SpotlightAdmin() {
             } catch (e) {
               toast.error(e instanceof Error ? e.message : "Save failed");
             } finally {
+              lock.current = false;
               setBusy(false);
             }
           }}
@@ -331,13 +348,14 @@ export function SpotlightAdmin() {
             />
             Planned availability
           </label>
-          <button className="btn btn-outline" disabled={busy}>
+          <button className="btn btn-outline" disabled={busy || loading || !!error}>
             Save test package
           </button>
         </form>
       ))}
       <h3 className="text-xl font-bold">Eligibility review</h3>
-      {campaigns.map((c) => (
+      {!loading && !error && campaigns.length === 0 && <p role="status">No campaigns awaiting review.</p>}
+      {!loading && !error && campaigns.map((c) => (
         <form
           key={`${c.id}:${c.updated_at}`}
           className="rounded border p-3 space-y-2"
@@ -359,6 +377,7 @@ export function SpotlightAdmin() {
             } catch (e) {
               toast.error(e instanceof Error ? e.message : "Review failed");
             } finally {
+              lock.current = false;
               setBusy(false);
             }
           }}
@@ -384,7 +403,7 @@ export function SpotlightAdmin() {
               defaultValue={c.admin_note}
             />
           </label>
-          <button className="btn btn-outline" disabled={busy}>
+          <button className="btn btn-outline" disabled={busy || loading || !!error}>
             Save eligibility
           </button>
         </form>
