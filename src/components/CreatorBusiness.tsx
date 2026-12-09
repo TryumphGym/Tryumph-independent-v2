@@ -1,3 +1,4 @@
+import { CreatorDiscoveryObservations } from "./CreatorDiscoveryObservations";
 import { CreatorCancellationHistory } from "./CreatorCancellationHistory";
 import { CreatorWorkoutSearchStarts } from "./CreatorWorkoutSearchStarts";
 import type {z} from "zod";
@@ -374,6 +375,7 @@ function CreatorAnalyticsReport({ accountId }: { accountId: string }) {
             failed={sessionSummary === "unavailable"}
           />
           <CreatorCancellationHistory owner={accountId}/>
+          <CreatorDiscoveryObservations owner={accountId}/>
           {metrics.trybeParticipants !== undefined && (
             <CreatorTrybeEngagement
               participants={metrics.trybeParticipants}
