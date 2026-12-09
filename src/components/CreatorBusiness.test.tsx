@@ -7,12 +7,17 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { AudienceDemandInsights, CreatorAnalytics } from "./CreatorBusiness";
+import { AudienceDemandInsights, CreatorAnalytics, PartnershipInbox, WorkWithMe } from "./CreatorBusiness";
 
-const mock = vi.hoisted(() => ({ account: "trainer-a", rpc: vi.fn(), search: vi.fn() }));
+const mock = vi.hoisted(() => ({ account: "trainer-a", rpc: vi.fn(), search: vi.fn(), inbox: vi.fn(), getUser: vi.fn(), range: vi.fn() }));
 vi.mock("@/lib/community", () => ({ useUserId: () => mock.account }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    auth: {getUser: mock.getUser},
+    from: () => {
+      const chain = { select: () => chain, eq: () => chain, order: () => chain, range: (...args:unknown[]) => {mock.range(...args);return chain;}, abortSignal: () => mock.inbox() };
+      return chain;
+    },
     rpc: (name: string, ...args: unknown[]) =>
       name === "creator_public_workout_search_starts" ? mock.search(...args) : mock.rpc(name, ...args),
   },
@@ -22,6 +27,9 @@ afterEach(() => {
   cleanup();
   mock.rpc.mockReset();
   mock.search.mockReset();
+  mock.inbox.mockReset();
+  mock.getUser.mockReset();
+  mock.range.mockReset();
   mock.account = "trainer-a";
 });
 
@@ -105,4 +113,39 @@ it("fails closed if required business report fields are missing",async()=>{
  render(<CreatorAnalytics/>);
  expect(await screen.findByRole("alert")).toHaveTextContent("invalid or incomplete");
  expect(screen.queryByText("Total earnings")).toBeNull();
+});
+
+
+const partnership=(id:string,trainer_id="trainer-a")=>({id,trainer_id,organization:"Organization "+id,collaboration:"Event",name:"Synthetic contact",email:"synthetic@example.invalid",description:"Test-only partnership",budget:"",timeline:"",status:"new",created_at:"2026-12-01T00:00:00Z"});
+it("partnership inbox distinguishes loading, error, empty and paginated results",async()=>{
+ mock.inbox.mockResolvedValueOnce({error:{message:"unavailable"}}).mockResolvedValueOnce({data:Array.from({length:26},(_,i)=>partnership(String(i))),error:null}).mockResolvedValueOnce({data:[partnership("25")],error:null});
+ render(<PartnershipInbox/>);
+ expect(screen.getByText("Loading professional inquiries…")).toBeInTheDocument();
+ expect(await screen.findByRole("alert")).toHaveTextContent("Partnership inbox unavailable");
+ fireEvent.click(screen.getByRole("button",{name:"Retry inquiries"}));
+ await screen.findByText("Organization 0 · Event");
+ expect(screen.queryByText("Organization 25 · Event")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Next inquiries"}));
+ await screen.findByText("Organization 25 · Event");
+ expect(mock.range).toHaveBeenLastCalledWith(25,50);
+ expect(screen.queryByText("Organization 0 · Event")).toBeNull();
+});
+it("drops private partnership rows on account switch and rejects a mismatched owner response",async()=>{
+ mock.inbox.mockResolvedValueOnce({data:[partnership("private")],error:null}).mockResolvedValueOnce({data:[partnership("private")],error:null});
+ const view=render(<PartnershipInbox/>);
+ await screen.findByText("Organization private · Event");
+ mock.account="trainer-b";view.rerender(<PartnershipInbox/>);
+ expect(screen.queryByText("Organization private · Event")).toBeNull();
+ await screen.findByRole("alert");
+ expect(screen.queryByText("Organization private · Event")).toBeNull();
+});
+it("discards professional inquiry drafts when the signed-in account changes",()=>{
+ const view=render(<WorkWithMe trainerId="other-trainer"/>);
+ fireEvent.click(screen.getByRole("button",{name:"Professional inquiry"}));
+ fireEvent.change(screen.getByLabelText("Your name"),{target:{value:"Private draft"}});
+ mock.account="trainer-b";view.rerender(<WorkWithMe trainerId="other-trainer"/>);
+ expect(screen.queryByDisplayValue("Private draft")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Professional inquiry"}));
+ expect(screen.getByLabelText("Your name")).toHaveValue("");
+ expect(mock.rpc).not.toHaveBeenCalled();
 });
