@@ -5,7 +5,7 @@ import { ActiveDiscoveryFilters, activeFocusFilters } from "@/components/ActiveD
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, PageHeader } from "@/components/Avatar";
-import { trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
+import { isPublicTrainerDirectory, trainerExperienceLabel, type PublicTrainer } from "@/lib/public-trainers";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { matchesDiscovery } from "@/lib/discovery";
 import { useStore } from "@/lib/store";
@@ -74,7 +74,7 @@ function Trainers() {
       })
       .then((r) => {
         if (controller.signal.aborted) return;
-        if(!Array.isArray(r.trainers)||r.trainers.some(t=>!t||typeof t.id!=="string"||typeof t.name!=="string"||typeof t.bio!=="string"||!Array.isArray(t.specialties)||t.specialties.some(v=>typeof v!=="string")||!Array.isArray(t.qualifications)||t.qualifications.some(v=>typeof v!=="string")||typeof t.rate!=="number"||!Number.isFinite(t.rate)||(t.services!==undefined&&(!Array.isArray(t.services)||t.services.some(v=>typeof v!=="string")))||(t.focus_tags!=null&&(!Array.isArray(t.focus_tags)||t.focus_tags.some(v=>typeof v!=="string")))))throw new Error("Invalid trainer directory");
+        if (!isPublicTrainerDirectory(r)) throw new Error("Invalid trainer directory");
         setTrainers(r.trainers);
         setError(false);
       })
