@@ -591,6 +591,7 @@ test("trainer discovery pages verified results and links only available services
  await expect(paging.getByText("Page 1 of 2")).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"}).getByRole("link",{name:"Programs"})).toHaveCount(0);
  await paging.getByRole("button",{name:"Next trainers"}).click();
+ await expect(page.getByRole("heading",{name:"Trainer results"})).toBeFocused();
  const last=page.getByRole("navigation",{name:"Available services from Synthetic trainer 14"});
  await expect(last.getByRole("link",{name:"Workouts"})).toHaveAttribute("href",/\/on-demand\?trainer=/);
  await expect(last.getByRole("link",{name:"Programs"})).toHaveAttribute("href",/\/programs\?trainer=/);
@@ -600,5 +601,24 @@ test("trainer discovery pages verified results and links only available services
  await expect(paging).toHaveCount(0);
  await expect(last).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"})).toHaveCount(0);
+ await expect(page.getByText("$40/coaching session",{exact:true})).toBeVisible();
+ await page.getByRole("group",{name:"Quick trainer filters"}).getByRole("button",{name:"All services"}).click();
+ await expect(paging.getByText("Page 1 of 2")).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
+
+
+test("trainer directory recovers from malformed responses without displaying partial results", async ({page})=>{
+ const trainer={id:"a1990000-0000-4000-8000-000000000001",name:"Recovery trainer",bio:"Fixture",specialties:["Strength"],qualifications:["CPR/AED"],rate:0,avatarUrl:null,website:null,instagram:null,services:["community"],focus_tags:[]};
+ let attempts=0;
+ await page.route("**/api/public/trainers",route=>route.fulfill({json:{trainers:++attempts===1?[trainer,{...trainer,id:"malformed",specialties:null}]:[trainer]}}));
+ await page.goto("/trainers");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ await expect(page.getByRole("alert").filter({hasText:"Unable to load trainers"})).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Available services from Recovery trainer"})).toHaveCount(0);
+ await page.getByRole("button",{name:"Retry trainers"}).click();
+ await expect(page.getByRole("navigation",{name:"Available services from Recovery trainer"})).toBeVisible();
+ await expect(page.getByText("1 verified trainers match your filters.")).toBeVisible();
+ await expect(page.getByText("Unable to load trainers right now.")).toHaveCount(0);
 });
