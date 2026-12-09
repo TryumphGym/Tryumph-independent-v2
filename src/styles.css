@@ -218,3 +218,25 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Keep keyboard focus and gradient text visible in OS high-contrast mode. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  .text-gradient {
+    background-image: none;
+    color: CanvasText;
+  }
+  .btn, .chip, .field, .auth-tab {
+    border: 1px solid ButtonText;
+  }
+  .chip-active, .auth-tab-active {
+    border: 2px solid Highlight;
+  }
+  .btn:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
