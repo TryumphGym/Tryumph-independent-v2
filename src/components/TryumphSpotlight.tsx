@@ -256,12 +256,13 @@ export function SpotlightAdmin() {
         supabase
           .from("spotlight_campaigns")
           .select("*")
+          .eq("status", "draft")
           .order("created_at", { ascending: false })
           .limit(100),
       ]);
       if (p.error || c.error) throw new Error("Spotlight administration unavailable");
       setItems(p.data ?? []);
-      setCampaigns(c.data ?? []);
+      setCampaigns((c.data ?? []).filter(campaign => campaign.status === "draft"));
     } catch {
       setItems([]);
       setCampaigns([]);
@@ -303,8 +304,14 @@ export function SpotlightAdmin() {
                   available: f.has("available"),
                   updated_at: new Date().toISOString(),
                 })
-                .eq("id", p.id);
+                .eq("id", p.id)
+                .eq("updated_at", p.updated_at)
+                .select("id");
               if (r.error) throw r.error;
+              if (r.data?.length !== 1) {
+                await load();
+                throw new Error("Package changed. Review the refreshed configuration.");
+              }
               await load();
               toast.success(
                 "Test configuration saved; paid campaigns remain disabled",
@@ -361,6 +368,8 @@ export function SpotlightAdmin() {
           className="rounded border p-3 space-y-2"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (lock.current || loading || error) return;
+            lock.current = true;
             const f = new FormData(e.currentTarget);
             setBusy(true);
             try {
@@ -371,8 +380,15 @@ export function SpotlightAdmin() {
                   admin_note: String(f.get("note") ?? ""),
                   updated_at: new Date().toISOString(),
                 })
-                .eq("id", c.id);
+                .eq("id", c.id)
+                .eq("status", "draft")
+                .eq("updated_at", c.updated_at)
+                .select("id");
               if (r.error) throw r.error;
+              if (r.data?.length !== 1) {
+                await load();
+                throw new Error("Campaign changed or is no longer a draft. Review the refreshed details.");
+              }
               await load();
             } catch (e) {
               toast.error(e instanceof Error ? e.message : "Review failed");
