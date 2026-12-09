@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  type RefObject,
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Droplets, X } from "lucide-react";
@@ -35,6 +36,45 @@ type OnDemandPlayerProps = {
   };
   onClose: () => void;
 };
+
+// Only expose tracks the actual native media element provides. Never infer
+// caption availability or fetch unapproved external caption URLs.
+function NativeWorkoutCaptions({media,ready,disabled}:{media:RefObject<HTMLVideoElement|null>;ready:boolean;disabled:boolean}) {
+  const [options,setOptions]=useState<{index:number;label:string}[]>([]);
+  const [selected,setSelected]=useState("");
+  useEffect(()=>{
+    const tracks=media.current?.textTracks;
+    if(!ready||!tracks)return;
+    const refresh=()=>{
+      const available=Array.from(tracks).flatMap((track,index)=>
+        track.kind==="captions"||track.kind==="subtitles"
+          ?[{index,label:track.label||track.language||`Track ${index+1}`}]
+          :[]);
+      setOptions(available);
+      const shown=available.find(({index})=>tracks[index]?.mode==="showing");
+      setSelected(shown?String(shown.index):"");
+    };
+    refresh();
+    for(const event of ["addtrack","removetrack","change"])tracks.addEventListener?.(event,refresh);
+    return()=>{for(const event of ["addtrack","removetrack","change"])tracks.removeEventListener?.(event,refresh);};
+  },[media,ready]);
+  if(!ready||options.length===0)return null;
+  return <label className="flex items-center gap-2 text-sm">Workout captions
+    <select className="field" value={selected} disabled={disabled} onChange={event=>{
+      const value=event.currentTarget.value;
+      const tracks=media.current?.textTracks;
+      if(disabled||!tracks)return;
+      if(value!==""&&!options.some(option=>String(option.index)===value))return;
+      for(const [index,track] of Array.from(tracks).entries()){
+        if(track.kind==="captions"||track.kind==="subtitles")track.mode=String(index)===value?"showing":"disabled";
+      }
+      setSelected(value);
+    }}>
+      <option value="">Off</option>
+      {options.map(option=><option key={option.index} value={option.index}>{option.label}</option>)}
+    </select>
+  </label>;
+}
 
 export function OnDemandPlayer(props: OnDemandPlayerProps) {
   return <WorkoutPlayback key={`${props.memberOwner ?? "guest"}:${props.video.id}`} {...props} />;
@@ -470,7 +510,7 @@ function WorkoutPlayback({
         </button>
       </div>
       <h2 id={titleId} className="p-4 font-semibold">{video.title}</h2>
-      {url&&!synchronization&&<div role="group" aria-label="Workout playback controls" className="flex flex-wrap gap-2 px-4 pb-3"><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("play")}>Play workout</button><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("pause")}>Pause workout</button><p className="basis-full text-xs text-muted-foreground">Use the embedded player’s captions control when available. Caption availability depends on the uploaded media.</p>{controlError&&<p role="status">{controlError}</p>}</div>}
+      {url&&!synchronization&&<div role="group" aria-label="Workout playback controls" className="flex flex-wrap gap-2 px-4 pb-3"><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("play")}>Play workout</button><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("pause")}>Pause workout</button>{!bunny&&<NativeWorkoutCaptions key={url} media={ref} ready={mediaReady} disabled={ad>0}/>}<p className="basis-full text-xs text-muted-foreground">{bunny?"Use the embedded player’s captions control when available.":"Use the native player’s captions control when available."} Caption availability depends on the uploaded media.</p>{controlError&&<p role="status">{controlError}</p>}</div>}
       {eligibleWaterBreakCount(video.breaks, video.minutes) === 0 && <p className="px-4 text-sm text-muted-foreground">Ad-free workout</p>}
       {video.modification_notes?.trim() && (
         <details className="px-4 text-sm">
