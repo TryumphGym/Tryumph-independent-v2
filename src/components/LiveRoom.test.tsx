@@ -4,7 +4,7 @@ import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import LiveRoom from "./LiveRoom";
 const f=vi.hoisted(()=>({owner:"member",token:vi.fn(),start:vi.fn(),connect:vi.fn(),disconnect:vi.fn(),rooms:[] as {handlers:Map<string,(...args:unknown[])=>void>}[]}));
 vi.mock("@/lib/store",()=>({useStore:()=>({s:{accountId:f.owner,name:"Fixture member"}})}));
-vi.mock("@/lib/livekit.functions",()=>({getLiveKitToken:f.token}));
+vi.mock("@/lib/livekit.functions",()=>({getLiveKitToken:f.token,setLiveMemberCameraPermission:vi.fn()}));
 vi.mock("@/lib/recordings.functions",()=>({startClassRecording:f.start}));
 vi.mock("./PrivatePaymentGate",()=>({PrivatePaymentGate:()=>null}));
 vi.mock("./LiveClassChat",()=>({LiveClassChat:()=>null}));
@@ -79,4 +79,42 @@ it("withholds water-break content on reconnect and excludes private and QA rooms
   expect(await screen.findByText("● LIVE")).toBeInTheDocument();
   expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
  }
+});
+
+it("keeps the member camera opt-in after permission is granted and never enables a member microphone",async()=>{
+ f.token.mockResolvedValue({token:"fixture",url:"wss://fixture.invalid",isHost:false,isPrivate:false,waiting:false,classroomChat:false,classroomCameras:true,hostIdentity:"trainer"});
+ render(<LiveRoom {...props}/>);
+ await screen.findByText("● LIVE");
+ const room=f.rooms[0] as unknown as {localParticipant:{permissions:{canPublish:boolean;canSubscribe:boolean};setCameraEnabled:ReturnType<typeof vi.fn>;setMicrophoneEnabled:ReturnType<typeof vi.fn>};handlers:Map<string,(...args:unknown[])=>void>};
+ expect(room.localParticipant.setCameraEnabled).not.toHaveBeenCalled();
+ expect(screen.getByRole("button",{name:"Camera off"})).toBeDisabled();
+ room.localParticipant.permissions.canPublish=true;
+ act(()=>room.handlers.get("permissions")!());
+ expect(screen.getByRole("button",{name:"Camera off"})).toBeEnabled();
+ expect(screen.getByRole("button",{name:"Mic off"})).toBeDisabled();
+ expect(room.localParticipant.setCameraEnabled).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole("button",{name:"Camera off"}));
+ await screen.findByRole("button",{name:"Camera on"});
+ expect(room.localParticipant.setCameraEnabled).toHaveBeenCalledWith(true);
+ expect(room.localParticipant.setMicrophoneEnabled).not.toHaveBeenCalled();
+ room.localParticipant.permissions.canPublish=false;
+ act(()=>room.handlers.get("permissions")!());
+ expect(screen.getByRole("button",{name:"Camera off"})).toBeDisabled();
+ expect(room.localParticipant.setCameraEnabled).toHaveBeenCalledWith(false);
+});
+it("places optional member video in a separate gallery and never attaches member audio",async()=>{
+ f.token.mockResolvedValue({token:"fixture",url:"wss://fixture.invalid",isHost:false,isPrivate:false,waiting:false,classroomChat:false,classroomCameras:true,hostIdentity:"trainer"});
+ const ui=render(<LiveRoom {...props}/>);await screen.findByText("● LIVE");
+ const handlers=f.rooms[0]!.handlers;
+ const trainer=document.createElement("video"),member=document.createElement("video"),audio=document.createElement("audio");
+ const track=(kind:string,element:HTMLMediaElement)=>({kind,attach:()=>element,detach:vi.fn()});
+ act(()=>{
+  handlers.get("subscribed")!(track("video",trainer),{}, {identity:"trainer",name:"Trainer"});
+  handlers.get("subscribed")!(track("video",member),{}, {identity:"member-two",name:"Second member"});
+  handlers.get("subscribed")!(track("audio",audio),{}, {identity:"member-two",name:"Second member"});
+ });
+ expect(trainer.isConnected).toBe(true);
+ expect(screen.getByLabelText("Optional member cameras")).toContainElement(member);
+ expect(screen.getByLabelText("Optional member cameras")).not.toContainElement(trainer);
+ expect(ui.container.querySelectorAll("audio")).toHaveLength(0);
 });
