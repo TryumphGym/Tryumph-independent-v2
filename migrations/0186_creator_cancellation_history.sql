@@ -59,6 +59,11 @@ BEGIN
  END IF;
  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+ -- Analytics must never prevent a legitimate cancellation or settlement.
+ RAISE WARNING 'Cancellation observation unavailable';
+ IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+ RETURN NEW;
 END;
 $$;
 CREATE TRIGGER capture_live_class_cancellation AFTER UPDATE OF status ON public.live_sessions
