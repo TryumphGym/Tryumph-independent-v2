@@ -83,6 +83,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
     return {
       isHost: true,
       isPrivate: false,
+      hostIdentity: session.trainer_id,
       waiting: false,
       expiresAt: start + (session.minutes + 15) * 60000,
     };
@@ -96,6 +97,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
     return {
       isHost: false,
       isPrivate: false,
+      hostIdentity: session.trainer_id,
       waiting: true,
       expiresAt: Math.min(
         Date.parse(subscription.data),
@@ -127,6 +129,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
   return {
     isHost: false,
     isPrivate: false,
+    hostIdentity: session.trainer_id,
     waiting: booking.status === "pending",
     expiresAt: start + (session.minutes + 15) * 60000,
   };
