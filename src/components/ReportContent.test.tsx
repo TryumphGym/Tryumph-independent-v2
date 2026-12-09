@@ -63,3 +63,21 @@ it("routes group reports through the account-bound group RPC without creating a 
  expect(f.rpc).toHaveBeenCalledWith("report_trybe_for_account",{p_owner:"member-a",p_trybe:"fixture-group",p_reason:"inappropriate_content",p_details:"Private report draft"});
  expect(f.insert).not.toHaveBeenCalled();
 });
+
+it("keeps the reported store listing reference with the existing trainer report and resets drafts when listings change",async()=>{
+ f.getUser.mockResolvedValue({data:{user:{id:"member-a"}},error:null});
+ f.insert.mockResolvedValue({error:null});
+ const renderReport=(id:string,title:string)=><ReportContent targetType="trainer" targetId="trainer-a" label="Report store listing" trainerStoreListing={{id,title}}/>;
+ const view=render(renderReport("listing-one","First listing"));
+ fireEvent.click(screen.getByRole("button",{name:"Report store listing"}));
+ fireEvent.change(screen.getByLabelText("Optional report details"),{target:{value:"Old listing concern"}});
+ view.rerender(renderReport("listing-two","Second listing"));
+ expect(screen.queryByLabelText("Optional report details")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Report store listing"}));
+ expect(screen.getByText(/Listing reference: Second listing/)).toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("Optional report details"),{target:{value:"Incorrect product claims"}});
+ fireEvent.click(screen.getByRole("button",{name:"Submit report"}));
+ await waitFor(()=>expect(f.success).toHaveBeenCalledTimes(1));
+ expect(f.insert).toHaveBeenCalledExactlyOnceWith({reporter_id:"member-a",target_type:"trainer",target_id:"trainer-a",reason:"inappropriate_content",details:"Store listing reference (reported by member): listing-two — Second listing\nIncorrect product claims"});
+ expect(f.rpc).not.toHaveBeenCalled();
+});
