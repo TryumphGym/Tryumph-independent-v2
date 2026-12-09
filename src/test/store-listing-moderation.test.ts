@@ -21,7 +21,10 @@ it("captures published listing evidence, restricts moderation and prevents repub
   expect((await asUser(db,other,"SELECT id FROM content_reports WHERE target_type='store_listing'")).rows).toEqual([]);
   const review="SELECT moderate_store_listing($1,$2,$3)";
   await expect(asUser(db,member,review,[reports[0]!.id,true,"Not allowed"])).rejects.toThrow(/Authorized listing review/);
+  await expect(asUser(db,admin,review,[reports[0]!.id,false,"Unheld listing"])).rejects.toThrow(/already has requested moderation state/);
+  expect((await db.query("SELECT published FROM trainer_store_items WHERE id=$1",[item])).rows).toEqual([{published:true}]);
   await asUser(db,admin,review,[reports[0]!.id,true,"Investigate synthetic concern"]);
+  await expect(asUser(db,admin,review,[reports[0]!.id,true,"Duplicate hold"])).rejects.toThrow(/already has requested moderation state/);
   const read="SELECT published,moderation_held FROM trainer_store_items WHERE id=$1";
   expect((await db.query(read,[item])).rows).toEqual([{published:false,moderation_held:true}]);
   expect((await asUser(db,other,read,[item])).rows).toEqual([]);
