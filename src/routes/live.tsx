@@ -94,7 +94,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
         setAccess(new Set((data ?? []).map((row) => row.session_id))),
       );
   }, [s.signedIn]);
-  const join = async (l: LiveClass) => {
+  const join = async (l: LiveClass & {priceCents?:number}) => {
     if (!s.signedIn) {
       toast.error("Sign in to join live classes.");
       navigate({ to: "/account" });
@@ -109,7 +109,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     }
     try {
       setBusyCheckout(l.id);
-      if (s.tokens > 0) {
+      if (s.tokens > 0 && l.priceCents!==0) {
         await redeemLiveClassToken({ data: { sessionId: l.id } });
         setAccess((old) => new Set(old).add(l.id));
         setRoom(l);
@@ -119,7 +119,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
         data: { sessionId: l.id },
       });
       if (result.alreadyBooked) {
-        setAccess((old) => new Set(old).add(l.id));
+        if(l.priceCents!==0)setAccess((old) => new Set(old).add(l.id));
         setRoom(l);
         return;
       }
@@ -137,6 +137,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     (LiveClass & {
       hostName: string;
       startsAt: string;
+      priceCents?: number;
       session_type?: string;
       discovery_tags?: string[];
       equipment_notes?: string;
@@ -221,6 +222,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
         candidates
           .filter((r) => eligibleIds.has(r.trainer_id))
           .map((r) => ({
+            priceCents: r.price_cents===0?0:500,
             session_type: r.session_type ?? "scheduled",
             discovery_tags: r.discovery_tags,
             equipment_notes: r.equipment_notes,
@@ -291,9 +293,9 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     <div>
       {modal}
       <PageHeader
-        eyebrow="$5 per live class"
+        eyebrow="Live group workouts"
         title="Live Classes"
-        sub="Reserve a reminder for free, or book your class for $5. Payment is verified before joining the room."
+        sub="Reserve reminders for free. Classes may be free, $5 drop-ins, or included with an eligible membership. Paid access is verified before entry."
       />
       {!classId && (
         <>
@@ -344,7 +346,8 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
       {!listLoading&&!listError&&<p role="status" className="mb-2 text-sm text-muted-foreground">{visibleLives.length} matching live classes on this page{hasNext?"; more results available":""}.</p>}
       <div className="grid gap-4 md:grid-cols-2" aria-busy={listLoading}>
         {visibleLives.map((l) => {
-          const sponsorDisclosure = l.session_type !== "subscriber" && !subscribed.has(l.trainerId)
+          const free = l.priceCents===0;
+          const sponsorDisclosure = !free && l.session_type !== "subscriber" && !subscribed.has(l.trainerId)
             ? `live-sponsor-disclosure-${l.id}` : undefined;
             const t = {
               name: l.hostName || "Verified trainer",
@@ -377,7 +380,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                 <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
                   <Users className="h-4 w-4" />
                   {l.level} ·{" "}
-                  {l.session_type === "subscriber"
+                  {free ? "Free community class — no token or subscription" : l.session_type === "subscriber"
                     ? "Subscriber live — no entry charge"
                     : subscribed.has(l.trainerId)
                       ? "Included with your subscription — no token"
@@ -412,7 +415,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                         .then(() => {setAttempt(n=>n+1);return toast.success(
                             reserved
                               ? "Reservation removed"
-                              : subscribed.has(l.trainerId)
+                              : free ? "Free class reserved. No payment or token required." : subscribed.has(l.trainerId)
                                 ? "Reserved with your subscription. No token is spent."
                                 : "Reserved free. One token will be spent only on verified entry.",
                           );})
@@ -440,8 +443,8 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                     }
                   >
                     {busyCheckout === l.id
-                      ? "Opening checkout…"
-                      : paid
+                      ? (free?"Opening class…":"Opening checkout…")
+                      : free ? "Join free class" : paid
                         ? "Join paid room"
                         : subscribed.has(l.trainerId)
                           ? "Join with subscription"

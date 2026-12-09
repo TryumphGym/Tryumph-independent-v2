@@ -71,7 +71,7 @@ function ClassManagerForOwner({owner}:{owner:string}) {
       {rows.map((row) => (
         <div key={row.id} className="space-y-2 rounded border p-3">
           <p>
-            {new Date(row.starts_at).toLocaleString()} · {row.status}
+            {new Date(row.starts_at).toLocaleString()} · {row.status} · {row.price_cents===0?"Free community class":row.session_type==="subscriber"?"Subscriber class":"$5 drop-in"}
           </p>
           <input
             className="field"
@@ -160,7 +160,7 @@ function ClassManagerForOwner({owner}:{owner:string}) {
           {registrations[row.id] && (
             <ul className="text-sm">
               {registrations[row.id]!.length === 0 && (
-                <li>No paid registrations.</li>
+                <li>No registrations.</li>
               )}
               {registrations[row.id]!.map((member) => (
                 <li key={member.id}>

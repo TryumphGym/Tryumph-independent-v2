@@ -14,7 +14,7 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
       await import("@/integrations/supabase/client.server");
     const { data: session, error } = await supabaseAdmin
       .from("live_sessions")
-      .select("id,title,trainer_id,starts_at,status,minutes,session_type")
+      .select("id,title,trainer_id,starts_at,status,minutes,session_type,price_cents")
       .eq("id", data.sessionId)
       .single();
     if (
@@ -33,6 +33,11 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
       throw new Error("Trainer is not currently eligible");
     if (session.trainer_id === context.userId)
       throw new Error("Hosts cannot book their own class");
+    if(session.price_cents===0){
+      const reservation=await supabaseAdmin.rpc("reserve_live_class",{p_user_id:context.userId,p_session_id:session.id});
+      if(reservation.error)throw new Error(reservation.error.message);
+      return {alreadyBooked:true,url:null};
+    }
     const subscription = await supabaseAdmin.rpc("live_subscription_deadline", {
       p_user: context.userId,
       p_session: session.id,
