@@ -71,6 +71,10 @@ BEGIN
  UPDATE public.public_discovery_observations SET acted=true
  WHERE trainer_id=trainer AND source=surface AND item_id=item AND day=(now() AT TIME ZONE 'UTC')::date AND member_key=member_hash;
  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+ -- Analytics must not block playback, enrollment, reservation or settlement.
+ RAISE WARNING 'Discovery action observation unavailable';
+ RETURN NEW;
 END;
 $$;
 CREATE TRIGGER match_workout_discovery_action AFTER INSERT ON public.creator_playbacks
