@@ -396,3 +396,25 @@ it("attributes a search launch only after an authorized playback start", async (
     ["record_public_workout_search_start", { p_playback: "accepted-playback" }],
   ]);
 });
+
+it("offers only native caption and subtitle tracks actually available on the media",async()=>{
+ render(<OnDemandPlayer video={{id:"caption-fixture",title:"Caption fixture",minutes:20,breaks:[],break_seconds:0}} initialUrl="https://fixture.invalid/captions.mp4" onClose={()=>{}}/>);
+ const video=await screen.findByLabelText<HTMLVideoElement>("Caption fixture",{selector:"video"});
+ expect(screen.queryByLabelText("Workout captions")).not.toBeInTheDocument();
+ const captions={kind:"captions",label:"English",language:"en",mode:"disabled"};
+ const subtitles={kind:"subtitles",label:"Spanish",language:"es",mode:"disabled"};
+ const metadata={kind:"metadata",label:"Internal",language:"",mode:"hidden"};
+ Object.defineProperty(video,"textTracks",{configurable:true,value:[captions,subtitles,metadata]});
+ fireEvent.loadedMetadata(video);
+ const select=await screen.findByLabelText("Workout captions");
+ expect(screen.queryByRole("option",{name:"Internal"})).not.toBeInTheDocument();
+ fireEvent.change(select,{target:{value:"0"}});
+ expect(captions.mode).toBe("showing");
+ expect(subtitles.mode).toBe("disabled");
+ fireEvent.change(select,{target:{value:"1"}});
+ expect(captions.mode).toBe("disabled");
+ expect(subtitles.mode).toBe("showing");
+ fireEvent.change(select,{target:{value:""}});
+ expect(subtitles.mode).toBe("disabled");
+ expect(metadata.mode).toBe("hidden");
+});
