@@ -9,6 +9,8 @@ import {
 import { expect, it, vi } from "vitest";
 import { TrainerStorefront, WorkoutEquipmentStore, matchesStoreEquipment } from "./TrainerStorefront";
 
+vi.mock("./ReportContent",()=>({ReportContent:({targetId,trainerStoreListing,label}:{targetId:string;trainerStoreListing:{id:string;title:string};label:string})=><button data-trainer={targetId} data-listing={trainerStoreListing.id}>{label}</button>}));
+
 const api = vi.hoisted(() => ({
   fetch: vi.fn(),
   getSession: vi.fn(),
@@ -174,4 +176,21 @@ it("omits shopping when no supported workout equipment is specified",()=>{
   expect(result.container).toBeEmptyDOMElement();
   expect(api.fetch).not.toHaveBeenCalled();
   result.unmount();
+});
+
+it("provides a separate safety report action for each valid store listing without opening the merchant",async()=>{
+ api.fetch.mockReset();
+ api.fetch.mockResolvedValue({data:[
+  {id:"reportable",title:"Resistance bands",description:"",price_cents:1000,item_type:"product",image_url:null,external_url:"https://seller.example/bands"},
+  {id:"unsafe",title:"Unsafe URL",description:"",price_cents:0,item_type:"product",image_url:null,external_url:"javascript:alert(1)"},
+ ],error:null});
+ const client=new QueryClient();
+ const view=render(<QueryClientProvider client={client}><TrainerStorefront trainerId="report-owner"/></QueryClientProvider>);
+ try{
+  const report=await screen.findByRole("button",{name:"Report store listing"});
+  expect(report).toHaveAttribute("data-trainer","report-owner");
+  expect(report).toHaveAttribute("data-listing","reportable");
+  expect(report.closest("a")).toBeNull();
+  expect(screen.getAllByRole("button",{name:"Report store listing"})).toHaveLength(1);
+ }finally{view.unmount();client.clear();}
 });
