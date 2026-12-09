@@ -577,3 +577,28 @@ test("eligible drop-ins disclose live sponsorship before reservation and checkou
   await expect(page.getByRole("button", { name: "Reserve Synthetic subscriber class" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Reserve Synthetic subscriber class" })).toHaveAccessibleDescription("");
 });
+
+test("trainer discovery pages verified results and links only available services",async({page})=>{
+ const trainers=Array.from({length:14},(_,i)=>({
+  id:"a1990000-0000-4000-8000-"+String(i+1).padStart(12,"0"),name:"Synthetic trainer "+String(i+1).padStart(2,"0"),
+  bio:"Fixture profile",specialties:["Strength"],qualifications:["CPR/AED"],rate:i===13?40:0,avatarUrl:null,website:null,instagram:null,
+  services:i===13?["coaching","programs","workouts","live","community"]:["community"],focus_tags:[],
+ }));
+ await page.route("**/api/public/trainers",route=>route.fulfill({json:{trainers}}));
+ await page.goto("/trainers");
+ await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
+ const paging=page.getByRole("navigation",{name:"Trainer directory pages"});
+ await expect(paging.getByText("Page 1 of 2")).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"}).getByRole("link",{name:"Programs"})).toHaveCount(0);
+ await paging.getByRole("button",{name:"Next trainers"}).click();
+ const last=page.getByRole("navigation",{name:"Available services from Synthetic trainer 14"});
+ await expect(last.getByRole("link",{name:"Workouts"})).toHaveAttribute("href",/\/on-demand\?trainer=/);
+ await expect(last.getByRole("link",{name:"Programs"})).toHaveAttribute("href",/\/programs\?trainer=/);
+ await expect(last.getByRole("link",{name:"Live classes"})).toHaveAttribute("href",/\/live\?trainer=/);
+ await expect(last.getByRole("link",{name:"Trybe"})).toHaveAttribute("href",/\/trybes\?t=coach-/);
+ await page.getByRole("group",{name:"Quick trainer filters"}).getByRole("button",{name:"Coaching"}).click();
+ await expect(paging).toHaveCount(0);
+ await expect(last).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+});
