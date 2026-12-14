@@ -34,9 +34,20 @@ it("serializes the proposed v2 recipient creation and hosted onboarding link wit
   const { stripe, request, fetch } = clientWithResponses(
     { id: accountId, livemode: false },
     {
+      object: "v2.core.account_link",
       account: accountId,
       livemode: false,
+      created: date,
+      expires_at: "2026-12-04T12:10:00.000Z",
       url: "https://accounts.stripe.com/mock",
+      use_case: {
+        type: "account_onboarding",
+        account_onboarding: {
+          configurations: ["recipient"],
+          refresh_url: refreshUrl,
+          return_url: returnUrl,
+        },
+      },
     },
   );
   const account = await stripe.v2.core.accounts.create(
@@ -62,7 +73,7 @@ it("serializes the proposed v2 recipient creation and hosted onboarding link wit
     },
     { idempotencyKey: "connect-v2:local_fixture" },
   );
-  await stripe.v2.core.accountLinks.create({
+  const createdLink = await stripe.v2.core.accountLinks.create({
     account: account.id,
     use_case: {
       type: "account_onboarding",
@@ -89,12 +100,19 @@ it("serializes the proposed v2 recipient creation and hosted onboarding link wit
   });
   const link = request(1);
   expect(link.url.pathname).toBe("/v2/core/account_links");
+  expect(link.headers.get("stripe-version")).toBe("2026-11-18.endive");
   expect(JSON.parse(String(link.options?.body))).toEqual({
     account: accountId,
     use_case: {
       type: "account_onboarding",
       account_onboarding: { refresh_url: refreshUrl, return_url: returnUrl },
     },
+  });
+  expect(createdLink).toMatchObject({
+    object: "v2.core.account_link",
+    account: accountId,
+    livemode: false,
+    use_case: { account_onboarding: { configurations: ["recipient"] } },
   });
   expect(fetch).toHaveBeenCalledTimes(2);
 });

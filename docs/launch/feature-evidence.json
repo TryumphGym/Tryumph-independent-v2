@@ -637,7 +637,7 @@
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Resolve documented Account Link shape and prove approved sandbox parity."
+    "remaining": "Pinned Endive request and response shapes are confirmed in official docs and offline contract tests. Tryumph recipient eligibility and successful Account Link creation require separately approved sandbox parity."
   },
   "Existing connected account compatibility": {
     "origin": "Newly requested",
@@ -647,7 +647,7 @@
     "local": "Locally verified",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Resolve documented Account Link shape and prove approved sandbox parity."
+    "remaining": "Pinned Endive request and response shapes are confirmed in official docs and offline contract tests. Existing v1 account IDs and behavior still require separately approved sandbox parity."
   },
   "Signed webhook delivery": {
     "origin": "Existing",
