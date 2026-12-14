@@ -13,8 +13,6 @@ import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DISCOVERY } from "@/lib/discovery";
 import { EQUIPMENT } from "@/lib/data";
 import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
-import type { Tables } from "@/integrations/supabase/types";
-import type { ProgramSummary } from "@/lib/programs";
 
 const directoryPage = z.array(z.object({
   id: z.uuid(), trainer_id: z.uuid(), trainer_name: z.string(), title: z.string(),
@@ -166,8 +164,18 @@ function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|n
   </DiscoveryObservationCard>;
 }
 
-function programCard(p: Tables<"trainer_programs">) {
-  const s = p.summary as unknown as ProgramSummary;
+const libraryRows = z.array(z.object({
+  id: z.string().min(1), title: z.string(), description: z.string(),
+  summary: z.object({
+    cover_url: z.string().nullable().optional(), duration_weeks: z.number().int().positive(),
+    difficulty: z.string(), access_period: z.union([z.string(), z.number()]),
+    mode: z.enum(["free","members","external","native"]), price_cents: z.number().int().nonnegative().optional(),
+  }).refine(summary => summary.mode !== "native" || summary.price_cents !== undefined),
+})).max(20);
+type LibraryRow = z.infer<typeof libraryRows>[number];
+
+function programCard(p: LibraryRow) {
+  const s = p.summary;
   return (
     <article key={p.id} className="card overflow-hidden">
       <Link to="/programs/$id" params={{ id: p.id }} className="block p-5">
@@ -192,7 +200,7 @@ function programCard(p: Tables<"trainer_programs">) {
               ? "Members Only"
               : s.mode === "external"
                 ? "External seller"
-                : `$${(s.price_cents / 100).toFixed(2)}`}
+                : `$${((s.price_cents ?? 0) / 100).toFixed(2)}`}
         </p>
         <p className="text-xs">
           {s.access_period === "lifetime"
@@ -210,56 +218,52 @@ function ProgramLibrary({ userId }: { userId: string }) {
   const [page, setPage] = useState(0);
   const [result, setResult] = useState<{
     page: number;
-    rows: Tables<"trainer_programs">[];
+    rows: LibraryRow[];
     hasNext: boolean;
   } | null>(null);
   const [errorPage, setErrorPage] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const request = new AbortController();
+    setResult(null);
+    setErrorPage(null);
     const load = async () => {
       const enrollments = await supabase
         .from("program_member_enrollments")
         .select("program_id")
         .eq("user_id", userId)
+        .eq("state", "active")
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order("created_at", { ascending: false })
         .order("program_id", { ascending: false })
-        .range(page * 20, page * 20 + 20);
-      if (!active) return;
-      if (enrollments.error) throw enrollments.error;
-      const ids = [
-        ...new Set(
-          enrollments.data
-            .slice(0, 20)
-            .flatMap((row) => (row.program_id ? [row.program_id] : [])),
-        ),
-      ];
+        .range(page * 20, page * 20 + 20)
+        .abortSignal(request.signal);
+      if (request.signal.aborted) return;
+      if (enrollments.error || !Array.isArray(enrollments.data)) throw new Error();
+      const ids = Array.from(new Set(enrollments.data.slice(0,20).flatMap(row => row.program_id ? [row.program_id] : [])));
       if (!ids.length) {
         setResult({ page, rows: [], hasNext: false });
         return;
       }
       const programs = await supabase
         .from("trainer_programs")
-        .select("*")
-        .in("id", ids);
-      if (!active) return;
-      if (programs.error) throw programs.error;
-      const byId = new Map(
-        programs.data.map((program) => [program.id, program]),
-      );
+        .select("id,title,description,summary")
+        .in("id", ids)
+        .abortSignal(request.signal);
+      if (request.signal.aborted) return;
+      const parsed = libraryRows.safeParse(programs.data);
+      if (programs.error || !parsed.success || parsed.data.some(program => !ids.includes(program.id)))
+        throw new Error();
+      const byId = new Map(parsed.data.map(program => [program.id, program]));
       setResult({
         page,
-        rows: ids.flatMap((id) => byId.get(id) ?? []),
+        rows: ids.flatMap(id => byId.get(id) ?? []),
         hasNext: enrollments.data.length > 20,
       });
     };
-    void load().catch(() => {
-      if (active) setErrorPage(page);
-    });
-    return () => {
-      active = false;
-    };
+    void load().catch(() => { if (!request.signal.aborted) setErrorPage(page); });
+    return () => request.abort();
   }, [userId, page, attempt]);
 
   const current = result?.page === page ? result : null;

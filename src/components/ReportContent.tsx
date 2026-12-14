@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
+import type { ContentReportReason } from "@/lib/content-report";
 import { toast } from "sonner";
 
 const db = supabase;
 export type ReportTarget =
   "trainer" | "user" | "post" | "comment" | "message" | "trainer_review" | "trybe" | "store_listing";
 type ReportProps = {
-  targetType: ReportTarget;
+  targetType: ReportTarget | "progress_photo";
   targetId: string;
   label?: string;
+  reportPhoto?: (reason: ContentReportReason) => Promise<void>;
 };
 export function ReportContent(props: ReportProps) {
   const owner = useUserId();
   return <ReportEditor key={JSON.stringify([owner,props.targetType,props.targetId])} {...props} owner={owner}/>;
 }
-function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & {owner:string|null}) {
+function ReportEditor({targetType,targetId,label="Report",owner,reportPhoto}: ReportProps & {owner:string|null}) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("inappropriate_content");
+  const [reason, setReason] = useState<ContentReportReason>("inappropriate_content");
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -35,15 +37,20 @@ function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & 
       const {data:{user},error:authError} = await supabase.auth.getUser();
       if (!mounted.current) return;
       if (authError || user?.id !== owner) throw new Error("Account changed");
-      const {error} = targetType==="trybe" ? await db.rpc("report_trybe_for_account",{p_owner:owner,p_trybe:targetId,p_reason:reason,p_details:details.trim().slice(0,2000)}) : await db.from("content_reports").insert({
+      if (targetType === "progress_photo") {
+        if (!reportPhoto) throw new Error("Photo report unavailable");
+        await reportPhoto(reason);
+      } else {
+        const {error} = targetType==="trybe" ? await db.rpc("report_trybe_for_account",{p_owner:owner,p_trybe:targetId,p_reason:reason,p_details:details.trim().slice(0,2000)}) : await db.from("content_reports").insert({
         reporter_id: owner,
         target_type: targetType,
         target_id: targetId,
         reason,
         details: details.trim().slice(0,2000),
       });
+        if (error) throw error;
+      }
       if (!mounted.current) return;
-      if (error) throw error;
       toast.success("Report sent to Tryumph's safety review queue.");
       setOpen(false);
       setReason("inappropriate_content");
@@ -73,7 +80,7 @@ function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & 
               className="field mt-1"
               value={reason}
               disabled={busy}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={(e) => setReason(e.target.value as ContentReportReason)}
             >
               <option value="inappropriate_content">
                 Inappropriate content
@@ -89,7 +96,9 @@ function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & 
               <option value="other">Other concern</option>
             </select>
           </label>
-          <textarea
+          {targetType === "progress_photo" ? (
+            <p className="mt-2 text-xs">The safety team receives the selected reason and a reference only. No image or notes are attached.</p>
+          ) : <textarea
             className="field mt-2"
             aria-label="Optional report details"
             placeholder="Optional details for our review team"
@@ -97,7 +106,7 @@ function ReportEditor({targetType,targetId,label="Report",owner}: ReportProps & 
             maxLength={2000}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
-          />
+          />}
           <span className="mt-2 flex gap-2">
             <button
               className="btn btn-primary"

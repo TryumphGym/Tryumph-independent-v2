@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { contentReportReasons } from "./content-report";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   cleanProgressPhoto,
@@ -186,3 +187,22 @@ export const readCoachProgressPhoto=createServerFn({method:"POST"}).middleware([
  if(after.error||after.data!==before.data||!await sharingEnabled())throw new Error("Private photo access denied");
  return bytes;
 });
+
+
+export const reportCoachProgressPhoto = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(progressPhotoIdentity.extend({
+    trainer: z.uuid(), member: z.uuid(),
+    reason: z.enum(contentReportReasons),
+  }))
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (context.userId !== data.trainer || !await sharingEnabled())
+      throw new Error("Private photo report unavailable");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("report_shared_progress_photo", {
+      p_trainer: context.userId, p_member: data.member,
+      p_key: progressPhotoKey(data), p_reason: data.reason,
+    });
+    if (result.error) throw new Error("Private photo report unavailable");
+  });

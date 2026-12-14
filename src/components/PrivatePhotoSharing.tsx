@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {useQuery} from "@tanstack/react-query";
-import {listProgressPhotoGrants,setProgressPhotoGrant,listCoachProgressPhotos,readCoachProgressPhoto} from "@/lib/member-progress-photos.functions";
+import {listProgressPhotoGrants,setProgressPhotoGrant,listCoachProgressPhotos,readCoachProgressPhoto,reportCoachProgressPhoto} from "@/lib/member-progress-photos.functions";
+import { ReportContent } from "./ReportContent";
 import {progressPhotoKey,type ProgressPhotoIdentity} from "@/lib/member-progress-photos";
 export function PrivatePhotoSharing({owner,photo}:{owner:string;photo:ProgressPhotoIdentity}){
  const q=useQuery({queryKey:["private-photo-grants",owner,progressPhotoKey(photo)],gcTime:0,retry:false,queryFn:({signal})=>listProgressPhotoGrants({data:{owner,...photo},signal})});
@@ -48,6 +49,11 @@ function CoachPhotoList({trainer,member}:{trainer:string;member:string}){
  {!q.data.photos.length&&<p>No individually shared photos.</p>}
  {q.data.photos.map(p=><button className="btn btn-outline" type="button" key={progressPhotoKey(p)} onClick={()=>void view(p)}>View {p.takenOn} · {p.angle}</button>)}
  {valid&&image&&<img className="max-h-96 max-w-full" alt="Member-shared progress photo" src={"data:image/webp;base64,"+image}/>}
+ {valid && image && selected && <ReportContent label="Report shared photo"
+   targetType="progress_photo" targetId={progressPhotoKey(selected)}
+   reportPhoto={reason => reportCoachProgressPhoto({data:{trainer,member,...selected,
+     reason,
+   }})} />}
  {valid&&!image&&!error&&<p role="status">Loading authorized photo…</p>}
  {error&&<p role="alert">Photo access could not be confirmed.</p>}
  {selected&&<button type="button" className="btn btn-outline" onClick={()=>{req.current?.abort();setSelected(null);setImage(null);setError(false);}}>Close shared photo</button>}

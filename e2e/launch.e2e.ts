@@ -732,3 +732,39 @@ test("trainer Trybe audience links use the server feed and retain their selectio
   await page.reload();
   await expect(page.getByRole("button", { name: "Public", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("program discovery distinguishes free, paid and member-only listings when filters change", async ({ page }) => {
+  const rows = [
+    { id: "a2150000-0000-4000-8000-000000000011", title: "Printable mobility plan", media_format: "pdf", access_mode: "free", price_cents: 0 },
+    { id: "a2150000-0000-4000-8000-000000000012", title: "Hybrid strength guide", media_format: "mixed", access_mode: "native", price_cents: 2400 },
+    { id: "a2150000-0000-4000-8000-000000000013", title: "Member video series", media_format: "video", access_mode: "members", price_cents: 0 },
+  ].map(row => ({
+    ...row, description: "Approved synthetic description", trainer_id: "a2150000-0000-4000-8000-000000000010",
+    trainer_name: "Test trainer", cover_url: "", duration_weeks: 4, difficulty: "Beginner",
+    access_period: "lifetime", daily_minutes: 20, popularity_floor: null,
+  }));
+  await page.route("http://127.0.0.1:43179/rest/v1/rpc/search_program_directory", route => {
+    const filters = route.request().postDataJSON();
+    return route.fulfill({
+      json: rows.filter(row => (filters.p_format === "all" || row.media_format === filters.p_format)
+        && (filters.p_access === "all" || row.access_mode === filters.p_access
+          || (filters.p_access === "paid" && row.access_mode === "native"))),
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await page.goto("/programs");
+  await expect(page.getByRole("heading",{name:"Printable mobility plan"})).toBeVisible();
+  await expect(page.getByText("$24.00 · one-time purchase")).toBeVisible();
+  await expect(page.getByText("Membership required",{exact:true})).toBeVisible();
+  const quick = page.getByRole("group",{name:"Quick program filters"});
+  const paid = quick.getByRole("button",{name:"Paid",exact:true});
+  await paid.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading",{name:"Hybrid strength guide"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Printable mobility plan"})).toHaveCount(0);
+  await expect(page.getByRole("heading",{name:"Member video series"})).toHaveCount(0);
+  await page.getByRole("button",{name:"Clear program filters",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Printable mobility plan"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"My program library"})).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+});

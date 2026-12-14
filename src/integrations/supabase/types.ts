@@ -4502,6 +4502,10 @@ export type Database = {
           created_at: string; lease_until: string;
         }[];
       };
+      my_open_classrooms: {
+        Args: { p_owner: string };
+        Returns: { id: string; title: string; starts_at: string; status: string; minutes: number }[];
+      };
       my_live_reminder_classes: {
         Args: { p_owner: string };
         Returns: { id: string; title: string; starts_at: string }[];
@@ -4820,6 +4824,10 @@ export type Database = {
       search_live_directory: {
         Args: { p_query?: string; p_state?: string; p_max_minutes?: number; p_tags?: string[]; p_trainer?: string; p_from?: string; p_until?: string; p_class?: string; p_page?: number };
         Returns: Database["public"]["Tables"]["discoverable_lives"]["Row"][];
+      };
+      report_shared_progress_photo: {
+        Args: { p_trainer: string; p_member: string; p_key: string; p_reason: string };
+        Returns: undefined;
       };
       report_trybe_for_account: { Args: { p_owner:string; p_trybe:string; p_reason:string; p_details:string }; Returns: undefined };
       my_platform_activity_days: { Args: { p_owner:string; p_before?:string }; Returns: { activity_day:string; workouts:number; live_entries:number; private_deliveries:number; program_steps:number; program_downloads:number }[] };

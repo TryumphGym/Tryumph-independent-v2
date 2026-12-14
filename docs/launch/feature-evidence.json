@@ -694,10 +694,10 @@
     "implementation": "Partially implemented",
     "frontend": "Partial",
     "backend": "Partial",
-    "local": "Locally verified in part",
+    "local": "Locally verified in part A repeatable isolated PostgreSQL restore test checks private data, retained RLS and bucket privacy in a separate copy.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Approved hosted capacity and recovery evidence."
+    "remaining": "Approve and perform the hosted database and private Storage restore drill on an independently validated target. The local drill does not use hosted backups."
   },
   "Public Trybes": {
     "origin": "Existing, expanded",
@@ -3222,13 +3222,13 @@
   },
   "Programs": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing public discovery entry point",
-    "backend": "Approved or audience-scoped listings",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Programs visual and functional acceptance covers the shared directory, price and format controls, free and paid labels, members-only disclosure, and the authenticated private library.",
+    "backend": "Queries keep browsing and enrollment separate. Library responses are filtered to active unexpired access, validated and retried without mixing rows across accounts.",
+    "local": "Dedicated desktop/mobile Chromium cases exercise realistic filter fixtures and public boundaries. Local component and SQL tests cover malformed responses, cross-account isolation and access.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+    "remaining": "Hosted program listing, entitlement and provider acceptance remain separate."
   },
   "Trainer discovery": {
     "origin": "Existing",
@@ -5572,13 +5572,13 @@
   },
   "Moderation and reporting": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Safety center, scoped report actions and appeals",
-    "backend": "Owner, contributor and safety roles audited with restricted evidence retrieval",
-    "local": "Launch completion and community moderation regressions",
+    "implementation": "Fully implemented",
+    "frontend": "The Safety Desk accepts existing community and classroom reports and metadata-only reports from a coach viewing a currently shared progress photo.",
+    "backend": "0215 binds the report to the current authorized object and coach, deduplicates open reports and keeps images, file paths and private notes out of the queue.",
+    "local": "SQL and server tests cover unapproved access, direct forged writes, repeated submissions, lost grants and unchanged photo-read audit scope.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Extend hosted safety queue coverage, classroom and private photo reporting separately."
+    "remaining": "Hosted camera/photo and Safety Desk acceptance with the separate private-media approval."
   },
   "Content concerns": {
     "origin": "Existing",
@@ -6904,8 +6904,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Account, community, programs and private coaching routes distinguish public and signed-in workflows.",
-    "backend": "User-specific records use account-scoped requests and RLS, while financial actions use explicit server authorization.",
-    "local": "Source reviewed",
+    "backend": "User-specific records use account-scoped requests and RLS, while financial actions use explicit server authorization. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points.",
+    "local": "Source reviewed Isolated middleware and database tests distinguish registered and anonymous signed identities.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish the remaining per-surface public/authenticated matrix."
@@ -7863,7 +7863,7 @@
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation.",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Eligible scheduled classroom picker distinguishes loading, empty and error states, and lets the host select the exact class.",
     "backend": "Existing trainer APIs back the visible surfaces.",
     "local": "Source reviewed",
     "hosted": "Pending hosted acceptance",

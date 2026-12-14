@@ -1,3 +1,4 @@
+import { LIVE_ROOM_EARLY_MINUTES, liveRoomIsOpen } from "@/lib/live-room-window";
 import { TrainerLiveSponsorshipPreference } from "@/components/TrainerLiveSponsorshipPreference";
 import { LiveSponsorReport } from "@/components/LiveSponsorReport";
 import { WorkoutComments } from "@/components/WorkoutComments";
@@ -643,14 +644,14 @@ function Overview() {
                 className={`btn w-full ${live ? "btn-outline" : "btn-ghost"}`}
                 onClick={() => setLive(!live)}
               >
-                {live ? "End broadcast" : "Go live now"}
+                {live ? "Close classroom" : "Open a scheduled classroom"}
               </button>
             </>
           )}
         </section>
       </div>
       {live && me && (
-        <HostRoom me={me} name={s.name} onLeave={() => setLive(false)} />
+        <HostRoom key={me} me={me} name={s.name} onLeave={() => setLive(false)} />
       )}
       <p className="text-sm text-muted-foreground">
         Moderate your Trybe (pin and remove posts) on the{" "}
@@ -1968,39 +1969,46 @@ function HostRoom({
   name: string;
   onLeave: () => void;
 }) {
-  const [roomId, setRoomId] = useState<string | null>(null);
+  type ClassChoice = { id: string; title: string; starts_at: string; status: string; minutes: number };
+  const [selected, setSelected] = useState<ClassChoice | null>(null);
+  const [result, setResult] = useState<ClassChoice[] | "error" | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    // Trainers may enter only a real scheduled class; no unauthorized personal-room fallback.
-    const soon = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    const recent = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-    supabase
-      .from("live_sessions")
-      .select("id")
-      .eq("trainer_id", me)
-      .gte("starts_at", recent)
-      .lte("starts_at", soon)
-      .order("starts_at")
-      .limit(1)
-      .then(({ data }) => setRoomId(data?.[0] ? `live-${data[0].id}` : "none"));
-  }, [me]);
-  if (!roomId)
-    return (
-      <div className="card grid aspect-video place-items-center">
-        <p className="text-muted-foreground">Opening your scheduled room…</p>
-      </div>
-    );
-  if (roomId === "none")
-    return (
-      <div className="card p-5">
-        <p className="font-semibold">No class is starting right now.</p>
-        <p className="text-sm text-muted-foreground">
-          Schedule a class first, then open its room near the start time.
-        </p>
-        <button className="btn btn-outline mt-3" onClick={onLeave}>
-          Close
-        </button>
-      </div>
-    );
+    const request = new AbortController();
+    void supabase.rpc("my_open_classrooms", { p_owner: me }).abortSignal(request.signal)
+      .then(({ data, error }) => {
+        if (!request.signal.aborted)
+          setResult(error || !data ? "error" : data.filter(row => liveRoomIsOpen(row, Date.now())));
+      }, () => { if (!request.signal.aborted) setResult("error"); });
+    return () => request.abort();
+  }, [me, attempt]);
+
+  function refresh() {
+    setResult(null);
+    setAttempt(value => value + 1);
+  }
+
+  if (!selected) return (
+    <section className="card space-y-3 p-5" aria-label="Eligible scheduled classrooms">
+      <h2 className="font-semibold">Open a scheduled classroom</h2>
+      {result === null && <p role="status">Checking your scheduled classrooms…</p>}
+      {result === "error" && <p role="alert">Could not load scheduled classrooms. Try again.</p>}
+      {Array.isArray(result) && (result.length ? (
+        <ul className="flex flex-wrap gap-2">
+          {result.map(room => <li key={room.id}>
+            <button type="button" className="btn btn-outline" onClick={() => {
+              if (liveRoomIsOpen(room, Date.now())) setSelected(room);
+              else refresh();
+            }}>
+              Open {room.title}
+            </button>
+          </li>)}
+        </ul>
+      ) : <p>No scheduled classroom is in its entry window. You can enter up to {LIVE_ROOM_EARLY_MINUTES} minutes before class.</p>)}
+      {result !== null && <button type="button" className="btn btn-outline" onClick={refresh}>Refresh classrooms</button>}
+      <button type="button" className="btn btn-ghost" onClick={onLeave}>Close classrooms</button>
+    </section>
+  );
   return (
     <ClientOnly fallback={null}>
       <Suspense
@@ -2011,8 +2019,8 @@ function HostRoom({
         }
       >
         <LiveRoomLazy
-          roomId={roomId}
-          title="Live class"
+          roomId={`live-${selected.id}`}
+          title={selected.title}
           hostName={name}
           onLeave={onLeave}
           isHost

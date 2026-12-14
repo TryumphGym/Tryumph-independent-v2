@@ -51,6 +51,7 @@ import {
   readProgressPhotoAnnotation,
   saveProgressPhotoAnnotation,
   readCoachProgressPhoto,
+  reportCoachProgressPhoto,
   setProgressPhotoGrant,
 } from "./member-progress-photos.functions";
 import {
@@ -176,4 +177,23 @@ it("allows owner revocation even when new sharing is disabled",async()=>{
  await expect(change({...payload,data:{...payload.data,share:true}})).rejects.toThrow("unavailable");
  await expect(change(payload)).resolves.toBe(true);
  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("set_private_photo_grant",expect.objectContaining({p_member:"member",p_trainer:"coach",p_enabled:false}));
+});
+
+it("binds a metadata-only photo report to the active coach and both photo gates", async () => {
+  const report = reportCoachProgressPhoto as unknown as (request: {
+    data: { trainer: string; member: string; id: string; angle: string; takenOn: string; reason: string };
+    context: { userId: string };
+  }) => Promise<void>;
+  const input = { data: { trainer:"coach", member:"member", id:photo.id,
+    takenOn:photo.takenOn, angle:photo.angle, reason:"other" }, context: {userId:"coach"} };
+  await expect(report(input)).rejects.toThrow("report unavailable");
+  f.sharing = true;
+  await expect(report({...input,context:{userId:"other"}})).rejects.toThrow("report unavailable");
+  expect(f.rpc).not.toHaveBeenCalled();
+  f.rpc.mockResolvedValue({data:null,error:null});
+  await expect(report(input)).resolves.toBeUndefined();
+  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("report_shared_progress_photo", {
+    p_trainer:"coach",p_member:"member",p_key:"2026-12-05_front_10000000-0000-4000-8000-000000000001.webp",p_reason:"other",
+  });
+  expect(f.download).not.toHaveBeenCalled();
 });

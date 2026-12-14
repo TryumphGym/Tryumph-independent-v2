@@ -1,3 +1,4 @@
+import { liveRoomClosesAt, liveRoomIsOpen } from "./live-room-window";
 /** Server-only live room authorization. Do not issue tokens for arbitrary room names. */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -65,14 +66,8 @@ export async function authorizeLiveRoom(userId: string, room: string) {
   if (error || !session || !["scheduled", "live"].includes(session.status))
     throw new Error("Class not found");
   const now = Date.now();
-  const start = new Date(session.starts_at).getTime();
-  if (
-    !Number.isFinite(start) ||
-    now < start - 10 * 60_000 ||
-    now > start + (session.minutes + 15) * 60_000
-  ) {
-    throw new Error("Class room is outside its access window");
-  }
+  if (!liveRoomIsOpen(session, now)) throw new Error("Class room is outside its access window");
+  const closesAt = liveRoomClosesAt(session.starts_at, session.minutes);
   const eligible = await supabaseAdmin.rpc("trainer_is_eligible", {
     p_user_id: session.trainer_id,
     p_live: true,
@@ -85,12 +80,12 @@ export async function authorizeLiveRoom(userId: string, room: string) {
       isPrivate: false,
       hostIdentity: session.trainer_id,
       waiting: false,
-      expiresAt: start + (session.minutes + 15) * 60000,
+      expiresAt: closesAt,
     };
   if(session.price_cents===0){
     const free=await supabaseAdmin.rpc("authorize_free_live_member",{p_member:userId,p_session:session.id});
     if(free.error||!free.data)throw new Error("Free reservation required or class unavailable");
-    return {isHost:false,isPrivate:false,hostIdentity:session.trainer_id,waiting:true,expiresAt:start+(session.minutes+15)*60000};
+    return {isHost:false,isPrivate:false,hostIdentity:session.trainer_id,waiting:true,expiresAt:closesAt};
   }
   const subscription = await supabaseAdmin.rpc("admit_creator_live", {
     p_user: userId,
@@ -106,7 +101,7 @@ export async function authorizeLiveRoom(userId: string, room: string) {
       waiting: true,
       expiresAt: Math.min(
         Date.parse(subscription.data),
-        start + (session.minutes + 15) * 60000,
+        closesAt,
       ),
     };
   if (session.session_type === "subscriber")
@@ -136,6 +131,6 @@ export async function authorizeLiveRoom(userId: string, room: string) {
     isPrivate: false,
     hostIdentity: session.trainer_id,
     waiting: booking.status === "pending",
-    expiresAt: start + (session.minutes + 15) * 60000,
+    expiresAt: closesAt,
   };
 }

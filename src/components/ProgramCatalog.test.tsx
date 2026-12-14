@@ -13,9 +13,10 @@ function setup(){
  f.from.mockImplementation((table:string)=>{
    let account="";
    const q={
-     select:()=>q,eq:(column:string,value:string)=>{if(column==="user_id")account=value;return q;},order:()=>q,range:()=>q,
-     then:(resolve:(v:unknown)=>void)=>account==="member-b"?new Promise(()=>{}):Promise.resolve({data:[{program_id:"private-program"}],error:null}).then(resolve),
-     in:()=>Promise.resolve({data:[{id:"private-program",title:"Member A private enrollment",description:"Private library listing",summary:{mode:"free",duration_weeks:1,difficulty:"Beginner",access_period:"lifetime"}}],error:null})
+      select:()=>q,eq:(column:string,value:string)=>{if(column==="user_id")account=value;return q;},or:()=>q,order:()=>q,range:()=>q,in:()=>q,
+     abortSignal:()=>table==="program_member_enrollments"
+       ? account==="member-b" ? new Promise(()=>{}) : Promise.resolve({data:[{program_id:"private-program"}],error:null})
+       : Promise.resolve({data:[{id:"private-program",title:"Member A private enrollment",description:"Private library listing",summary:{mode:"free",duration_weeks:1,difficulty:"Beginner",access_period:"lifetime"}}],error:null}),
    };
    return q;
  });
@@ -126,4 +127,33 @@ it("rejects partial search results and retries with the original filters without
   expect(await screen.findByRole("heading", { name: validRow.title })).toBeInTheDocument();
   expect(screen.getByText("$20.00 · one-time purchase")).toBeInTheDocument();
   expect(f.rpc.mock.calls[0]).toEqual(f.rpc.mock.calls[1]);
+});
+
+it("requests active unexpired library access and fails closed on rows outside those enrollments", async () => {
+  setup();
+  const filters = vi.fn();
+  let foreign = true;
+  f.from.mockImplementation((table: string) => {
+    const query = {
+      select: () => query, eq: (...args: unknown[]) => {filters(...args); return query;},
+      or: (...args: unknown[]) => {filters(...args); return query;},
+      order: () => query, range: () => query, in: () => query,
+      abortSignal: async () => ({error:null,data:table==="program_member_enrollments" ?
+        [{program_id:"private-program"}] : [{
+          id:foreign?"foreign-program":"private-program", title:"Private training plan", description:"Fixture",
+          summary:{mode:"free",duration_weeks:1,difficulty:"Beginner",access_period:"lifetime"},
+        }]}),
+    };
+    return query;
+  });
+  render(<ProgramCatalog />);
+  fireEvent.click(screen.getByRole("button",{name:"My program library"}));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your program library could not load");
+  expect(screen.queryByText("Private training plan")).toBeNull();
+  expect(filters).toHaveBeenCalledWith("user_id","member-a");
+  expect(filters).toHaveBeenCalledWith("state","active");
+  expect(filters).toHaveBeenCalledWith(expect.stringMatching(/^expires_at.is.null,expires_at.gt\./));
+  foreign = false;
+  fireEvent.click(screen.getByRole("button",{name:"Retry"}));
+  expect(await screen.findByRole("heading",{name:"Private training plan"})).toBeInTheDocument();
 });

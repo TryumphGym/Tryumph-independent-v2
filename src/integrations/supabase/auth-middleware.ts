@@ -100,7 +100,11 @@ export const requireSupabaseAuth = createMiddleware({
     throw new Error("Unauthorized: Invalid token");
   }
 
-  if (!data.claims.sub) {
+  if (data.claims.is_anonymous === true) {
+    throw new Error("Registered account required");
+  }
+
+  if (typeof data.claims.sub !== "string" || !data.claims.sub) {
     throw new Error("Unauthorized: No user ID found in token");
   }
 

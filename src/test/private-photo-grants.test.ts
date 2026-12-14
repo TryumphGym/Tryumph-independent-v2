@@ -17,7 +17,20 @@ it("requires exact explicit grants, denies browser bypass, audits reads and perm
   expect((await db.query("SELECT * FROM list_coach_private_photos($1,$2)",[trainer,member])).rows).toEqual([{photo_key:key}]);
   await db.query(read,[trainer,member,key,true]);
   expect((await db.query("SELECT scope FROM coaching_progress_access_log")).rows).toEqual([{scope:"progress_photo"}]);
+  const report="SELECT report_shared_progress_photo($1,$2,$3,'other')";
+  await expect(asUser(db,trainer,report,[trainer,member,key])).rejects.toThrow(/permission denied/);
+  await db.exec("SET ROLE service_role");
+  try {
+    await db.query(report,[trainer,member,key]);
+    await db.query(report,[trainer,member,key]);
+  } finally { await db.exec("RESET ROLE"); }
+  const reports=(await db.query("SELECT target_type,evidence,details FROM content_reports WHERE reporter_id=$1",[trainer])).rows;
+  expect(reports).toEqual([{target_type:"progress_photo",evidence:"Shared progress photo flagged. No image or private notes attached.",details:""}]);
   await db.query(grant,[member,trainer,key,false]);await expect(db.query(read,[trainer,member,key,true])).rejects.toThrow(/access denied/);
+  await db.exec("SET ROLE service_role");
+  try {
+    await expect(db.query(report,[trainer,member,key])).rejects.toThrow(/access denied/);
+  } finally { await db.exec("RESET ROLE"); }
   await db.query(grant,[member,trainer,key,true]);
   await db.query("UPDATE storage.objects SET version=gen_random_uuid()::text WHERE name=$1",[member+"/"+key]);
   await expect(db.query(read,[trainer,member,key,true])).rejects.toThrow(/access denied/);
