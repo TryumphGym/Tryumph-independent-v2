@@ -705,6 +705,43 @@ test("forced colors keep keyboard focus and selected discovery controls distinct
   expect(await headline.evaluate((element) => getComputedStyle(element).backgroundImage)).toBe("none");
 });
 
+test("shared accent and destructive controls meet normal text contrast", async ({ page }) => {
+  await page.goto("/programs");
+  await expect(page.getByRole("searchbox", { name: "Search programs" })).toBeVisible();
+  const ratios = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const drawing = canvas.getContext("2d");
+    if (!drawing) throw new Error("Canvas unavailable");
+    const styles = getComputedStyle(document.documentElement);
+    const theme = (token: string) => styles.getPropertyValue(`--${token}`).trim();
+    const luminance = () => {
+      const rgb = drawing.getImageData(0, 0, 1, 1).data;
+      return [0.2126, 0.7152, 0.0722].reduce((total, weight, channel) => {
+        const srgb = rgb[channel]! / 255;
+        const linear = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+        return total + weight * linear;
+      }, 0);
+    };
+    const pairs = [["accent", 1], ["destructive", 1], ["destructive", 0.9], ["destructive", 0.95]] as const;
+    return pairs.map(([token, opacity]) => {
+      drawing.globalAlpha = 1;
+      drawing.fillStyle = theme("background");
+      drawing.fillRect(0, 0, 1, 1);
+      drawing.globalAlpha = opacity;
+      drawing.fillStyle = theme(token);
+      drawing.fillRect(0, 0, 1, 1);
+      const background = luminance();
+      drawing.globalAlpha = 1;
+      drawing.fillStyle = theme(`${token}-foreground`);
+      drawing.fillRect(0, 0, 1, 1);
+      const foreground = luminance();
+      return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+    });
+  });
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
 test("admin review deep link recovers from a failed read without loading unrelated private queues", async ({ context, page }) => {
   const id = "a1980000-0000-4000-8000-000000000001";
   const user = { id, aud: "authenticated", role: "authenticated", email: "admin@qa.invalid", app_metadata: {}, user_metadata: {} };

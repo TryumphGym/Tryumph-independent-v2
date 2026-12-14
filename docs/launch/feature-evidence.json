@@ -2923,9 +2923,9 @@
   "Readable text and contrast": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
+    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages. Shared blue accent states and red destructive controls use a dark foreground. Open menu triggers retain a solid accent background.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Discovery filters accessibility regression and source review Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
+    "local": "Desktop and mobile Chromium verified forced-colors focus, selected controls, gradient fallbacks and at least 4.5:1 contrast for the shared accent and destructive text styles, including translucent destructive hover states.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
