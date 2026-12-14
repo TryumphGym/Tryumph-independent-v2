@@ -33,6 +33,10 @@ test("anonymous visitors can switch from signup to sign in", async ({
     page.getByRole("heading", { name: "Create your account" }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const google = page.getByRole("button", { name: "Continue with Google" });
+  await expect(google).toBeDisabled();
+  await page.getByRole("checkbox", { name: "I confirm that I am 18 or older." }).check();
+  await expect(google).toBeEnabled();
   await page
     .getByRole("button", { name: "Already have an account? Sign in" })
     .click();

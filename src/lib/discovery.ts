@@ -121,12 +121,10 @@ export const discoveryLabels = (ids: readonly string[]) =>
   );
 
 /** Preserve stored legacy safety tokens while avoiding blanket medical-safety claims in labels. */
-export const fitnessLabel = (value: string) =>
-  (
-    ({
-      "Pregnancy safe": "Pregnancy / prenatal (trainer-labeled)",
-      "Pelvic floor safe": "Pelvic floor focus (trainer-labeled)",
-      "Diastasis recti safe":
-        "Diastasis-focused modifications (trainer-labeled)",
-    }) as Record<string, string>
-  )[value] ?? value;
+const fitnessLabels = new Map([
+  ["Pregnancy safe", "Pregnancy / prenatal (trainer-labeled)"],
+  ["Pelvic floor safe", "Pelvic floor focus (trainer-labeled)"],
+  ["Diastasis recti safe", "Diastasis-focused modifications (trainer-labeled)"],
+]);
+
+export const fitnessLabel = (value: string) => fitnessLabels.get(value) ?? value;

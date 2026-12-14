@@ -1,8 +1,8 @@
 import { isNotificationQuiet, type QuietHours } from "@/lib/notification-quiet-hours";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BellRing, X } from "lucide-react";
-import { liveClasses } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
@@ -68,6 +68,8 @@ export async function enablePush(
     endpoint: string;
     keys: { p256dh: string; auth: string };
   };
+  const identity = await supabase.auth.getUser();
+  if (identity.error || identity.data.user?.id !== userId) return "error";
   const result = await supabase
     .from("push_subscriptions")
     .upsert({
@@ -79,25 +81,44 @@ export async function enablePush(
   return result.error ? "error" : "ok";
 }
 
-// Schedules 10 min / 5 min / on-now reminders for reserved lives (sent even when the app is closed),
-// and shows in-app toasts while it's open.
+function readFlag(key: string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function saveFlag(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch { /* browser storage is optional */ }
+}
+function readFired(key: string): Set<string> {
+  try {
+    const values: unknown = JSON.parse(readFlag(key) ?? "[]");
+    return new Set(Array.isArray(values) ? values.filter((entry): entry is string => typeof entry === "string") : []);
+  } catch { return new Set(); }
+}
+
 export function ReminderWatcher() {
   const { s } = useStore();
   const me = useUserId();
+  return me && s.signedIn && s.accountId === me ? <AccountReminders key={me} owner={me} /> : null;
+}
+
+function AccountReminders({ owner }: { owner: string }) {
+  const { s } = useStore();
   const [ask, setAsk] = useState(false);
-  const [preferences, setPreferences] = useState<{ account: string; quiet: QuietHours | null }>();
+  const [enabling, setEnabling] = useState(false);
+  const started = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const [preferences, setPreferences] = useState<{ quiet: QuietHours | null; enabled: boolean }>();
   useEffect(() => {
-    if (!me) return;
     let active = true;
     let revision = 0;
     const refresh = () => {
       const current = ++revision;
       setPreferences(undefined);
       void supabase.from("notification_preferences")
-        .select("quiet_start,quiet_end,quiet_timezone").eq("user_id", me).maybeSingle()
+        .select("quiet_start,quiet_end,quiet_timezone,session_updates").eq("user_id", owner).maybeSingle()
         .then((response) => {
           if (active && current === revision && !response.error) {
-            setPreferences({ account: me, quiet: response.data });
+            setPreferences({ quiet: response.data, enabled: response.data?.session_updates ?? true });
           }
         });
     };
@@ -107,83 +128,37 @@ export function ReminderWatcher() {
       active = false;
       window.removeEventListener("tryumph-notification-settings", refresh);
     };
-  }, [me]);
-  const quietReady = preferences?.account === me;
+  }, [owner]);
 
-  const [lives, setLives] = useState<
-    { id: string; title: string; starts_at: string }[]
-  >([]);
+  const enabled = preferences?.enabled === true;
+  const upcoming = useQuery({
+    queryKey: ["live-reminder-classes", owner],
+    enabled,
+    gcTime: 0,
+    refetchInterval: 60_000,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.rpc("my_live_reminder_classes", { p_owner: owner }).abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  const lives = upcoming.isSuccess ? upcoming.data : undefined;
+  const askKey = `tryumph-push-asked:${owner}`;
   useEffect(() => {
-    if (!s.reservations.length) {
-      setLives([]);
-      return;
-    }
-    let active = true;
-    void supabase
-      .from("live_sessions")
-      .select("id,title,starts_at")
-      .in("id", s.reservations)
-      .in("status", ["scheduled", "live"])
-      .then((result) => {
-        if (active && !result.error) setLives(result.data);
-      });
-    return () => {
-      active = false;
-    };
-  }, [s.reservations]);
-
-  // Sync reminder times to the server so push alerts arrive when the app is closed.
-  useEffect(() => {
-    if (!me || !s.signedIn) return;
-    const now = new Date();
-    const rows = s.reservations.flatMap((id) => {
-      const l = lives.find((x) => x.id === id);
-      const at = l && new Date(l.starts_at);
-      if (!l || !at) return [];
-      return MARKS.map(([mark, label]) => ({
-        user_id: me,
-        live_id: id,
-        body: `${l.title} ${label}`,
-        fire_at: new Date(at.getTime() - mark * 60000).toISOString(),
-      })).filter((r) => new Date(r.fire_at).getTime() > now.getTime() - 60000);
-    });
-    void (async () => {
-      await supabase
-        .from("push_reminders")
-        .delete()
-        .eq("user_id", me)
-        .eq("sent", false)
-        .not(
-          "live_id",
-          "in",
-          `(${s.reservations.map((r) => `"${r}"`).join(",") || '""'})`,
-        );
-      if (rows.length)
-        await supabase
-          .from("push_reminders")
-          .upsert(rows, {
-            onConflict: "user_id,live_id,fire_at",
-            ignoreDuplicates: true,
-          });
-    })();
-    if (
-      VAPID_PUBLIC &&
-      s.reservations.length &&
-      typeof Notification !== "undefined" &&
-      Notification.permission === "default" &&
-      !localStorage.getItem("tryumph-push-asked")
-    )
-      setAsk(true);
-  }, [me, s.signedIn, s.reservations, lives]);
+    if (enabled && VAPID_PUBLIC && lives?.length && typeof Notification !== "undefined"
+      && Notification.permission !== "denied" && !readFlag(askKey)) setAsk(true);
+  }, [askKey, enabled, lives]);
 
   // New-live alerts from Trybes the member joined.
   const joined = s.extra.joinedTrybes;
   useEffect(() => {
-    if (!me || !s.signedIn || !quietReady || joined.length === 0) return;
+    if (!enabled || joined.length === 0) return;
     let active = true;
     const check = async () => {
+      const seenKey = `tryumph-live-seen:${owner}`;
       const since =
-        localStorage.getItem("tryumph-live-seen") ??
+        readFlag(seenKey) ??
         new Date(Date.now() - 86400000).toISOString();
       const { data } = await supabase
         .from("posts")
@@ -197,54 +172,41 @@ export function ReminderWatcher() {
         toast(`${p.author_name.split(" ")[0]} scheduled a live`, {
           description: p.text,
         });
-        if (
-          typeof Notification !== "undefined" &&
-          Notification.permission === "granted"
-        )
-          new Notification("New live class", { body: p.text });
+
       }
       if (data?.length)
-        localStorage.setItem(
-          "tryumph-live-seen",
-          data[data.length - 1]!.created_at,
-        );
+        saveFlag(seenKey, data[data.length - 1]!.created_at);
     };
     void check();
     const t = setInterval(check, 60000);
     return () => { active = false; clearInterval(t); };
-  }, [me, s.signedIn, joined.join(","), quietReady, preferences]);
+  }, [owner, enabled, joined, preferences]);
 
   useEffect(() => {
-    if (!s.signedIn || !quietReady || s.reservations.length === 0) return;
-    const fired = new Set<string>(
-      JSON.parse(localStorage.getItem("tryumph-fired") ?? "[]"),
-    );
+    if (!enabled || !lives?.length) return;
+    const fireKey = `tryumph-fired:${owner}`;
+    const fired = readFired(fireKey);
     const tick = () => {
       const now = new Date();
-      for (const id of s.reservations) {
-        const l = lives.find((x) => x.id === id);
-        const at = l && new Date(l.starts_at);
-        if (!l || !at) continue;
+      for (const l of lives) {
+        const at = new Date(l.starts_at);
         const mins = (at.getTime() - now.getTime()) / 60000;
         for (const [mark, label] of MARKS) {
-          const key = `${id}-${at.toDateString()}-${mark}`;
+          const key = `${l.id}-${l.starts_at}-${mark}`;
           if (mins <= mark && mins > mark - 2 && !fired.has(key)) {
             fired.add(key);
             if (!isNotificationQuiet(preferences?.quiet, now)) toast(`🔔 ${l.title} ${label}`);
           }
         }
       }
-      localStorage.setItem(
-        "tryumph-fired",
-        JSON.stringify([...fired].slice(-100)),
-      );
+      saveFlag(fireKey, JSON.stringify([...fired].slice(-100)));
     };
     tick();
     const t = setInterval(tick, 30000);
     return () => clearInterval(t);
-  }, [s.signedIn, s.reservations, lives, quietReady, preferences]);
+  }, [owner, enabled, lives, preferences]);
 
-  if (!ask || !me) return null;
+  if (!ask || !enabled || !lives?.length) return null;
   return (
     <div className="card fixed bottom-4 right-4 z-50 flex max-w-sm items-start gap-3 p-4 shadow-lg">
       <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
@@ -255,13 +217,20 @@ export function ReminderWatcher() {
         </p>
         <button
           className="btn btn-primary mt-2"
+          disabled={enabling}
           onClick={async () => {
-            const r = await enablePush(me).catch(() => "error" as const);
+            if (started.current) return;
+            started.current = true;
+            setEnabling(true);
+            const r = await enablePush(owner).catch(() => "error" as const);
+            started.current = false;
+            if (!mounted.current) return;
+            setEnabling(false);
             if (r === "error") {
               toast.error("Could not turn on class alerts. Please try again.");
               return;
             }
-            localStorage.setItem("tryumph-push-asked", "1");
+            saveFlag(askKey, "1");
             setAsk(false);
             if (r === "ok")
               toast.success("Class alerts are on for this device");
@@ -285,7 +254,7 @@ export function ReminderWatcher() {
       <button
         aria-label="Dismiss"
         onClick={() => {
-          localStorage.setItem("tryumph-push-asked", "1");
+          saveFlag(askKey, "1");
           setAsk(false);
         }}
       >

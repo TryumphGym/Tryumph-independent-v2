@@ -510,3 +510,10 @@ Run 48358577186 passed all 932 regression tests across 234 files, isolated migra
 
 - 0211 adds an administrator second-factor policy, disabled by default, and a challenge for an existing verified authenticator. Verify enrollment, secure recovery and role boundaries in the approved Auth environment before considering activation. Use the existing Supabase project operator path for recovery. A password-only session cannot bypass the policy through the database or a Founder HQ server action when the policy is active.
 - Founder metrics preserve available safety and payment alerts when another counter fails. HQ selection now moves focus to the section heading and browser Back restores the targeted review queue. The desktop/mobile retest passed after the initial verification locator was corrected to identify the labeled selector rather than matching the navigation landmark.
+
+### Community block enforcement and authoritative live reminders
+
+- 0212 and 0213 close remaining signed-in community paths around a block, including report evidence snapshots. Signed-out public content and authorized moderation keep their existing rules.
+- 0214 schedules reminders from canonical class reservations and active included-membership holds. Device payloads omit class titles because browser permission is shared across accounts. The checklist for supported-browser delivery and any scheduled QA activation remains separate.
+- Run 49282852133 passed browser, schema, typecheck, lint and build. Its regression failures came from an old playback test mock lacking the new no-store response header and an omitted existing photo scope in the unapplied 0209 check constraint. Both were fixed and retested without altering published history. The earlier constraint revision was never applied to hosted data.
+- The signup checkbox is an interface safeguard. Direct Auth and first-time OAuth enforcement remain partial, alongside approved policy work for insurance, deletion, and qualified published education. Centralized merchandise stays deferred under FD-008.

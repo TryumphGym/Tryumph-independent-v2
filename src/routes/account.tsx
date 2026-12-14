@@ -1,3 +1,4 @@
+import { fitnessLabel } from "@/lib/discovery";
 import { AccountRecordsExport } from "@/components/AccountRecordsExport";
 import {MemberAcquisitionSource} from "@/components/MemberAcquisitionSource";
 import { MemberTrybeVisibility } from "@/components/MemberTrybeVisibility";
@@ -147,17 +148,19 @@ function Account() {
   };
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useState<"member" | "trainer">("member");
+  const [adultConfirmed, setAdultConfirmed] = useState(false);
 
   const handleEmailAuth = async () => {
     setBusy(true);
     try {
       if (mode === "signup") {
+        if (!adultConfirmed) throw new Error("Confirm you are 18 or older to create an account.");
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/welcome`,
-            data: { name: name.trim(), requested_role: role },
+            data: { name: name.trim(), requested_role: role, adult_confirmed: true },
           },
         });
         if (error) throw error;
@@ -277,7 +280,7 @@ function Account() {
         </div>
       );
     const canSubmit = isSignup
-      ? Boolean(name.trim() && email.trim() && password.length >= 6)
+      ? Boolean(name.trim() && email.trim() && password.length >= 6 && adultConfirmed)
       : Boolean(email.trim() && password.length >= 1);
     return (
       <div className="mx-auto max-w-md">
@@ -311,11 +314,19 @@ function Account() {
               if (canSubmit) handleEmailAuth();
             }}
           >
+            {isSignup && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" checked={adultConfirmed} required
+                  onChange={event => setAdultConfirmed(event.currentTarget.checked)} />
+                I confirm that I am 18 or older.
+              </label>
+            )}
             <button
               type="button"
               className="btn btn-outline w-full"
-              disabled={busy}
+              disabled={busy || (isSignup && !adultConfirmed)}
               onClick={async () => {
+                if (isSignup && !adultConfirmed) return;
                 setBusy(true);
                 const { error } = await supabase.auth.signInWithOAuth({
                   provider: "google",
@@ -817,7 +828,7 @@ function SignedInAccount() {
                       }))
                     }
                   >
-                    {g}
+                    {fitnessLabel(g)}
                   </button>
                 ))}
               </div>
@@ -836,8 +847,8 @@ function SignedInAccount() {
                   </label>
                 ) : (
                   <p className="text-sm text-primary">
-                    Pregnancy-safe workouts are highlighted for you
-                    {s.extra.dueDate ? ` · due ${s.extra.dueDate}` : ""}.
+                    You can browse workouts trainers label for prenatal fitness.
+                    These labels do not establish whether an exercise is appropriate for you.
                   </p>
                 ))}
               {conds.includes("Postpartum") &&
@@ -866,8 +877,8 @@ function SignedInAccount() {
                   </div>
                 ) : (
                   <p className="text-sm text-primary">
-                    Suggested: Diastasis-Safe Core Rebuild & Pelvic Floor
-                    Foundations.
+                    You can browse trainer-labeled postpartum workouts and modifications.
+                    For guidance based on your symptoms or recovery, ask a qualified healthcare professional.
                   </p>
                 ))}
             </div>

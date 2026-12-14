@@ -19,6 +19,7 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({
+  setResponseHeader: vi.fn(),
   getRequest: () => ({
     headers: new Headers({ authorization: "Bearer fixture-token" }),
   }),

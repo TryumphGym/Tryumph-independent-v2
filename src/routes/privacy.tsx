@@ -171,9 +171,7 @@ function Privacy() {
           direct messages are intended for their participants, subject to
           legally required disclosures, abuse reports and authorized security
           processes. We may disclose records if legally required or needed to
-          protect users and platform safety. We do not currently operate a
-          separate business that sells identifiable member health profiles or
-          direct messages to advertisers.
+          protect users and platform safety. Tryumph does not sell personal member data.
         </p>
       </Section>
       <Section title="5. Storage, security and retention">
@@ -194,7 +192,7 @@ function Privacy() {
           your account. You may request access to, correction of, or deletion of
           personal data and ask questions about applicable privacy rights
           through{" "}
-          <Link to="/contact" className="text-primary underline">
+          <Link to="/contact" search={{purpose:"privacy"}} className="text-primary underline">
             Contact Us
           </Link>
           . Requests may require identity verification, and some records may be

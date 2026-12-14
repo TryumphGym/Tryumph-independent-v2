@@ -72,7 +72,7 @@ export async function deliverLivePush(
       message: {
         payload: {
           title: "Tryumph Gym",
-          body: delivery.body,
+          body: "A live class you reserved starts soon.",
           url: "/live",
           tag,
         },

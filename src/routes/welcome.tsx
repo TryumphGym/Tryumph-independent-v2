@@ -1,3 +1,4 @@
+import { fitnessLabel } from "@/lib/discovery";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -183,7 +184,7 @@ function MemberSetup() {
                     }));
                 }}
               >
-                {g}
+                {fitnessLabel(g)}
               </button>
             ))}
           </div>
@@ -288,7 +289,7 @@ function TrainerSetup() {
                 className={`chip ${tr.specialties.includes(g) ? "chip-active" : ""}`}
                 onClick={() => upd({ specialties: toggle(tr.specialties, g) })}
               >
-                {g}
+                {fitnessLabel(g)}
               </button>
             ))}
           </div>

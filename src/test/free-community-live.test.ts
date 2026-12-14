@@ -21,7 +21,7 @@ it("keeps free class creation gated and verified attendance separate from paid a
   expect((await db.query("SELECT admit_creator_live($1,$2) deadline",[m,id])).rows).toEqual([{deadline:null}]);
   await expect(db.query("INSERT INTO subscriber_live_access(session_id,user_id,trainer_id,hold_until) VALUES($1,$2,$3,now()+interval '1 hour')",[id,m,t])).rejects.toThrow(/Free classes do not use membership live allowances/);
   await db.query("SELECT generate_live_session_reminders()");
-  const reminders=await db.query("SELECT body FROM account_notifications WHERE user_id=$1 AND event_key=$2",[m,"class-reminder:"+id]);
+  const reminders=await db.query("SELECT body FROM account_notifications WHERE user_id=$1 AND event_key LIKE $2",[m,"class-reminder:"+id+":%"]);
   expect(reminders.rows).toEqual([{body:"Free community starts within 10 minutes. Free community class; no payment or token required."}]);
   await expect(asUser(db,other,"SELECT set_live_reservation($1,true)",[id])).rejects.toThrow(/Class is full/);
   await expect(asUser(db,m,"SELECT consume_attended_live_token($1,$2)",[m,id])).rejects.toThrow(/permission denied/);

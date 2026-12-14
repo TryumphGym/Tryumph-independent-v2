@@ -4502,6 +4502,10 @@ export type Database = {
           created_at: string; lease_until: string;
         }[];
       };
+      my_live_reminder_classes: {
+        Args: { p_owner: string };
+        Returns: { id: string; title: string; starts_at: string }[];
+      };
       privileged_mfa_required: { Args: never; Returns: boolean };
       founder_support_delivery_summary: { Args: never; Returns: Json };
       founder_marketplace_receipt_summary: { Args: { p_from: string; p_until: string }; Returns: Json };

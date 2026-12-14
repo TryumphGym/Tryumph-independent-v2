@@ -4242,13 +4242,13 @@
   },
   "Live reservation reminders": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account and Studio surface in-app updates and notification controls",
-    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
-    "local": "Per-device SQL and mocked provider tests verify successful-state preservation and bounded retry",
+    "implementation": "Fully implemented",
+    "frontend": "Upcoming reservations and in-app alerts use the signed-in account. Session preferences and quiet hours govern local and device notifications.",
+    "backend": "0214 schedules from active reservations and included membership holds, rechecks eligibility and deduplicates retry, and sends generic text to devices. Clients cannot write queue entries.",
+    "local": "Isolated tests cover owner access, browser account change, corrupted local storage, renewal eligibility, refunded entitlement, retry and duplicate scheduling.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted rollback-only lease, retry, cutoff and success-preservation checks passed. QA hook returns 404. Actual supported-browser delivery and production cron remain independently gated."
+    "remaining": "Hosted inbox and supported-browser push acceptance. No VAPID or cron changes applied."
   },
   "Appropriate email notifications": {
     "origin": "Existing",
@@ -4973,12 +4973,12 @@
   "Adult-only launch, with youth functionality remaining disabled": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Youth launch flag closed and catalog excludes youth categories",
+    "frontend": "Youth launch flag closed and catalog excludes youth categories Email and Google signup screen require an affirmative 18+ checkbox. Email creation transmits the affirmation without collecting date of birth.",
     "backend": "Signup reads Supabase identity and requested member or trainer role",
     "local": "Account and launch source reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm enrollment-level age and consent protections with the approved launch rules."
+    "remaining": "Authoritative enforcement is unresolved for direct Auth signup and first-time OAuth identities. Review an Auth hook or an identity-bound post-OAuth completion flow before enforcing."
   },
   "Public on-demand workouts must be accessible without an account by default": {
     "origin": "Existing",
@@ -6582,13 +6582,13 @@
   },
   "Do not provide medical diagnoses or unsupported treatment recommendations": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Core observations and discovery labels disclaim diagnosis.",
-    "backend": "Trainer fitness claims use existing checks. No system diagnosis path found.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Member onboarding, wellness profiles and trainer workout controls use neutral labels. No automated postpartum treatment recommendation is shown.",
+    "backend": "Stored preference tokens keep their existing matching behavior. Independently reviewed education publishing and content safeguards remain in force.",
+    "local": "Source checks cover the changed member and trainer flows. Existing private observations and education permission regressions retain their scope.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Qualified clinical and policy review remains required across published content and educational material."
+    "remaining": "Qualified review of published assets and final copy before release."
   },
   "Health-related educational content must be evidence-based and subject to appropriate qualified review before publication": {
     "origin": "Existing",
@@ -6992,13 +6992,13 @@
   },
   "Verify that blocked users cannot bypass restrictions through alternative interaction paths": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Messaging and social controls display blocked-account boundaries.",
-    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones. Migration 0184 denies new direct comments, reactions and creator replies across account blocks. Trainer-follow and Trybe poll fan-out respect blocks and current eligibility.",
-    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL. The direct interaction regression covers blocks in both directions, creator replies and successful unrelated interactions. New isolated regressions cover opt-out, poll dispatch and cross-block notice suppression.",
+    "implementation": "Fully implemented",
+    "frontend": "Trybe feeds and focused links hide blocked activity from either account. The existing authorized report flow remains available for visible content.",
+    "backend": "0212–0213 apply symmetric block and parent visibility checks across raw posts, replies, likes, focused feeds, protected content helpers and content-report evidence.",
+    "local": "SQL regressions cover reverse-direction blocks, direct access, unauthorized writes and report snapshots. Existing Trybe polls, ownership and community media tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish bypass regression matrix across each interaction and notification path."
+    "remaining": "Repeat the hosted negative matrix with the updated candidate."
   },
   "Trainer": {
     "origin": "Existing",
@@ -7432,13 +7432,13 @@
   },
   "Do not sell personal member data": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Privacy notice describes permitted vendors and excludes sale of identifiable health profiles and messages.",
-    "backend": "Demand and storefront reporting outputs aggregates; no personal-data sales path was identified in the reviewed advertising/demand code.",
-    "local": "privacy.tsx, discovery demand data minimization and 0116 schema source review.",
+    "implementation": "Fully implemented",
+    "frontend": "The privacy draft states the approved no-sale policy. External analytics initialization remains disabled.",
+    "backend": "The existing advertising and analytics paths use contextual placements, purpose-limited operational records and aggregate data. No sale or personal-data export workflow is implemented.",
+    "local": "Reviewed browser emitters, platform aggregates, advertiser payloads and sensitive demand input controls.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Founder and privacy reviewer confirm actual provider contract handling and any statutory sale/share definitions before release."
+    "remaining": "Privacy counsel and founder verify provider contracts and applicable statutory sale/share definitions before release."
   },
   "Prepare recommendations for unresolved consequential financial policies for founder approval": {
     "origin": "Existing",
@@ -7892,13 +7892,13 @@
   },
   "Community safety": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trybes integrates reporting, block, mute, audience and moderation controls.",
-    "backend": "RLS and RPC checks protect posts, messages and membership, and review data uses restricted workflow.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Trybes, conversations, sharing and coaching use account-scoped moderation, reporting, blocking and withdrawal controls.",
+    "backend": "0212–0213 extend block enforcement to community RLS and scope report snapshots to material the reporter is allowed to see. Moderators retain authorized review.",
+    "local": "Local regression covers reversed blocks, nested author and parent post visibility, moderator access and authorized safety reports.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish the cross-feature block and moderation matrix and independent review."
+    "remaining": "Hosted cross-role moderation and reporting acceptance."
   },
   "Consistent navigation": {
     "origin": "Existing",

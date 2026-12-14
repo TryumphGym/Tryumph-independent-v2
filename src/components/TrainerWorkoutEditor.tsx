@@ -219,7 +219,7 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
             }}
           />
           <MultiDropdown
-            label="Safety tags"
+            label="Training focus and modifications"
             values={tags}
             options={FRIENDLY}
             emptyLabel="No tags"
@@ -240,7 +240,7 @@ function WorkoutEditorForAccount({ id, owner, onSaved }: { id: string; owner: st
                 setVideo({ ...video, pregnancy_safe: e.target.checked })
               }
             />
-            Pregnancy safe
+            Include in trainer-labeled prenatal results
           </label>
           <label className="block text-sm">
             Spotify playlist

@@ -179,3 +179,43 @@ it("never claims future, expired, cancelled, or unreserved reminders", async () 
   expect(await sent(canceled.reminder)).toBe(true);
   expect(await sent(optedOut.reminder)).toBe(true);
 });
+
+it("generates owned membership reminders from reservations, rechecking entitlement before delivery", async () => {
+  await db.query(`INSERT INTO notification_preferences(user_id,session_updates) VALUES($1,true)
+    ON CONFLICT(user_id) DO UPDATE SET session_updates=true`, [member]);
+  const { session, reminder } = await fixture("9 minutes", false);
+  await db.query("DELETE FROM push_reminders WHERE id=$1", [reminder]);
+  await db.exec(`
+    INSERT INTO creator_offers(trainer_id,title,price_cents) VALUES('${trainer}','Fixture membership',1500);
+    INSERT INTO creator_prices(trainer_id,revision,price_cents) VALUES('${trainer}',1,1500);
+    WITH booking AS (
+      INSERT INTO creator_orders(user_id,trainer_id,revision,price_cents,commission_bps,terms_version,
+        destination,subscription_id,state,billing_status)
+      VALUES('${member}','${trainer}',1,1500,1000,'fixture','fixture-destination','fixture-reminder-sub','confirmed','active')
+      RETURNING id
+    )
+    INSERT INTO creator_receipts(order_id,invoice_id,intent_id,user_id,trainer_id,destination,price_cents,
+      fee_cents,commission_bps,fulfillable,period_start,period_end,paid_at)
+    SELECT id,'fixture-reminder-invoice','fixture-reminder-intent','${member}','${trainer}','fixture-destination',1500,
+      50,1000,true,now()-interval '10 days',now()+interval '20 days',now()-interval '10 days' FROM booking;
+    INSERT INTO subscriber_live_access(session_id,user_id,hold_until)
+    VALUES('${session}','${member}',now()+interval '20 minutes');
+  `);
+  const classes = "SELECT id FROM my_live_reminder_classes($1) WHERE id=$2";
+  expect(await as("authenticated", classes, [member, session])).toEqual([{ id: session }]);
+  await expect(as("authenticated", classes, [other, session])).rejects.toThrow("Expected reminder account");
+  await expect(as("authenticated",
+    "INSERT INTO push_reminders(user_id,live_id,body,fire_at) VALUES($1,$2,'Forged reminder',now())",
+    [member,session])).rejects.toThrow(/permission denied/);
+  await as("service_role", "SELECT generate_live_session_reminders()");
+  await as("service_role", "SELECT generate_live_session_reminders()");
+  expect((await db.query("SELECT body FROM push_reminders WHERE live_id=$1", [session])).rows)
+    .toEqual([{ body: "A live class you reserved starts soon." }]);
+  expect((await db.query("SELECT body FROM account_notifications WHERE user_id=$1 AND href=$2", [member, "/live?classId="+session])).rows)
+    .toEqual([{ body: "Fixture class starts within 10 minutes. Included with your eligible membership." }]);
+  await db.query("UPDATE creator_receipts SET refunded_cents=price_cents WHERE invoice_id='fixture-reminder-invoice'");
+  expect(await as("authenticated", classes, [member, session])).toEqual([]);
+  await claim();
+  expect((await db.query("SELECT sent FROM push_reminders WHERE live_id=$1", [session])).rows)
+    .toEqual([{ sent: true }]);
+});

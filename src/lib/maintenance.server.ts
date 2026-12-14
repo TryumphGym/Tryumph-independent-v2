@@ -1,3 +1,4 @@
+import { describeError } from "./runtime-reporting";
 import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { stopRecordedClass } from "./recording-control.server";
@@ -7,77 +8,66 @@ export async function runMaintenance() {
   if (usesQaLiveKitIsolation()) return;
   const { advancePresentPrivateSessions } =
     await import("./private-payments.server");
-  const attendance = await Promise.allSettled([
-    advancePresentPrivateSessions(),
-  ]);
-  const preparation = [
-    ...attendance,
-    ...(await Promise.allSettled([
-      supabaseAdmin
-        .from("community_ad_sessions")
-        .delete()
-        .lt("expires_at", new Date().toISOString())
-        .then((r) => {
-          if (r.error && !["42P01", "PGRST205"].includes(r.error.code))
-            throw r.error;
-        }),
-      import("./creator-payments.server").then((m) =>
-        m.maintainCreatorRenewals(),
-      ),
-      supabaseAdmin.rpc("record_creator_releases").then((r) => {
-        if (r.error && !["42883", "PGRST202"].includes(r.error.code))
-          throw r.error;
+  await runMaintenanceGroup({
+    "private attendance confirmation": advancePresentPrivateSessions(),
+  });
+  await runMaintenanceGroup({
+    "expired ad sessions": supabaseAdmin
+      .from("community_ad_sessions")
+      .delete()
+      .lt("expires_at", new Date().toISOString())
+      .then((result) => {
+        if (result.error && !["42P01", "PGRST205"].includes(result.error.code))
+          throw result.error;
       }),
-      supabaseAdmin
-        .rpc("deliver_trybe_poll_notices", { p_limit: 200 })
-        .then((r) => {
-          if (r.error && !["42883", "PGRST202"].includes(r.error.code))
-            throw r.error;
-        }),
-      publishScheduledTrybePosts(),
-      publishScheduledProgramReleases(),
-      deliverScheduledLivePushReminders(),
-      supabaseAdmin.rpc("queue_optional_member_notices").then((r) => {
-        if (r.error && !["42883", "PGRST202"].includes(r.error.code))
-          throw r.error;
-      }),
-      supabaseAdmin.rpc("generate_live_session_reminders", {}).then((r) => {
-        if (r.error) throw r.error;
-      }),
-      supabaseAdmin.rpc("generate_credential_alerts", {}).then((r) => {
-        if (r.error) throw r.error;
-      }),
-      supabaseAdmin.rpc("maintain_private_bookings", {}).then((r) => {
-        if (r.error) throw r.error;
-      }),
-    ])),
-  ];
-  const results = [
-    ...preparation,
-
-    ...(await Promise.allSettled([
-      processRefundJobs(),
-      import("./stripe-maintenance.server").then((m) =>
-        m.maintainStripeReconciliation(),
-      ),
-      import("./subscriber-live.server").then((m) =>
-        m.reconcileSubscriberRooms(),
-      ),
-      supabaseAdmin.rpc("purge_discovery_demand").then((r) => {
-        if (r.error) throw r.error;
-      }),
-      supabaseAdmin.rpc("purge_live_class_chat").then((r) => {
-        if (r.error && !["42883", "PGRST202"].includes(r.error.code))
-          throw r.error;
-      }),
-      closeRooms(),
-      closePrivateRooms(),
-    ])),
-  ];
-  for (const result of results)
-    if (result.status === "rejected")
-      console.error("Maintenance job will retry", result.reason);
+    "creator renewals": import("./creator-payments.server").then((m) => m.maintainCreatorRenewals()),
+    "creator releases": supabaseAdmin.rpc("record_creator_releases").then((result) => {
+      if (result.error && !["42883", "PGRST202"].includes(result.error.code)) throw result.error;
+    }),
+    "poll notifications": supabaseAdmin.rpc("deliver_trybe_poll_notices", { p_limit: 200 }).then((result) => {
+      if (result.error && !["42883", "PGRST202"].includes(result.error.code)) throw result.error;
+    }),
+    "scheduled Trybe publishing": publishScheduledTrybePosts(),
+    "scheduled program releases": publishScheduledProgramReleases(),
+    "optional member notices": supabaseAdmin.rpc("queue_optional_member_notices").then((result) => {
+      if (result.error && !["42883", "PGRST202"].includes(result.error.code)) throw result.error;
+    }),
+    "live reservation reminders": supabaseAdmin.rpc("generate_live_session_reminders", {}).then((result) => {
+      if (result.error) throw result.error;
+      return deliverScheduledLivePushReminders();
+    }),
+    "credential reminders": supabaseAdmin.rpc("generate_credential_alerts", {}).then((result) => {
+      if (result.error) throw result.error;
+    }),
+    "private booking maintenance": supabaseAdmin.rpc("maintain_private_bookings", {}).then((result) => {
+      if (result.error) throw result.error;
+    }),
+  });
+  await runMaintenanceGroup({
+    "refund queue": processRefundJobs(),
+    "Stripe reconciliation": import("./stripe-maintenance.server").then((m) => m.maintainStripeReconciliation()),
+    "subscriber room reconciliation": import("./subscriber-live.server").then((m) => m.reconcileSubscriberRooms()),
+    "expired discovery analytics": supabaseAdmin.rpc("purge_discovery_demand").then((result) => {
+      if (result.error) throw result.error;
+    }),
+    "expired live chat": supabaseAdmin.rpc("purge_live_class_chat").then((result) => {
+      if (result.error && !["42883", "PGRST202"].includes(result.error.code)) throw result.error;
+    }),
+    "group room shutdown": closeRooms(),
+    "private room shutdown": closePrivateRooms(),
+  });
 }
+
+async function runMaintenanceGroup(jobs: Record<string, PromiseLike<unknown>>) {
+  await Promise.all(Object.entries(jobs).map(async ([name, job]) => {
+    try {
+      await job;
+    } catch (error) {
+      console.error(`Maintenance job will retry: ${name}`, describeError(error));
+    }
+  }));
+}
+
 async function deliverScheduledLivePushReminders() {
   const key = runtimeEnv("VAPID_PRIVATE_JWK");
   if (!key) return;
@@ -194,7 +184,7 @@ export async function closePrivateRooms() {
         )
         .eq("booking_id", job.booking_id);
       if (saved.error) throw saved.error;
-      if (!missing) console.error("Private room shutdown will retry", error);
+      if (!missing) console.error("Private room shutdown will retry", describeError(error));
     }
   }
 }

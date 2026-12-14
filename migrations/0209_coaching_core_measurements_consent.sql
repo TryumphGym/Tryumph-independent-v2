@@ -9,7 +9,7 @@ ALTER TABLE public.coaching_relationships
 ALTER TABLE public.coaching_progress_access_log
  DROP CONSTRAINT coaching_progress_access_log_scope_check,
  ADD CONSTRAINT coaching_progress_access_log_scope_check CHECK (
- scope IN ('goal','workout_history','weight','body_measurement','strength','endurance','fitness_goals','core_observations'));
+ scope IN ('goal','workout_history','weight','body_measurement','strength','endurance','fitness_goals','progress_photo','core_observations'));
 CREATE OR REPLACE FUNCTION public.set_coaching_permission_for_account(p_owner uuid,p_trainer uuid,p_scope text,p_enabled boolean)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $goals$
 BEGIN
