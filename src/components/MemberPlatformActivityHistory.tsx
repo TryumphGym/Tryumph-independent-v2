@@ -12,6 +12,15 @@ function History({owner}:{owner:string}){
  const q=useQuery({queryKey:["private-platform-history",owner,before??"latest"],enabled:open,gcTime:0,retry:false,queryFn:async({signal})=>{
   const r=await supabase.rpc("my_platform_activity_days",{p_owner:owner,...(before?{p_before:before}:{})}).abortSignal(signal);
   if(r.error)throw r.error;
+  // Reject an incomplete or inconsistent page rather than presenting it as
+  // trustworthy private activity or advancing an invalid pagination cursor.
+  if(!Array.isArray(r.data)||r.data.length>31||!r.data.every((row,index,all)=>{
+   if(!row||typeof row.activity_day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(row.activity_day))return false;
+   const day=Date.parse(row.activity_day+"T00:00:00Z");
+   if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==row.activity_day)return false;
+   if((before&&row.activity_day>=before)||(index>0&&row.activity_day>=all[index-1].activity_day))return false;
+   return [row.workouts,row.live_entries,row.private_deliveries,row.program_steps,row.program_downloads].every(n=>Number.isSafeInteger(n)&&n>=0);
+  }))throw new Error("Invalid activity history response");
   return r.data;
  }});
  const rows=q.isSuccess&&!q.isFetching?q.data.slice(0,30):[];
