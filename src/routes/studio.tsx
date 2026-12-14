@@ -41,6 +41,7 @@ import {
 } from "@/components/TrainerLaunchTools";
 import { isExpired, isCurrentVerified, type CredentialRecord } from "@/lib/cpr";
 import { SessionJoinButton } from "@/components/SessionJoin";
+import { useQuery } from "@tanstack/react-query";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { Lock, ShieldCheck } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -274,7 +275,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
       {tab === "Live Studio" && !credentialsPaused && (
         <>
           {subnav([{id:"schedule",label:"Schedule & overview"},{id:"calendar",label:"Calendar"},{id:"sessions",label:"Clients & reservations"},{id:"classes",label:"Manage live classes"},{id:"recordings",label:"Recordings"},{id:"subscriber",label:"Subscriber lives"}], "schedule")}
-          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="schedule" && <Overview />}
+          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="schedule" && <Overview me={me} />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="calendar" && <CalendarTab />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="sessions" && <MemberSessions trainer />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="classes" && <ClassManager />}
@@ -373,9 +374,8 @@ function NutritionOverview() {
   );
 }
 
-function Overview() {
+function Overview({ me }: { me: string }) {
   const { s, set, uid } = useStore();
-  const me = useUserId();
   const [f, setF] = useState({
     title: "",
     category: "Strength",
@@ -387,35 +387,33 @@ function Overview() {
   const [freeEnabled,setFreeEnabled]=useState(false),[freeClass,setFreeClass]=useState(false);
   useEffect(()=>{let active=true;setFreeEnabled(false);setFreeClass(false);if(me)void supabase.rpc("free_community_live_creation_enabled").then(r=>{if(active)setFreeEnabled(!r.error&&r.data===true);});return()=>{active=false;};},[me]);
   const [live, setLive] = useState(false);
-  const [approvedCount, setApprovedCount] = useState(0);
-  const [cprApproved, setCprApproved] = useState(false);
   const [liveTags, setLiveTags] = useState<string[]>([]),
     [equipmentNotes, setEquipmentNotes] = useState(""),
     [modifications, setModifications] = useState(""),
     [liveIntensity, setLiveIntensity] = useState("");
-  const [countLoaded, setCountLoaded] = useState(false);
-  useEffect(() => {
-    let active = true;
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      const result = await supabase.rpc("creator_live_video_count", {
-        p_trainer: data.user.id,
-      });
-      if (active) {
-        setApprovedCount(result.error ? 0 : (result.data ?? 0));
-        const eligible = await supabase.rpc("trainer_is_eligible", {
-          p_user_id: data.user!.id,
-          p_live: true,
-        });
-        setCprApproved(!eligible.error && eligible.data === true);
-        setCountLoaded(!eligible.error);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [s.signedIn, s.extra.trainer.videos.length]);
-  const unlocked = countLoaded && cprApproved;
+  const eligibility = useQuery({
+    queryKey: ["studio-live-eligibility", me],
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .rpc("trainer_is_eligible", { p_user_id: me, p_live: true })
+        .abortSignal(signal);
+      if (error) throw error;
+      return data === true;
+    },
+    retry: false,
+  });
+  const approvedVideos = useQuery({
+    queryKey: ["studio-approved-video-count", me, s.extra.trainer.videos.length],
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase
+        .rpc("creator_live_video_count", { p_trainer: me })
+        .abortSignal(signal);
+      if (error) throw error;
+      return data ?? 0;
+    },
+    retry: false,
+  });
+  const unlocked = eligibility.isSuccess && !eligibility.isFetching && eligibility.data;
   const [st, setSt] = useState<Awaited<
     ReturnType<typeof getPayoutStatus>
   > | null>(null);
@@ -438,7 +436,10 @@ function Overview() {
     ["1-on-1 sessions", st ? String(st.stats.oneononeSessions) : "—"],
     ["Followers", st ? String(st.stats.followers) : "—"],
     ["Trybe members", st ? String(st.stats.trybeMembers) : "—"],
-    ["Approved on-demand videos (optional)", countLoaded ? String(approvedCount) : "…"],
+    [
+      "Approved on-demand videos (optional)",
+      approvedVideos.isError ? "Unavailable" : approvedVideos.isPending ? "Loading…" : String(approvedVideos.data),
+    ],
   ];
   return (
     <div className="space-y-6">
@@ -454,7 +455,16 @@ function Overview() {
         <Payouts />
         <section className="card space-y-3 p-6">
           <h2 className="text-xl font-bold">Schedule a live class</h2>
-          {!unlocked ? (
+          {eligibility.isPending || eligibility.isFetching ? (
+            <p role="status" className="text-sm text-muted-foreground">Checking your credentials…</p>
+          ) : eligibility.isError ? (
+            <div className="rounded-xl bg-secondary p-4 text-sm">
+              <p role="alert">We couldn’t check your credentials. Try again to schedule a live class.</p>
+              <button type="button" className="btn btn-outline mt-2" onClick={() => void eligibility.refetch()}>
+                Retry credential check
+              </button>
+            </div>
+          ) : !unlocked ? (
             <div className="rounded-xl bg-secondary p-4 text-sm">
               <p className="font-semibold">
                 Current verified credentials are required to host.
@@ -470,6 +480,7 @@ function Overview() {
             <>
               <input
                 className="field"
+                aria-label="Class title"
                 placeholder="Class title"
                 value={f.title}
                 onChange={(e) => setF({ ...f, title: e.target.value })}
@@ -477,6 +488,7 @@ function Overview() {
               <div className="grid grid-cols-2 gap-3">
                 <select
                   className="field"
+                  aria-label="Class category"
                   value={f.category}
                   onChange={(e) => setF({ ...f, category: e.target.value })}
                 >
@@ -486,6 +498,7 @@ function Overview() {
                 </select>
                 <select
                   className="field"
+                  aria-label="Experience level"
                   value={f.level}
                   onChange={(e) => setF({ ...f, level: e.target.value })}
                 >
@@ -503,11 +516,13 @@ function Overview() {
               <input
                 type="datetime-local"
                 className="field"
+                aria-label="Class date and time"
                 value={f.when}
                 onChange={(e) => setF({ ...f, when: e.target.value })}
               />
               <textarea
                 className="field"
+                aria-label="Class description"
                 placeholder="Description"
                 value={f.description}
                 onChange={(e) => setF({ ...f, description: e.target.value })}
@@ -638,7 +653,7 @@ function Overview() {
                   toast.success("Class scheduled");
                 }}
               >
-                Schedule
+                Schedule class
               </button>
               <button
                 className={`btn w-full ${live ? "btn-outline" : "btn-ghost"}`}

@@ -7313,7 +7313,7 @@
   "Useful loading states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
     "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
     "hosted": "Pending hosted acceptance",
@@ -7863,7 +7863,7 @@
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Eligible scheduled classroom picker distinguishes loading, empty and error states, and lets the host select the exact class.",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Eligible scheduled classroom picker distinguishes loading, empty and error states, and lets the host select the exact class. The schedule form has named controls and an account-scoped credential check with retry. Attendance and financial report tables have named, keyboard-focusable scroll regions.",
     "backend": "Existing trainer APIs back the visible surfaces.",
     "local": "Source reviewed",
     "hosted": "Pending hosted acceptance",

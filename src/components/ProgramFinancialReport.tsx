@@ -58,7 +58,7 @@ export function ProgramFinancialReport() {
             {report.usdPerThousandSessions ?? "not configured"} USD/1,000
             sessions.
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Program financial results" tabIndex={0}>
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
@@ -74,7 +74,7 @@ export function ProgramFinancialReport() {
                     "Usage",
                     "Estimated delivery",
                   ].map((c) => (
-                    <th className="p-2" key={c}>
+                    <th scope="col" className="p-2" key={c}>
                       {c}
                     </th>
                   ))}
@@ -85,7 +85,7 @@ export function ProgramFinancialReport() {
                   const estimate = estimateProgramUsage(r, report);
                   return (
                     <tr key={r.program_id} className="border-t">
-                      <th className="p-2">{r.title}</th>
+                      <th scope="row" className="p-2">{r.title}</th>
                       <td className="p-2">{r.sales}</td>
                       <td className="p-2">{usd(r.gross_cents)}</td>
                       <td className="p-2">{usd(r.refunded_cents)}</td>

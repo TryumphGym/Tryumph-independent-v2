@@ -60,7 +60,7 @@ export function CreatorSessionSummary({
           {previous&&<details className="card p-4 mt-3">
             <summary className="cursor-pointer font-semibold">Compare with the preceding reporting period</summary>
             <p className="mt-2 text-sm text-muted-foreground">Previous period: {previousRange}. Same elapsed duration as your selection. Counts reflect current record state for the scheduled dates, not an immutable cancellation history.</p>
-            <div className="overflow-x-auto mt-3"><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Metric</th><th scope="col">Current</th><th scope="col">Previous</th><th scope="col">Change</th></tr></thead>
+            <div className="overflow-x-auto mt-3" role="region" aria-label="Attendance and booking period comparison" tabIndex={0}><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Metric</th><th scope="col">Current</th><th scope="col">Previous</th><th scope="col">Change</th></tr></thead>
             <tbody>{([
               ["Live registrations","liveRegistrations"],["Live attendances","liveAttendances"],
               ["Cancelled live classes","liveClassesCancelled"],["Private bookings","privateBooked"],

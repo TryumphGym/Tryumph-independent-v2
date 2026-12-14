@@ -50,6 +50,52 @@ test("anonymous visitors cannot open trainer tools", async ({ page }) => {
   await expect(page.getByText("Sign in with a trainer account")).toBeVisible();
 });
 
+test("Studio distinguishes a failed live credential check from ineligibility", async ({ context, page }) => {
+  test.setTimeout(120_000);
+  const id = "a1980000-0000-4000-8000-000000000002";
+  const user = { id, aud: "authenticated", role: "authenticated", email: "trainer@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  let liveChecks = 0;
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic Trainer", role: "trainer" } });
+    if (pathname === "/rest/v1/rpc/trainer_is_eligible" && route.request().postDataJSON().p_live) {
+      liveChecks += 1;
+      expect(route.request().postDataJSON()).toEqual({ p_live: true, p_user_id: id });
+      return liveChecks === 1
+        ? route.fulfill({ headers, status: 503, json: { message: "Synthetic failure" } })
+        : route.fulfill({ headers, json: liveChecks >= 3 });
+    }
+    if (pathname === "/rest/v1/rpc/creator_live_video_count") return route.fulfill({ headers, json: 0 });
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/studio?section=live-studio&view=schedule");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 45_000 });
+  await expect(page.getByRole("heading", { name: "Schedule a live class" })).toBeVisible();
+  await expect(page.getByText("We couldn’t check your credentials.")).toBeVisible();
+  await expect(page.getByText("Current verified credentials are required to host.")).toHaveCount(0);
+  await expect(page.getByPlaceholder("Class title")).toHaveCount(0);
+  await page.getByRole("button", { name: "Retry credential check" }).click();
+  await expect(page.getByText("Current verified credentials are required to host.")).toBeVisible();
+  await expect(page.getByPlaceholder("Class title")).toHaveCount(0);
+  expect(liveChecks).toBe(2);
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Class title" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Class category" })).toBeVisible();
+  await expect(page.getByLabel("Class date and time")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Schedule class", exact: true })).toBeDisabled();
+});
+
 test("anonymous visitors cannot open founder tools", async ({ page }) => {
   await page.goto("/admin");
   await expect(
