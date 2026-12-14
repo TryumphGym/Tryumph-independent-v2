@@ -6472,13 +6472,13 @@
   },
   "Sensitive information sharing and revocation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private coaching and calendar controls retained; explicit partner goal summaries can be withdrawn",
-    "backend": "0149 preserves existing calendar/invitation revocation and adds goal summary cleanup; owner-bound inbox access",
-    "local": "Calendar SQL and notification account-switch fixtures authored; execution pending",
+    "implementation": "Fully implemented",
+    "frontend": "Explicit coaching permissions, partner calendar and authored goal-summary sharing and withdrawal, separately gated photo grants and account-switch cleanup.",
+    "backend": "0149 revokes partner summaries alongside calendar shares and invitations on relationship withdrawal or block. Account-bound APIs and exact photo grants preserve private data; revocation remains available even when new photo sharing is disabled.",
+    "local": "CI run 49364243555 at 048f933: member-fitness-calendar (10), MemberFitnessCalendar (7), private-photo-grants (1), PrivatePhotoSharing (3), member-progress-photos.functions (8), coaching-progress (2), coaching-multi-goal-consent (2), coaching-consent-and-notices (1), CoachingRelationships (2) all passed; total 1004 regression and 108 browser cases passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Prior hosted coach revocation passed. Verify goal summary revocation, full calendar matrix and separate photo sharing."
+    "remaining": "Hosted candidate goal-summary revocation, calendar and separately approved photo-sharing acceptance remain open; retain existing gates and consent boundaries."
   },
   "Private media and file access": {
     "origin": "Existing",
