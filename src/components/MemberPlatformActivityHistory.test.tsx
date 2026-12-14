@@ -39,3 +39,22 @@ it("displays a recoverable error instead of treating a failed query as empty his
  await screen.findByText("2026-12-01 UTC");
  await waitFor(()=>expect(screen.queryByRole("alert")).toBeNull());
 });
+
+it.each([
+ {name:"null response",data:null},
+ {name:"negative activity count",data:[{...row("2026-12-01"),workouts:-1}]},
+ {name:"impossible date",data:[row("2026-02-30")]},
+ {name:"duplicate dates",data:[row("2026-12-01"),row("2026-12-01")]},
+ {name:"out-of-order dates",data:[row("2026-12-01"),row("2026-12-02")]},
+])("rejects $name without showing partial history, then recovers",async({data})=>{
+ f.rpc.mockReturnValueOnce({abortSignal:async()=>({error:null,data})}).mockReturnValue({abortSignal:async()=>({error:null,data:[row("2026-12-03")]})});
+ render(<QueryClientProvider client={new QueryClient()}><MemberPlatformActivityHistory owner="a"/></QueryClientProvider>);
+ const details=screen.getByText("Automatically recorded platform activity").closest("details")!;
+ details.open=true;fireEvent(details,new Event("toggle"));
+ await screen.findByRole("alert");
+ expect(screen.queryByRole("listitem")).toBeNull();
+ expect(screen.queryByText("No recorded activity on this page.")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Retry history"}));
+ await screen.findByText("2026-12-03 UTC");
+ await waitFor(()=>expect(screen.queryByRole("alert")).toBeNull());
+});
