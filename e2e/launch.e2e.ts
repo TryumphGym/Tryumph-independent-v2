@@ -684,3 +684,22 @@ test("admin review deep link recovers from a failed read without loading unrelat
   await page.getByRole("button", { name: "Retry review workspace" }).click();
   await expect(page.getByRole("button", { name: "Create resource draft" })).toBeVisible();
 });
+
+test("trainer Trybe audience links use the server feed and retain their selection on reload", async ({ page }) => {
+  const trainer = "b1990000-0000-4000-8000-000000000001";
+  const feed = `coach-${trainer}`;
+  const requested: unknown[] = [];
+  await page.route("http://127.0.0.1:43179/rest/v1/rpc/read_trybe_feed", (route) => {
+    requested.push(route.request().postDataJSON());
+    return route.fulfill({ json: [], headers: { "access-control-allow-origin": "*" } });
+  });
+  await page.goto(`/trybes?t=${feed}&audience=subscribers`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await expect(page.getByRole("button", { name: "Subscribers", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("This feed is reserved for eligible subscribers to this trainer.")).toBeVisible();
+  await expect.poll(() => requested).toContainEqual({ p_owner: null, p_feed: feed, p_page: 0, p_audience: "subscribers" });
+  await page.getByRole("button", { name: "Public", exact: true }).click();
+  await expect(page).toHaveURL(/audience=public/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Public", exact: true })).toHaveAttribute("aria-pressed", "true");
+});

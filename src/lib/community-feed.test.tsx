@@ -10,56 +10,31 @@ const f = vi.hoisted(() => ({
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    rpc: (_name: string, args: { p_page: number }) => ({
+      abortSignal: async () => {
+        const start = args.p_page * 20;
+        f.requests.push({ table: "posts", range: [start, start + 20], ids: null });
+        if (start === f.failRange) {
+          f.failRange = null;
+          return { data: null, error: new Error("offline") };
+        }
+        const all = Array.from({ length: 45 }, (_, i) => ({
+          id: `post-${i}`, author_id: "trainer", author_name: "Trainer", trybe: "coach-trainer",
+          kind: i === 0 ? "Poll" : "Win", text: `Post ${i}`,
+          created_at: "2026-10-31T00:00:00Z", visibility: "private",
+        }));
+        return { data: all.slice(start, start + 21), error: null };
+      },
+    }),
     from: (table: string) => {
-      const request = {
-        table,
-        range: null as [number, number] | null,
-        ids: null as string[] | null,
-      };
+      const request = { table, range: null, ids: null as string[] | null };
       f.requests.push(request);
-      const b = {
-        select: () => b,
-        order: () => b,
-        in: (_key: string, ids: string[]) => {
-          request.ids = ids;
-          return b;
-        },
-        eq: () => b,
-        range: (a: number, z: number) => {
-          request.range = [a, z];
-          return b;
-        },
-        then: (resolve: (r: unknown) => unknown) => {
-          if (table === "posts" && request.range?.[0] === f.failRange) {
-            f.failRange = null;
-            return Promise.resolve({
-              data: null,
-              error: new Error("offline"),
-            }).then(resolve);
-          }
-          const all = Array.from({ length: 45 }, (_, i) => ({
-            id: `post-${i}`,
-            author_id: "trainer",
-            author_name: "Trainer",
-            trybe: "coach-trainer",
-            kind: i === 0 ? "Poll" : "Win",
-            text: `Post ${i}`,
-            created_at: "2026-10-31T00:00:00Z",
-            visibility: "private",
-          }));
-          return Promise.resolve({
-            data:
-              table === "posts"
-                ? all.slice(
-                    request.range?.[0] ?? 0,
-                    (request.range?.[1] ?? 44) + 1,
-                  )
-                : [],
-            error: null,
-          }).then(resolve);
-        },
+      const query = {
+        select: () => query, order: () => query,
+        in: (_key: string, ids: string[]) => { request.ids = ids; return query; },
+        then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(resolve),
       };
-      return b;
+      return query;
     },
   },
 }));

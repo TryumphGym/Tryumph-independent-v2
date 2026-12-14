@@ -1,3 +1,4 @@
+import { reportRuntimeError } from "./runtime-reporting";
 import {
   createContext,
   useCallback,
@@ -406,7 +407,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       if (version !== profileLoadVersion.current) return;
       if (error) {
-        console.error("[Tryumph] Profile load failed:", error);
+        reportRuntimeError(error, { boundary: "profile_read" });
         return;
       }
       if (data) {
@@ -502,7 +503,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!Object.keys(patch).length) return;
       saveTimer.current = setTimeout(() => {
         void writeProfile(userId, patch).catch((error) =>
-          console.error("[Tryumph] Automatic profile save failed:", error),
+          reportRuntimeError(error, { boundary: "profile_write" }),
         );
       }, 600);
     } else {

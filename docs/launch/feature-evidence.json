@@ -201,13 +201,13 @@
   },
   "Enforce visibility rules server-side": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "All, Following, Discover, group and linked-post workflows use one server-selected feed.",
+    "backend": "0199 binds the account to the session and applies persisted follows, audience and pagination within existing Postgres RLS.",
+    "local": "Locally verified in the consolidated Trybe and protected-document batch",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Finish feed aggregation and invitation-only permissions."
+    "remaining": "Database and browser verification cover invitations, anonymous discovery, entitlement revocation and focused-post denial. Hosted rollout and smoke checks remain."
   },
   "Subscriber-exclusive posts where the member has the necessary entitlement": {
     "origin": "Existing",
@@ -541,13 +541,13 @@
   },
   "Secure PDF delivery": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Entitled members can view or download the same approved file through the protected reader.",
+    "backend": "The authenticated handler uses independent file approval and enrolment checks and issues no-store replies with exact-origin, exact-object, short-lived links.",
+    "local": "Locally verified in the consolidated Trybe and protected-document batch",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Operator workflow and authorized short-link delivery with gates approved."
+    "remaining": "Private bucket, approval and entitlements passed isolated SQL tests. The signer contract rejects incorrect origin, object and expiry. Hosted scanner operation and storage verification remain gated."
   },
   "Signed URL expiration": {
     "origin": "Existing",
@@ -5534,8 +5534,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Founder HQ has separate safety, payment and operational work queues",
-    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue",
-    "local": "Founder HQ navigation, payment and reporting source review",
+    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
+    "local": "Founder HQ navigation, payment and reporting source review Runtime reporting regressions verify data minimization.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify queue priority, alert classes and production monitoring coverage."
@@ -5782,13 +5782,13 @@
   },
   "Preserve automatic official trainer Trybes and subscriber-exclusive Trybes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Verified trainer rooms include separate public and subscriber audience views",
-    "backend": "Trainer-group identity and subscriber allowances are checked separately from membership",
-    "local": "Creator marketplace and subscriber entitlement regressions",
+    "implementation": "Fully implemented",
+    "frontend": "Existing trainer Trybes retain addressable free community, public and subscriber feeds.",
+    "backend": "The server applies joined-group and paid-tier access without changing trainer group IDs, memberships or checkout.",
+    "local": "Locally verified in the consolidated Trybe and protected-document batch",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "No standalone subscriber Trybe entity. Verify the existing audience workflow meets the approved experience."
+    "remaining": "Verified existing trainer-room identity and protected audience selection; hosted checks remain."
   },
   "Announcements": {
     "origin": "Existing",
@@ -6884,8 +6884,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Demand surfaces display aggregate totals, and business analytics displays unread counts separately.",
-    "backend": "0068 discards sensitive search input and profile preferences. 0069 uses message counts, without message bodies.",
-    "local": "Source reviewed",
+    "backend": "0068 discards sensitive search input and profile preferences. 0069 uses message counts, without message bodies. Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
+    "local": "Source reviewed Runtime reporting regressions verify data minimization.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Audit every analytics emitter and vendor payload before release."
@@ -7292,13 +7292,13 @@
   },
   "Subscriber Trybes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Trainer Trybes distinguish paid subscriber content from open community participation.",
-    "backend": "Subscriber audience checks preserve active entitlements on exclusive posts.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "The member benefit opens a separately addressable subscriber feed in the trainer Trybe, with explicit restricted and empty states.",
+    "backend": "Viewer-bound feed uses the current paid-tier subscriber-post entitlement for exclusive and dual-audience posts, including focused links.",
+    "local": "Locally verified in the consolidated Trybe and protected-document batch",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify whether separate dedicated subscriber rooms are required and complete hosted audience coverage."
+    "remaining": "Active, refunded, anonymous and outsider cases passed in isolated PostgreSQL. Hosted acceptance remains."
   },
   "Experience": {
     "origin": "Existing",
@@ -7534,8 +7534,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Public SDK publishable keys are distinct from server secrets.",
-    "backend": "Worker runtime references server-only provider credentials; documented QA/prod isolation and separate signing bindings.",
-    "local": "CONFIGURATION.md, stripe reliability mode tests, LiveKit isolation tests and server-only client modules.",
+    "backend": "Worker runtime references server-only provider credentials; documented QA/prod isolation and separate signing bindings. Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
+    "local": "CONFIGURATION.md, stripe reliability mode tests, LiveKit isolation tests and server-only client modules. Runtime reporting regressions verify data minimization.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Capture release-candidate secret/bundle/log audit and confirm live credentials are provisioned in production only after approval."

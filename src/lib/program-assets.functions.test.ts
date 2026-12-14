@@ -6,6 +6,7 @@ const f = vi.hoisted(() => ({
   rpc: vi.fn(),
   from: vi.fn(),
   sign: vi.fn(),
+  header: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
@@ -17,12 +18,19 @@ vi.mock("@tanstack/react-start", () => ({
     return builder;
   },
 }));
+vi.mock("@tanstack/react-start/server", () => ({
+  setResponseHeader: f.header,
+}));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({
   requireSupabaseAuth: {},
 }));
 vi.mock("./runtime-env.server", () => ({
   runtimeEnv: (name: string) =>
-    name === "PROGRAM_DOWNLOADS_VERIFIED" && f.enabled ? "true" : undefined,
+    name === "SUPABASE_URL"
+      ? "https://storage.example"
+      : name === "PROGRAM_DOWNLOADS_VERIFIED" && f.enabled
+        ? "true"
+        : undefined,
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { rpc: f.rpc, storage: { from: f.from } },
@@ -47,16 +55,27 @@ const input = {
   data: { editionId: "edition", assetId: "asset" },
 };
 
+const signedUrl = (
+  expires: number,
+  origin = "https://storage.example",
+  path = "trainer/guide.pdf",
+) =>
+  `${origin}/storage/v1/object/sign/program-downloads/${path}?token=header.` +
+  Buffer.from(JSON.stringify({ exp: expires })).toString("base64url") +
+  ".signature";
+let validUrl: string;
+
 beforeEach(() => {
   vi.resetAllMocks();
   f.enabled = true;
+  validUrl = signedUrl(Math.floor(Date.now() / 1000) + 120);
   f.rpc.mockResolvedValue({
     data: [{ path: "trainer/guide.pdf", deadline: null }],
     error: null,
   });
   f.from.mockReturnValue({ createSignedUrl: f.sign });
   f.sign.mockResolvedValue({
-    data: { signedUrl: "https://storage.example/signed" },
+    data: { signedUrl: validUrl },
   });
 });
 
@@ -64,9 +83,8 @@ it.each(["view", "download"] as const)(
   "requires the same entitlement for PDF %s before issuing a short link",
   async (disposition) => {
     const request = { ...input, data: { ...input.data, disposition } };
-    await expect(issue(request)).resolves.toBe(
-      "https://storage.example/signed",
-    );
+    await expect(issue(request)).resolves.toBe(validUrl);
+    expect(f.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
     expect(f.rpc).toHaveBeenCalledExactlyOnceWith("program_asset_access", {
       p_user: "synthetic-member",
       p_edition: "edition",
@@ -119,20 +137,22 @@ it("discards time-limited Storage URLs that overrun the entitlement or cannot be
     ],
     error: null,
   });
-  const urlExpiringAt = (exp: number) =>
-    "https://storage.example/signed?token=header." +
-    Buffer.from(JSON.stringify({ exp })).toString("base64url") +
-    ".signature";
 
   f.sign.mockResolvedValueOnce({
-    data: { signedUrl: urlExpiringAt(accessEnd + 1) },
+    data: { signedUrl: signedUrl(accessEnd + 1) },
   });
   await expect(issue(request)).rejects.toThrow("Download unavailable");
-  await expect(issue(request)).rejects.toThrow("Download unavailable"); // No expiry.
   f.sign.mockResolvedValueOnce({
-    data: { signedUrl: urlExpiringAt(accessEnd) },
+    data: {
+      signedUrl:
+        "https://storage.example/storage/v1/object/sign/program-downloads/trainer/guide.pdf",
+    },
   });
-  await expect(issue(request)).resolves.toBe(urlExpiringAt(accessEnd));
+  await expect(issue(request)).rejects.toThrow("Download unavailable");
+  f.sign.mockResolvedValueOnce({
+    data: { signedUrl: signedUrl(accessEnd) },
+  });
+  await expect(issue(request)).resolves.toBe(signedUrl(accessEnd));
 
   f.sign.mockClear();
   f.rpc.mockResolvedValue({
@@ -161,9 +181,7 @@ it("requires database-authorized review access before signing a preview", async 
   expect(f.sign).not.toHaveBeenCalled();
 
   f.rpc.mockResolvedValue({ data: "trainer/guide.pdf", error: null });
-  await expect(preview(request)).resolves.toBe(
-    "https://storage.example/signed",
-  );
+  await expect(preview(request)).resolves.toBe(validUrl);
   expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
     download: false,
   });
@@ -171,8 +189,23 @@ it("requires database-authorized review access before signing a preview", async 
   f.sign.mockClear();
   await expect(
     preview({ ...request, context: { userId: "trainer" } }),
-  ).resolves.toBe("https://storage.example/signed");
+  ).resolves.toBe(validUrl);
   expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
     download: true,
   });
+});
+
+it("rejects a different origin or object even for perpetual access", async () => {
+  const request = {
+    ...input,
+    data: { ...input.data, disposition: "view" as const },
+  };
+  const expires = Math.floor(Date.now() / 1000) + 120;
+  for (const url of [
+    signedUrl(expires, "https://elsewhere.invalid"),
+    signedUrl(expires, undefined, "trainer/other.pdf"),
+  ]) {
+    f.sign.mockResolvedValueOnce({ data: { signedUrl: url } });
+    await expect(issue(request)).rejects.toThrow("Download unavailable");
+  }
 });

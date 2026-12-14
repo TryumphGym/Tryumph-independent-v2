@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { followedTrainerIds, isFromFollowedTrainer } from "./trybe-feed";
 
 export function useUserId() {
   const [id, setId] = useState<string | null>(null);
@@ -103,14 +102,13 @@ export function usePosts(
   followed: readonly string[] = [],
 ) {
   const [posts, setPosts] = useState<CPost[]>([]),
-    [page, setPage] = useState(0),
+    [paging, setPaging] = useState({ key: "", page: 0 }),
     [hasMore, setHasMore] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [version, setVersion] = useState(0),
     [attempt, setAttempt] = useState(0);
-  const joinedKey = JSON.stringify(joined),
-    followedKey = JSON.stringify(selected === "following" || selected === "all" ? followed : []),
+  const followedKey = JSON.stringify(selected === "following" || selected === "all" ? followed : []),
     contextKey = JSON.stringify([
       me,
       selected,
@@ -121,68 +119,29 @@ export function usePosts(
       audience,
     ]);
   const [snapshotKey, setSnapshotKey] = useState("");
-  useEffect(() => {
-    setPosts([]);
-    setPage(0);
-  }, [me, selected, joinedKey, followedKey, version, focusId, audience]);
+  const page = paging.key === contextKey ? paging.page : 0;
   useEffect(() => {
     let active = true;
+    const request = new AbortController();
     setLoading(true);
     setError("");
     void (async () => {
       try {
-        const followedAuthors = followedTrainerIds(JSON.parse(followedKey));
-        const groups: string[] = [...JSON.parse(joinedKey), "official"];
-        if (selected === "following" && !followedAuthors.length) {
-          setSnapshotKey(contextKey);
-          setPosts([]);
-          setHasMore(false);
-          return;
-        }
-        let query = supabase
-          .from("posts")
-          .select("*")
-          .order("is_pinned", { ascending: false })
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: false })
-          .range(page * 20, page * 20 + 20);
-        if (selected === "following")
-          query = query.in("author_id", followedAuthors).eq("official", false);
-        else if (selected === "discover") query = query.eq("visibility", "public");
-        else if (selected === "all" && (followedAuthors.length || me)) {
-          const groupList = groups.map((id) => '"' + id.replace(/["\\]/g, "\\$&") + '"').join(",");
-          const trainerList = followedAuthors.join(",");
-          const branches=[`trybe.in.(${groupList})`];
-          if(trainerList)branches.push(`and(author_id.in.(${trainerList}),official.eq.false)`);
-          // RLS independently checks current subscriber-post entitlement; no new grants.
-          if(me)branches.push("audience.eq.subscribers");
-          query = query.or(branches.join(","));
-        } else if (selected === "all") query = query.in("trybe", groups);
-        else query = query.eq("trybe", selected);
-        if (audience === "public") query = query.eq("visibility", "public");
-        else if (audience === "subscribers")
-          query = query.in("audience", ["subscribers", "both"]);
-        else if (audience === "community")
-          query = query.neq("audience", "subscribers");
-        const r = await query;
+        const scope = {
+          p_owner: me,
+          p_feed: selected,
+          p_page: page,
+          ...(audience ? { p_audience: audience } : {}),
+        };
+        const r = await supabase.rpc("read_trybe_feed", scope).abortSignal(request.signal);
         if (r.error) throw r.error;
         let rows = r.data.slice(0, 20);
-        if (focusId && page === 0 && !rows.some((p) => p.id === focusId)) {
-          const focus = await supabase
-            .from("posts")
-            .select("*")
-            .eq("id", focusId)
-            .maybeSingle();
+        if (focusId && page === 0 && !rows.some((post) => post.id === focusId)) {
+          const focus = await supabase.rpc("read_trybe_feed", {
+            ...scope, p_focus: focusId,
+          }).abortSignal(request.signal);
           if (focus.error) throw focus.error;
-          if (
-            focus.data &&
-            (selected === "following"
-              ? isFromFollowedTrainer(focus.data, followedAuthors)
-              : selected === "all" || selected === "discover"
-                ? selected !== "discover" || focus.data.visibility === "public"
-                : focus.data.trybe === selected)
-          )
-            rows = [focus.data, ...rows];
+          rows = [...focus.data, ...rows];
         }
         const ids = rows.map((p) => p.id);
         const [l, c] = ids.length
@@ -221,40 +180,29 @@ export function usePosts(
               ],
         );
         setHasMore(r.data.length > 20);
-      } catch (e) {
+      } catch {
         if (active) setError("Community posts could not load. Please retry.");
-        console.error("Trybe feed unavailable", e);
       } finally {
         if (active) setLoading(false);
       }
     })();
     return () => {
       active = false;
+      request.abort();
     };
-  }, [
-    me,
-    selected,
-    joinedKey,
-    followedKey,
-    page,
-    version,
-    focusId,
-    contextKey,
-    audience,
-    attempt,
-  ]);
+  }, [me, selected, page, focusId, contextKey, audience, attempt]);
   return {
     posts: snapshotKey === contextKey ? posts : [],
     reload: () => {
-      setPage(0);
       setVersion((n) => n + 1);
     },
-    hasMore,
+    hasMore: snapshotKey === contextKey && hasMore,
     loading,
     error,
     retry: () => setAttempt((n) => n + 1),
     loadMore: () => {
-      if (!loading && hasMore && !error) setPage(page + 1);
+      if (snapshotKey === contextKey && !loading && hasMore && !error && page < 1000)
+        setPaging({ key: contextKey, page: page + 1 });
     },
   };
 }

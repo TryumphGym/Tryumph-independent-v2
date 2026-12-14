@@ -5583,6 +5583,10 @@ export type Database = {
       }
       issue_spotlight_placement: { Args: { p_actor: string }; Returns: Json }
       record_spotlight_delivery: { Args: { p_actor: string; p_slot: string; p_event: string }; Returns: boolean }
+      read_trybe_feed: {
+        Args: { p_owner: string | null; p_feed: string; p_page?: number; p_audience?: string; p_focus?: string }
+        Returns: Database["public"]["Tables"]["posts"]["Row"][]
+      }
       read_spotlight_placement: { Args: { p_campaign: string; p_trainer: string | null }; Returns: Json }
       save_spotlight_draft_for_account: { Args: { p_owner:string; p_type:string; p_target:string; p_package:string; p_budget:number; p_tags:string[]; p_id?:string; p_cancel?:boolean }; Returns:string };
       save_spotlight_draft: {

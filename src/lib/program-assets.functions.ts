@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const registerProgramAsset = createServerFn({ method: "POST" })
@@ -63,11 +64,26 @@ export const reviewProgramAsset = createServerFn({ method: "POST" })
     if (r.error) throw new Error(r.error.message);
     return true;
   });
-function verifyBoundedDownload(url: string, deadline: number) {
+function verifyBoundedDownload(
+  url: string,
+  baseUrl: string,
+  path: string,
+  deadline: number,
+) {
   try {
     // Storage computes relative TTL on its clock. Check the returned expiry
     // before sharing a link that might outlast the entitlement.
-    const payload = new URL(url).searchParams.get("token")?.split(".")[1];
+    const signed = new URL(url);
+    const storage = new URL(baseUrl);
+    if (
+      signed.origin !== storage.origin ||
+      signed.username ||
+      signed.password ||
+      decodeURIComponent(signed.pathname) !==
+        `/storage/v1/object/sign/program-downloads/${path}`
+    )
+      return false;
+    const payload = signed.searchParams.get("token")?.split(".")[1];
     const expires = payload
       ? JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))?.exp
       : undefined;
@@ -93,11 +109,14 @@ export const getProgramDownload = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
     const { runtimeEnv } = await import("./runtime-env.server");
     if (runtimeEnv("PROGRAM_DOWNLOADS_VERIFIED") !== "true")
       throw new Error("Protected PDF delivery awaits verified setup");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
+    const storageUrl = runtimeEnv("SUPABASE_URL");
+    if (!storageUrl) throw new Error("Download unavailable");
     const access = await supabaseAdmin.rpc("program_asset_access", {
       p_user: context.userId,
       p_edition: data.editionId,
@@ -114,6 +133,7 @@ export const getProgramDownload = createServerFn({ method: "POST" })
         : Math.min(120, Math.floor((deadline - Date.now()) / 1000));
     if (!Number.isFinite(seconds) || seconds < 1)
       throw new Error("Access expired");
+    const maxExpiry = Math.min(deadline ?? Infinity, Date.now() + 125_000);
     const r = await supabaseAdmin.storage
       .from("program-downloads")
       .createSignedUrl(
@@ -123,7 +143,12 @@ export const getProgramDownload = createServerFn({ method: "POST" })
       );
     if (
       r.error ||
-      (deadline !== null && !verifyBoundedDownload(r.data.signedUrl, deadline))
+      !verifyBoundedDownload(
+        r.data.signedUrl,
+        storageUrl,
+        asset.path,
+        maxExpiry,
+      )
     )
       throw new Error("Download unavailable");
     return r.data.signedUrl;
@@ -132,6 +157,7 @@ export const previewProgramAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const r = await supabaseAdmin.rpc("program_pdf_review_path", {
