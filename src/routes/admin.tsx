@@ -1,3 +1,4 @@
+import { PrivilegedMfaChallenge } from "@/components/PrivilegedMfaChallenge";
 import { AdminQueueStatus, type AdminQueueState } from "@/components/AdminQueueStatus";
 import { SpotlightAdmin } from "@/components/TryumphSpotlight";
 import {
@@ -84,7 +85,7 @@ function Admin() {
 }
 
 function AdminAccountScope({ me }: { me: string | null }) {
-  const [access, setAccess] = useState<"loading" | "allowed" | "denied" | "error">("loading");
+  const [access, setAccess] = useState<"loading" | "allowed" | "denied" | "error" | "mfa">("loading");
   const [attempt, setAttempt] = useState(0);
   const { section: hqTab, destination } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -189,10 +190,18 @@ function AdminAccountScope({ me }: { me: string | null }) {
     let current = true;
     void supabase
       .rpc("has_role", { _user_id: me, _role: "admin" })
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (!current) return;
         if (error) { setAccess("error"); return; }
-        setAccess(data === true ? "allowed" : "denied");
+        if (data === true) { setAccess("allowed"); return; }
+        try {
+          const challenge = await supabase.rpc("privileged_mfa_required");
+          if (!current) return;
+          if (challenge.error) { setAccess("error"); return; }
+          setAccess(challenge.data === true ? "mfa" : "denied");
+        } catch {
+          if (current) setAccess("error");
+        }
       }, () => { if (current) setAccess("error"); });
     return () => {
       current = false;
@@ -255,6 +264,12 @@ function AdminAccountScope({ me }: { me: string | null }) {
         setAttempt((value) => value + 1);
       }}>Retry access check</button>
     </section>
+  );
+  if (access === "mfa" && me) return (
+    <PrivilegedMfaChallenge key={me} owner={me} onVerified={() => {
+      setAccess("loading");
+      setAttempt(value => value + 1);
+    }} />
   );
   if (access !== "allowed")
     return (

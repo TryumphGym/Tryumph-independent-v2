@@ -1,3 +1,4 @@
+import { isBoundedStorageGrant } from "./storage-grant.server";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -64,39 +65,6 @@ export const reviewProgramAsset = createServerFn({ method: "POST" })
     if (r.error) throw new Error(r.error.message);
     return true;
   });
-function verifyBoundedDownload(
-  url: string,
-  baseUrl: string,
-  path: string,
-  deadline: number,
-) {
-  try {
-    // Storage computes relative TTL on its clock. Check the returned expiry
-    // before sharing a link that might outlast the entitlement.
-    const signed = new URL(url);
-    const storage = new URL(baseUrl);
-    if (
-      signed.origin !== storage.origin ||
-      signed.username ||
-      signed.password ||
-      decodeURIComponent(signed.pathname) !==
-        `/storage/v1/object/sign/program-downloads/${path}`
-    )
-      return false;
-    const payload = signed.searchParams.get("token")?.split(".")[1];
-    const expires = payload
-      ? JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))?.exp
-      : undefined;
-    return (
-      Number.isSafeInteger(expires) &&
-      expires * 1000 <= deadline &&
-      expires * 1000 > Date.now()
-    );
-  } catch {
-    return false;
-  }
-}
-
 export const getProgramDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -143,9 +111,10 @@ export const getProgramDownload = createServerFn({ method: "POST" })
       );
     if (
       r.error ||
-      !verifyBoundedDownload(
+      !isBoundedStorageGrant(
         r.data.signedUrl,
         storageUrl,
+        "program-downloads",
         asset.path,
         maxExpiry,
       )

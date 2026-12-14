@@ -39,3 +39,36 @@ it("requires adequate cohorts and counts distinct repeated zero-supply days",asy
     await expect(db.query("SELECT founder_demand_snapshot(8)")).rejects.toThrow(/Unsupported reporting period/);
   }finally{await db.close();}
 },60000);
+
+it("prioritizes safety and payment before limiting the queue, and protects the RPC", async () => {
+  const db = await createTestDatabase("0207_prioritize_support_delivery.sql");
+  const member = crypto.randomUUID();
+  try {
+    await db.query("INSERT INTO auth.users(id,email) VALUES($1,'fixture@invalid.test')",[member]);
+    await db.exec(`
+      INSERT INTO contact_delivery_requests(request_id,requester_hash,payload_hash,topic,status,created_at,lease_until)
+      SELECT gen_random_uuid(),repeat('a',64),repeat('b',64),'General question','failed',now()-interval '2 days',now()
+      FROM generate_series(1,55);
+      INSERT INTO contact_delivery_requests(request_id,requester_hash,payload_hash,topic,status,created_at,lease_until)
+      VALUES (gen_random_uuid(),repeat('c',64),repeat('d',64),'Billing question','failed',now()-interval '1 day',now()),
+        (gen_random_uuid(),repeat('e',64),repeat('f',64),'Report safety or abuse','pending',now(),now()-interval '1 hour'),
+        (gen_random_uuid(),repeat('e',64),repeat('f',64),'Refund request','sent',now(),now());
+    `);
+    const query = "SELECT * FROM read_prioritized_support_delivery($1)";
+    await expect(asUser(db,member,query,["all"])).rejects.toThrow(/permission denied/);
+    await db.exec("SET ROLE service_role");
+    const all = (await db.query(query,["all"])).rows;
+    expect(all).toHaveLength(51);
+    expect(all.slice(0,3)).toMatchObject([
+      { topic:"Report safety or abuse", status:"pending" },
+      { topic:"Billing question", status:"failed" },
+      { topic:"General question", status:"failed" },
+    ]);
+    expect(Object.keys(all[0]!).sort()).toEqual([
+      "attempts","created_at","lease_until","request_id","status","topic",
+    ]);
+    expect((await db.query(query,["urgent"])).rows).toHaveLength(2);
+    expect((await db.query(query,["stale"])).rows).toMatchObject([{topic:"Report safety or abuse"}]);
+    await expect(db.query(query,["unknown"])).rejects.toThrow(/Invalid support queue scope/);
+  } finally { await db.close(); }
+}, 90_000);

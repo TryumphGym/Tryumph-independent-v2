@@ -12,6 +12,7 @@ const sections = {
   membership_payments: "Membership payment receipts",
   checkout_receipts: "Token, live class and legacy booking receipts",
   private_receipts: "Private coaching receipts",
+  coaching_access: "Coaching data access history",
 };
 const schema = z.object({
   section: z.string(),

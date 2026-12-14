@@ -4495,6 +4495,14 @@ export type Database = {
       my_creator_content_schedule: { Args: { p_owner: string; p_from: string; p_until: string }; Returns: { kind:string; item_id:string; title:string; scheduled_for:string; state:string }[] };
       search_program_directory: { Args: { p_query?: string; p_format?: string; p_access?: string; p_min_price?: number; p_max_price?: number; p_difficulty?: string; p_goals?: string[]; p_equipment?: string; p_max_weeks?: number; p_max_daily_minutes?: number; p_category?: string; p_trainer?: string; p_sort?: string; p_preferred_goal?: string; p_preferred_difficulty?: string; p_page?: number }; Returns: { id:string; trainer_id:string; trainer_name:string; title:string; description:string; cover_url:string; media_format:string; duration_weeks:number; difficulty:string; access_mode:string; price_cents:number; access_period:string; daily_minutes:number|null; popularity_floor:number|null }[] };
       founder_demand_snapshot: { Args: { p_days?: number }; Returns: Json };
+      read_prioritized_support_delivery: {
+        Args: { p_scope: string };
+        Returns: {
+          request_id: string; topic: string | null; status: string; attempts: number;
+          created_at: string; lease_until: string;
+        }[];
+      };
+      privileged_mfa_required: { Args: never; Returns: boolean };
       founder_support_delivery_summary: { Args: never; Returns: Json };
       founder_marketplace_receipt_summary: { Args: { p_from: string; p_until: string }; Returns: Json };
       claim_contact_delivery: {

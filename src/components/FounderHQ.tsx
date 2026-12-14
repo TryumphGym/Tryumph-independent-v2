@@ -20,6 +20,7 @@ import { FounderOperatingRecords } from "./FounderOperatingRecords";
 import { discoveryLabels } from "@/lib/discovery";
 import { FounderMemberActivity } from "./FounderMemberActivity";
 import { FounderMemberActivation } from "./FounderMemberActivation";
+import { sumMeasuredCounts } from "@/lib/founder-panel-status";
 import { FounderOperationalAlerts } from "./FounderOperationalAlerts";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
@@ -66,7 +67,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
         },
         {
           name: "Safety reports",
-          count: snapshot.openReports + snapshot.openAppeals,
+          count: sumMeasuredCounts(snapshot.openReports, snapshot.openAppeals),
           destination: "hq-safety",
           detail: "Open reports and moderation appeals",
         },
@@ -148,7 +149,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
                   className="mb-2 h-4 w-4 text-primary"
                   aria-hidden="true"
                 />
-                <div className="text-2xl font-bold tabular-nums">{value}</div>
+                <div className="text-2xl font-bold tabular-nums">{value ?? "Unavailable"}</div>
                 <p className="text-xs text-muted-foreground">{label}</p>
               </div>
             ))}
@@ -242,7 +243,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
                   <div className="flex items-center justify-between gap-3">
                     <h4 className="font-semibold">{item.name}</h4>
                     <span className="chip tabular-nums">
-                      {item.count} pending
+                      {item.count === null ? "Unavailable" : `${item.count} pending`}
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -291,14 +292,14 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
                 >
                   <span>{label}</span>
                   <span className={enabled ? "font-medium" : "text-muted-foreground"}>
-                    {enabled ? "Enabled in database" : "Disabled"}
+                    {enabled === null ? "Unavailable" : enabled ? "Enabled in database" : "Disabled"}
                   </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {snapshot.queuedContactRequests > 0 && (
+          {snapshot.queuedContactRequests !== null && snapshot.queuedContactRequests > 0 && (
             <p role="status" className="text-sm">
               {snapshot.queuedContactRequests} contact delivery request(s)
               are waiting for processing. Check Resend and server logs before

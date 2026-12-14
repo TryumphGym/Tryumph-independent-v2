@@ -26,7 +26,7 @@ function alertsFromCounts(counts: AlertCounts): OperationalAlert[] {
     },
     {
       label: "Urgent support requests with unconfirmed delivery",
-      count: support?.urgentUnconfirmed ?? 0,
+      count: support?.urgentUnconfirmed ?? null,
       detail: "Check the delivery status of safety, billing and refund requests.",
       destination: "hq-support-delivery" as const,
     },
@@ -44,17 +44,17 @@ function alertsFromCounts(counts: AlertCounts): OperationalAlert[] {
     },
     {
       label: "Support emails with failed delivery",
-      count: support?.failed ?? 0,
+      count: support?.failed ?? null,
       detail: "Check recent delivery failures by support category.",
       destination: "hq-support-delivery" as const,
     },
     {
       label: "Support deliveries past their processing window",
-      count: support?.stalePending ?? 0,
+      count: support?.stalePending ?? null,
       detail: "Check whether processing stalled before any manual retry.",
       destination: "hq-support-delivery" as const,
     },
-  ].filter(({ count }) => count > 0);
+  ].filter((entry): entry is OperationalAlert => entry.count !== null && entry.count > 0);
 }
 
 export function FounderOperationalAlerts({
@@ -66,6 +66,11 @@ export function FounderOperationalAlerts({
 }) {
   const headingId = useId();
   const alerts = alertsFromCounts(counts);
+  const missing = [
+    counts.openReports === null && "safety reports",
+    counts.openAppeals === null && "moderation appeals",
+    counts.pendingRefunds === null && "refund operations",
+  ].filter(Boolean);
 
   return (
     <section className="space-y-3 rounded-lg border p-4" aria-labelledby={headingId}>
@@ -79,6 +84,7 @@ export function FounderOperationalAlerts({
           Support delivery status is unavailable. Refresh the overview to try again.
         </p>
       )}
+      {missing.length > 0 && <p role="status" className="text-sm">Unavailable sources: {missing.join(", ")}.</p>}
       {alerts.length > 0 ? (
         <ol className="space-y-2">
           {alerts.map(({ label, count, detail, destination }) => (
@@ -99,7 +105,11 @@ export function FounderOperationalAlerts({
           ))}
         </ol>
       ) : (
-        <p className="text-sm">No alerts in the queues checked.</p>
+        <p className="text-sm">
+          {missing.length === 3 && counts.supportDelivery === null
+            ? "No operational queue could be checked."
+            : "No alerts in the queues checked."}
+        </p>
       )}
     </section>
   );

@@ -1,3 +1,4 @@
+import { isBoundedStorageGrant } from "./storage-grant.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
@@ -20,7 +21,8 @@ export async function signVideoPath(
   if (path.startsWith("bunny:")) {
     const match = /^bunny:(\d+):([a-f0-9-]{36})$/i.exec(path);
     const key = runtimeEnv("BUNNY_STREAM_TOKEN_KEY");
-    if (!match || !key || match[1] === runtimeEnv("BUNNY_PROGRAM_LIBRARY_ID"))
+    if (!match || !key || match[1] !== runtimeEnv("BUNNY_STREAM_LIBRARY_ID")
+      || match[1] === runtimeEnv("BUNNY_PROGRAM_LIBRARY_ID"))
       throw new Error("Secure video playback is not configured");
     const expires = expiry / 1000;
     const bytes = await crypto.subtle.digest(
@@ -32,10 +34,14 @@ export async function signVideoPath(
       .join("");
     return `https://iframe.mediadelivery.net/embed/${match[1]}/${match[2]}?token=${token}&expires=${expires}&autoplay=true`;
   }
+  const baseUrl = runtimeEnv("SUPABASE_URL");
+  const ttl = Math.floor((expiry - Date.now()) / 1000) - 3;
+  if (!baseUrl || ttl < 1) throw new Error("Unable to open this workout");
   const signed = await supabaseAdmin.storage
     .from("videos")
-    .createSignedUrl(path, Math.floor((expiry - Date.now()) / 1000));
-  if (signed.error || !signed.data?.signedUrl)
+    .createSignedUrl(path, ttl);
+  if (signed.error || !signed.data?.signedUrl ||
+    !isBoundedStorageGrant(signed.data.signedUrl, baseUrl, "videos", path, expiry))
     throw new Error("Unable to open this workout");
   return signed.data.signedUrl;
 }

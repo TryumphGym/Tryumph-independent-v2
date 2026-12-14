@@ -36,3 +36,16 @@ it("uses the same section selection and active state in desktop and compact navi
   });
   expect(onSelect.mock.calls).toEqual([["overview"], ["operations"]]);
 });
+
+
+it("moves focus to the selected section heading after desktop or mobile navigation", () => {
+  const select = vi.fn();
+  const view = render(<HQNavigation active="overview" onSelect={select}>Content</HQNavigation>);
+  fireEvent.click(screen.getByRole("button",{name:"Approvals"}));
+  expect(select).toHaveBeenLastCalledWith("reviews");
+  view.rerender(<HQNavigation active="reviews" onSelect={select}>Content</HQNavigation>);
+  expect(screen.getByRole("heading",{name:"Approvals"})).toHaveFocus();
+  fireEvent.change(screen.getByLabelText("HQ section"), {target:{value:"safety"}});
+  view.rerender(<HQNavigation active="safety" onSelect={select}>Content</HQNavigation>);
+  expect(screen.getByRole("heading",{name:"Safety & moderation"})).toHaveFocus();
+});

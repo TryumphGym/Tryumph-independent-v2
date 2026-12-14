@@ -17,7 +17,7 @@ function Queue({owner}:{owner:string}){
  return <details className="rounded border p-3" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary className="cursor-pointer font-semibold">Investigate individual delivery requests</summary>
   {open&&<section className="mt-3 space-y-3" aria-label="Support delivery investigation">
-   <p className="text-sm text-muted-foreground">Oldest requests first. Begin with safety and payment requests. Delivery status is not case resolution, and a provider receipt does not establish inbox delivery. Only request metadata is shown; no message, email address or private account record is retrieved.</p>
+   <p className="text-sm text-muted-foreground">Safety requests come first, followed by payment requests. Within each priority, the oldest request comes first. Delivery status is not case resolution, and a provider receipt does not establish inbox delivery. Only request metadata is shown; no message, email address or private account record is retrieved.</p>
    <label className="block text-sm">Delivery queue filter<select className="field" value={scope} onChange={e=>setScope(e.target.value as Scope)}>{Object.entries(scopes).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
    <button type="button" className="btn btn-outline" disabled={query.isFetching} onClick={()=>void query.refetch()}>Refresh delivery queue</button>
    {query.isPending&&<p role="status">Checking delivery requests…</p>}

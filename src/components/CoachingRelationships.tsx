@@ -14,12 +14,13 @@ const journalScopes = [
   "endurance",
 ] as const;
 type JournalScope = (typeof journalScopes)[number];
-const scopes = ["goal", "fitness_goals", "workout_history", ...journalScopes] as const;
+const scopes = ["goal", "fitness_goals", "workout_history", "core_observations", ...journalScopes] as const;
 type Scope = (typeof scopes)[number];
 const labels: Record<Scope, string> = {
   goal: "Current fitness goal",
   fitness_goals: "All fitness goal titles and completion marks (including future goals)",
   workout_history: "Manually logged workouts",
+  core_observations: "Diastasis recti measurements and dates only",
   weight: "Weight history",
   body_measurement: "Body measurements",
   strength: "Strength history",
@@ -39,6 +40,12 @@ const progressSchema = z.union([
     workouts: z.array(z.object({ title: z.string(), logged_at: z.string() })),
   }),
   z.object({ entries: z.array(journalEntry) }),
+  z.object({ core: z.array(z.object({
+    observed_on: z.iso.date(),
+    above_cm: z.number().nullable(),
+    at_cm: z.number().nullable(),
+    below_cm: z.number().nullable(),
+  })).max(50) }),
 ]);
 
 const amount = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
@@ -406,6 +413,25 @@ function RelationshipPanel({
                 <p>{visible.progress.goal || "No goal entered."}</p>
               ) : "goals" in visible.progress ? (
                 <><p className="text-xs text-muted-foreground">Up to 100 recent goal titles and completion marks. No associated metrics or notes are included.</p>{visible.progress.goals.length?<ul className="list-inside list-disc">{visible.progress.goals.map((g,i)=><li key={i}>{g.title} · {g.completed?"Marked complete":"In progress"}</li>)}</ul>:<p>No fitness goals entered.</p>}</>
+              ) : "core" in visible.progress ? (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Member-recorded measurements for reference. Private notes and symptoms are
+                    excluded. These observations do not establish a diagnosis or recovery.
+                  </p>
+                  {visible.progress.core.length ? (
+                    <ul className="list-inside list-disc">
+                      {visible.progress.core.map((entry, index) => (
+                        <li key={`${entry.observed_on}:${index}`}>
+                          <time dateTime={entry.observed_on}>{entry.observed_on}</time>
+                          {entry.above_cm !== null && ` · Above: ${amount.format(entry.above_cm)} cm`}
+                          {entry.at_cm !== null && ` · At: ${amount.format(entry.at_cm)} cm`}
+                          {entry.below_cm !== null && ` · Below: ${amount.format(entry.below_cm)} cm`}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p>No shared measurements yet.</p>}
+                </>
               ) : "workouts" in visible.progress ? (
                 <ul className="list-inside list-disc">
                   {visible.progress.workouts.map((entry, index) => (

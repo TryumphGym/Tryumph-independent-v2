@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   BarChart3,
   ClipboardCheck,
@@ -93,6 +93,22 @@ export function HQNavigation({
   children: ReactNode;
 }) {
   const current = HQ_SECTIONS.find((x) => x.id === active)!;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const requested = useRef<HQSection | null>(null);
+  useEffect(() => {
+    if (requested.current !== active) return;
+    requested.current = null;
+    heading.current?.focus();
+  }, [active]);
+
+  function select(section: HQSection) {
+    if (section === active) {
+      heading.current?.focus();
+      return;
+    }
+    requested.current = section;
+    onSelect(section);
+  }
   return (
     <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside aria-label="Tryumph HQ navigation" className="hidden lg:block">
@@ -109,7 +125,7 @@ export function HQNavigation({
               type="button"
               key={id}
               aria-current={active === id ? "page" : undefined}
-              onClick={() => onSelect(id)}
+              onClick={() => select(id)}
               className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm ${active === id ? "bg-primary/10 font-semibold text-primary" : "hover:bg-secondary"}`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -121,7 +137,7 @@ export function HQNavigation({
       <div className="min-w-0 space-y-6">
         <div className="rounded-2xl border border-border bg-card p-5">
           <p className="eyebrow">Founder operations</p>
-          <h1 className="mt-1 text-2xl font-bold">{current.label}</h1>
+          <h1 ref={heading} tabIndex={-1} className="mt-1 text-2xl font-bold">{current.label}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {current.description}
           </p>
@@ -137,7 +153,7 @@ export function HQNavigation({
             id="hq-mobile-section"
             className="field w-full"
             value={active}
-            onChange={(e) => onSelect(e.target.value as HQSection)}
+            onChange={(e) => select(e.target.value as HQSection)}
           >
             {HQ_SECTIONS.map((x) => (
               <option key={x.id} value={x.id}>

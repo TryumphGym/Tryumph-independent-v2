@@ -1,3 +1,4 @@
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -5,6 +6,7 @@ const schema = z.object({ id: z.string().uuid() });
 export const getVideoUrl = createServerFn({ method: "POST" })
   .inputValidator((d) => schema.parse(d))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin
@@ -36,8 +38,16 @@ export const getVideoUrl = createServerFn({ method: "POST" })
   });
 export const getPrivateVideoUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => schema.parse(d))
+  .inputValidator((d) => schema.extend({ owner: z.uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (context.userId !== data.owner || context.claims.is_anonymous === true)
+      throw new Error("Workout preview access required");
+    const active = await context.supabase.rpc("account_can_act", {
+      p_id: context.userId, p_content: false,
+    });
+    if (active.error || active.data !== true)
+      throw new Error("Workout preview access required");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin

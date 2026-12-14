@@ -70,3 +70,15 @@ describe("Founder operational alerts", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
+
+it("keeps known urgent alerts visible when another count or a feature report is unavailable", () => {
+  render(
+    <FounderOperationalAlerts
+      counts={{openReports:2,openAppeals:null,pendingRefunds:null,supportDelivery:emptySupport}}
+      onOpenSection={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("moderation appeals, refund operations");
+  expect(screen.getByRole("button",{name:"Review safety reports to review"})).toBeInTheDocument();
+  expect(screen.queryByText("No alerts in the queues checked.")).toBeNull();
+});

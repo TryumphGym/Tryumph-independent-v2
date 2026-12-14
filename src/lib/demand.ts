@@ -28,15 +28,13 @@ const terms = new Set([
   "endurance",
   "functional fitness",
   "general wellness",
-  "weight loss",
 ]);
 export function isPublicWorkoutAttributionTerm(query: string) {
   const term = query.trim().toLowerCase().replace(/\s+/g, " ");
-  return term !== "weight loss" && terms.has(term);
+  return terms.has(term);
 }
 
 const nonSensitiveGoals = new Set([
-  "weight_loss",
   "strength",
   "core",
   "flexibility",
@@ -68,8 +66,7 @@ export function trackDiscoveryDemand(v: DemandSelection) {
     return;
   const explicit=!!(term||(v.tags??[]).length||v.category||(v.categories??[]).length||(v.equipment??[]).length||v.minutes||v.difficulty);
   const observed=v.observed;
-  if(explicit&&observed?.owner&&Number.isSafeInteger(observed.resultCount)&&observed.resultCount>=0
-    &&term!=="weight loss"&&!(v.tags??[]).includes("weight_loss")){
+  if(explicit&&observed?.owner&&Number.isSafeInteger(observed.resultCount)&&observed.resultCount>=0){
     void supabase.rpc("record_public_search_outcome",{
       p_owner:observed.owner,p_source:v.source,
       p_outcome:observed.resultCount===0?"zero":observed.resultCount<=3?"sparse":"many",

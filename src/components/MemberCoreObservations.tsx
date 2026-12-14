@@ -82,8 +82,9 @@ export function MemberCoreObservations({ userId }: { userId: string }) {
         <section aria-labelledby={heading} className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Record approximate observations for your own reference. These
-            entries are private and do not diagnose a condition or establish
-            recovery.
+            entries are private by default. Under Coaching relationships you can share measurement
+            values and dates with an individual trainer. Your notes and symptoms stay private.
+            These entries do not diagnose a condition or establish recovery.
           </p>
           <form
             className="space-y-3"

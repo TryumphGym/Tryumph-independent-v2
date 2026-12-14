@@ -636,6 +636,9 @@ function SignedInAccount() {
       {s.signedIn && s.accountId && (
         <div>
           <AccountRecordsExport key={`account-records:${s.accountId}`} owner={s.accountId} />
+          <Link className="mb-6 inline-block text-sm text-primary underline" to="/contact" search={{ purpose: "privacy" }}>
+            Request other account records
+          </Link>
           <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />
         </div>
       )}

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
 import { useRef, useState, type FormEvent } from "react";
 import { sendContactMessage } from "@/lib/contact.functions";
 import { CONTACT_EMAIL, contactTopics } from "@/lib/contact-schema";
@@ -15,15 +16,22 @@ export const Route = createFileRoute("/contact")({
       },
     ],
   }),
-  component: Contact,
+  validateSearch: z.object({ purpose: z.literal("privacy").optional().catch(undefined) }),
+  component: ContactPage,
 });
 
 const destination = CONTACT_EMAIL;
 const topics = contactTopics;
 type Topic = (typeof topics)[number];
-export function Contact() {
+function ContactPage() {
+  const { purpose } = Route.useSearch();
+  const topic = purpose === "privacy" ? "Privacy or data request" : "General question";
+  return <Contact key={topic} initialTopic={topic} />;
+}
+
+export function Contact({ initialTopic = "General question" }: { initialTopic?: Topic } = {}) {
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  const [topic, setTopic] = useState<Topic>("General question");
+  const [topic, setTopic] = useState<Topic>(initialTopic);
   const [message, setMessage] = useState("");
   const [replyTo, setReplyTo] = useState("");
   const [bookingReference, setBookingReference] = useState("");
@@ -143,6 +151,13 @@ export function Contact() {
             </label>
             {topic === "Report safety or abuse" && <p className="rounded border p-3 text-sm">For immediate danger or a medical emergency, contact emergency services. This inbox is not monitored continuously.</p>}
             {topic === "Account access" && <p className="text-sm">You can submit this request without signing in. Never include your password, recovery code or authentication token.</p>}
+            {topic === "Privacy or data request" && (
+              <p className="rounded border p-3 text-sm">
+                Describe the records or correction you need. Leave out passwords,
+                payment details and sensitive fitness notes. We may need to verify
+                your identity before fulfilling the request.
+              </p>
+            )}
             {topic === "Refund request" && (
               <div className="space-y-2 rounded-lg border p-3">
                 <p className="text-sm">

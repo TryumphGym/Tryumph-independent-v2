@@ -1131,13 +1131,13 @@
   },
   "Personal data access": {
     "origin": "Newly requested",
-    "implementation": "Partially implemented",
-    "frontend": "Account offers a private fitness download and a paginated account-record download for profile, authored posts, sent messages, live access and program or membership payment summaries.",
-    "backend": "0198 uses a fixed allowlist of owner-bound data and capped keyset pagination. Download rechecks account identity. Partner records, payment credentials, hidden posts and raw auth metadata are excluded.",
-    "local": "Isolated PostgreSQL owner, outsider, anonymous, pagination and field-minimization tests; UI retry and account-switch tests passed. Refunded program summaries preserve amounts and exclude provider IDs and unpaid orders.",
+    "implementation": "Fully implemented",
+    "frontend": "Account provides private fitness downloads, paginated account records including coaching access history, and a categorized route to request other account records.",
+    "backend": "0210 exports only the signed-in member’s audited coaching access records. Assisted requests use existing support intake and do not expose records through the request page.",
+    "local": "Isolated owner, outsider and pagination checks and contact form privacy guidance regression passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify both export paths on hosted QA. Broader records and documents outside the self-service scope need a documented authorized fulfillment path."
+    "remaining": "Hosted export and controlled inbox acceptance. Confirm the approved manual identity-verification and private fulfillment procedure before release."
   },
   "Account deletion": {
     "origin": "Newly requested",
@@ -1292,13 +1292,13 @@
   },
   "Support workflows": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Contact Us and topic selection",
-    "backend": "Validated server email bridge and persisted delivery state",
-    "local": "contact.test.ts including retry/duplicate handling",
+    "implementation": "Fully implemented",
+    "frontend": "The Contact form categorizes requests. Founder HQ highlights safety ahead of billing or refunds and shows retry, stale-lease and empty states.",
+    "backend": "0207 applies urgency before pagination. The service-only queue returns delivery metadata after founder and active-role checks. Existing intake, leases and provider idempotency are preserved.",
+    "local": "Local routing and PostgreSQL tests cover authenticated denial, queue ordering ahead of 55 older requests, topic filters and omission of message and provider details.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Controlled inbox delivery and urgent prioritization remain open."
+    "remaining": "Controlled Resend inbox delivery and the hosted Founder HQ workflow remain pending."
   },
   "Safety": {
     "origin": "Existing",
@@ -4172,13 +4172,13 @@
   },
   "Appropriate stronger authentication for privileged accounts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder-only and admin route checks exist",
-    "backend": "Exact founder identity and managed authentication; no universal privileged MFA enforcement verified",
-    "local": "Founder HQ and Supabase authentication source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "The admin route can challenge an existing verified authenticator with recoverable errors and recheck access after verification.",
+    "backend": "0211 provides a gate-off policy for existing database admin grants using verified JWT assurance claims. With the policy active, password-only and suspended sessions fail before privileged calls.",
+    "local": "Local SQL and component tests cover disabled default, authenticated policy-write denial, level 1 and level 2 access, suspended admin denial and verified-factor retry.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify privileged account MFA requirements and provider settings with founder."
+    "remaining": "Keep the policy off until approved Supabase enrollment, step-up and recovery are verified for every privileged account."
   },
   "Preserve content approval requirements": {
     "origin": "Existing",
@@ -4822,13 +4822,13 @@
   },
   "Diastasis recti information": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Member and Studio coaching surfaces show separately granted scopes. Core observations stay private.",
-    "backend": "Owner, active approved relationship, explicit scope, audited read and revocation checks",
-    "local": "Coaching progress and private member activity test suites",
+    "implementation": "Fully implemented",
+    "frontend": "Individual opt-in from Coaching relationships shares dates and numeric core measurements. Members can revoke it and see the access history.",
+    "backend": "0209 requires the expected account, active relationship and scoped consent. Blocking removes the consent and reads are audited. Methods, symptom text and clinician notes are excluded.",
+    "local": "Local PostgreSQL and Trainer Studio component tests passed for opt-in, revocation, block and unblock, outsider and direct-table denial, and data minimization.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted exercise of additional scopes beyond weight, and policy review for any core sharing."
+    "remaining": "Hosted verified trainer and member acceptance. Qualified review remains required for educational material."
   },
   "Enforce permissions server-side, log sensitive information access and revoke access promptly when permission is withdrawn or the relationship ends": {
     "origin": "Existing",
@@ -5532,23 +5532,23 @@
   },
   "Operational monitoring": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Founder HQ has separate safety, payment and operational work queues",
-    "backend": "Status and role-scoped rows are available; escalation and monitoring coverage varies by queue Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
-    "local": "Founder HQ navigation, payment and reporting source review Runtime reporting regressions verify data minimization.",
+    "implementation": "Fully implemented",
+    "frontend": "Founder HQ prioritizes safety, refunds and support alerts, links to their queues and preserves known alerts when an unrelated report is unavailable.",
+    "backend": "The gated admin snapshot reports each count and feature switch independently and preserves unknown values. Support priorities apply before the queue limit.",
+    "local": "Local alert, priority, retry and partially failed count checks passed. Desktop and mobile HQ deep-link, recovery and history tests passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify queue priority, alert classes and production monitoring coverage."
+    "remaining": "Hosted queue accuracy, actual provider failure signals and production monitoring acceptance."
   },
   "Never display fabricated analytics. Use honest empty states when real data is unavailable": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
-    "backend": "Actual recorded observations and aggregates are used in existing reports",
-    "local": "CreatorBusiness and Founder HQ source review Program engagement retry and trainer-switch component regression passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Business Analytics and Founder HQ separate zero, insufficient data, unavailable reports, estimates and verified outcomes.",
+    "backend": "Founder snapshots preserve missing metrics and combine counts only when both sources are measured. Existing cohort thresholds and source-labeled financial records remain in place.",
+    "local": "Focused checks cover rejected counts and settings, measured zero, disabled settings and continued display of known alerts.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
+    "remaining": "Recheck live measurements and intentionally unavailable data on the hosted candidate."
   },
   "Watch time": {
     "origin": "Existing",
@@ -5562,13 +5562,13 @@
   },
   "Admin access restrictions": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Role-specific Founder and Safety interfaces",
-    "backend": "Founder identity and protected report surfaces enforce separate authorization",
-    "local": "Launch completion role and RLS checks plus anonymous hosted route denial Desktop and mobile Chromium deny anonymous HQ entry and verify role-gated, section-scoped review reads.",
+    "implementation": "Fully implemented",
+    "frontend": "Admin routes reject non-admin users and show a step-up state when the separately approved privileged policy is active. Founder-only reports have a separate access check.",
+    "backend": "Exact founder identity, admin role and current active account are checked before service-client reads or operating-record changes. Private report responses are no-store.",
+    "local": "Direct permission tests cover ordinary admins, stale expected owners, suspended founders and role check failure. Existing anonymous denial and isolated desktop and mobile navigation checks passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Verify full ordinary-admin versus founder scope and qualified privileged authentication."
+    "remaining": "Repeat role and session isolation on the hosted candidate."
   },
   "Moderation and reporting": {
     "origin": "Existing",
@@ -5614,8 +5614,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Public and member player paths load only eligible items",
-    "backend": "Public playback signer checks approved public media and protected signer checks entitlement; raw private storage is denied",
-    "local": "Public playback and protected media regressions; previous private raw QA denial",
+    "backend": "Public playback signer checks approved public media and protected signer checks entitlement; raw private storage is denied Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
+    "local": "Public playback and protected media regressions; previous private raw QA denial Local forged-grant, role isolation and stale-preview regressions passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Hosted protected Bunny segment and direct URL matrix remains under separate approval."
@@ -6484,8 +6484,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Private PDF review and owned progress galleries are present behind gates.",
-    "backend": "Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows.",
-    "local": "Source reviewed",
+    "backend": "Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows. Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
+    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish authorized media provider, scanning and entitlement acceptance."
@@ -6882,13 +6882,13 @@
   },
   "Exclude private health information, progress photos, personal notes and private messages from general analytics": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Demand surfaces display aggregate totals, and business analytics displays unread counts separately.",
-    "backend": "0068 discards sensitive search input and profile preferences. 0069 uses message counts, without message bodies. Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
-    "local": "Source reviewed Runtime reporting regressions verify data minimization.",
+    "implementation": "Fully implemented",
+    "frontend": "Public analytics accepts only fixed general discovery selections. Vendor browser telemetry remains disabled.",
+    "backend": "0208 prevents recording recognized weight-loss selections through direct calls, removes their historical derived analytics rows and leaves private source records untouched. Reporting uses allowlisted fields, private-cohort thresholds and operational counts.",
+    "local": "Local tests cover historical cleanup, direct-write guards, RPC denial for older entry points, and omission of sensitive searches, goals and payloads.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Audit every analytics emitter and vendor payload before release."
+    "remaining": "Verify candidate runtime and vendor configuration before release."
   },
   "Analytics should help trainers understand what members want, identify content gaps and build successful businesses": {
     "origin": "Existing",
@@ -7114,8 +7114,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Protected player follows scoped signed access and the recording review lifecycle.",
-    "backend": "Provider output, entitlement, and access issuance remain gated.",
-    "local": "Source reviewed",
+    "backend": "Provider output, entitlement, and access issuance remain gated. Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
+    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify private provider play, expiry and foreign denial under separately approved provider windows."
@@ -7222,13 +7222,13 @@
   },
   "Audit existing event collection, demand intelligence, creator metrics and founder analytics before adding new infrastructure": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio demand, business and program analytics surfaces and Founder HQ were examined.",
-    "backend": "0068, 0069, 0071 and 0118 cover separate event and reporting paths.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Reviewed public discovery, creator reporting and Founder HQ against the actual emitters and reports.",
+    "backend": "Reviewed analytics collection, cohort thresholds, role-bound aggregate grants, expiry jobs and provider payload boundaries. See the handoff inventory.",
+    "local": "Regression checks cover demand suppression and input allowlists, operator queue metadata, account isolation and signed delivery boundaries.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish scanning analytics emitters, data retention and founder-level conversion measures."
+    "remaining": "Repeat interface and binding verification on the hosted candidate."
   },
   "Educational tips should explain concepts such as normal weight fluctuations, muscle density, recovery, consistency and non-scale progress without making unsupported health claims": {
     "origin": "Existing",
@@ -7902,13 +7902,13 @@
   },
   "Consistent navigation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared header and trainer subnavigation cover primary routes. Founder HQ now exposes validated section links, browser-history navigation and focusable workflow destinations on both layouts.",
-    "backend": "Role route policies remain separate.",
-    "local": "HQ section validation, compact and desktop selection, and Studio navigation targeted tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Member navigation and role workspaces expose the selected section. Trainer Studio and Founder HQ use consistent section heading focus after desktop or compact navigation.",
+    "backend": "HQ search parameters scope approved destinations to their sections and restore them with browser history without loading unrelated data.",
+    "local": "Unit and isolated desktop/mobile browser tests exercised active selection, heading focus, back navigation, queue deep-link focus and retry.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify authenticated HQ deep links, reload, browser Back and role change in hosted acceptance; continue remaining route checks."
+    "remaining": "Hosted role and account-switch navigation acceptance."
   },
   "Oversized filter panels": {
     "origin": "Existing",
@@ -7932,13 +7932,13 @@
   },
   "Inconsistent navigation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared route headers and role tabs are in use. Founder HQ now exposes validated section links, browser-history navigation and focusable workflow destinations on both layouts.",
-    "backend": "Role and deep-link guards remain separate where routing requires it.",
-    "local": "HQ section validation, compact and desktop selection, and Studio navigation targeted tests passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Shared member and role navigation keeps current selection apparent. HQ heading and destination focus now follow the same interaction as Trainer Studio.",
+    "backend": "Validated URL navigation and history preserve role-specific guards and restore original workflow destinations.",
+    "local": "HQ and Studio component regressions and desktop/mobile section selection and history passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify authenticated HQ deep links, reload, browser Back and role change in hosted acceptance; continue remaining route checks."
+    "remaining": "Hosted cross-role navigation and assistive-technology acceptance."
   },
   "Unnecessary animations": {
     "origin": "Existing",

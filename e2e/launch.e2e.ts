@@ -697,6 +697,17 @@ test("admin review deep link recovers from a failed read without loading unrelat
   educationMalformed = false;
   await page.getByRole("button", { name: "Retry review workspace" }).click();
   await expect(page.getByRole("button", { name: "Create resource draft" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const compact = page.getByRole("combobox", { name: "HQ section", exact: true });
+  if (await compact.isVisible()) await compact.selectOption("operations");
+  else await page.getByRole("button", { name: "Payments & operations", exact: true }).click();
+  await expect(page).toHaveURL(/section=operations/);
+  await expect(page.getByRole("heading", { name: "Payments & operations", exact: true })).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/section=reviews&destination=hq-certifications/);
+  await expect(page.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
+  await expect(page.locator("#hq-certifications")).toBeFocused();
+
 });
 
 test("trainer Trybe audience links use the server feed and retain their selection on reload", async ({ page }) => {

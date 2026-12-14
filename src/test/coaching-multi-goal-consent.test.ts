@@ -29,3 +29,43 @@ it("requires a separate revocable grant for multi-goal titles and completion mar
   await asUser(db,m,"SELECT end_coaching_relationship($1)",[t]);await expect(read()).rejects.toThrow(/access denied/);
  }finally{await db.close();}
 },60000);
+
+it("shares only dated core measurements with the specifically granted coach and revokes after a block", async () => {
+  const db = await createTestDatabase("0209_coaching_core_measurements_consent.sql");
+  const [member, coach, admin] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  try {
+    for (const [id, role] of [[member, "member"], [coach, "trainer"], [admin, "member"]])
+      await db.query("INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)", [id,id+"@fixture.invalid",{requested_role:role}]);
+    await db.query("INSERT INTO user_roles(user_id,role) VALUES($1,'admin')", [admin]);
+    await db.query("INSERT INTO certifications(user_id,name,expires,status,verified_at,verified_by) VALUES($1,'CPR/AED',(current_date+365)::text,'verified',now(),$2)", [coach,admin]);
+    const observation = crypto.randomUUID();
+    await asUser(db, member, `INSERT INTO member_core_observations(
+      user_id,id,observed_on,method,above_cm,below_cm,notes,healthcare_professional_notes,symptoms_discomfort)
+      VALUES($1,$2,date '2026-01-01','private method',1.2,0,'private journal','private clinician note','private symptoms')`,
+      [member,observation]);
+    await asUser(db, member, "SELECT request_coaching_relationship($1)", [coach]);
+    await asUser(db, coach, "SELECT accept_coaching_relationship($1)", [member]);
+    const grant = (allowed: boolean) => asUser(db, member,
+      "SELECT set_coaching_permission_for_account($1,$2,'core_observations',$3)", [member,coach,allowed]);
+    const read = (actor = coach) => asUser(db, actor,
+      "SELECT coaching_progress_for_account($1,$2,'core_observations') AS data", [coach,member]);
+    await expect(read()).rejects.toThrow(/access denied/);
+    await grant(true);
+    expect((await read()).rows).toEqual([{data:{core:[
+      {observed_on:"2026-01-01",above_cm:1.2,at_cm:null,below_cm:0},
+    ]}}]);
+    expect((await asUser(db, coach, "SELECT * FROM member_core_observations")).rows).toEqual([]);
+    await expect(read(admin)).rejects.toThrow(/Expected trainer/);
+    expect((await asUser(db, member, "SELECT scope FROM coaching_progress_access_log")).rows)
+      .toEqual([{scope:"core_observations"}]);
+    await grant(false);
+    await expect(read()).rejects.toThrow(/access denied/);
+    await grant(true);
+    await db.query("INSERT INTO message_controls(user_id,other_id,blocked) VALUES($1,$2,true)", [member,coach]);
+    await db.query("UPDATE message_controls SET blocked=false WHERE user_id=$1 AND other_id=$2", [member,coach]);
+    await expect(read()).rejects.toThrow(/access denied/);
+    await grant(true);
+    await asUser(db, member, "DELETE FROM member_core_observations WHERE id=$1", [observation]);
+    expect((await read()).rows).toEqual([{data:{core:[]}}]);
+  } finally { await db.close(); }
+}, 90_000);

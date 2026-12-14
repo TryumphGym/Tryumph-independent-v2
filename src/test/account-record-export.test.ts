@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { asUser, createTestDatabase } from "./database";
 
 it("exports bounded owner records while excluding incoming messages, moderated posts and raw profile data", async () => {
-  const db = await createTestDatabase("0203_relevant_community_notices.sql");
+  const db = await createTestDatabase("0210_private_coaching_access_export.sql");
   const owner = "11111111-1111-4111-8111-111111111111";
   const other = "22222222-2222-4222-8222-222222222222";
   try {
@@ -142,6 +142,14 @@ it("exports bounded owner records while excluding incoming messages, moderated p
       );
       expect(ownEmpty.rows).toEqual([{ records: [] }]);
     }
+    await db.query(
+      "INSERT INTO coaching_progress_access_log(member_id,trainer_id,scope) VALUES($1,$2,'core_observations')",
+      [owner, other],
+    );
+    expect((await page(owner, "coaching_access")).records).toEqual([
+      { id: expect.any(String), scope: "core_observations", accessed_at: expect.any(String) },
+    ]);
+    await expect(page(other, "coaching_access")).rejects.toThrow("Account access required");
     await db.exec("SET ROLE anon");
     await expect(
       db.query("SELECT export_my_account_records($1,'profile')", [owner]),

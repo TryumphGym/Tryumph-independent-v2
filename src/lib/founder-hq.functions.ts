@@ -1,5 +1,7 @@
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { readableResult, measuredCount, sumMeasuredCounts, reportedGate } from "./founder-panel-status";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const count = z.number().int().nonnegative().safe();
@@ -46,21 +48,9 @@ const memberActivitySchema = z.object({
 export const getFounderHQSnapshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const role = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (role.error || role.data !== true)
-      throw new Error("Founder-only access required");
-
-    const { runtimeEnv } = await import("./runtime-env.server");
-    const ownerId = runtimeEnv("PROGRAM_TERMS_OWNER_ID");
-    if (!ownerId)
-      throw new Error(
-        "Tryumph HQ needs the PROGRAM_TERMS_OWNER_ID server binding before it can show private metrics.",
-      );
-    if (ownerId !== context.userId)
-      throw new Error("Founder-only access required");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { requireFounderAccess } = await import("./founder-access.server");
+    await requireFounderAccess(context.userId, context.userId, context.supabase);
 
     const { parseLaunchReadiness } = await import("./launch-readiness-summary");
     const { default: tracker } = await import("../../docs/launch/FEATURE_COMPLETION_TRACKER.md?raw");
@@ -81,7 +71,7 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
     const receiptUntil=now.toISOString();
     const receiptFrom=new Date(now.getTime()-30*86400000).toISOString();
     // Exact, server-side aggregate counts. Never download a person's data.
-    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, acquisition, searchOutcomes, ...queries] = await Promise.all([
+    const [memberActivity, trainerActivity, supportDelivery, demandSnapshot, trainerReadiness, memberActivation, trainerRetention, receipts, acquisition, searchOutcomes, ...queries] = await Promise.allSettled([
       memberActivityRequest,
       supabaseAdmin.rpc("founder_trainer_activity_snapshot", { p_today: now.toISOString().slice(0, 10) }),
       supabaseAdmin.rpc("founder_support_delivery_summary"),
@@ -137,21 +127,19 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
         .select("id", { count: "exact", head: true })
         .eq("review_status", "approved"),
     ]);
-    if (queries.some((result) => result.error || result.count === null))
-      throw new Error("Tryumph HQ could not verify all operational counts");
-    const counts = queries.map((result) => result.count as number);
-    const activity = memberActivitySchema.safeParse(memberActivity.data);
-    const retention = trainerRetentionSchema.safeParse(trainerRetention.data);
-    const trainerVisits = trainerActivitySchema.safeParse(trainerActivity.data);
-    const support = supportSummarySchema.safeParse(supportDelivery.data);
-    const demand = demandSchema.safeParse(demandSnapshot.data);
-    const outcomes=searchOutcomeSchema.safeParse(searchOutcomes.data);
-    const readiness = trainerReadinessSchema.safeParse(trainerReadiness.data);
-    const activation=memberActivationSchema.safeParse(memberActivation.data);
-    const receiptReport=receiptSchema.safeParse(receipts.data);
-    const acquisitionReport=acquisitionSchema.safeParse(acquisition.data);
+    const counts = queries.map(measuredCount);
+    const activity = memberActivitySchema.safeParse(readableResult(memberActivity)?.data);
+    const retention = trainerRetentionSchema.safeParse(readableResult(trainerRetention)?.data);
+    const trainerVisits = trainerActivitySchema.safeParse(readableResult(trainerActivity)?.data);
+    const support = supportSummarySchema.safeParse(readableResult(supportDelivery)?.data);
+    const demand = demandSchema.safeParse(readableResult(demandSnapshot)?.data);
+    const outcomes=searchOutcomeSchema.safeParse(readableResult(searchOutcomes)?.data);
+    const readiness = trainerReadinessSchema.safeParse(readableResult(trainerReadiness)?.data);
+    const activation=memberActivationSchema.safeParse(readableResult(memberActivation)?.data);
+    const receiptReport=receiptSchema.safeParse(readableResult(receipts)?.data);
+    const acquisitionReport=acquisitionSchema.safeParse(readableResult(acquisition)?.data);
 
-    const settings = await Promise.all([
+    const settings = await Promise.allSettled([
       supabaseAdmin
         .from("creator_commerce")
         .select("enabled")
@@ -173,38 +161,36 @@ export const getFounderHQSnapshot = createServerFn({ method: "POST" })
         .eq("singleton", true)
         .single(),
     ]);
-    if (settings.some((result) => result.error || !result.data))
-      throw new Error("Tryumph HQ could not verify feature settings");
 
     return {
       fetchedAt: now.toISOString(),
       launchReadiness,
-      memberAcquisition:acquisition.error||!acquisitionReport.success?null:acquisitionReport.data,
-      marketplaceReceipts:receipts.error||!receiptReport.success?null:receiptReport.data,
-      pendingCredentials: counts[0]!,
-      pendingVideos: counts[1]!,
-      openReports: counts[2]!,
-      openAppeals: counts[3]!,
-      pendingRefunds: counts[4]! + counts[5]!,
-      queuedContactRequests: counts[6]!,
-      recentWaitlist: counts[7]!,
-      upcomingLives: counts[8]!,
-      registeredProfiles: counts[9]!,
+      memberAcquisition:!acquisitionReport.success?null:acquisitionReport.data,
+      marketplaceReceipts:!receiptReport.success?null:receiptReport.data,
+      pendingCredentials: counts[0] ?? null,
+      pendingVideos: counts[1] ?? null,
+      openReports: counts[2] ?? null,
+      openAppeals: counts[3] ?? null,
+      pendingRefunds: sumMeasuredCounts(counts[4] ?? null, counts[5] ?? null),
+      queuedContactRequests: counts[6] ?? null,
+      recentWaitlist: counts[7] ?? null,
+      upcomingLives: counts[8] ?? null,
+      registeredProfiles: counts[9] ?? null,
       memberActivity:
-        memberActivity.error || !activity.success ? null : activity.data,
-      memberActivation: memberActivation.error || !activation.success ? null : activation.data,
-      trainerRetention: trainerRetention.error || !retention.success ? null : retention.data,
-      trainerReadiness: trainerReadiness.error || !readiness.success ? null : readiness.data,
-      trainerActivity: trainerActivity.error || !trainerVisits.success ? null : trainerVisits.data,
-      approvedVideos: counts[10]!,
-      supportDelivery: supportDelivery.error || !support.success ? null : support.data,
-      demand: demandSnapshot.error || !demand.success ? null : demand.data,
-      searchOutcomes:searchOutcomes.error||!outcomes.success?null:outcomes.data,
+        !activity.success ? null : activity.data,
+      memberActivation: !activation.success ? null : activation.data,
+      trainerRetention: !retention.success ? null : retention.data,
+      trainerReadiness: !readiness.success ? null : readiness.data,
+      trainerActivity: !trainerVisits.success ? null : trainerVisits.data,
+      approvedVideos: counts[10] ?? null,
+      supportDelivery: !support.success ? null : support.data,
+      demand: !demand.success ? null : demand.data,
+      searchOutcomes:!outcomes.success?null:outcomes.data,
       settings: {
-        creatorMembershipsEnabled: settings[0]!.data!.enabled,
-        nativeProgramPaymentsEnabled: settings[1]!.data!.enabled,
-        communityPhotosEnabled: settings[2]!.data!.enabled,
-        communityAdsEnabled: settings[3]!.data!.enabled,
+        creatorMembershipsEnabled: reportedGate(settings[0]!),
+        nativeProgramPaymentsEnabled: reportedGate(settings[1]!),
+        communityPhotosEnabled: reportedGate(settings[2]!),
+        communityAdsEnabled: reportedGate(settings[3]!),
       },
     };
   });

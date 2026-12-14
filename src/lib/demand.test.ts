@@ -60,6 +60,9 @@ it("records only bucketed outcomes for explicit allowlisted public searches, wit
  expect(rpc).not.toHaveBeenCalled();
  trackDiscoveryDemand({source:"programs",query:"weight loss",observed:{owner:"member",resultCount:0}});
  trackDiscoveryDemand({source:"programs",observed:{owner:"member",resultCount:0}});
+ trackDiscoveryDemand({source:"workouts",tags:["weight_loss","strength"]});
+ expect(rpc).not.toHaveBeenCalledWith("record_discovery_demand",expect.objectContaining({p_query:"weight loss"}));
+ expect(rpc).not.toHaveBeenCalledWith("record_discovery_demand",expect.objectContaining({p_tags:expect.arrayContaining(["weight_loss"])}));
  expect(rpc.mock.calls.filter(c=>c[0]==="record_public_search_outcome")).toHaveLength(0);
 });
 

@@ -37,3 +37,11 @@ it("requires a signed-in account for refund requests and discards an old referen
   fireEvent.change(topic,{target:{value:"Refund request"}});
   expect(screen.getByLabelText("Booking or transaction reference (optional)")).toHaveValue("");
 });
+
+it("opens a categorized data access request without including account data automatically", () => {
+  render(<Contact initialTopic="Privacy or data request" />);
+  expect(screen.getByLabelText("Reason for contacting us")).toHaveValue("Privacy or data request");
+  expect(screen.getByText(/verify your identity/i)).toBeInTheDocument();
+  expect(screen.getByLabelText("Message")).toHaveValue("");
+  expect(api.send).not.toHaveBeenCalled();
+});
