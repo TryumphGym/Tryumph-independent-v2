@@ -362,7 +362,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       </div>
       <QuickDiscoveryFilters label="Quick workout filters" value={dur} options={[["Any length","Any length"],["Up to 15 min","15 min or less"],["Up to 30 min","30 min or less"],["Up to 60 min","60 min or less"]]} onChange={setDur}/>
       <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
-      <DiscoveryFilters value={focus} onChange={setFocus} showActive={false} />
+      <DiscoveryFilters regionLabel="Workout library focus filters" value={focus} onChange={setFocus} showActive={false} />
       <PickForMe memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined} />
       <EverydayTryumphs />
 

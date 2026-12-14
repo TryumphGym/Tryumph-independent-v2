@@ -436,16 +436,18 @@ test("compact discovery quick filters are keyboard-operable and reset without ho
   await reset.click();
   await expect(group.getByRole("button",{name:row.defaultChoice,exact:true})).toHaveAttribute("aria-pressed","true");
   if (row.path === "/on-demand") {
-    await page.getByText("Goals, life stages & accessibility", { exact: true }).click();
-    const panel = page.getByRole("region", { name: "Focus filter choices" });
+    const filters = page.getByRole("region", { name: "Workout library focus filters" });
+    await filters.getByText("Goals, life stages & accessibility", { exact: true }).click();
+    const panel = filters.getByRole("region", { name: "Focus filter choices" });
     await panel.focus();
     await expect(panel).toBeFocused();
     const bounds = await panel.boundingBox();
     expect(bounds?.height).toBeLessThanOrEqual((await page.evaluate(() => innerHeight)) * 0.55 + 1);
-    await page.getByLabel("Core strength", { exact: true }).check();
-    await expect(page.getByLabel("Core strength", { exact: true })).toBeChecked();
-    await page.getByRole("button", { name: "Clear focus filters" }).click();
-    await expect(page.getByLabel("Core strength", { exact: true })).not.toBeChecked();
+    const core = panel.getByLabel("Core strength", { exact: true });
+    await core.check();
+    await expect(core).toBeChecked();
+    await filters.getByRole("button", { name: "Clear focus filters" }).click();
+    await expect(core).not.toBeChecked();
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
  }
