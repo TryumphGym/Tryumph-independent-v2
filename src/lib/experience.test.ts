@@ -59,3 +59,9 @@ it("does not route into creator tools when role verification or authentication f
   f.getUser.mockResolvedValue({ data: { user: null }, error: null });
   await expect(authenticatedExperience()).rejects.toThrow("Sign in");
 });
+
+it("rejects signed anonymous identities before a role is read", async () => {
+  f.getUser.mockResolvedValue({ data: { user: { id: "anonymous", is_anonymous: true } }, error: null });
+  await expect(authenticatedExperience()).rejects.toThrow("Sign in");
+  expect(f.table).not.toHaveBeenCalled();
+});

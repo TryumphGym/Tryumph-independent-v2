@@ -1,4 +1,5 @@
 import { reportRuntimeError } from "./runtime-reporting";
+import { registeredUserId } from "./registered-identity";
 import {
   createContext,
   useCallback,
@@ -442,10 +443,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       sawAuthEvent = true;
-      attach(session?.user.is_anonymous ? null : session?.user.id ?? null);
+      attach(registeredUserId(session?.user));
     });
     void supabase.auth.getSession().then(({ data }) => {
-      if (!sawAuthEvent) attach(data.session?.user.is_anonymous ? null : data.session?.user.id ?? null);
+      if (!sawAuthEvent) attach(registeredUserId(data.session?.user));
     }).catch((error) => {
       if (active && !sawAuthEvent) reportRuntimeError(error, { boundary: "profile_read" });
     });

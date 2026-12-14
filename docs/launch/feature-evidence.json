@@ -1282,13 +1282,13 @@
   },
   "Secure account and session management": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Recovery is bound to the verified session. Account and Studio discard the previous profile immediately on identity change and provide owner-bound retry after a failed read.",
-    "backend": "Supabase Auth, identity-bound account reads, and the existing gated privileged MFA policy. The profile store ignores stale reads and never persists authenticated profile data in guest storage.",
-    "local": "Deferred-profile tests cover account switch while reads are in flight, older initial sessions, anonymous sessions, mismatched owner responses, recovery and guest cache isolation.",
+    "implementation": "Fully implemented",
+    "frontend": "Registration, sign-in and verified recovery are identity-bound. Account, navigation and Studio drop the previous profile immediately on account switch. Failed profile loads are retryable and signed anonymous sessions only see guest controls.",
+    "backend": "Server middleware and account RPCs reject signed anonymous sessions. The adult registration guard runs before initialization. The separate privileged MFA gate checks verified JWT assurance before admin operations.",
+    "local": "Isolated Auth and PostgreSQL regressions cover enrollment, session and privilege denial. Deferred-profile tests cover stale account reads, mismatched owner responses, retry and guest cache isolation. Desktop and mobile Chromium cover verified-session recovery and account loading.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify the full hosted Auth lifecycle, privileged enrollment and enforcement, and revocation under separate approval."
+    "remaining": "Repeat on the pinned hosted candidate, including authorized Supabase privileged factor enrollment and policy enforcement. Any retirement or revocation of accounts remains under separate approval."
   },
   "Support workflows": {
     "origin": "Existing",

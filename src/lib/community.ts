@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { registeredUserId } from "./registered-identity";
 
 export function useUserId() {
   const [id, setId] = useState<string | null>(null);
@@ -9,10 +10,12 @@ export function useUserId() {
     let sawAuthChange = false;
     const { data } = supabase.auth.onAuthStateChange((_e, sess) => {
       sawAuthChange = true;
-      if (active) setId(sess?.user.id ?? null);
+      if (active) setId(registeredUserId(sess?.user));
     });
-    supabase.auth.getSession().then(({ data }) => {
-      if (active && !sawAuthChange) setId(data.session?.user.id ?? null);
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active && !sawAuthChange) setId(registeredUserId(data.session?.user));
+    }).catch(() => {
+      if (active && !sawAuthChange) setId(null);
     });
     return () => {
       active = false;
