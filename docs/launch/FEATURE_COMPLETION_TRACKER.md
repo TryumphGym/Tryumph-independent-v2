@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 815/815. Documented implementation: 752/815 (92.3%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
+**Reviewed rows: 815/815. Documented implementation: 753/815 (92.4%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 752 | 62 | 0 | 0 | 1 |
+| Implementation | 753 | 61 | 0 | 0 | 1 |
 | Testing | 61 | 753 | 0 | 0 | 1 |
 | Production | 0 | 813 | 1 | 0 | 1 |
 
@@ -50,7 +50,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Stripe Connect Accounts V2 | 16/16 | 8/16 | 1/16 |
 | Provider Integrations And Infrastructure | 31/31 | 20/31 | 3/31 |
 | Security, Privacy, Moderation And Support | 26/26 | 20/26 | 0/26 |
-| Accessibility, Design And Platform Experience | 20/20 | 7/20 | 0/20 |
+| Accessibility, Design And Platform Experience | 20/20 | 8/20 | 0/20 |
 
 ## 3. Member Registration, Onboarding And Access
 
@@ -982,7 +982,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F31-631834501b | Cluttered interfaces | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Shared cards and disclosures are used across discovery and Studio. | Large workflow blocks still use route-specific presentations. | Source reviewed | Pending hosted acceptance | Pending release | Verify the remaining relevant complex screens at narrow widths. |
 | F31-15ee78b788 | Placeholder buttons | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Future centralized shop remains gated, and restricted commerce actions indicate availability. | Some incomplete feature workflows await provider or policy gates. | Source reviewed | Pending hosted acceptance | Pending release | Confirm every shipped entry point has working actions or a clear disabled state. |
 | F31-fe1f9ad1cd | Unfinished user-facing screens | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Existing product areas expose working subflows, but gated and partial features remain. | Provider, financial, education and moderation wiring has separate readiness statuses. | Source reviewed | Pending hosted acceptance | Pending release | Complete the remaining tracker requirements and verify hosted routes. |
-| F31-8cac374ad6 | Use reasonable, reversible design decisions independently within the established Tryumph design direction | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Implementation uses existing responsive components and app terminology. | Local changes are versioned, with separate gated rollout approvals. | Source reviewed | Pending hosted acceptance | Pending release | Maintain the design pattern as the remaining workflows are completed. |
+| F31-8cac374ad6 | Use reasonable, reversible design decisions independently within the established Tryumph design direction | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Shared branded layouts, viewport-bounded discovery disclosures, consistent Studio/HQ navigation and reduced-motion styles implement independently chosen reversible interface decisions. | Existing authorization, discovery criteria and business rules retained; changes versioned separately from release approval. | Source audit of F31-73ffca0b0f, F31-11d9152af8, F31-393ca2bcb8 and F31-1ce129fa8e; existing isolated browser evidence including run 47884595617. New app-install changes are not needed for this credit and remain unverified. | Pending hosted acceptance | Pending release | Continue applying established design direction as other requirements are completed; separate hosted UX acceptance and release remain open. |
 ## 33. Deferred Functionality And Future Feature Bank
 
 | ID | Feature / acceptance requirement | Build status | Test status | Production status | Origin | Implementation | Frontend | Backend | Local | Hosted QA | Production | Remaining work / dependencies |

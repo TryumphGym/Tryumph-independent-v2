@@ -7982,13 +7982,13 @@
   },
   "Use reasonable, reversible design decisions independently within the established Tryumph design direction": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Implementation uses existing responsive components and app terminology.",
-    "backend": "Local changes are versioned, with separate gated rollout approvals.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared branded layouts, viewport-bounded discovery disclosures, consistent Studio/HQ navigation and reduced-motion styles implement independently chosen reversible interface decisions.",
+    "backend": "Existing authorization, discovery criteria and business rules retained; changes versioned separately from release approval.",
+    "local": "Source audit of F31-73ffca0b0f, F31-11d9152af8, F31-393ca2bcb8 and F31-1ce129fa8e; existing isolated browser evidence including run 47884595617. New app-install changes are not needed for this credit and remain unverified.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Maintain the design pattern as the remaining workflows are completed."
+    "remaining": "Continue applying established design direction as other requirements are completed; separate hosted UX acceptance and release remain open."
   },
   "Provide a dedicated searchable Programs discovery directory separate from the personal enrolled-program library": {
     "origin": "New",
