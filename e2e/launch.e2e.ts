@@ -409,6 +409,30 @@ test("workout discovery retries catalog errors and clears search and focus toget
   await expect(strength).not.toBeChecked();
 });
 
+test("linked workouts provide retry and a privacy-safe unavailable state", async ({ page }) => {
+  const id = "93f80000-0000-4000-8000-000000000018";
+  let failed = true;
+  await page.route("http://127.0.0.1:43179/rest/v1/public_workout_catalog?*", (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (!url.searchParams.has("id")) return route.fulfill({ json: [], headers });
+    expect(url.searchParams.get("id")).toBe(`eq.${id}`);
+    expect(url.searchParams.get("review_status")).toBe("eq.approved");
+    return failed
+      ? route.fulfill({ status: 503, json: { message: "Synthetic failure" }, headers })
+      : route.fulfill({ json: null, headers });
+  });
+  await page.goto(`/on-demand?v=${id}`);
+  await expect(page.getByText("Could not load the linked workout.")).toBeVisible();
+  failed = false;
+  const retry = page.getByRole("button", { name: "Retry linked workout" });
+  await retry.press("Enter");
+  await expect(page.getByText("This workout isn’t available in the public library.")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load the linked workout." })).toHaveCount(0);
+  await expect(page.locator("video")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+});
+
 test("live discovery resets search and local date together", async ({ page }) => {
   await page.goto("/live");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
@@ -419,6 +443,72 @@ test("live discovery resets search and local date together", async ({ page }) =>
   await page.getByRole("button", { name: "Clear live class filters" }).click();
   await expect(search).toHaveValue("");
   await expect(date).toHaveValue("");
+});
+
+test("live directory recovers from failed verification and keeps paid access scoped to the member", async ({
+  context, page,
+}) => {
+  test.setTimeout(120_000);
+  const owner = "93f80000-0000-4000-8000-000000000001";
+  const trainer = "93f80000-0000-4000-8000-000000000002";
+  const paid = "93f80000-0000-4000-8000-000000000003";
+  const full = "93f80000-0000-4000-8000-000000000004";
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const user = { id: owner, aud: "authenticated", role: "authenticated", email: "member@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: owner, exp: expires, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expires, user,
+  });
+  const classes = [paid, full].map((id, i) => ({
+    id, title: i === 0 ? "Already booked class" : "Unavailable class",
+    trainer_id: trainer, trainer_name: "Fixture trainer", status: "scheduled", session_type: "scheduled",
+    price_cents: 500, starts_at: new Date(Date.now() + 3_600_000).toISOString(), minutes: 30,
+    category: "Strength", level: "Beginner", description: "Synthetic class", discovery_tags: [],
+    equipment_notes: "", modification_notes: "",
+  }));
+  let eligibilityUnavailable = true;
+  let accessUnavailable = true;
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ json: user, headers });
+    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ json: { id: owner, name: "Fixture member", role: "member" }, headers });
+    if (url.pathname === "/rest/v1/rpc/search_live_directory") return route.fulfill({ json: classes, headers });
+    if (url.pathname === "/rest/v1/rpc/trainer_is_eligible") return eligibilityUnavailable
+      ? route.fulfill({ status: 503, json: { message: "Synthetic eligibility error" }, headers })
+      : route.fulfill({ json: true, headers });
+    if (url.pathname === "/rest/v1/rpc/is_creator_subscriber") return route.fulfill({ json: false, headers });
+    if (url.pathname === "/rest/v1/rpc/live_capacity_status") return route.fulfill({
+      json: classes.map(({ id }) => ({ session_id: id, capacity: 1, full: true })), headers,
+    });
+    if (url.pathname === "/rest/v1/live_room_access") {
+      expect(url.searchParams.get("user_id")).toBe(`eq.${owner}`);
+      return accessUnavailable
+        ? route.fulfill({ status: 503, json: { message: "Synthetic access error" }, headers })
+        : route.fulfill({ json: [{ session_id: paid }], headers });
+    }
+    return route.fulfill({ json: [], headers });
+  });
+  await page.goto("/live");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 45_000 });
+  await expect(page.getByText("Live classes unavailable.", { exact: true })).toBeVisible();
+  await expect(page.getByText("No live classes match these filters.")).toHaveCount(0);
+  eligibilityUnavailable = false;
+  await page.getByRole("button", { name: "Retry classes" }).press("Enter");
+  await expect(page.getByRole("link", { name: "Already booked class" })).toBeVisible();
+  await expect(page.getByText("Could not check your existing room access.")).toBeVisible();
+  for (const button of await page.getByRole("button", { name: "Book class · $5" }).all()) {
+    await expect(button).toBeDisabled();
+  }
+  accessUnavailable = false;
+  await page.getByRole("button", { name: "Retry room access" }).click();
+  await expect(page.getByRole("button", { name: "Join paid room" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Book class · $5" })).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
 test("shared transitions respect reduced motion", async ({ page }) => {
@@ -606,6 +696,59 @@ test("Trybe loaded-feed filters are local, clearable and reset when changing aud
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
 
+test("Trybe membership retries preserve the signed-in audience and locked controls", async ({ context, page }) => {
+  test.setTimeout(120_000);
+  const duplicateKeys: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && message.text().includes("two children with the same key")) {
+      duplicateKeys.push(message.text());
+    }
+  });
+  const id = "93f80000-0000-4000-8000-000000000022";
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const user = { id, aud: "authenticated", role: "authenticated", email: "member@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  let unavailable = true;
+  let attempts = 0;
+  const group = "qa-private-fixture";
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Fixture member", role: "member" } });
+    if (url.pathname === "/rest/v1/trybe_memberships") {
+      expect(url.searchParams.get("user_id")).toBe(`eq.${id}`);
+      attempts += 1;
+      return unavailable
+        ? route.fulfill({ status: 503, headers, json: { message: "Synthetic membership failure" } })
+        : route.fulfill({ headers, json: [] });
+    }
+    if (url.pathname === "/rest/v1/rpc/read_trybe_feed") {
+      const args = route.request().postDataJSON();
+      if (args.p_feed === group && args.p_owner === id) return route.fulfill({ headers, json: [] });
+    }
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto(`/trybes?t=${group}`);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 45_000 });
+  await expect(page.getByText("Could not check your Trybe memberships.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Report this Trybe" })).toHaveCount(0);
+  unavailable = false;
+  await page.getByRole("button", { name: "Retry memberships" }).press("Enter");
+  await expect(page.getByText("Could not check your Trybe memberships.")).toHaveCount(0);
+  expect(attempts).toBeGreaterThan(1);
+  await expect(page.getByRole("button", { name: "Report this Trybe" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  expect(duplicateKeys).toEqual([]);
+});
+
 test("eligible drop-ins disclose live sponsorship before reservation and checkout", async ({ page }) => {
   const trainer = "a1990000-0000-4000-8000-000000000001";
   const rows = ["scheduled", "subscriber"].map((session_type, index) => ({
@@ -649,6 +792,12 @@ test("trainer discovery pages verified results and links only available services
   services:i===13?["coaching","programs","workouts","live","community"]:["community"],focus_tags:[],
  }));
  await page.route("**/api/public/trainers",route=>route.fulfill({json:{trainers}}));
+ let brokenReviews = true;
+ await page.route("http://127.0.0.1:43179/rest/v1/rpc/read_trainer_reviews", route =>
+   route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: brokenReviews ? [] : {
+     reviews: [], can_submit: false, has_more: false,
+   } }),
+ );
  await page.goto("/trainers");
  await expect(page.locator("html")).toHaveAttribute("data-hydrated","true");
  const paging=page.getByRole("navigation",{name:"Trainer directory pages"});
@@ -670,6 +819,16 @@ test("trainer discovery pages verified results and links only available services
  await expect(paging.getByText("Page 1 of 2")).toBeVisible();
  await expect(page.getByRole("navigation",{name:"Available services from Synthetic trainer 01"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
+ const profile = page.getByRole("link", { name: "Synthetic trainer 01", exact: true });
+ await expect(profile).toHaveCount(1);
+ await profile.press("Enter");
+ await expect(page.getByRole("heading", { name: "Synthetic trainer 01", exact: true })).toBeVisible();
+ await expect(page.getByRole("link", { name: "Sign in to message this trainer" })).toHaveAttribute("href", "/account");
+ await expect(page.getByRole("button", { name: "Message Trainer" })).toHaveCount(0);
+ await expect(page.getByText("Could not load trainer reviews.")).toBeVisible();
+ brokenReviews = false;
+ await page.getByRole("button", { name: "Retry loading reviews" }).press("Enter");
+ await expect(page.getByText("No verified reviews on this page.")).toBeVisible();
 });
 
 

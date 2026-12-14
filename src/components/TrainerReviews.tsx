@@ -1,22 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { ReportContent } from "./ReportContent";
 
-type Review = {
-  id: string;
-  stars: number;
-  text: string;
-  reply: string | null;
-  can_reply: boolean;
-  created_at: string;
-};
-
-type ReviewPage = {
-  reviews: Review[];
-  can_submit: boolean;
-  has_more: boolean;
-};
+const reviewPage = z.object({
+  reviews: z.array(z.object({
+    id: z.string().uuid(),
+    stars: z.number().int().min(1).max(5),
+    text: z.string(),
+    reply: z.string().nullable(),
+    can_reply: z.boolean(),
+  })).max(20),
+  can_submit: z.boolean(),
+  has_more: z.boolean(),
+});
 
 export function TrainerReviews({
   trainerId,
@@ -36,6 +34,7 @@ export function TrainerReviews({
   const listing = useQuery({
     queryKey: [...scope, cursor],
     gcTime: 0,
+    retry: false,
     queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .rpc("read_trainer_reviews", {
@@ -44,7 +43,7 @@ export function TrainerReviews({
         })
         .abortSignal(signal);
       if (error) throw error;
-      return data as ReviewPage;
+      return reviewPage.parse(data);
     },
   });
   const mutation = useMutation({
@@ -80,7 +79,7 @@ export function TrainerReviews({
       await queryClient.invalidateQueries({ queryKey: scope });
     },
   });
-  const current = listing.data;
+  const current = listing.isSuccess ? listing.data : undefined;
   return (
     <section
       className="card space-y-4 p-5"
@@ -95,15 +94,18 @@ export function TrainerReviews({
       </p>
       {listing.isPending && <p role="status">Loading trainer reviews…</p>}
       {listing.isError && (
-        <button
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert">Could not load trainer reviews.</p>
+          <button
           type="button"
           className="btn btn-outline"
           onClick={() => void listing.refetch()}
         >
           Retry loading reviews
-        </button>
+          </button>
+        </div>
       )}
-      {current?.can_submit && (
+      {viewerId && current?.can_submit && (
         <form
           className="space-y-2"
           onSubmit={(event) => {
@@ -165,7 +167,7 @@ export function TrainerReviews({
               <p className="whitespace-pre-wrap break-words">{review.reply}</p>
             </div>
           )}
-          {review.can_reply && replyTo !== review.id && (
+          {viewerId === trainerId && review.can_reply && replyTo !== review.id && (
             <button
               type="button"
               className="btn btn-outline"
@@ -178,7 +180,7 @@ export function TrainerReviews({
               Respond to review
             </button>
           )}
-          {replyTo === review.id && (
+          {viewerId === trainerId && review.can_reply && replyTo === review.id && (
             <form
               className="space-y-2"
               onSubmit={(event) => {

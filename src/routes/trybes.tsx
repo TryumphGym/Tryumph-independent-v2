@@ -98,11 +98,16 @@ const memberAchievementKind = "Achievement";
 const achievementMessage = "I reached a personal fitness milestone!";
 
 function Trybes() {
+  const me = useUserId();
+  return <TrybesForAccount key={me ?? "signed-out"} me={me} />;
+}
+
+function TrybesForAccount({ me }: { me: string | null }) {
   const { t, audience, poll: focusedPoll, member:focusedMember } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { s, setExtra, saveProfile } = useStore();
-  const me = useUserId();
+  const accountReady = me !== null && s.signedIn && s.accountId === me;
   const memberGroups = useMyTrybeGroups(me);
   const moderatedGroups = useMyModeratedTrybes(me);
   const accessibleGroups = memberGroups.isError
@@ -123,7 +128,7 @@ function Trybes() {
   const [trybe, setTrybe] = useState(t ?? "all");
   const followingFeed = trybe === "following";
   const aggregateFeed = trybe === "all" || trybe === "discover" || followingFeed;
-  const followed = me && s.signedIn ? followedTrainerIds(s.extra.followed) : [];
+  const followed = me && accountReady ? followedTrainerIds(s.extra.followed) : [];
   const [savingFollow, setSavingFollow] = useState(false);
   const currentGroup = accessibleGroups.find((group) => group.id === trybe);
   const groupDescription =
@@ -187,33 +192,35 @@ function Trybes() {
     };
   }, []);
   const [membershipsReady, setMembershipsReady] = useState(false);
+  const [membershipsUnavailable, setMembershipsUnavailable] = useState(false);
   const [membershipsVersion, setMembershipsVersion] = useState(0);
   useEffect(() => {
-    let active = true;
+    const request = new AbortController();
     setMembershipsReady(false);
+    setMembershipsUnavailable(false);
     if (!me) {
       setJoinedIds([]);
       setMembershipsReady(true);
       return;
     }
-    supabase
-      .from("trybe_memberships")
-      .select("trybe_id")
-      .eq("user_id", me)
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          toast.error("Trybe memberships unavailable. Please try again later.");
-          setJoinedIds([]);
-        } else setJoinedIds((data ?? []).map((x) => x.trybe_id));
-        setMembershipsReady(!error);
-      });
-    return () => {
-      active = false;
-    };
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from("trybe_memberships").select("trybe_id")
+          .eq("user_id", me).abortSignal(request.signal);
+        if (error || !Array.isArray(data)) throw new Error("Trybe memberships unavailable");
+        if (request.signal.aborted) return;
+        setJoinedIds(data.map((row) => row.trybe_id));
+        setMembershipsReady(true);
+      } catch {
+        if (request.signal.aborted) return;
+        setJoinedIds([]);
+        setMembershipsUnavailable(true);
+      }
+    })();
+    return () => request.abort();
   }, [me, membershipsVersion]);
   const changeMembership = async (id: string, join: boolean) => {
-    if (!me || !membershipsReady || id === "all") return;
+    if (!me || !accountReady || !membershipsReady || id === "all") return;
     const result = join
       ? await supabase
           .from("trybe_memberships")
@@ -263,8 +270,7 @@ function Trybes() {
     if (me && chatWith) setDraft({ accountId: me, recipient: chatWith, text });
   };
   const { msgs, refresh: refreshChat } = useChat(me, chatWith);
-  const e = s.extra;
-  const canModeratePosts = (id: string) => Boolean(me && s.signedIn && (
+  const canModeratePosts = (id: string) => Boolean(me && accountReady && (
     (s.role === "trainer" && id === `coach-${me}`) ||
     accessibleGroups.some((group) => group.id === id && group.is_owner) ||
     moderatedGroups.some((group) => group.id === id)
@@ -280,7 +286,7 @@ function Trybes() {
     id === `coach-${me}` || !isPrivateTrybe(id) || joinedIds.includes(id);
   const locked = !aggregateFeed && !canSee(trybe);
   const effectiveMemberships =
-    s.signedIn && s.role === "trainer" && me
+    accountReady && s.role === "trainer" && me
       ? [...new Set([...joinedIds, `coach-${me}`])]
       : joinedIds;
   const {
@@ -334,7 +340,7 @@ function Trybes() {
   for (const c of coaches) coachTrybeNames[c.id] = c.name;
   const joined =
     joinedIds.includes(trybe) ||
-    (s.signedIn && s.role === "trainer" && trybe === `coach-${me}`);
+    (accountReady && s.role === "trainer" && trybe === `coach-${me}`);
   const isFriend = (id: string | null) =>
     !!id &&
     (friends.some((f) => f.friend_id === id) ||
@@ -376,7 +382,7 @@ function Trybes() {
   }, [trybe, me]);
 
   const needAuth = (what: string) => {
-    if (!s.signedIn || !me) {
+    if (!accountReady || !me) {
       toast.error(`Sign in to ${what}.`);
       return true;
     }
@@ -392,7 +398,7 @@ function Trybes() {
       ? effectiveMemberships.length > 0
       : joined || trybe === `coach-${me}`);
   const privatePost = target !== `coach-${me}` || postVisibility === "private";
-  const canAnnounce = Boolean(privatePost && target === trybe && me && s.signedIn && (
+  const canAnnounce = Boolean(privatePost && target === trybe && me && accountReady && (
     currentGroup?.is_owner || (s.role === "trainer" && target === `coach-${me}`)
   ));
   const isAnnouncement = canAnnounce && kind === announcementKind;
@@ -697,9 +703,9 @@ function Trybes() {
       )}
       {trybe === "all" ? (
         <>
-          {me && s.signedIn && (
+          {me && accountReady && (
             <CreateTrybe
-              key={me}
+              key={`create:${me}`}
               onCreated={(id) => {
                 if (currentFriendAccount.current !== me) return;
                 setMembershipsVersion((n) => n + 1);
@@ -725,9 +731,9 @@ function Trybes() {
               ))}
             </nav>
           )}
-          {me && s.signedIn && (
+          {me && accountReady && (
             <TrybeInvitationInbox
-              key={me}
+              key={`invitations:${me}`}
               accountId={me}
               onJoined={() => {
                 if (currentFriendAccount.current !== me) return;
@@ -737,8 +743,8 @@ function Trybes() {
               }}
             />
           )}
-          {me && s.signedIn && (
-            <TrybeOwnershipInbox key={me} viewer={me} onAccepted={(id) => {
+          {me && accountReady && (
+            <TrybeOwnershipInbox key={`ownership:${me}`} viewer={me} onAccepted={(id) => {
               if (currentFriendAccount.current !== me) return;
               void memberGroups.refetch();
               toast.success("You now own this Trybe.");
@@ -804,17 +810,17 @@ function Trybes() {
                 "Trainer-led group for classes, tips and encouragement."}
             </p>
           </div>
-          {me && s.signedIn && trybe !== `coach-${me}` && coaches.some((coach) => coach.id === trybe) && (
+          {me && accountReady && trybe !== `coach-${me}` && coaches.some((coach) => coach.id === trybe) && (
             <button type="button" className="btn btn-outline" disabled={savingFollow}
               onClick={() => void followTrainer(trybe.slice(6))}>
               {followed.includes(trybe.slice(6)) ? "Unfollow trainer" : "Follow trainer"}
             </button>
           )}
-          {me && s.signedIn && (joined || currentGroup?.is_owner || currentGroup) && <ReportContent targetType="trybe" targetId={trybe} label="Report this Trybe" />}
+          {me && accountReady && (joined || currentGroup?.is_owner || currentGroup) && <ReportContent targetType="trybe" targetId={trybe} label="Report this Trybe" />}
           <TrybeAdmission
-            key={`${me ?? "anonymous"}:${trybe}`}
+            key={`admission:${trybe}`}
             trybe={trybe}
-            signedIn={Boolean(me && s.signedIn)}
+            signedIn={Boolean(me && accountReady)}
             joined={joined}
             membershipsReady={membershipsReady}
             {...(me && currentGroup?.is_owner
@@ -829,13 +835,13 @@ function Trybes() {
             }}
           />
           {!trybe.startsWith("coach-") && (
-            <TrybeProfile key={`${me ?? "anonymous"}:${trybe}`} trybe={trybe}
+            <TrybeProfile key={`profile:${trybe}`} trybe={trybe}
               accountId={me} owner={Boolean(currentGroup?.is_owner)} friends={friends}
               accessVersion={membershipsVersion} onShare={() => void refreshChat()} />
           )}
         </div>
       )}
-      {me&&s.signedIn&&!aggregateFeed&&joined&&<SharedLiveReservations viewer={me} trybe={trybe}/>}
+      {me&&accountReady&&!aggregateFeed&&joined&&<SharedLiveReservations viewer={me} trybe={trybe}/>}
       {trybe.startsWith("coach-") && (
         <nav className="mb-4 flex flex-wrap gap-2 min-w-0" aria-label="Trybe audiences">
           {(["community", "public", "subscribers"] as const).map((tab) => (
@@ -865,15 +871,23 @@ function Trybes() {
           aria-current={trybe === "discover" ? "page" : undefined}>Public discovery</Link>
         <Link className="btn btn-outline" to="/trybes" search={{}}
           aria-current={trybe === "all" ? "page" : undefined}>Joined Trybes</Link>
-        {me && s.signedIn && (
+        {me && accountReady && (
           <Link className="btn btn-outline" to="/trybes" search={{ t: "following" }}
             aria-current={followingFeed ? "page" : undefined}>Following</Link>
         )}
       </nav>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section className="min-w-0 space-y-5" aria-label="Trybe feed" aria-busy={feedLoading}>
+          {me && membershipsUnavailable && (
+            <div className="flex flex-wrap items-center gap-2">
+              <p role="alert" className="text-sm">Could not check your Trybe memberships.</p>
+              <button className="btn btn-outline" type="button" onClick={() => setMembershipsVersion((n) => n + 1)}>
+                Retry memberships
+              </button>
+            </div>
+          )}
           {feedLoading && !feedError && <p role="status" className="text-sm text-muted-foreground">Loading Trybe posts…</p>}
-          {me && s.signedIn && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
+          {me && accountReady && currentGroup?.is_owner && !trybe.startsWith("coach-") && (
             <TrybeMemberRoster trybe={trybe} viewer={me} key={`${me}:${trybe}:members`} />
           )}
           {me && canModeratePosts(trybe) && (
@@ -1236,7 +1250,7 @@ function Trybes() {
           )}
         </section>
         <aside className="space-y-4">
-          {me && s.signedIn && s.role==="member" && s.accountId===me && <MemberPartnerDiscovery owner={me} onRequest={addFriend} focusedMember={focusedMember}/>}
+          {me && accountReady && s.role==="member" && s.accountId===me && <MemberPartnerDiscovery owner={me} onRequest={addFriend} focusedMember={focusedMember}/>}
           <div className="card p-5">
             <p className="eyebrow">Discover public community connections</p>
             {!me && (

@@ -5,11 +5,26 @@ import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 
+const liveBookingIntent = z.object({ sessionId: z.string().uuid(), owner: z.string().uuid() });
+
+export const saveLiveClassReservation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => liveBookingIntent.extend({ reserved: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
+    const { error } = await context.supabase.rpc("set_live_reservation", {
+      p_session: data.sessionId,
+      p_reserved: data.reserved,
+    });
+    if (error) throw new Error("Unable to save reservation. Please try again.");
+  });
+
 /** Checkout for a particular persisted class; the webhook alone grants room access. */
 export const createLiveClassCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sessionId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => liveBookingIntent.parse(d))
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const { data: session, error } = await supabaseAdmin
@@ -118,8 +133,9 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
 /** Redeem one Stripe-funded wallet token atomically; only the server can grant room access. */
 export const redeemLiveClassToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sessionId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => liveBookingIntent.parse(d))
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.rpc("redeem_paid_live_token", {

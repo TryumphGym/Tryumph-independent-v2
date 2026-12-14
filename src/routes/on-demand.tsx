@@ -80,6 +80,7 @@ type Uploaded = {
 };
 type Tab = "all" | "later" | "history" | "programs";
 const emptyWorkouts: Uploaded[] = [];
+const emptyWorkoutIds: string[] = [];
 function OnDemand() {
   const viewer = useUserId();
   const {trainer}=Route.useSearch();
@@ -88,6 +89,9 @@ function OnDemand() {
 function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTrainer:string|undefined}) {
   const { v } = Route.useSearch();
   const { s, toggleWatchLater, watch } = useStore();
+  const accountReady = viewer !== null && s.signedIn && s.accountId === viewer;
+  const saved = accountReady ? s.watchLater : emptyWorkoutIds;
+  const recent = accountReady ? s.history : emptyWorkoutIds;
   const [focus, setFocus] = useState<string[]>([]);
   const [selectedTrainer, setSelectedTrainer] = useState(initialTrainer??"");
   const [query, setQuery] = useState("");
@@ -103,7 +107,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
     video: Uploaded;
     fromPublicWorkoutSearch: boolean;
   } | null>(null);
-  const preferences: WorkoutPreferences = s.signedIn
+  const preferences: WorkoutPreferences = accountReady
     ? {
         goals: s.extra.goals,
         level: s.profile.level,
@@ -142,9 +146,10 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   });
   const rows = catalog.isError ? emptyWorkouts : (catalog.data ?? emptyWorkouts);
   const linkedId = contentId.safeParse(v).data?.toLowerCase();
+  const linkFromCatalog = rows.find((row) => row.id === linkedId);
   const linkedWorkout = useQuery({
     queryKey: ["on-demand-linked-workout", linkedId],
-    enabled: Boolean(linkedId) && !rows.some((row) => row.id === linkedId),
+    enabled: Boolean(linkedId) && !linkFromCatalog,
     retry: false,
     queryFn: async ({ signal }) => {
       if (!linkedId) return null;
@@ -187,11 +192,12 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       active = false;
     };
   }, [rows]);
+  const linkedVideo = linkFromCatalog ?? linkedWorkout.data;
   useEffect(() => {
-    if (!v) return;
-    const video = rows.find((row) => row.id === v) ?? linkedWorkout.data ?? null;
+    if (!linkedId) return;
+    const video = linkedVideo && isLaunchWorkout(linkedVideo) ? linkedVideo : null;
     setOpen(video ? { video, fromPublicWorkoutSearch: false } : null);
-  }, [v, rows, linkedWorkout.data]);
+  }, [linkedId, linkedVideo]);
   const norm = (x: Uploaded): WorkoutMatch => ({
     ...x,
     pregnancySafe: x.pregnancy_safe,
@@ -216,9 +222,9 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   );
   const visible =
     tab === "later"
-      ? safe.filter((x) => s.watchLater.includes(x.id))
+      ? safe.filter((x) => saved.includes(x.id))
       : tab === "history"
-        ? safe.filter((x) => s.history.includes(x.id))
+        ? safe.filter((x) => recent.includes(x.id))
         : safe;
   const best = visible.filter((x) => matchesWorkout(norm(x), preferences));
   const close = visible.filter(
@@ -240,7 +246,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
   const publicOutcomeEligible=!!viewer&&viewer===s.accountId&&!preferences.pregnant&&!preferences.postpartum&&!preferences.quiet&&!preferences.needs.length&&!needs.length&&rows.length<250;
   const demandKey = JSON.stringify({ focus, cat, lvl, eq, dur, tab, query, selectedTrainer });
   useEffect(() => {
-    if (!catalog.isSuccess || !s.signedIn || tab !== "all" || selectedTrainer) return;
+    if (!catalog.isSuccess || !accountReady || tab !== "all" || selectedTrainer) return;
     const timer = setTimeout(() => {
       trackDiscoveryDemand({
         source: "workouts",
@@ -259,19 +265,19 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
     }, 600);
     return () => clearTimeout(timer); // explicit controls only; private profile preferences are excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demandKey, catalog.isSuccess, s.signedIn, tab, publicOutcomeEligible, visible.length]);
+  }, [demandKey, catalog.isSuccess, accountReady, tab, publicOutcomeEligible, visible.length]);
   const openVideo = (x: Uploaded, clickedLibraryResult = false) => {
     const fromPublicWorkoutSearch = clickedLibraryResult && publicOutcomeEligible
-      && s.signedIn && s.role === "member" && tab === "all" && !selectedTrainer
+      && accountReady && s.role === "member" && tab === "all" && !selectedTrainer
       && catalog.isSuccess && x.access_scope === "public"
       && focus.length === 0 && cat.length === 0 && eq.length === 0
       && dur === "Any length" && lvl === "All levels"
       && isPublicWorkoutAttributionTerm(query);
-    watch(x.id);
+    if (accountReady) watch(x.id);
     setOpen({ video: x, fromPublicWorkoutSearch });
   };
   const save = (id: string) => {
-    if (!s.signedIn) {
+    if (!accountReady) {
       toast.error("Sign in to save workouts");
       return;
     }
@@ -318,8 +324,8 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 <CommunityTagBadges value={communityTags[x.id]} />
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                   <button type="button" className="text-sm font-semibold text-primary" data-discovery-open="" onClick={() => openVideo(x, true)}>Watch workout →</button>
-                  <button type="button" onClick={() => save(x.id)} aria-label={`${s.watchLater.includes(x.id) ? "Remove saved workout" : "Save workout"}: ${x.title}`} aria-pressed={s.watchLater.includes(x.id)} className="text-primary">
-                    {s.watchLater.includes(x.id) ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
+                  <button type="button" onClick={() => save(x.id)} aria-label={`${saved.includes(x.id) ? "Remove saved workout" : "Save workout"}: ${x.title}`} aria-pressed={saved.includes(x.id)} className="text-primary">
+                    {saved.includes(x.id) ? <BookmarkCheck className="h-5 w-5" /> : <Bookmark className="h-5 w-5" />}
                   </button>
                 </div>
                 <details className="text-xs text-muted-foreground">
@@ -363,16 +369,28 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       <QuickDiscoveryFilters label="Quick workout filters" value={dur} options={[["Any length","Any length"],["Up to 15 min","15 min or less"],["Up to 30 min","30 min or less"],["Up to 60 min","60 min or less"]]} onChange={setDur}/>
       <TrainerDiscoveryFilter value={selectedTrainer} onChange={setSelectedTrainer} />
       <DiscoveryFilters regionLabel="Workout library focus filters" value={focus} onChange={setFocus} showActive={false} />
-      <PickForMe memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined} />
+      <PickForMe memberOwner={accountReady && s.role==="member" ? viewer : undefined} />
       <EverydayTryumphs />
 
+      {v && !linkFromCatalog && linkedId && linkedWorkout.isPending && (
+        <p role="status" className="mb-4 text-sm">Checking workout availability…</p>
+      )}
+      {linkedId && !linkFromCatalog && linkedWorkout.isError && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm">Could not load the linked workout.</p>
+          <button type="button" className="btn btn-outline" onClick={() => void linkedWorkout.refetch()}>Retry linked workout</button>
+        </div>
+      )}
+      {v && (!linkedId || (!linkedVideo && linkedWorkout.isSuccess) || (linkedVideo && !isLaunchWorkout(linkedVideo))) && (
+        <p className="mb-4 text-sm" role="status">This workout isn’t available in the public library.</p>
+      )}
       {open && (
         <>
           <OnDemandPlayer
             key={open.video.id}
             video={{ ...open.video, required_equipment: open.video.required_equipment ?? gearOf(open.video.equipment) }}
             fromPublicWorkoutSearch={open.fromPublicWorkoutSearch}
-            memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
+            memberOwner={accountReady && s.role==="member" ? viewer : undefined}
             onClose={() => setOpen(null)}
           />
           {open.video.user_id && open.video.access_scope === "public" && <WorkoutEquipmentStore key={open.video.id} trainerId={open.video.user_id} required={open.video.required_equipment??gearOf(open.video.equipment)} optional={open.video.optional_equipment??[]}/>}
@@ -380,7 +398,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
       )}
       <nav className="mb-5 flex flex-wrap gap-2 border-b border-border pb-3" aria-label="Browse workout library">
         {(["all", "programs", "later", "history"] as Tab[])
-          .filter((t) => s.signedIn || t === "all" || t === "programs")
+          .filter((t) => accountReady || t === "all" || t === "programs")
           .map((t) => (
             <Button
               key={t}
@@ -394,7 +412,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
                 : t === "programs"
                   ? "Programs"
                   : t === "later"
-                    ? `Watch later (${s.watchLater.length})`
+                    ? `Watch later (${saved.length})`
                     : "History"}
             </Button>
           ))}
@@ -445,7 +463,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
           ]}
           onChange={setDur}
         />
-        {s.signedIn && (
+        {accountReady && (
           <Link className="btn btn-ghost" to="/account">
             Edit workout preferences
           </Link>

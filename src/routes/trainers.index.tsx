@@ -43,10 +43,11 @@ const PRICES = [
 ];
 function Trainers() {
   const account = useUserId();
-  return <TrainerDirectory key={account ?? "guest"} />;
+  return <TrainerDirectory key={account ?? "guest"} account={account} />;
 }
-function TrainerDirectory() {
+function TrainerDirectory({ account }: { account: string | null }) {
   const { s } = useStore();
+  const accountReady = account !== null && s.signedIn && s.accountId === account;
   const [trainers, setTrainers] = useState<PublicTrainer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -121,7 +122,7 @@ function TrainerDirectory() {
         title="Fitness Trainers"
         sub="Discover independent fitness creators, programs, communities, workouts and coaching."
       />
-      {!(s.signedIn && s.role === "trainer") && (
+      {!(accountReady && s.role === "trainer") && (
         <div className="card mb-6 flex flex-col gap-3 border-primary/40 bg-primary/5 p-5 sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="font-display text-lg font-bold">
@@ -137,9 +138,9 @@ function TrainerDirectory() {
           </Link>
         </div>
       )}
-      {s.signedIn && s.accountId && !loading && !error && !query.trim()
+      {accountReady && !loading && !error && !query.trim()
         && !focus.length && service === "all" && spec === "All" && price === "Any price" && sort==="name" && page===0 && (
-          <SpotlightDirectoryPlacement key={s.accountId} owner={s.accountId} />
+          <SpotlightDirectoryPlacement key={account} owner={account} />
         )}
       <label className="block">
         Search trainers
@@ -228,11 +229,10 @@ function TrainerDirectory() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
         {!loading && !error && visible.map((t) => (
           <article key={t.id} className="card min-w-0 break-words p-5 transition hover:border-primary">
-            <Link to="/trainers/$id" params={{ id: t.id }} className="block rounded focus-visible:outline-2 focus-visible:outline-primary">
             {t.avatarUrl ? (
               <img
                 src={t.avatarUrl}
-                alt={`${t.name} profile`}
+                alt=""
                 className="h-16 w-16 rounded-full object-cover"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -248,7 +248,9 @@ function TrainerDirectory() {
                 size="lg"
               />
             )}
-            <p className="mt-4 font-display text-lg font-bold">{t.name}</p>
+            <h3 className="mt-4 font-display text-lg font-bold">
+              <Link to="/trainers/$id" params={{ id: t.id }} className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-primary">{t.name}</Link>
+            </h3>
             <p className="text-sm text-primary">Verified trainer</p>
             {t.experienceYears!=null&&<p className="text-xs text-muted-foreground">Coaching experience (self-reported): {trainerExperienceLabel(t.experienceYears)}</p>}
             <p className="mt-2 text-sm text-muted-foreground">
@@ -262,14 +264,12 @@ function TrainerDirectory() {
                 ? `$${t.rate}/coaching session`
                 : "Explore available services"}
             </div>
-            </Link>
-            <nav aria-label={`Available services from ${t.name}`} className="mt-3 flex flex-wrap gap-2 border-t pt-3 text-sm">
+            {t.services?.some((service) => ["workouts", "live", "programs", "community"].includes(service)) && <nav aria-label={`Available services from ${t.name}`} className="mt-3 flex flex-wrap gap-2 border-t pt-3 text-sm">
               {t.services?.includes("workouts")&&<Link className="underline text-primary" to="/on-demand" search={{trainer:t.id}}>Workouts</Link>}
               {t.services?.includes("live")&&<Link className="underline text-primary" to="/live" search={{trainer:t.id}}>Live classes</Link>}
               {t.services?.includes("programs")&&<Link className="underline text-primary" to="/programs" search={{trainer:t.id}}>Programs</Link>}
               {t.services?.includes("community")&&<Link className="underline text-primary" to="/trybes" search={{t:`coach-${t.id}`}}>Trybe</Link>}
-              <Link className="underline text-primary" to="/trainers/$id" params={{id:t.id}}>View profile</Link>
-            </nav>
+            </nav>}
           </article>
         ))}
       </div>

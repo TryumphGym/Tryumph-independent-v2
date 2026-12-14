@@ -18,6 +18,7 @@ import { TrainerReviews } from "@/components/TrainerReviews";
 import { TrainerAchievementBadges } from "@/components/TrainerAchievementBadges";
 import { TrainerPublicWorkouts } from "@/components/TrainerPublicWorkouts";
 import { TrainerProfileVisit } from "@/components/TrainerProfileVisit";
+import { useUserId } from "@/lib/community";
 
 export const Route = createFileRoute("/trainers/$id")({
   head: () => ({ meta: [{ title: "Trainer Profile — Tryumph Gym" }] }),
@@ -25,11 +26,12 @@ export const Route = createFileRoute("/trainers/$id")({
 });
 function TrainerProfile() {
   const { id } = Route.useParams();
-  const { s } = useStore();
-  return <TrainerProfileContent key={`${id}:${s.signedIn ? s.accountId ?? "pending" : "public"}`} id={id} />;
+  const viewer = useUserId();
+  return <TrainerProfileContent key={`${id}:${viewer ?? "public"}`} id={id} viewer={viewer} />;
 }
-function TrainerProfileContent({ id }: { id: string }) {
+function TrainerProfileContent({ id, viewer }: { id: string; viewer: string | null }) {
   const { s } = useStore();
+  const accountReady = viewer !== null && s.signedIn && s.accountId === viewer;
   const [attempt, setAttempt] = useState(0);
   const [trainer, setTrainer] = useState<PublicTrainer | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,8 +75,7 @@ function TrainerProfileContent({ id }: { id: string }) {
       {!loading && !error && !trainer && (
         <p className="card p-8">Trainer not found or not currently verified.</p>
       )}
-      {!loading && !error && trainer?.id === id && s.signedIn &&
-        s.accountId && s.accountId !== trainer.id && (
+      {!loading && !error && trainer?.id === id && accountReady && viewer !== trainer.id && (
           <TrainerProfileVisit key={trainer.id} trainerId={trainer.id} />
         )}
       {!loading && !error && trainer && (
@@ -182,21 +183,21 @@ function TrainerProfileContent({ id }: { id: string }) {
       )}
       {trainer && (
         <section className="space-y-3">
-          <button
+          {accountReady && viewer !== trainer.id ? <button
+            type="button"
             className="btn btn-outline"
             aria-expanded={showMessages}
             onClick={() => setShowMessages((x) => !x)}
           >
             {showMessages ? "Close messages" : "Message Trainer"}
-          </button>
-          {showMessages && <TrainerMessages selectedTrainerId={trainer.id} />}
-          {s.signedIn &&
+          </button> : !viewer ? <Link to="/account" className="btn btn-outline">Sign in to message this trainer</Link> : null}
+          {accountReady && viewer !== trainer.id && showMessages && <TrainerMessages selectedTrainerId={trainer.id} />}
+          {accountReady &&
             s.role === "member" &&
-            s.accountId &&
             (!trainer.services || trainer.services.includes("coaching")) && (
               <CoachingRequest
-                key={`${s.accountId}:${trainer.id}`}
-                userId={s.accountId}
+                key={`${viewer}:${trainer.id}`}
+                userId={viewer}
                 trainerId={trainer.id}
               />
             )}
@@ -218,9 +219,9 @@ function TrainerProfileContent({ id }: { id: string }) {
       {trainer && <section aria-label="Trainer program directory"><ProgramCatalog trainerId={trainer.id} /><Link to="/programs" search={{trainer:trainer.id}} className="btn btn-outline mt-2">Browse this trainer’s programs</Link></section>}
       {trainer && (
         <TrainerReviews
-          key={`${trainer.id}:${s.accountId ?? "public"}`}
+          key={`${trainer.id}:${accountReady ? viewer : "public"}`}
           trainerId={trainer.id}
-          viewerId={s.signedIn ? (s.accountId ?? null) : null}
+          viewerId={accountReady ? viewer : null}
         />
       )}
     </div>

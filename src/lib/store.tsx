@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { changedFields, mergeSavedState } from "./profile-sync";
 import { seedPosts, TOKEN_PRICE } from "./data";
+import { saveLiveClassReservation } from "./live-booking.functions";
 
 export type Post = {
   id: string;
@@ -238,7 +239,7 @@ type Ctx = {
   saveProfile: (fn: (s: State) => State) => Promise<void>;
   signIn: (name: string, role: State["role"]) => void;
   signOut: () => void;
-  reserve: (id: string) => Promise<void>;
+  reserve: (id: string, owner: string) => Promise<void>;
   markActive: () => void;
   watch: (videoId: string) => void;
   toggleWatchLater: (videoId: string) => void;
@@ -590,16 +591,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     signOut: () => {
       void supabase.auth.signOut();
     },
-    reserve: async (id) => {
+    reserve: async (id, owner) => {
       const reserved = !stateRef.current.reservations.includes(id),
         user = userIdRef.current;
-      if (!user) return;
-      const r = await supabase.rpc("set_live_reservation", {
-        p_session: id,
-        p_reserved: reserved,
+      if (user !== owner || stateRef.current.accountId !== owner)
+        throw new Error("Your account changed. Try again.");
+      await saveLiveClassReservation({
+        data: { sessionId: id, owner, reserved },
       });
-      if (r.error)
-        throw new Error("Unable to save reservation. Please try again.");
       if (userIdRef.current === user)
         setS((x) => ({
           ...x,

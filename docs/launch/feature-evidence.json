@@ -3202,23 +3202,23 @@
   },
   "On-demand workouts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing public discovery entry point",
-    "backend": "Approved or audience-scoped listings",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Reviewed searchable, filterable public cards, temporary filter reset, private saved and recent tabs, and direct workout links. Failed link lookups offer retry. Missing or ineligible entries share one unavailable state.",
+    "backend": "Approved public catalog lookup reuses the catalog permission boundary. Personalized sorting, saved and recent activity require agreement between the current session and loaded account.",
+    "local": "Desktop/mobile Chromium checked responsive filters, keyboard retry and missing-link privacy. Isolated catalog and workout tests checked anonymous metadata and private-file boundaries.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+    "remaining": "Repeat the candidate-level hosted checks. Protected provider playback and raw media denial remain separate."
   },
   "Live classes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing public discovery entry point",
-    "backend": "Approved or audience-scoped listings",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Reviewed the live directory, local date and search reset, sponsorship disclosure, capacity and paid-access labels, failure recovery and keyboard controls.",
+    "backend": "Public lookup preserves approved listings and pagination. Paid room reads filter by the verified account. Reserve, wallet and checkout intents bind to the requesting identity and reject stale requests before any mutation.",
+    "local": "Desktop/mobile Chromium exercised failed eligibility results and room-access retries, existing attendee entry controls and full class denial. Isolated SQL and function tests checked filtering, capacity and wrong-account intents.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+    "remaining": "Repeat the candidate-level hosted checks. Real attendance, checkout and provider recovery require separate approval."
   },
   "Programs": {
     "origin": "Existing",
@@ -3232,23 +3232,23 @@
   },
   "Trainer discovery": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing public discovery entry point",
-    "backend": "Approved or audience-scoped listings",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Reviewed service-filtered cards, keyboard pagination, labeled service links and public profile navigation. Profiles describe the sign-in requirement for messaging and recover from failed review reads.",
+    "backend": "Public projection supplies verified profiles and eligible services. Personalized controls require the verified current account. The profile validates the review response before exposing actions or pagination.",
+    "local": "Desktop/mobile Chromium verified directory filtering, result focus, profile navigation and malformed review recovery. Public trainer projection and experience tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+    "remaining": "Repeat the candidate-level hosted checks for populated profiles and member-specific actions."
   },
   "Trybes": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing public discovery entry point",
-    "backend": "Approved or audience-scoped listings",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Reviewed public and joined feeds, trainer audience links, local narrowing and reset, membership retry and restricted controls. Trybe views remount when the session changes.",
+    "backend": "Membership requests bind to the active member. Feed and interaction RPCs retain the existing authorization and blocking safeguards. Public filter input stays local to loaded results.",
+    "local": "Desktop/mobile Chromium exercised audience changes, responsive filters and signed-in membership retry. Local authorized-feed, member visibility and admission tests passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "No overflow or anonymous navigation failure at 390 and 1280 pixels on QA. Full interactive filters, accessibility and authenticated audience acceptance remain open."
+    "remaining": "Repeat the candidate-level hosted checks for approved private and member-only fixtures."
   },
   "Specialties": {
     "origin": "Existing",

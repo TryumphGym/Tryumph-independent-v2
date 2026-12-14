@@ -15,8 +15,8 @@ import {
   createFileRoute,
   useNavigate,
 } from "@tanstack/react-router";
-import { Bell, BellRing, Coins, Users } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Bell, BellRing, Users } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { type LiveClass } from "@/lib/data";
@@ -52,9 +52,13 @@ export const Route = createFileRoute("/live")({
 function Live() {
   const me = useUserId();
   const { classId,trainer } = Route.useSearch();
-  return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}:${trainer??""}`} classId={classId} initialTrainer={classId?undefined:trainer} />;
+  return <LiveForIdentity key={`${me ?? "signed-out"}:${classId ?? ""}:${trainer??""}`} classId={classId} initialTrainer={classId?undefined:trainer} owner={me} />;
 }
-function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefined;initialTrainer:string|undefined }) {
+function LiveForIdentity({ classId, initialTrainer, owner }: {
+  classId: string | undefined;
+  initialTrainer: string | undefined;
+  owner: string | null;
+}) {
   const { s, reserve } = useStore();
   const navigate = useNavigate();
   const [room, setRoom] = useState<
@@ -77,62 +81,114 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
   const clearFilters = () => {setPage(0);setClassState("all");setMaxMinutes(0);setSearch("");setClassDay("");setSelectedTrainer("");setFocus([]);};
   const [maxMinutes,setMaxMinutes]=useState(0);
   const [page,setPage]=useState(0);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+  const changePage = (next: number) => {
+    resultsHeading.current?.focus();
+    setPage(next);
+  };
   const [attempt,setAttempt]=useState(0);
   const [loadedKey,setLoadedKey]=useState("");
   const [failedKey,setFailedKey]=useState("");
   const [hasNext,setHasNext]=useState(false);
   const requestKey=JSON.stringify([classId,search.trim(),classDay,classState,maxMinutes,selectedTrainer,focus,page,attempt,s.signedIn]);
 
-  const [needTokens, setNeedTokens] = useState<LiveClass | null>(null);
   const [access, setAccess] = useState<Set<string>>(new Set());
+  const [accessChecked, setAccessChecked] = useState(false);
+  const [accessError, setAccessError] = useState(false);
+  const [accessAttempt, setAccessAttempt] = useState(0);
   const [busyCheckout, setBusyCheckout] = useState<string | null>(null);
+  const [busyReservation, setBusyReservation] = useState<string | null>(null);
+  const checkoutLock = useRef(false);
+  const reservationLock = useRef(false);
+  const mounted = useRef(false);
   useEffect(() => {
-    if (!s.signedIn) return;
-    void supabase
-      .from("live_room_access")
-      .select("session_id")
-      .eq("status", "paid")
-      .then(({ data }) =>
-        setAccess(new Set((data ?? []).map((row) => row.session_id))),
-      );
-  }, [s.signedIn]);
-  const join = async (l: LiveClass & {priceCents?:number}) => {
-    if (!s.signedIn) {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useEffect(() => {
+    if (!owner || s.accountId !== owner) return;
+    const request = new AbortController();
+    setAccessChecked(false);
+    setAccessError(false);
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from("live_room_access")
+          .select("session_id").eq("user_id", owner).eq("status", "paid").abortSignal(request.signal);
+        if (error) throw error;
+        if (request.signal.aborted) return;
+        setAccess(new Set((data ?? []).map((row) => row.session_id)));
+        setAccessChecked(true);
+      } catch {
+        if (!request.signal.aborted) setAccessError(true);
+      }
+    })();
+    return () => request.abort();
+  }, [owner, s.accountId, accessAttempt]);
+
+  const accountReady = owner !== null && s.accountId === owner;
+  const join = async (l: LiveClass & { priceCents?: number; session_type?: string }) => {
+    if (!owner) {
       toast.error("Sign in to join live classes.");
-      navigate({ to: "/account" });
+      void navigate({ to: "/account" });
       return;
     }
-    if (busyCheckout) return;
-    // Access is checked again on the server before LiveKit issues a token.
-    const { data: auth } = await supabase.auth.getUser();
-    if (access.has(l.id) || (auth.user && l.trainerId === auth.user.id)) {
-      setRoom(l);
-      return;
-    }
+    if (!accountReady || (l.trainerId !== owner && !accessChecked) || checkoutLock.current) return;
+    checkoutLock.current = true;
+    setBusyCheckout(l.id);
     try {
-      setBusyCheckout(l.id);
-      if (s.tokens > 0 && l.priceCents!==0) {
-        await redeemLiveClassToken({ data: { sessionId: l.id } });
-        setAccess((old) => new Set(old).add(l.id));
+      const { data, error } = await supabase.auth.getUser();
+      if (!mounted.current) return;
+      if (error || data.user?.id !== owner) throw new Error("Your account changed. Try again.");
+      if (access.has(l.id) || l.trainerId === owner) {
         setRoom(l);
         return;
       }
-      const result = await createLiveClassCheckout({
-        data: { sessionId: l.id },
-      });
+      const intent = { sessionId: l.id, owner };
+      if (s.tokens > 0 && l.priceCents !== 0 && l.session_type !== "subscriber" && !subscribed.has(l.trainerId)) {
+        await redeemLiveClassToken({ data: intent });
+        if (!mounted.current) return;
+        setRoom(l);
+        return;
+      }
+      const result = await createLiveClassCheckout({ data: intent });
+      if (!mounted.current) return;
       if (result.alreadyBooked) {
-        if(l.priceCents!==0)setAccess((old) => new Set(old).add(l.id));
         setRoom(l);
         return;
       }
       if (!result.url) throw new Error("Checkout unavailable");
       window.location.assign(result.url);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to book this class",
-      );
+      if (mounted.current) toast.error(error instanceof Error ? error.message : "Unable to book this class");
     } finally {
-      setBusyCheckout(null);
+      checkoutLock.current = false;
+      if (mounted.current) setBusyCheckout(null);
+    }
+  };
+
+  const changeReservation = async (l: LiveClass, reserved: boolean, free: boolean) => {
+    if (!owner) {
+      toast.error("Sign in to reserve and get reminders.");
+      void navigate({ to: "/account" });
+      return;
+    }
+    if (!accountReady || reservationLock.current) return;
+    reservationLock.current = true;
+    setBusyReservation(l.id);
+    try {
+      await reserve(l.id, owner);
+      if (!mounted.current) return;
+      setAttempt((n) => n + 1);
+      toast.success(reserved
+        ? "Reservation removed"
+        : free ? "Free class reserved. No payment or token required."
+          : subscribed.has(l.trainerId) ? "Reserved with your subscription. No token is spent."
+            : "Reserved. Paid access is checked before entry.");
+    } catch (error) {
+      if (mounted.current) toast.error(error instanceof Error ? error.message : "Unable to save reservation.");
+    } finally {
+      reservationLock.current = false;
+      if (mounted.current) setBusyReservation(null);
     }
   };
   const [coachLives, setCoachLives] = useState<
@@ -159,7 +215,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     void (async()=>{
       const {data,error}=await supabase.rpc("search_live_directory",{...args,...range}).abortSignal(controller.signal);
       if(controller.signal.aborted)return;
-      if(error)throw error;
+      if(error || !Array.isArray(data)) throw new Error("Live classes unavailable");
       setHasNext((data??[]).length>24);
       const candidates = (data ?? []).slice(0,24).filter(
         (
@@ -192,7 +248,9 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
           r.equipment_notes !== null &&
           r.modification_notes !== null,
       );
-      const capacityResult=await supabase.rpc("live_capacity_status",{p_sessions:candidates.map(r=>r.id)}).abortSignal(controller.signal);
+      const capacityResult = candidates.length
+        ? await supabase.rpc("live_capacity_status",{p_sessions:candidates.map(r=>r.id)}).abortSignal(controller.signal)
+        : {data:[],error:null};
       if(controller.signal.aborted)return;
       if(!capacityResult.error&&Array.isArray(capacityResult.data))setCapacityByClass(Object.fromEntries(capacityResult.data.map(r=>[r.session_id,{capacity:r.capacity,full:r.full}])));
       const trainerIds = [...new Set(candidates.map((r) => r.trainer_id))];
@@ -201,25 +259,25 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
           const result = await supabase.rpc("trainer_is_eligible", {
             p_user_id: id,
             p_live: true,
-          });
-          return [id, !result.error && result.data === true, !result.error] as const;
+          }).abortSignal(controller.signal);
+          if (result.error) throw result.error;
+          return result.data === true ? id : null;
         }),
       );
-      const subscriberIds = await Promise.all(
+      const subscriberIds = !accountReady ? [] : await Promise.all(
         trainerIds.map(async (id) => {
           const r = await supabase.rpc("is_creator_subscriber", {
             p_trainer: id,
-          });
-          return !r.error && r.data ? id : null;
+          }).abortSignal(controller.signal);
+          if (r.error) throw r.error;
+          return r.data ? id : null;
         }),
       );
       if (controller.signal.aborted) return;
       setSubscribed(new Set(subscriberIds.filter((id): id is string => !!id)));
 
-      const eligibleIds = new Set(
-        checks.filter(([, eligible]) => eligible).map(([id]) => id),
-      );
-      if(s.signedIn&&!classId&&!selectedTrainer&&page===0)trackDiscoveryDemand({source:"live",query:search,tags:focus,minutes:maxMinutes,...(s.accountId&&checks.every(([,eligible,ok])=>eligible&&ok)&&candidates.length===Math.min((data??[]).length,24)?{observed:{owner:s.accountId,resultCount:(data??[]).length}}:{})});
+      const eligibleIds = new Set(checks);
+      if(accountReady&&!classId&&!selectedTrainer&&page===0)trackDiscoveryDemand({source:"live",query:search,tags:focus,minutes:maxMinutes,...(owner&&checks.every(Boolean)&&candidates.length===Math.min(data.length,24)?{observed:{owner,resultCount:data.length}}:{})});
       setCoachLives(
         candidates
           .filter((r) => eligibleIds.has(r.trainer_id))
@@ -255,45 +313,13 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
     });
     },200);
     return ()=>{window.clearTimeout(timer);controller.abort();};
-  }, [requestKey,focus,classId,classDay,classState,maxMinutes,selectedTrainer,search,page,s.signedIn,s.accountId]);
+  }, [requestKey,focus,classId,classDay,classState,maxMinutes,selectedTrainer,search,page,owner,accountReady]);
   const listError=failedKey===requestKey;
   const listLoading=loadedKey!==requestKey&&!listError;
   const visibleLives=listLoading||listError?[]:coachLives;
   if (room) return <Room live={room} onLeave={() => setRoom(null)} />;
-  const modal = needTokens && (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4"
-      onClick={() => setNeedTokens(null)}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="card w-full max-w-sm p-6 text-center"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Coins className="mx-auto h-10 w-10 text-primary" />
-        <h2 className="mt-3 text-2xl font-bold">Join this live class</h2>
-        <p className="mt-2 text-muted-foreground">
-          {needTokens.title} requires 1 token to join. Grab a token to hop in —
-          no subscription, tokens never expire.
-        </p>
-        <div className="mt-6 grid gap-2">
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate({ to: "/wallet" })}
-          >
-            Get tokens
-          </button>
-          <button className="btn btn-ghost" onClick={() => setNeedTokens(null)}>
-            Maybe later
-          </button>
-        </div>
-      </div>
-    </div>
-  );
   return (
     <div>
-      {modal}
       <PageHeader
         eyebrow="Live group workouts"
         title="Live Classes"
@@ -341,11 +367,16 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
           </ul>
         </div>
       )}
+      {accountReady && !accessChecked && !accessError && <p className="my-3 text-sm" role="status">Checking your room access…</p>}
+      {accessError && accountReady && <div className="my-3 flex flex-wrap items-center gap-2">
+        <p role="alert" className="text-sm">Could not check your existing room access.</p>
+        <button className="btn btn-outline" type="button" onClick={() => setAccessAttempt(n => n + 1)}>Retry room access</button>
+      </div>}
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
       {s.signedIn && s.accountId && !classId && !search.trim() && !classDay && !maxMinutes &&
         classState === "all" && !selectedTrainer && !focus.length && page === 0 && !listLoading && !listError &&
         <SpotlightDirectoryPlacement owner={s.accountId} surface="live" />}
-      <DiscoveryResultState label="Live class results" pending={listLoading} error={listError} count={visibleLives.length}
+      <DiscoveryResultState headingRef={resultsHeading} label="Live class results" pending={listLoading} error={listError} count={visibleLives.length}
         loadingText="Loading live classes…" errorText="Live classes unavailable."
         emptyText={classId ? "This class is not currently listed or available." : "No live classes match these filters."}
         resultText={`${visibleLives.length} matching live classes on this page${hasNext ? "; more results available" : ""}.`}
@@ -360,7 +391,7 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
               name: l.hostName || "Verified trainer",
               initials: (l.hostName || "VT").slice(0, 2).toUpperCase(),
             };
-            const reserved = s.reservations.includes(l.id);
+            const reserved = accountReady && s.reservations.includes(l.id);
             const paid = access.has(l.id);
             const seat=capacityByClass[l.id];
             return (
@@ -410,24 +441,10 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                     className="btn btn-ghost"
                     aria-describedby={sponsorDisclosure}
                     aria-pressed={reserved}
-                    disabled={!!seat?.full&&!reserved}
-                    aria-label={`${reserved?"Remove reservation for":"Reserve"} ${l.title}`}
-                    onClick={() => {
-                      if (!s.signedIn) {
-                        toast.error("Sign in to reserve and get reminders.");
-                        navigate({ to: "/account" });
-                        return;
-                      }
-                      void reserve(l.id)
-                        .then(() => {setAttempt(n=>n+1);return toast.success(
-                            reserved
-                              ? "Reservation removed"
-                              : free ? "Free class reserved. No payment or token required." : subscribed.has(l.trainerId)
-                                ? "Reserved with your subscription. No token is spent."
-                                : "Reserved free. One token will be spent only on verified entry.",
-                          );})
-                        .catch((error) => toast.error(error.message));
-                    }}
+                    disabled={!!busyReservation || (!!owner && !accountReady) || (!!seat?.full && !reserved)}
+                    aria-label={`${reserved ? "Remove reservation for" : "Reserve"} ${l.title}`}
+                    aria-busy={busyReservation === l.id}
+                    onClick={() => void changeReservation(l, reserved, free)}
                   >
                     {reserved ? (
                       <BellRing className="h-4 w-4 text-primary" />
@@ -443,10 +460,11 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
                       void join(l);
                     }}
                     disabled={
-                      busyCheckout === l.id || !!seat?.full ||
+                      !!busyCheckout || (!!owner && (!accountReady || (!accessChecked && l.trainerId !== owner))) ||
+                      (!!seat?.full && !paid && l.trainerId !== owner) ||
                       (l.session_type === "subscriber" &&
                         !subscribed.has(l.trainerId) &&
-                        s.role !== "trainer")
+                        l.trainerId !== owner && !paid)
                     }
                   >
                     {busyCheckout === l.id
@@ -464,7 +482,13 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
             );
           })}
       </div>
-      {!classId&&(page>0||(!listLoading&&!listError&&hasNext))&&<nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Live class pages"><button type="button" className="btn btn-outline" disabled={page===0||listLoading||listError} onClick={()=>setPage(n=>n-1)}>Previous classes</button><span>Page {page+1}</span><button type="button" className="btn btn-outline" disabled={listLoading||listError||!hasNext||page>=1000} onClick={()=>setPage(n=>n+1)}>Next classes</button></nav>}
+      {!classId && (page > 0 || (!listLoading && !listError && hasNext)) && (
+        <nav className="mt-4 flex flex-wrap items-center gap-2" aria-label="Live class pages">
+          <button type="button" className="btn btn-outline" disabled={page === 0 || listLoading || listError} onClick={() => changePage(page - 1)}>Previous classes</button>
+          <span>Page {page + 1}</span>
+          <button type="button" className="btn btn-outline" disabled={listLoading || listError || !hasNext || page >= 1000} onClick={() => changePage(page + 1)}>Next classes</button>
+        </nav>
+      )}
     </div>
   );
 }
