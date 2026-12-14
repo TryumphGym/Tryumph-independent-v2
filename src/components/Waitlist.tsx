@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,29 +11,35 @@ export function Waitlist() {
   const [role, setRole] = useState<"parent" | "coach">("parent");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const [error, setError] = useState("");
   const [heardFrom, setHeardFrom] = useState("");
   const [liveInterest, setLiveInterest] = useState("");
   const [notifyCoaches, setNotifyCoaches] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    setError("");
     const clean = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { toast.error("Please enter a valid email"); return; }
+    if (clean.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) { setError("Please enter a valid email."); return; }
+    submitting.current = true;
     setBusy(true);
     try {
       const { error } = await supabase.from("waitlist_entries").insert({ email: clean, role, heard_from: heardFrom || null, live_class_interest: liveInterest || null, notify_new_coaches: notifyCoaches });
       if (error?.code === "23505") { toast.info("This email is already on the waitlist. You're all set!"); setDone(true); return; }
-      if (error) { toast.error("Couldn't save — please try again"); return; }
+      if (error) { setError("Couldn't save — please try again."); return; }
       setDone(true);
     } catch {
-      toast.error("Couldn't save — please try again");
+      setError("Couldn't save — please try again.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
 
   if (done) return (
-    <section className="card p-6 text-center">
+    <section className="card p-6 text-center" role="status">
       <p className="text-xl font-bold">You're on the list! 🎉</p>
       <p className="mt-1 text-sm text-muted-foreground">We'll email you the moment early access opens.</p>
     </section>
@@ -53,7 +59,7 @@ export function Waitlist() {
           ))}
         </div>
       </div>
-      <form onSubmit={submit} className="min-w-0 space-y-4">
+      <form onSubmit={submit} className="min-w-0 space-y-4" aria-busy={busy}>
         <div className="space-y-2">
           <label htmlFor="waitlist-email" className="text-sm font-medium">Email</label>
           <Input id="waitlist-email" type="email" autoComplete="email" required maxLength={254} disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
@@ -78,6 +84,7 @@ export function Waitlist() {
           <Checkbox id="waitlist-coaches" disabled={busy} checked={notifyCoaches} onCheckedChange={(checked) => setNotifyCoaches(checked === true)} className="mt-0.5" />
           <label htmlFor="waitlist-coaches" className="cursor-pointer text-sm">Email me when a new coach joins Tryumph.</label>
         </div>
+        {error && <p role="alert" className="text-sm font-medium text-foreground">{error}</p>}
         <Button type="submit" disabled={busy} className="w-full sm:w-auto">{busy ? "Joining…" : "Join waitlist"}</Button>
       </form>
     </section>
