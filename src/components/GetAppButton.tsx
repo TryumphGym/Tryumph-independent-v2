@@ -1,27 +1,24 @@
-import { useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export function GetAppButton({ className = "" }: { className?: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <>
-      <button className={className} onClick={() => setOpen(true)}>
-        <Download className="h-4 w-4" /> Get the App
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4" onClick={() => setOpen(false)}>
-          <div className="card w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Get the Tryumph app">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold">Get the Tryumph app</h2>
-              <button aria-label="Close" onClick={() => setOpen(false)}><X className="h-4 w-4" /></button>
-            </div>
-            <p className="mb-2 text-sm font-semibold">iPhone (Safari)</p>
-            <p className="mb-4 text-sm text-muted-foreground">Tap the Share button, then “Add to Home Screen.”</p>
-            <p className="mb-2 text-sm font-semibold">Android (Chrome)</p>
-            <p className="text-sm text-muted-foreground">Tap the ⋮ menu, then “Install app” or “Add to Home screen.”</p>
-          </div>
+    <Dialog>
+      <DialogTrigger asChild>
+        <button type="button" className={className}>
+          <Download aria-hidden="true" className="h-4 w-4" /> Get the App
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-sm overflow-y-auto rounded-lg">
+        <DialogTitle className="pr-6 font-display">Get the Tryumph app</DialogTitle>
+        <DialogDescription>Install Tryumph on your home screen using your browser.</DialogDescription>
+        <div>
+          <p className="mb-2 text-sm font-semibold">iPhone (Safari)</p>
+          <p className="mb-4 text-sm text-muted-foreground">Tap the Share button, then “Add to Home Screen.”</p>
+          <p className="mb-2 text-sm font-semibold">Android (Chrome)</p>
+          <p className="text-sm text-muted-foreground">Tap the ⋮ menu, then “Install app” or “Add to Home screen.”</p>
         </div>
-      )}
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }
