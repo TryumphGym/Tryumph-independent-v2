@@ -14,7 +14,7 @@ export async function createPlatformDatabase({ strictAuthSignup = false } = {}) 
       $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     CREATE TABLE auth.users(
       id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}',
-      raw_app_meta_data jsonb DEFAULT '{}',is_anonymous boolean NOT NULL DEFAULT false
+      raw_app_meta_data jsonb DEFAULT '{}',is_anonymous boolean NOT NULL DEFAULT false,email_confirmed_at timestamptz
     );
     CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean DEFAULT false,
       file_size_limit bigint,allowed_mime_types text[]);

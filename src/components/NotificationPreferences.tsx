@@ -4,6 +4,7 @@ import type { QuietHours } from "@/lib/notification-quiet-hours";
 import type { TablesInsert } from "@/integrations/supabase/types";
 
 const labels = {
+  email_updates: "Email me a reminder when selected updates are available",
   weekly_progress_summary: "Weekly workout summary in my inbox",
   weekly_motivation: "Weekly encouragement in my inbox",
   weekly_partner_checkin: "Weekly accountability partner check-in reminder in my inbox",
@@ -19,6 +20,7 @@ const labels = {
 type Preference = keyof typeof labels;
 type Preferences = Record<Preference, boolean>;
 const defaults: Preferences = {
+  email_updates: false,
   weekly_progress_summary: false,
   weekly_motivation: false,
   weekly_partner_checkin: false,
@@ -61,7 +63,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
       const response = await supabase
         .from("notification_preferences")
         .select(
-          "session_updates,followed_trainer_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,weekly_partner_checkin,quiet_start,quiet_end,quiet_timezone",
+          "email_updates,session_updates,followed_trainer_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,weekly_partner_checkin,quiet_start,quiet_end,quiet_timezone",
         )
         .eq("user_id", userId)
         .maybeSingle();
@@ -164,6 +166,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
       <p className="text-sm text-muted-foreground">
         Choose which optional updates to receive. Important account and safety
         notices remain accessible in your notification center.
+        Email uses your confirmed address and leaves private details in Tryumph.
       </p>
       {loadError ? (
         <p role="alert">

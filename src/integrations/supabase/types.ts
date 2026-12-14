@@ -1814,6 +1814,7 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
+          email_updates: boolean;
           followed_trainer_updates: boolean;
           weekly_progress_summary: boolean;
           weekly_motivation: boolean;
@@ -1831,6 +1832,7 @@ export type Database = {
           subscriber_lives: boolean;
         };
         Insert: {
+          email_updates?: boolean;
           followed_trainer_updates?: boolean;
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
@@ -1848,6 +1850,7 @@ export type Database = {
           subscriber_lives?: boolean;
         };
         Update: {
+          email_updates?: boolean;
           followed_trainer_updates?: boolean;
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
@@ -4181,6 +4184,24 @@ export type Database = {
     };
     Views: Record<never, never>;
     Functions: {
+      claim_account_notification_email: {
+        Args: never;
+        Returns: { notice_id: string; lease_token: string }[];
+      };
+      prepare_account_notification_email: {
+        Args: { p_notice: string; p_lease: string };
+        Returns: {
+          recipient: string;
+          kind: string;
+          quiet_start: number | null;
+          quiet_end: number | null;
+          quiet_timezone: string | null;
+        }[];
+      };
+      finish_account_notification_email: {
+        Args: { p_notice: string; p_lease: string; p_outcome: string };
+        Returns: boolean;
+      };
       set_workout_completion_metric_consent:{Args:{p_owner:string;p_video:string;p_share:boolean};Returns:boolean};
       my_workout_completion_metric_consent:{Args:{p_owner:string;p_video:string};Returns:boolean};
       creator_workout_completion_metric: { Args: { p_month: string; p_owner: string }; Returns: Json };

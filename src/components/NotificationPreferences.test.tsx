@@ -98,6 +98,18 @@ it("keeps weekly opt-ins out of both quiet-hours writes", async () => {
   });
 });
 
+it("defaults email to off and changes only the current member's email delivery preference", async () => {
+  db.load.mockResolvedValue({ data: null, error: null });
+  db.upsert.mockResolvedValue({ error: null });
+  render(<NotificationPreferences userId="member-a" />);
+  const email = await screen.findByRole("checkbox", { name: "Email me a reminder when selected updates are available" });
+  expect(email).not.toBeChecked();
+  fireEvent.click(email);
+  await screen.findByText("Notification preferences saved.");
+  expect(email).toBeChecked();
+  expect(db.upsert).toHaveBeenCalledExactlyOnceWith({ user_id: "member-a", email_updates: true }, { defaultToNull: false });
+});
+
 
 it("clears the previous member's settings and does not permit edits until the new account loads",async()=>{
   db.upsert.mockResolvedValue({error:null});

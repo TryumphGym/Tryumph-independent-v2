@@ -4252,13 +4252,13 @@
   },
   "Appropriate email notifications": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account and Studio surface in-app updates and notification controls",
-    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
-    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account and Studio offer an explicit, off-by-default email preference alongside category preferences and quiet hours. Generic emails direct recipients to the signed-in notification center.",
+    "backend": "Migration 0220 queues eligible notices once, checks confirmed address and current preferences before sending, rechecks live attendance reminder eligibility, and leases retries with stable provider idempotency. Private message bodies and personal activity details stay in the app. Dispatch requires an explicit runtime gate.",
+    "local": "Isolated database, preference UI, quiet-hour, and mocked Resend tests verify duplicate suppression, opt-out, changed email, unconfirmed addresses, stale live reservations and retry behavior.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+    "remaining": "Separately approve a controlled Resend sender and inbox acceptance window. Verify receipt, quiet hours, retry and opt-out with synthetic accounts before enabling dispatch."
   },
   "Avoid unnecessary notification volume": {
     "origin": "Existing",

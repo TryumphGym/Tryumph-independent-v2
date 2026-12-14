@@ -44,6 +44,7 @@ export async function runMaintenance() {
     }),
   });
   await runMaintenanceGroup({
+    "account email notices": import("./account-notification-email.server").then((m) => m.dispatchAccountNotificationEmail()),
     "refund queue": processRefundJobs(),
     "Stripe reconciliation": import("./stripe-maintenance.server").then((m) => m.maintainStripeReconciliation()),
     "subscriber room reconciliation": import("./subscriber-live.server").then((m) => m.reconcileSubscriberRooms()),
