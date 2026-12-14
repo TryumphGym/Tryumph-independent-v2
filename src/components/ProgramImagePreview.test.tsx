@@ -13,7 +13,8 @@ it("discards a delayed image when the account changes", async () => {
   f.open.mockImplementation(() => new Promise<string>(done => { resolve = done; }));
   const view = render(<ProgramImagePreview id="image-one" />);
   fireEvent.click(screen.getByRole("button", { name: "Private image preview" }));
-  const first = f.open.mock.calls[0][0];
+  const first = f.open.mock.calls[0]?.[0];
+  expect(first).toBeDefined();
   expect(first.data).toEqual({ id: "image-one", owner: "first" });
   f.owner = "second";
   view.rerender(<ProgramImagePreview id="image-one" />);

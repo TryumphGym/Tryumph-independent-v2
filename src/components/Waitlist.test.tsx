@@ -46,5 +46,5 @@ it("keeps the draft and notification choice when a request fails and can be retr
   fireEvent.submit(form);
   await waitFor(() => expect(screen.getByRole("status").textContent).toContain("You're on the list!"));
   expect(api.insert).toHaveBeenCalledTimes(2);
-  expect(api.insert.mock.calls[1][0].notify_new_coaches).toBe(true);
+  expect(api.insert.mock.calls[1]?.[0]?.notify_new_coaches).toBe(true);
 });
