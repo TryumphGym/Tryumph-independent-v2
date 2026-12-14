@@ -50,6 +50,15 @@ test("anonymous visitors cannot open trainer tools", async ({ page }) => {
   await expect(page.getByText("Sign in with a trainer account")).toBeVisible();
 });
 
+test("public wallet pricing links to sign in without displaying a balance or checkout", async ({ page }) => {
+  await page.goto("/wallet");
+  await expect(page.getByRole("heading", { name: "Wallet", exact: true })).toBeVisible();
+  await expect(page.getByText("Sign in to see your balance.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "History", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign in to buy 1 token for $5" })).toHaveAttribute("href", "/account");
+  await expect(page.getByRole("link", { name: "Sign in to buy 10 tokens for $50" })).toHaveAttribute("href", "/account");
+});
+
 test("Studio distinguishes a failed live credential check from ineligibility", async ({ context, page }) => {
   test.setTimeout(120_000);
   const id = "a1980000-0000-4000-8000-000000000002";

@@ -1,11 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Coins } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TOKEN_PRICE } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { createTokenCheckout } from "@/lib/stripe.functions";
 import { PageHeader } from "@/components/Avatar";
+import { useUserId } from "@/lib/community";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -23,39 +24,53 @@ export const Route = createFileRoute("/wallet")({
 });
 
 function Wallet() {
+  const owner = useUserId();
+  return <WalletForAccount key={owner ?? "public"} owner={owner} />;
+}
+
+function WalletForAccount({ owner }: { owner: string | null }) {
   const { s } = useStore();
+  const accountReady = owner !== null && s.signedIn && s.accountId === owner;
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const locked = useRef(false);
+  const mounted = useRef(false);
+  const popup = useRef<Window | null>(null);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("paid")) {
+    mounted.current = true;
+    return () => { mounted.current = false; popup.current?.close(); };
+  }, []);
+
+  useEffect(() => {
+    if (accountReady && new URLSearchParams(window.location.search).get("paid")) {
       toast(
         "Confirming your checkout — wallet credits appear after payment verification.",
       );
       window.history.replaceState({}, "", "/wallet");
     }
     return undefined;
-  }, []);
+  }, [accountReady]);
 
   const buy = async (n: number) => {
-    if (!s.signedIn) {
-      toast("Sign in to buy tokens.", {
-        action: {
-          label: "Sign in",
-          onClick: () => navigate({ to: "/account" }),
-        },
-      });
-      return;
-    }
+    if (!accountReady || locked.current) return;
+    locked.current = true;
     setBusy(true);
     const tab = window.self !== window.top ? window.open("", "_blank") : null;
+    popup.current = tab;
     try {
-      const { url } = await createTokenCheckout({ data: { tokens: n } });
+      const { url } = await createTokenCheckout({ data: { tokens: n, owner } });
+      if (!mounted.current) {
+        tab?.close();
+        return;
+      }
       if (!url) throw new Error("no url");
+      popup.current = null;
       if (tab) tab.location.href = url;
       else window.location.href = url;
     } catch (e) {
       tab?.close();
+      if (!mounted.current) return;
       const msg = e instanceof Error ? e.message : "";
       if (/auth|unauthor|401|sign/i.test(msg))
         toast.error("Your session expired — please sign in again.", {
@@ -66,7 +81,9 @@ function Wallet() {
         });
       else toast.error("Couldn't start checkout. Please try again.");
     } finally {
-      setBusy(false);
+      popup.current = null;
+      locked.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
   return (
@@ -79,44 +96,47 @@ function Wallet() {
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="card bg-brand p-6 text-primary-foreground">
           <Coins className="h-6 w-6" />
-          <p className="mt-4 font-display text-5xl font-extrabold">
-            {s.tokens}
-          </p>
-          <p>tokens · ${s.tokens * TOKEN_PRICE} value</p>
+          {accountReady ? <>
+            <p className="mt-4 font-display text-5xl font-extrabold">{s.tokens}</p>
+            <p>tokens · ${s.tokens * TOKEN_PRICE} value</p>
+          </> : owner ? <p role="status">Loading your wallet…</p> : (
+            <p className="mt-4">Sign in to see your balance.</p>
+          )}
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {[1, 5, 10].map((n) => (
             <div key={n} className="card p-6 text-center">
               <p className="font-display text-3xl font-bold">{n}</p>
               <p className="text-muted-foreground">token{n > 1 ? "s" : ""}</p>
-              <button
+              {owner ? <button
+                type="button"
                 className="btn btn-primary mt-4 w-full"
-                disabled={busy}
+                disabled={!accountReady || busy}
                 onClick={() => buy(n)}
               >
                 ${n * TOKEN_PRICE}
-              </button>
+              </button> : (
+                <Link className="btn btn-outline mt-4 w-full" to="/account"
+                  aria-label={`Sign in to buy ${n} token${n === 1 ? "" : "s"} for $${n * TOKEN_PRICE}`}>
+                  Sign in · ${n * TOKEN_PRICE}
+                </Link>
+              )}
             </div>
           ))}
-          {!s.signedIn && (
-            <p className="text-sm text-muted-foreground sm:col-span-3">
-              Create a free account to buy tokens.
-            </p>
-          )}
           <p className="text-xs text-muted-foreground sm:col-span-3">
             Secure checkout by Stripe. Tokens are added to your wallet as soon
             as payment completes.
           </p>
         </div>
       </div>
-      <h2 className="mb-3 mt-10 text-xl font-bold">History</h2>
+      {accountReady && <><h2 className="mb-3 mt-10 text-xl font-bold">History</h2>
       <div className="card divide-y">
         {s.ledger.length === 0 && (
           <p className="p-6 text-muted-foreground">No transactions yet.</p>
         )}
         {s.ledger.map((l) => (
-          <div key={l.id} className="flex justify-between p-4 text-sm">
-            <span>
+          <div key={l.id} className="flex justify-between gap-3 p-4 text-sm">
+            <span className="min-w-0 break-words">
               {l.label}
               <span className="ml-2 text-muted-foreground">{l.date}</span>
             </span>
@@ -130,7 +150,7 @@ function Wallet() {
             </span>
           </div>
         ))}
-      </div>
+      </div></>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -13,23 +13,65 @@ export function ClassManager() {
 }
 function ClassManagerForOwner({owner}:{owner:string}) {
   const [rows, setRows] = useState<Tables<"live_sessions">[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [registrations, setRegistrations] = useState<
-    Record<string, Awaited<ReturnType<typeof listClassRegistrations>>>
+    Record<string, "loading" | "unavailable" | Awaited<ReturnType<typeof listClassRegistrations>>>
   >({});
-  const load = async () => {
-    const auth = await supabase.auth.getUser();
-    if (!auth.data.user) return;
-    const result = await supabase
-      .from("live_sessions")
-      .select("*")
-      .eq("trainer_id", auth.data.user.id)
-      .order("starts_at", { ascending: false });
-    if (result.error) toast.error("Unable to load classes");
-    else setRows(result.data);
-  };
+  const mounted = useRef(false);
+  const listRequest = useRef<AbortController | null>(null);
+  const registrationRequests = useRef(new Set<string>());
+  const saving = useRef(false);
+  const [busyClass, setBusyClass] = useState(false);
+  const load = useCallback(async () => {
+    if (!mounted.current) return;
+    listRequest.current?.abort();
+    const request = new AbortController();
+    listRequest.current = request;
+    setStatus("loading");
+    setRegistrations({});
+    try {
+      const auth = await supabase.auth.getUser();
+      if (request.signal.aborted) return;
+      if (auth.error || auth.data.user?.id !== owner) throw new Error("Account changed");
+      const result = await supabase.from("live_sessions")
+        .select("*").eq("trainer_id", owner)
+        .order("starts_at", { ascending: false }).abortSignal(request.signal);
+      if (request.signal.aborted) return;
+      if (result.error || !Array.isArray(result.data) || result.data.some((row) => row.trainer_id !== owner))
+        throw new Error("Classes unavailable");
+      setRows(result.data);
+      setStatus("ready");
+    } catch {
+      if (!request.signal.aborted) {
+        setRows([]);
+        setStatus("unavailable");
+      }
+    }
+  }, [owner]);
   useEffect(() => {
+    mounted.current = true;
     void load();
-  }, []);
+    return () => {
+      mounted.current = false;
+      listRequest.current?.abort();
+    };
+  }, [load]);
+  const readRegistrations = async (id: string) => {
+    if (registrationRequests.current.has(id)) return;
+    const list = listRequest.current;
+    registrationRequests.current.add(id);
+    setRegistrations((old) => ({ ...old, [id]: "loading" }));
+    try {
+      const result = await listClassRegistrations({ data: { sessionId: id, owner } });
+      if (mounted.current && list === listRequest.current)
+        setRegistrations((old) => ({ ...old, [id]: result }));
+    } catch {
+      if (mounted.current && list === listRequest.current)
+        setRegistrations((old) => ({ ...old, [id]: "unavailable" }));
+    } finally {
+      registrationRequests.current.delete(id);
+    }
+  };
   const act = async (
     id: string,
     action: "cancel" | "end" | "edit",
@@ -37,10 +79,14 @@ function ClassManagerForOwner({owner}:{owner:string}) {
     description?: string,
     recordingEnabled?: boolean,
   ) => {
+    if (saving.current) return;
+    saving.current = true;
+    setBusyClass(true);
     try {
       await manageClass({
         data: {
           id,
+          owner,
           action,
           ...(title ? { title } : {}),
           ...(description !== undefined ? { description } : {}),
@@ -48,27 +94,39 @@ function ClassManagerForOwner({owner}:{owner:string}) {
         },
       });
       await load();
+      if (!mounted.current) return;
       toast.success(
         action === "cancel"
           ? "Class cancelled; paid bookings are queued for refund"
           : "Class updated",
       );
     } catch (error) {
+      if (!mounted.current) return;
       toast.error(
         error instanceof Error ? error.message : "Unable to update class",
       );
       await load();
+    } finally {
+      saving.current = false;
+      if (mounted.current) setBusyClass(false);
     }
   };
   return (
     <section className="card space-y-3 p-5">
       <h2 className="text-xl font-bold">Your live classes</h2>
-      {rows.length === 0 && (
+      {status === "loading" && <p role="status">Loading your live classes…</p>}
+      {status === "unavailable" && <div className="flex flex-wrap items-center gap-2">
+        <p role="alert">Could not load your live classes.</p>
+        <button type="button" className="btn btn-outline" onClick={() => void load()}>Retry classes</button>
+      </div>}
+      {status === "ready" && rows.length === 0 && (
         <p className="text-sm text-muted-foreground">
           No scheduled classes yet.
         </p>
       )}
-      {rows.map((row) => (
+      {status === "ready" && rows.map((row) => {
+        const roster = registrations[row.id];
+        return (
         <div key={row.id} className="space-y-2 rounded border p-3">
           <p>
             {new Date(row.starts_at).toLocaleString()} · {row.status} · {row.price_cents===0?"Free community class":row.session_type==="subscriber"?"Subscriber class":"$5 drop-in"}
@@ -119,6 +177,7 @@ function ClassManagerForOwner({owner}:{owner:string}) {
             <>
               <button
                 className="btn btn-outline"
+                disabled={busyClass}
                 onClick={() =>
                   void act(
                     row.id,
@@ -133,6 +192,7 @@ function ClassManagerForOwner({owner}:{owner:string}) {
               </button>
               <button
                 className="btn btn-ghost"
+                disabled={busyClass}
                 onClick={() => void act(row.id, "cancel")}
               >
                 Cancel and refund
@@ -141,28 +201,19 @@ function ClassManagerForOwner({owner}:{owner:string}) {
           )}
           <button
             className="btn btn-outline"
-            onClick={() =>
-              void listClassRegistrations({ data: { sessionId: row.id } })
-                .then((result) =>
-                  setRegistrations((old) => ({ ...old, [row.id]: result })),
-                )
-                .catch((error) =>
-                  toast.error(
-                    error instanceof Error
-                      ? error.message
-                      : "Unable to load registrations",
-                  ),
-                )
-            }
+            disabled={roster === "loading"}
+            onClick={() => void readRegistrations(row.id)}
           >
-            View registrations
+            {roster === "unavailable" ? "Retry registrations" : "View registrations"}
           </button>
-          {registrations[row.id] && (
+          {roster === "loading" && <p role="status">Loading registrations…</p>}
+          {roster === "unavailable" && <p role="alert">Could not load registrations.</p>}
+          {Array.isArray(roster) && (
             <ul className="text-sm">
-              {registrations[row.id]!.length === 0 && (
+              {roster.length === 0 && (
                 <li>No registrations.</li>
               )}
-              {registrations[row.id]!.map((member) => (
+              {roster.map((member) => (
                 <li key={member.id}>
                   {member.name} · {member.status}
                   {member.attended ? " · Attended" : ""}
@@ -173,13 +224,15 @@ function ClassManagerForOwner({owner}:{owner:string}) {
           {["scheduled", "live"].includes(row.status) && (
             <button
               className="btn btn-ghost"
+              disabled={busyClass}
               onClick={() => void act(row.id, "end")}
             >
               End class and recording
             </button>
           )}
         </div>
-      ))}
+        );
+      })}
     </section>
   );
 }

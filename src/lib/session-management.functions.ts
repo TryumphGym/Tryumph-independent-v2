@@ -8,6 +8,7 @@ export const manageClass = createServerFn({ method: "POST" })
     z
       .object({
         id: z.string().uuid(),
+        owner: z.string().uuid(),
         action: z.enum(["cancel", "end", "edit"]),
         title: z.string().trim().min(1).max(160).optional(),
         description: z.string().max(4000).optional(),
@@ -16,6 +17,7 @@ export const manageClass = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const row = await supabaseAdmin
@@ -92,8 +94,9 @@ export const retryPendingRefunds = createServerFn({ method: "POST" })
 
 export const listClassRegistrations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sessionId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ sessionId: z.string().uuid(), owner: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const session = await supabaseAdmin
@@ -103,22 +106,36 @@ export const listClassRegistrations = createServerFn({ method: "POST" })
       .single();
     if (session.error || session.data.trainer_id !== context.userId)
       throw new Error("Only the trainer can view registrations");
-    const registrations = await supabaseAdmin
-      .from("live_room_access")
-      .select("user_id,status,first_joined_at")
-      .eq("session_id", data.sessionId);
+    const [registrations, included] = await Promise.all([
+      supabaseAdmin.from("live_room_access").select("user_id,status,first_joined_at")
+        .eq("session_id", data.sessionId),
+      supabaseAdmin.from("subscriber_live_access").select("user_id,attended_at")
+        .eq("session_id", data.sessionId)
+        .or(`attended_at.not.is.null,hold_until.gt.${new Date().toISOString()}`),
+    ]);
     if (registrations.error) throw registrations.error;
-    const ids = registrations.data.map((row) => row.user_id);
+    if (included.error) throw included.error;
+    const roster = new Map(registrations.data.map((row) => [row.user_id, {
+      status: session.data.price_cents === 0 && row.status === "pending"
+        ? "free reservation" : row.status,
+      attended: row.first_joined_at !== null,
+    }]));
+    for (const row of included.data) {
+      const existing = roster.get(row.user_id);
+      roster.set(row.user_id, {
+        status: existing?.status === "paid" ? "paid" : "included with membership",
+        attended: !!existing?.attended || row.attended_at !== null,
+      });
+    }
+    const ids = [...roster.keys()];
     if (!ids.length) return [];
     const profiles = await supabaseAdmin
       .from("profiles")
       .select("id,name")
       .in("id", ids);
     if (profiles.error) throw profiles.error;
-    return registrations.data.map((row) => ({
-      id: row.user_id,
-      name: profiles.data.find((p) => p.id === row.user_id)?.name ?? "Member",
-      status: session.data.price_cents===0&&row.status==="pending"?"free reservation":row.status,
-      attended: row.first_joined_at !== null,
+    const names = new Map(profiles.data.map((profile) => [profile.id, profile.name]));
+    return [...roster].map(([id, entry]) => ({
+      id, name: names.get(id) ?? "Member", ...entry,
     }));
   });

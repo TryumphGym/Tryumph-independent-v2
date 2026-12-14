@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({
@@ -16,10 +16,16 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: database }));
 
 import { createLiveClassCheckout, redeemLiveClassToken, saveLiveClassReservation } from "./live-booking.functions";
+import { listClassRegistrations, manageClass } from "./session-management.functions";
+import { createTokenCheckout } from "./stripe.functions";
 
 const sessionId = "93f80000-0000-4000-8000-000000000001";
 const owner = "93f80000-0000-4000-8000-000000000002";
 const other = "93f80000-0000-4000-8000-000000000003";
+beforeEach(() => {
+  database.from.mockReset();
+  database.rpc.mockReset();
+});
 type Handler = (input: {
   context: { userId: string; supabase: { rpc: ReturnType<typeof vi.fn> } };
   data: { sessionId: string; owner: string; reserved: boolean };
@@ -52,4 +58,63 @@ it("uses the authenticated reservation RPC for reserve and cancel without financ
   ]);
   expect(database.rpc).not.toHaveBeenCalled();
   expect(database.from).not.toHaveBeenCalled();
+});
+
+it("rejects a stale trainer roster read or class change before using privileged database access", async () => {
+  const rpc = vi.fn();
+  const context = { userId: other, supabase: { rpc } };
+  await expect((listClassRegistrations as unknown as Handler)({
+    context, data: { sessionId, owner, reserved: false },
+  })).rejects.toThrow("Your account changed");
+  const edit = manageClass as unknown as (input: {
+    context: typeof context;
+    data: { id: string; owner: string; action: "edit" };
+  }) => Promise<unknown>;
+  await expect(edit({ context, data: { id: sessionId, owner, action: "edit" } }))
+    .rejects.toThrow("Your account changed");
+  expect(rpc).not.toHaveBeenCalled();
+  expect(database.from).not.toHaveBeenCalled();
+});
+
+it("rejects token checkout for a changed wallet account before looking up payment eligibility", async () => {
+  const rpc = vi.fn();
+  const checkout = createTokenCheckout as unknown as (input: {
+    context: { userId: string; supabase: { rpc: typeof rpc } };
+    data: { tokens: number; owner: string };
+  }) => Promise<unknown>;
+  await expect(checkout({
+    context: { userId: other, supabase: { rpc } },
+    data: { tokens: 1, owner },
+  })).rejects.toThrow("Your account changed");
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("combines paid and membership attendance for the rightful trainer without duplicating the roster", async () => {
+  const paidMember = "paid-member";
+  const includedMember = "included-member";
+  const includedFilter = vi.fn().mockResolvedValue({ error: null, data: [
+    { user_id: paidMember, attended_at: "2026-12-14T10:00:00Z" },
+    { user_id: includedMember, attended_at: null },
+  ] });
+  database.from.mockImplementation((table: string) => {
+    if (table === "live_sessions") return { select: () => ({ eq: () => ({ single: async () => ({
+      error: null, data: { trainer_id: owner, price_cents: 500 },
+    }) }) }) };
+    if (table === "live_room_access") return { select: () => ({ eq: async () => ({
+      error: null, data: [{ user_id: paidMember, status: "paid", first_joined_at: null }],
+    }) }) };
+    if (table === "subscriber_live_access") return { select: () => ({ eq: () => ({ or: includedFilter }) }) };
+    if (table === "profiles") return { select: () => ({ in: async () => ({
+      error: null, data: [{ id: paidMember, name: "Paid name" }, { id: includedMember, name: "Included name" }],
+    }) }) };
+    throw new Error("Unexpected database operation");
+  });
+  await expect((listClassRegistrations as unknown as Handler)({
+    context: { userId: owner, supabase: { rpc: vi.fn() } },
+    data: { sessionId, owner, reserved: false },
+  })).resolves.toEqual([
+    { id: paidMember, name: "Paid name", status: "paid", attended: true },
+    { id: includedMember, name: "Included name", status: "included with membership", attended: false },
+  ]);
+  expect(includedFilter).toHaveBeenCalledWith(expect.stringMatching(/^attended_at\.not\.is\.null,hold_until\.gt\./));
 });

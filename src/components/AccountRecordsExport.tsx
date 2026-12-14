@@ -13,6 +13,7 @@ const sections = {
   checkout_receipts: "Token, live class and legacy booking receipts",
   private_receipts: "Private coaching receipts",
   coaching_access: "Coaching data access history",
+  live_completion_marks: "Your private live class completion marks",
 };
 const schema = z.object({
   section: z.string(),
@@ -20,7 +21,7 @@ const schema = z.object({
   next_cursor: z.uuid().nullable(),
 });
 
-export function AccountRecordsExport({ owner }: { owner: string }) {
+export function AccountRecordsExport({ owner, member = false }: { owner: string; member?: boolean }) {
   const [section, setSection] = useState<keyof typeof sections>("profile");
   const [cursor, setCursor] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -110,7 +111,7 @@ export function AccountRecordsExport({ owner }: { owner: string }) {
             reset();
           }}
         >
-          {Object.entries(sections).map(([key, label]) => (
+          {Object.entries(sections).filter(([key]) => member || key !== "live_completion_marks").map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>

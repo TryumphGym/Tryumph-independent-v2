@@ -4831,6 +4831,14 @@ export type Database = {
       };
       report_trybe_for_account: { Args: { p_owner:string; p_trybe:string; p_reason:string; p_details:string }; Returns: undefined };
       my_platform_activity_days: { Args: { p_owner:string; p_before?:string }; Returns: { activity_day:string; workouts:number; live_entries:number; private_deliveries:number; program_steps:number; program_downloads:number }[] };
+      my_live_completion_choices: {
+        Args: { p_owner: string; p_before?: string; p_before_id?: string };
+        Returns: { session_id: string; title: string; starts_at: string; completed_at: string | null }[];
+      };
+      set_my_live_completion: {
+        Args: { p_owner: string; p_session: string; p_complete: boolean };
+        Returns: string | null;
+      };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
       my_manual_workout_summary: {
         Args: never;

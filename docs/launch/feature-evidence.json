@@ -6712,13 +6712,13 @@
   },
   "Automatically log qualifying completed platform workouts, live classes, private sessions and program activities": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private activity history presents dated records and clear completion semantics without writing manual workout entries.",
-    "backend": "Repeated saves preserve completion dates for self-reported marks; clearing remains effective. Older dates are labeled approximate. Attendance and delivery keep existing verification.",
-    "local": "Focused local database, authorization, or component regressions passed for this workflow.",
+    "implementation": "Fully implemented",
+    "frontend": "Private activity history records workout and program completion marks, verified private delivery, and verified live entry. Closed attended classes support a separate private completion confirmation, withdrawal and account export.",
+    "backend": "Live completion requires a closed class and existing recorded entry. It stores one member-owned mark per class, separately from billing, admission, and manual workouts. Workout and program timestamps remain stable and self-reported.",
+    "local": "Isolated SQL tests cover attendee versus reserved and foreign users, closed versus active and cancelled sessions, repeat and cleared marks, owner-only export, and zero financial or manual-log changes. Component tests cover failure recovery, mark and removal, and account switching.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verified workout and live-class completion beyond recorded playback marks or entry remains open."
+    "remaining": "Hosted acceptance of private logs derived from approved signed attendance and local completion confirmation. No playback or attendance signal is represented as independent proof of exercise."
   },
   "Do not automatically classify ordinary activities as workouts": {
     "origin": "Existing",
@@ -6903,9 +6903,9 @@
   "Other personalized or transactional functionality": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Account, community, programs and private coaching routes distinguish public and signed-in workflows.",
-    "backend": "User-specific records use account-scoped requests and RLS, while financial actions use explicit server authorization. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points.",
-    "local": "Source reviewed Isolated middleware and database tests distinguish registered and anonymous signed identities.",
+    "frontend": "Account, community, programs and private coaching distinguish public and signed-in workflows. Wallet balances and ledger require the current account, while public pricing links to sign-in.",
+    "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points.",
+    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish the remaining per-surface public/authenticated matrix."
@@ -7863,9 +7863,9 @@
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Eligible scheduled classroom picker distinguishes loading, empty and error states, and lets the host select the exact class. The schedule form has named controls and an account-scoped credential check with retry. Attendance and financial report tables have named, keyboard-focusable scroll regions.",
-    "backend": "Existing trainer APIs back the visible surfaces.",
-    "local": "Source reviewed",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Classroom picker and class-management screens distinguish loading, empty and retryable failures. Class registration rows clear on account switch. Report tables have named, keyboard-focusable scroll regions.",
+    "backend": "Trainer APIs bind class operations and private rosters to the active expected owner before privileged reads or writes.",
+    "local": "Component tests cover the class read and roster retry, accurate empty state and trainer switch. Server-handler tests cover stale identity denial.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Validate complete trainer workflows and usability with consistent desktop and mobile navigation."

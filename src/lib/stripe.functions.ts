@@ -18,9 +18,10 @@ function stripe() {
 export const createTokenCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({ tokens: z.number().int().min(1).max(100) }).parse(data),
+    z.object({ tokens: z.number().int().min(1).max(100), owner: z.string().uuid() }).parse(data),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const active = await context.supabase.rpc("account_can_act", {
       p_id: context.userId,
       p_content: false,

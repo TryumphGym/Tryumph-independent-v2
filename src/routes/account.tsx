@@ -646,7 +646,7 @@ function SignedInAccount() {
       )}
       {s.signedIn && s.accountId && (
         <div>
-          <AccountRecordsExport key={`account-records:${s.accountId}`} owner={s.accountId} />
+          <AccountRecordsExport key={`account-records:${s.accountId}`} owner={s.accountId} member={s.role === "member"} />
           <Link className="mb-6 inline-block text-sm text-primary underline" to="/contact" search={{ purpose: "privacy" }}>
             Request other account records
           </Link>
