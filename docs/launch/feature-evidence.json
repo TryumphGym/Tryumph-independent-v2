@@ -22,12 +22,12 @@
   "Secure password recovery": {
     "origin": "Existing",
     "implementation": "Fully implemented",
-    "frontend": "Complete",
-    "backend": "Complete",
-    "local": "Locally verified",
+    "frontend": "The reset form only enables password updates after the Auth client reports a recovery session. A URL marker alone displays recovery help.",
+    "backend": "Account checks the active session still belongs to the verified recovery identity before changing the password.",
+    "local": "Isolated desktop and mobile Chromium exercise a URL marker with a disabled submit, plus a synthetic verified callback and one authorized password update.",
     "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Release approval and final smoke test."
+    "remaining": "Repeat the verified callback path against the approved QA Auth template and perform the final release smoke test."
   },
   "Email confirmation and password recovery": {
     "origin": "Existing",

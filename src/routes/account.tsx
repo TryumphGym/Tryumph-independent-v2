@@ -87,11 +87,18 @@ function Account() {
   );
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [recovery, setRecovery] = useState<{ owner: string; accessToken: string } | null>(null);
   useEffect(() => {
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setMode("reset");
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session?.user.id && session.access_token) {
+        setRecovery({ owner: session.user.id, accessToken: session.access_token });
+        setMode("reset");
+      } else if (event === "SIGNED_OUT" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        setRecovery((current) =>
+          current?.accessToken === session?.access_token ? current : null);
+      }
     });
     if (
       typeof window !== "undefined" &&
@@ -124,22 +131,30 @@ function Account() {
     }
   };
   const saveNewPassword = async () => {
+    if (!recovery) return void toast.error("Open your password reset email to continue.");
     if (newPassword.length < 8)
       return void toast.error("Use at least 8 characters.");
     if (newPassword !== confirmPassword)
       return void toast.error("Passwords do not match.");
     setBusy(true);
     try {
+      const active = await supabase.auth.getSession();
+      if (active.error || active.data.session?.user.id !== recovery.owner ||
+          active.data.session.access_token !== recovery.accessToken) {
+        setRecovery(null);
+        throw new Error("Your reset session changed. Request a new password reset link.");
+      }
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
       if (error) throw error;
       toast.success("Password updated. You can now sign in.");
       await supabase.auth.signOut();
+      setRecovery(null);
       setNewPassword("");
       setConfirmPassword("");
       setMode("signin");
-      window.history.replaceState({}, "", "/account");
+      window.history.replaceState(window.history.state, "", "/account");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not reset password.");
     } finally {
@@ -241,6 +256,9 @@ function Account() {
                   void saveNewPassword();
                 }}
               >
+                {!recovery && <p role="status" className="text-sm text-muted-foreground">
+                  Open the password reset link from your email before updating your password.
+                </p>}
                 <input
                   className="field"
                   type="password"
@@ -263,7 +281,7 @@ function Account() {
                 <button
                   className="btn btn-primary w-full"
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || !recovery}
                 >
                   {busy ? "Saving…" : "Update password"}
                 </button>
@@ -272,7 +290,13 @@ function Account() {
             <button
               type="button"
               className="w-full text-center text-sm text-primary"
-              onClick={() => setMode("signin")}
+              onClick={() => {
+                setRecovery(null);
+                setNewPassword("");
+                setConfirmPassword("");
+                setMode("signin");
+                if (mode === "reset") window.history.replaceState(window.history.state, "", "/account");
+              }}
             >
               Back to sign in
             </button>

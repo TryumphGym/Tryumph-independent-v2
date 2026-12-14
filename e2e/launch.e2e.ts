@@ -134,6 +134,45 @@ test("only an exact recovery marker opens the password reset form", async ({
   await expect(
     page.getByRole("heading", { name: "Set a new password" }),
   ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Update password" })).toBeDisabled();
+});
+
+test("a verified recovery callback enables only its own password update", async ({ context, page }) => {
+  test.setTimeout(120_000);
+  const user = {
+    id: "a2180000-0000-4000-8000-000000000020",
+    aud: "authenticated", role: "authenticated", email: "recovery@qa.invalid", app_metadata: {}, user_metadata: {},
+  };
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const accessToken = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: user.id, exp: expires, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  let passwordUpdates = 0;
+  await context.route("http://127.0.0.1:43179/**", route => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") {
+      expect(route.request().headers()["authorization"]).toBe(`Bearer ${accessToken}`);
+      if (route.request().method() === "PUT") passwordUpdates += 1;
+      return route.fulfill({ headers, json: user });
+    }
+    if (url.pathname === "/auth/v1/logout") return route.fulfill({ headers, status: 204 });
+    return route.fulfill({ headers, json: [] });
+  });
+  const callback = new URLSearchParams({
+    type: "recovery", access_token: accessToken, refresh_token: "local-only-refresh", expires_in: "3600",
+    token_type: "bearer",
+  });
+  await page.goto(`/account#${callback}`);
+  const button = page.getByRole("button", { name: "Update password" });
+  await expect(button).toBeEnabled();
+  await page.getByPlaceholder("New password (8+ characters)").fill("Local-fixture-only");
+  await page.getByPlaceholder("Confirm new password").fill("Local-fixture-only");
+  await button.click();
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+  expect(passwordUpdates).toBe(1);
 });
 
 test("member can save goals and manage private workout details after a lost response", async ({
