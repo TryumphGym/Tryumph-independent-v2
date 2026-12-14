@@ -1,3 +1,4 @@
+import { AdminQueueStatus, type AdminQueueState } from "@/components/AdminQueueStatus";
 import { SpotlightAdmin } from "@/components/TryumphSpotlight";
 import {
   CreatorResourcesAdmin,
@@ -7,7 +8,7 @@ import { CommunitySafetyAdmin } from "@/components/CommunitySafetyAdmin";
 import { CreatorAdmin } from "@/components/CreatorAdmin";
 import { ProgramAdmin } from "@/components/ProgramAdmin";
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LAUNCH } from "@/lib/launch";
@@ -97,7 +98,6 @@ function AdminAccountScope({ me }: { me: string | null }) {
       id: string;
       user_id: string;
       title: string;
-      path: string;
       review_status: string;
       created_at: string;
       intensity: string;
@@ -117,33 +117,47 @@ function AdminAccountScope({ me }: { me: string | null }) {
       created_at: string;
     }[]
   >([]);
-  const load = useCallback(async () => {
-    const videoResult = await supabase
-      .from("trainer_videos")
-      .select(
-        "id,user_id,title,path,review_status,created_at,intensity,modification_notes",
-      )
-      .order("created_at", { ascending: false })
-      .limit(100);
-    setReviewVideos((videoResult.data ?? []) as typeof reviewVideos);
-    const y = await supabase
-      .from("youth_consents")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setYouth(y.data ?? []);
-    const { data } = await supabase
-      .from("certifications")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setRows((data ?? []) as Row[]);
-    const w = await supabase
-      .from("waitlist_entries")
-      .select(
-        "email,role,created_at,heard_from,live_class_interest,notify_new_coaches",
-      )
-      .order("created_at", { ascending: false });
-    setWl(w.data ?? []);
-  }, []);
+  type Queue = "videos" | "youth" | "certifications" | "waitlist";
+  const [queues, setQueues] = useState<Record<Queue, AdminQueueState>>({
+    videos: "loading", youth: "loading", certifications: "loading", waitlist: "loading",
+  });
+  const loadRevision = useRef(0);
+  const load = useCallback(() => {
+    const revision = ++loadRevision.current;
+    async function read<T>(queue: Queue, query: PromiseLike<{ data: T | null; error: unknown }>, save: (rows: T) => void) {
+      setQueues((current) => ({ ...current, [queue]: "loading" }));
+      try {
+        const result = await query;
+        if (loadRevision.current !== revision) return;
+        if (result.error || result.data === null) throw new Error("Queue unavailable");
+        save(result.data);
+        setQueues((current) => ({ ...current, [queue]: "ready" }));
+      } catch {
+        if (loadRevision.current !== revision) return;
+        setQueues((current) => ({ ...current, [queue]: "error" }));
+      }
+    }
+    if (hqTab === "reviews") {
+      void read("videos", supabase.from("trainer_videos")
+        .select("id,user_id,title,review_status,created_at,intensity,modification_notes")
+        .eq("review_status", "pending")
+        .order("created_at", { ascending: false }).limit(100), setReviewVideos);
+      void read("certifications", supabase.from("certifications")
+        .select("*").order("created_at", { ascending: false }), setRows);
+      if (LAUNCH.youth) void read("youth", supabase.from("youth_consents")
+        .select("*").order("created_at", { ascending: false }), setYouth);
+    }
+    if (hqTab === "growth") {
+      void read("waitlist", supabase.from("waitlist_entries")
+        .select("email,role,created_at,heard_from,live_class_interest,notify_new_coaches")
+        .order("created_at", { ascending: false }), setWl);
+    }
+  }, [hqTab]);
+
+  useEffect(() => {
+    if (access === "allowed") load();
+    return () => { loadRevision.current += 1; };
+  }, [access, load]);
   const reviewVideo = async (id: string, status: "approved" | "rejected") => {
     const { error } = await supabase.rpc("review_trainer_video", {
       p_video_id: id,
@@ -179,12 +193,11 @@ function AdminAccountScope({ me }: { me: string | null }) {
         if (!current) return;
         if (error) { setAccess("error"); return; }
         setAccess(data === true ? "allowed" : "denied");
-        if (data === true) void load();
       }, () => { if (current) setAccess("error"); });
     return () => {
       current = false;
     };
-  }, [me, load, attempt]);
+  }, [me, attempt]);
   const openDocument = async (path: string) => {
     if (!path || !path.includes("/")) {
       toast.error("No document attached");
@@ -253,6 +266,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
       </div>
     );
   const pending = rows.filter((r) => r.status === "pending");
+  const pendingVideos = reviewVideos.filter((video) => video.review_status === "pending");
   return (
     <HQNavigation active={hqTab} onSelect={(section) => void navigate({ search: { section } })}>
       {hqTab === "overview" && <FounderHQ onOpenSection={(destination) => {
@@ -263,20 +277,23 @@ function AdminAccountScope({ me }: { me: string | null }) {
       <section className="card space-y-3 p-5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex-1">
-            <h2 className="text-xl font-bold">Waitlist: {wl.length}</h2>
+            <h2 className="text-xl font-bold">Waitlist{queues.waitlist === "ready" ? `: ${wl.length}` : ""}</h2>
             <p className="text-sm text-muted-foreground">
-              {wl.filter((r) => r.role === "parent").length} parents ·{" "}
-              {wl.filter((r) => r.role === "coach").length} coaches
+              {queues.waitlist === "ready" && <>
+                {wl.filter((r) => r.role === "parent").length} parents ·{" "}
+                {wl.filter((r) => r.role === "coach").length} coaches
+              </>}
             </p>
           </div>
           <button
             className="btn btn-ghost"
             onClick={exportWl}
-            disabled={!wl.length}
+            disabled={queues.waitlist !== "ready" || !wl.length}
           >
             Download list
           </button>
         </div>
+        <AdminQueueStatus state={queues.waitlist} label="waitlist" retry={load}>
         {wl.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No sign-ups yet. They'll appear here as soon as someone joins from
@@ -307,6 +324,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
             ))}
           </div>
         )}
+        </AdminQueueStatus>
       </section>
       )}
       {hqTab === "operations" && (
@@ -353,10 +371,11 @@ function AdminAccountScope({ me }: { me: string | null }) {
           <div>
             <h2 className="text-xl font-bold">Youth contributor approvals</h2>
             <p className="text-sm text-muted-foreground">
-              {youth.filter((y) => y.status === "pending").length} waiting.
+              {queues.youth === "ready" && `${youth.filter((y) => y.status === "pending").length} waiting.`}
               Confirm the guardian by email before approving.
             </p>
           </div>
+          <AdminQueueStatus state={queues.youth} label="youth applications" retry={load}>
           {youth.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No youth applications yet.
@@ -403,6 +422,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
               </div>
             ))
           )}
+          </AdminQueueStatus>
         </section>
       )}
       {hqTab === "reviews" && (
@@ -413,9 +433,9 @@ function AdminAccountScope({ me }: { me: string | null }) {
           approve until trainer credentials are verified. Public playback is
           blocked until approved.
         </p>
-        {reviewVideos
-          .filter((v) => v.review_status === "pending")
-          .map((v) => (
+        <AdminQueueStatus state={queues.videos} label="video approvals" retry={load}>
+        {!pendingVideos.length && <p>No videos are waiting for review.</p>}
+        {pendingVideos.map((v) => (
             <div
               key={v.id}
               className="flex flex-wrap items-center gap-3 border-b border-border py-3 text-sm"
@@ -423,7 +443,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
               <div className="flex-1">
                 <p className="font-semibold">{v.title}</p>
                 <p className="text-xs text-muted-foreground">
-                  Trainer {v.user_id} · {v.path}
+                  Trainer {v.user_id}
                 </p>
                 {v.intensity && (
                   <p className="text-sm">
@@ -463,6 +483,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
         {!reviewVideos.some((v) => v.review_status === "pending") && (
           <p className="text-sm text-muted-foreground">No pending videos.</p>
         )}
+        </AdminQueueStatus>
       </section>
       )}
       {hqTab === "reviews" && (<>
@@ -470,9 +491,10 @@ function AdminAccountScope({ me }: { me: string | null }) {
       <PageHeader
         eyebrow="Admin"
         title="Certification review"
-        sub={`${pending.length} waiting for review`}
+        sub={queues.certifications === "ready" ? `${pending.length} waiting for review` : "Trainer credential applications"}
       />
       </div>
+      <AdminQueueStatus state={queues.certifications} label="certifications" retry={load}>
       <div className="space-y-3">
         {rows.map((r) => (
           <div
@@ -542,6 +564,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
           </p>
         )}
       </div>
+      </AdminQueueStatus>
       </>)}
     </HQNavigation>
   );

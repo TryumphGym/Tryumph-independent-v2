@@ -80,6 +80,40 @@ it("exports bounded owner records while excluding incoming messages, moderated p
       ["Visible text"],
     );
     expect((await page(owner, "program_purchases")).records).toEqual([]);
+    const program = crypto.randomUUID();
+    const edition = crypto.randomUUID();
+    const refunded = crypto.randomUUID();
+    await db.query(
+      "INSERT INTO trainer_programs(id,trainer_id,title,builder_version) VALUES($1,$2,'Fixture program',2)",
+      [program, other],
+    );
+    await db.query(
+      "INSERT INTO program_editions(id,program_id,version,document) VALUES($1,$2,1,'{}')",
+      [edition, program],
+    );
+    await db.query(
+      `
+      INSERT INTO program_orders(id,program_id,edition_id,user_id,trainer_id,price_cents,
+        commission_bps,terms_version,destination,checkout_id,intent_id,refunded_cents,status,paid_at)
+      VALUES($1,$2,$3,$4,$5,5000,1000,'fixture','acct_private_fixture','cs_private_fixture','pi_private_fixture',5000,'refunded',now()),
+        (gen_random_uuid(),$2,$3,$4,$5,5000,1000,'fixture','acct_private_fixture','cs_pending_fixture',NULL,0,'pending',NULL)
+    `,
+      [refunded, program, edition, owner, other],
+    );
+    const purchases = await page(owner, "program_purchases");
+    expect(purchases.records).toEqual([
+      {
+        id: refunded,
+        program_id: program,
+        price_cents: 5000,
+        refunded_cents: 5000,
+        status: "refunded",
+        paid_at: expect.any(String),
+      },
+    ]);
+    await expect(page(other, "program_purchases")).rejects.toThrow(
+      "Account access required",
+    );
     await db.exec("SET ROLE anon");
     await expect(
       db.query("SELECT export_my_account_records($1,'profile')", [owner]),

@@ -640,3 +640,47 @@ test("forced colors keep keyboard focus and selected discovery controls distinct
   await expect(headline).toBeVisible();
   expect(await headline.evaluate((element) => getComputedStyle(element).backgroundImage)).toBe("none");
 });
+
+test("admin review deep link recovers from a failed read without loading unrelated private queues", async ({ context, page }) => {
+  const id = "a1980000-0000-4000-8000-000000000001";
+  const user = { id, aud: "authenticated", role: "authenticated", email: "admin@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  let shouldFail = true;
+  let educationMalformed = true;
+  const reads: string[] = [];
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    reads.push(pathname);
+    if (pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic Admin", role: "member" } });
+    if (pathname === "/rest/v1/rpc/has_role") return route.fulfill({ headers, json: true });
+    if (pathname === "/rest/v1/rpc/read_member_education_desk")
+      return route.fulfill({ headers, json: educationMalformed ? [] : { editor: true, reviewer: false, items: [] } });
+    if (pathname === "/rest/v1/certifications" && shouldFail)
+      return route.fulfill({ headers, status: 503, json: { message: "Synthetic failure" } });
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/admin?section=reviews&destination=hq-certifications");
+  await expect(page.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
+  await expect(page.getByText("Could not load certifications.")).toBeVisible();
+  await expect(page.getByText("No certifications submitted yet.")).toHaveCount(0);
+  await expect(page.getByText("No videos are waiting for review.")).toBeVisible();
+  expect(reads).not.toContain("/rest/v1/waitlist_entries");
+  expect(reads).not.toContain("/rest/v1/youth_consents");
+  shouldFail = false;
+  await page.getByRole("button", { name: "Retry certifications" }).click();
+  await expect(page.getByText("No certifications submitted yet.")).toBeVisible();
+  await expect(page.getByText("Could not load the education review workspace.")).toBeVisible();
+  educationMalformed = false;
+  await page.getByRole("button", { name: "Retry review workspace" }).click();
+  await expect(page.getByRole("button", { name: "Create resource draft" })).toBeVisible();
+});

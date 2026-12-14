@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -105,23 +106,27 @@ type Draft = {
   body: string;
   sources: string[];
 };
-type DeskItem = Draft & {
-  id: string;
-  revision: string;
-  state:
-    | "draft"
-    | "in_review"
-    | "approved"
-    | "changes_requested"
-    | "published"
-    | "withdrawn";
-  review_note: string;
-  can_edit: boolean;
-  can_review: boolean;
-  can_publish: boolean;
-  can_withdraw: boolean;
-};
-type Desk = { editor: boolean; reviewer: boolean; items: DeskItem[] };
+const deskItem = z.object({
+  id: z.uuid(),
+  revision: z.uuid(),
+  topic: z.enum(Object.keys(topics) as Topic[]),
+  review_scope: z.enum(["fitness_education", "clinical_education"]),
+  title: z.string(),
+  body: z.string(),
+  sources: z.array(z.string()),
+  state: z.enum(["draft", "in_review", "approved", "changes_requested", "published", "withdrawn"]),
+  review_note: z.string(),
+  can_edit: z.boolean(),
+  can_review: z.boolean(),
+  can_publish: z.boolean(),
+  can_withdraw: z.boolean(),
+});
+const desk = z.object({
+  editor: z.boolean(),
+  reviewer: z.boolean(),
+  items: z.array(deskItem),
+});
+type DeskItem = z.infer<typeof deskItem>;
 type Mutation =
   | { action: "save"; id: string | null; draft: Draft; submit: boolean }
   | { action: "review"; item: DeskItem; approve: boolean; note: string }
@@ -141,6 +146,10 @@ export function MemberEducationDesk({
   userId: string;
   editorView?: boolean;
 }) {
+  return <EducationDeskForAccount key={userId} userId={userId} editorView={editorView} />;
+}
+
+function EducationDeskForAccount({ userId, editorView }: { userId: string; editorView: boolean }) {
   const client = useQueryClient();
   const key = ["member-education-desk", userId];
   const [show, setShow] = useState(editorView);
@@ -157,9 +166,10 @@ export function MemberEducationDesk({
         .rpc("read_member_education_desk")
         .abortSignal(signal);
       if (error) throw error;
-      return data as Desk;
+      return desk.parse(data);
     },
   });
+  const availableDesk = query.isSuccess ? query.data : undefined;
   const mutation = useMutation({
     mutationFn: async (operation: Mutation) => {
       const auth = await supabase.auth.getUser();
@@ -244,18 +254,21 @@ export function MemberEducationDesk({
         <p role="status">Loading the review workspace…</p>
       )}
       {show && query.isError && (
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={() => void query.refetch()}
-        >
-          Retry review workspace
-        </button>
+        <div className="space-y-2">
+          <p role="alert">Could not load the education review workspace.</p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => void query.refetch()}
+          >
+            Retry review workspace
+          </button>
+        </div>
       )}
-      {show && query.data && !(query.data.editor || query.data.reviewer) && (
+      {show && availableDesk && !(availableDesk.editor || availableDesk.reviewer) && (
         <p>Review access requires verified qualifications.</p>
       )}
-      {show && query.data?.editor && editing === undefined && (
+      {show && availableDesk?.editor && editing === undefined && (
         <button
           type="button"
           className="btn btn-outline"
@@ -264,7 +277,7 @@ export function MemberEducationDesk({
           Create resource draft
         </button>
       )}
-      {show && editing !== undefined && (
+      {show && availableDesk?.editor && editing !== undefined && (
         <form
           className="space-y-2"
           onSubmit={(event) => {
@@ -371,7 +384,7 @@ export function MemberEducationDesk({
       )}
       {show && mutation.isSuccess && <p role="status">Resource updated.</p>}
       {show &&
-        query.data?.items.map((item) => (
+        availableDesk?.items.map((item) => (
           <article key={item.id} className="space-y-2 rounded border p-3">
             <h3 className="font-semibold">{item.title}</h3>
             <p className="text-sm">

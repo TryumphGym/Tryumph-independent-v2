@@ -1134,7 +1134,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account offers a private fitness download and a paginated account-record download for profile, authored posts, sent messages, live access and program or membership payment summaries.",
     "backend": "0198 uses a fixed allowlist of owner-bound data and capped keyset pagination. Download rechecks account identity. Partner records, payment credentials, hidden posts and raw auth metadata are excluded.",
-    "local": "Isolated PostgreSQL owner, outsider, anonymous, pagination and field-minimization tests; UI retry and account-switch tests passed.",
+    "local": "Isolated PostgreSQL owner, outsider, anonymous, pagination and field-minimization tests; UI retry and account-switch tests passed. Refunded program summaries preserve amounts and exclude provider IDs and unpaid orders.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Verify both export paths on hosted QA. Broader records and documents outside the self-service scope need a documented authorized fulfillment path."
@@ -5565,7 +5565,7 @@
     "implementation": "Partially implemented",
     "frontend": "Role-specific Founder and Safety interfaces",
     "backend": "Founder identity and protected report surfaces enforce separate authorization",
-    "local": "Launch completion role and RLS checks plus anonymous hosted route denial",
+    "local": "Launch completion role and RLS checks plus anonymous hosted route denial Desktop and mobile Chromium deny anonymous HQ entry and verify role-gated, section-scoped review reads.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Verify full ordinary-admin versus founder scope and qualified privileged authentication."
@@ -5773,9 +5773,9 @@
   "Clear error messages": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
+    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -6045,7 +6045,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account has a member-controlled education topic browser. Admin has draft, review and publication controls.",
     "backend": "0117 requires independent qualification-scoped review and a separate publisher. No educational content seeded.",
-    "local": "Isolated education lifecycle and authorization regression",
+    "local": "Isolated education lifecycle and authorization regression Reviewer workspace rejects malformed responses, retries without closing the Approvals route, and clears drafts on account switch.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Hosted desktop editor and independent mobile reviewer, member visibility, and withdrawal verified. Real qualified subject content remains open."
@@ -7313,9 +7313,9 @@
   "Useful loading states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7883,9 +7883,9 @@
   "Appropriate empty states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls.",
+    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
     "backend": "Fetch state and authorization differ by surface.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
