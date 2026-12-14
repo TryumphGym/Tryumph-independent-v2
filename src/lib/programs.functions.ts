@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { programDraftSchema } from "./programs";
@@ -263,8 +264,16 @@ export const checkpointProgramStep = createServerFn({ method: "POST" })
 
 export const previewProgramImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id }).parse(d))
+  .inputValidator((d) => z.object({ id, owner: id }).parse(d))
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (context.userId !== data.owner || context.claims.is_anonymous === true)
+      throw new Error("Image access denied");
+    const active = await context.supabase.rpc("account_can_act", {
+      p_id: context.userId, p_content: false,
+    });
+    if (active.error || active.data !== true)
+      throw new Error("Image access denied");
     const image = await context.supabase
       .from("program_images")
       .select("object_path")
