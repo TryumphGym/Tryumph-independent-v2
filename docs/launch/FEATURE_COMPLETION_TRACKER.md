@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 815/815. Documented implementation: 759/815 (93.1%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
+**Reviewed rows: 815/815. Documented implementation: 760/815 (93.3%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 759 | 55 | 0 | 0 | 1 |
+| Implementation | 760 | 54 | 0 | 0 | 1 |
 | Testing | 61 | 753 | 0 | 0 | 1 |
 | Production | 0 | 813 | 1 | 0 | 1 |
 
@@ -22,7 +22,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 
 | Product area | Reviewed | Implemented | Hosted verified |
 | --- | ---: | ---: | ---: |
-| Member Registration, Onboarding And Access | 28/28 | 26/28 | 6/28 |
+| Member Registration, Onboarding And Access | 28/28 | 27/28 | 6/28 |
 | Member Profiles And Privacy | 13/13 | 13/13 | 1/13 |
 | Member Dashboard | 15/15 | 15/15 | 0/15 |
 | Fitness Goals And Progress Tracking | 43/43 | 41/43 | 8/43 |
@@ -63,7 +63,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F03-ee9f0d062b | Audit and implement — Optional guided onboarding with a prominent Skip for Now option | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted onboarding skip and return journeys. |
 | F03-1f852ddc06 | Audit and implement — Ability to complete or update onboarding preferences later | GREEN | YELLOW | YELLOW | Newly requested | Fully implemented | Complete | Complete | Locally verified | Pending hosted acceptance | Pending release | Hosted onboarding skip and return journeys. |
 | F03-6e6fc98ee0 | Audit and implement — Private-by-default fitness information | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Private goals, progress, workout entries and observations are in Account. Coach access uses explicit scope controls. | Owner-only RLS and separate grant-checked coach reads. Photos remain gate-off and private. | Source reviewed | Pending hosted acceptance | Pending release | Confirm all legacy fitness fields and enabled photo access before release. |
-| F03-a733d3d3c3 | Audit and implement — Adult-only launch, with youth functionality remaining disabled | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Youth launch flag closed and catalog excludes youth categories Email and Google signup screen require an affirmative 18+ checkbox. Email creation transmits the affirmation without collecting date of birth. | Signup reads Supabase identity and requested member or trainer role | Account and launch source reviewed | Pending hosted acceptance | Pending release | Authoritative enforcement is unresolved for direct Auth signup and first-time OAuth identities. Review an Auth hook or an identity-bound post-OAuth completion flow before enforcing. |
+| F03-a733d3d3c3 | Audit and implement — Adult-only launch, with youth functionality remaining disabled | GREEN | YELLOW | YELLOW | Existing | Fully implemented | New accounts attest to being at least 18 during email enrollment. Confirmed accounts can use Google sign-in with the same verified email. The enrollment form does not collect date of birth. | Migration 0219 enforces a boolean age attestation and the trusted email provider before Auth user insertion and profile initialization. New anonymous and direct OAuth registrations fail closed. Existing identities and youth gates are preserved. | Isolated PostgreSQL tests reject direct missing, negative, string and spoofed attestations, anonymous accounts, and OAuth-first registrations; valid enrollment and existing profiles pass. Desktop and mobile Chromium verify the enrollment/sign-in split and existing recovery behavior. | Pending hosted acceptance | Pending release | After separate QA rollout approval, verify hosted confirmation and Google automatic linking for the same verified email, failed direct signups, and continuity for existing Google accounts. |
 | F03-8665671c29 | Public on-demand workouts must be accessible without an account by default | GREEN | GREEN | YELLOW | Existing | Fully implemented | Guest workout catalog and player | Approved public view and separate protected-media route | On Demand, guest browser and launch security regressions | Hosted verified | Pending release | Guest QA workout catalog and synthetic approved playback observed. Broader protected Bunny provider acceptance is separate. |
 | F03-ab132be9a6 | Trainers may choose to require free registration for individual on-demand workouts | GREEN | YELLOW | YELLOW | Existing | Fully implemented | TrainerWorkoutEditor exposes per-workout free registration requirement; player explains sign-in requirement | 0141 and workout-registration server authorization enforce the trainer setting before signed playback issuance | workout-registration.server passed in isolated CI run 47847178535; migration replay and typecheck passed | Pending hosted acceptance | Pending release | Hosted signer and raw media denial matrix, editor persistence and legacy signed URL expiry. |
 | F03-bdee0d5ea3 | Allow guests to browse — Public on-demand workouts | GREEN | GREEN | YELLOW | Existing | Fully implemented | Guest workout catalog and player | Approved public view and separate protected-media route | On Demand, guest browser and launch security regressions | Hosted verified | Pending release | Guest QA workout catalog and synthetic approved playback observed. Broader protected Bunny provider acceptance is separate. |

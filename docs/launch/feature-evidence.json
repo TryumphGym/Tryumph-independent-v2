@@ -4972,13 +4972,13 @@
   },
   "Adult-only launch, with youth functionality remaining disabled": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Youth launch flag closed and catalog excludes youth categories Email and Google signup screen require an affirmative 18+ checkbox. Email creation transmits the affirmation without collecting date of birth.",
-    "backend": "Signup reads Supabase identity and requested member or trainer role",
-    "local": "Account and launch source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "New accounts attest to being at least 18 during email enrollment. Confirmed accounts can use Google sign-in with the same verified email. The enrollment form does not collect date of birth.",
+    "backend": "Migration 0219 enforces a boolean age attestation and the trusted email provider before Auth user insertion and profile initialization. New anonymous and direct OAuth registrations fail closed. Existing identities and youth gates are preserved.",
+    "local": "Isolated PostgreSQL tests reject direct missing, negative, string and spoofed attestations, anonymous accounts, and OAuth-first registrations; valid enrollment and existing profiles pass. Desktop and mobile Chromium verify the enrollment/sign-in split and existing recovery behavior.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authoritative enforcement is unresolved for direct Auth signup and first-time OAuth identities. Review an Auth hook or an identity-bound post-OAuth completion flow before enforcing."
+    "remaining": "After separate QA rollout approval, verify hosted confirmation and Google automatic linking for the same verified email, failed direct signups, and continuity for existing Google accounts."
   },
   "Public on-demand workouts must be accessible without an account by default": {
     "origin": "Existing",

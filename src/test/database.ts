@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 
 /** Real isolated PostgreSQL engine; only Supabase platform schemas are emulated.
  * This never connects to the hosted project or applies production SQL. */
-export async function createPlatformDatabase() {
+export async function createPlatformDatabase({ strictAuthSignup = false } = {}) {
   const db = new PGlite();
   await db.exec(`
     CREATE ROLE anon NOLOGIN;
@@ -12,7 +12,10 @@ export async function createPlatformDatabase() {
     CREATE SCHEMA auth; CREATE SCHEMA storage; CREATE SCHEMA extensions;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
       $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-    CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}');
+    CREATE TABLE auth.users(
+      id uuid PRIMARY KEY,email text,raw_user_meta_data jsonb DEFAULT '{}',
+      raw_app_meta_data jsonb DEFAULT '{}',is_anonymous boolean NOT NULL DEFAULT false
+    );
     CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean DEFAULT false,
       file_size_limit bigint,allowed_mime_types text[]);
     CREATE TABLE storage.objects(id uuid DEFAULT gen_random_uuid(),bucket_id text,name text,version text DEFAULT gen_random_uuid()::text);
@@ -26,11 +29,26 @@ export async function createPlatformDatabase() {
     GRANT ALL ON ALL TABLES IN SCHEMA storage TO authenticated,service_role;
     CREATE PUBLICATION supabase_realtime;
   `);
+  if (!strictAuthSignup) {
+    // General domain fixtures stand in for users who completed email signup.
+    // Registration tests use the undecorated Auth table and exercise the real guard.
+    await db.exec(`
+      CREATE FUNCTION auth.fixture_adult_signup() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        NEW.raw_user_meta_data := coalesce(NEW.raw_user_meta_data,'{}'::jsonb) || '{"adult_confirmed":true}'::jsonb;
+        NEW.raw_app_meta_data := coalesce(NEW.raw_app_meta_data,'{}'::jsonb) || '{"provider":"email"}'::jsonb;
+        RETURN NEW;
+      END
+      $$;
+      CREATE TRIGGER fixture_adult_signup BEFORE INSERT ON auth.users
+        FOR EACH ROW EXECUTE FUNCTION auth.fixture_adult_signup();
+    `);
+  }
   return db;
 }
 
-export async function createTestDatabase(through?: string) {
-  const db = await createPlatformDatabase();
+export async function createTestDatabase(through?: string, options?: { strictAuthSignup?: boolean }) {
+  const db = await createPlatformDatabase(options);
   const directory = new URL("../../migrations/", import.meta.url);
   for (const file of (await readdir(directory))
     .filter((f) => f.endsWith(".sql") && (!through || f <= through))

@@ -87,6 +87,7 @@ function Account() {
   );
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [googleCallbackFailed, setGoogleCallbackFailed] = useState(false);
   const [recovery, setRecovery] = useState<{ owner: string; accessToken: string } | null>(null);
   useEffect(() => {
     const {
@@ -107,6 +108,15 @@ function Account() {
         new URLSearchParams(window.location.search).get("type") === "recovery")
     )
       setMode("reset");
+    else {
+      const params = new URLSearchParams(window.location.search);
+      const fragment = new URLSearchParams(window.location.hash.slice(1));
+      if (params.has("error") || fragment.has("error")) {
+        setGoogleCallbackFailed(true);
+        setMode("signin");
+        window.history.replaceState(window.history.state, "", "/account");
+      }
+    }
     return () => subscription.unsubscribe();
   }, []);
   const sendReset = async () => {
@@ -345,29 +355,41 @@ function Account() {
                 I confirm that I am 18 or older.
               </label>
             )}
+            {!isSignup && <>
+            {googleCallbackFailed && <p role="alert" className="text-sm">
+              Sign-in couldn’t finish. When using Google for the first time, create and confirm an account with the same email first.
+            </p>}
             <button
               type="button"
               className="btn btn-outline w-full"
-              disabled={busy || (isSignup && !adultConfirmed)}
+              disabled={busy}
               onClick={async () => {
-                if (isSignup && !adultConfirmed) return;
                 setBusy(true);
-                const { error } = await supabase.auth.signInWithOAuth({
-                  provider: "google",
-                  options: { redirectTo: window.location.origin + "/account" },
-                });
-                setBusy(false);
-                if (error)
-                  toast.error(error.message ?? "Google sign-in failed");
+                setGoogleCallbackFailed(false);
+                try {
+                  const { error } = await supabase.auth.signInWithOAuth({
+                    provider: "google",
+                    options: { redirectTo: window.location.origin + "/account" },
+                  });
+                  if (error) setGoogleCallbackFailed(true);
+                } catch {
+                  setGoogleCallbackFailed(true);
+                } finally {
+                  setBusy(false);
+                }
               }}
             >
               Continue with Google
             </button>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
-              {isSignup ? "or with email" : "or your password"}
+              or your password
               <span className="h-px flex-1 bg-border" />
             </div>
+            </>}
+            {isSignup && <p className="text-sm text-muted-foreground">
+              Create and confirm your account by email. You can then use Google to sign in with the same verified email address.
+            </p>}
             {isSignup && (
               <input
                 className="field"
