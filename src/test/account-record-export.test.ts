@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { asUser, createTestDatabase } from "./database";
 
 it("exports bounded owner records while excluding incoming messages, moderated posts and raw profile data", async () => {
-  const db = await createTestDatabase("0198_member_account_record_export.sql");
+  const db = await createTestDatabase("0203_relevant_community_notices.sql");
   const owner = "11111111-1111-4111-8111-111111111111";
   const other = "22222222-2222-4222-8222-222222222222";
   try {
@@ -114,6 +114,34 @@ it("exports bounded owner records while excluding incoming messages, moderated p
     await expect(page(other, "program_purchases")).rejects.toThrow(
       "Account access required",
     );
+    await db.query(
+      `INSERT INTO checkout_payment_state(checkout_id,kind,user_id,gross_cents,fee_cents,refunded_cents)
+        VALUES ('cs_receipt_fixture','live',$1,500,50,100),('cs_free_fixture','live',$1,0,0,0),
+               ('payment_fixture','booking',$1,250,30,0)`,
+      [owner],
+    );
+    await db.query(
+      `INSERT INTO private_session_access(checkout_id,trainer_id,member_id,day,time,starts_at,status)
+        VALUES ('cs_booking_fixture',$2,$1,current_date,'16:00',now(),'paid')`,
+      [owner, other],
+    );
+    await db.exec(`INSERT INTO private_booking_payments(payment_id,booking_id,stage,intent_id,gross_cents,fee_cents,refunded_cents)
+      VALUES ('payment_fixture','cs_booking_fixture','deposit','pi_fixture',250,30,0)`);
+    for (const [section, kind, price, refund] of [
+      ["checkout_receipts", "live", 500, 100],
+      ["private_receipts", "deposit", 250, 0],
+    ] as const) {
+      const receipts = await page(owner, section);
+      expect(receipts.records).toEqual([{
+        id: expect.stringMatching(/^[a-f0-9-]{36}$/), kind, price_cents: price,
+        refunded_cents: refund, recorded_at: expect.any(String),
+      }]);
+      await expect(page(other, section)).rejects.toThrow("Account access required");
+      const ownEmpty = await asUser(
+        db, other, "SELECT export_my_account_records($1,$2)->'records' AS records", [other, section],
+      );
+      expect(ownEmpty.rows).toEqual([{ records: [] }]);
+    }
     await db.exec("SET ROLE anon");
     await expect(
       db.query("SELECT export_my_account_records($1,'profile')", [owner]),

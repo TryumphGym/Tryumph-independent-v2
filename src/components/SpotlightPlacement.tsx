@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   getSpotlightPlacement,
+  type SpotlightSurface,
   getSpotlightPlacementReport,
   recordSpotlightDelivery,
   saveSpotlightPlacement,
@@ -24,14 +25,39 @@ function placementDestination(placement: Placement) {
   }
 }
 
-export function SpotlightDirectoryPlacement({ owner }: { owner: string }) {
+export function SpotlightDirectoryPlacement({
+  owner,
+  surface = "trainers",
+}: {
+  owner: string;
+  surface?: SpotlightSurface;
+}) {
+  return (
+    <SpotlightPlacementForContext
+      key={`${owner}:${surface}`}
+      owner={owner}
+      surface={surface}
+    />
+  );
+}
+
+function SpotlightPlacementForContext({
+  owner,
+  surface,
+}: {
+  owner: string;
+  surface: SpotlightSurface;
+}) {
   const [placement, setPlacement] = useState<Placement | null>(null);
   const card = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const request = new AbortController();
     let expiry: ReturnType<typeof setTimeout> | undefined;
-    void getSpotlightPlacement({ data: { owner }, signal: request.signal })
+    void getSpotlightPlacement({
+      data: { owner, surface },
+      signal: request.signal,
+    })
       .then((item) => {
         if (!item || request.signal.aborted) return;
         const remaining = Date.parse(item.expiresAt) - Date.now();
@@ -44,7 +70,7 @@ export function SpotlightDirectoryPlacement({ owner }: { owner: string }) {
       request.abort();
       clearTimeout(expiry);
     };
-  }, [owner]);
+  }, [owner, surface]);
 
   useEffect(() => {
     if (
@@ -169,8 +195,10 @@ export function SpotlightCampaignDelivery({
       {report && (
         <p className="text-sm">
           {report.issued} offers · {report.impressions} visible impressions ·{" "}
-          {report.clicks} opens. These counts are placement activity. Purchase
-          conversion is unavailable.
+          {report.clicks} opens · {report.enrollments} program enrollments ·{" "}
+          {report.verifiedEntries} verified class entries. Enrollments and
+          entries are matched to the advertised item within ten minutes of
+          opening it. These counts do not establish sales or causation.
         </p>
       )}
       {founder && report !== undefined && (

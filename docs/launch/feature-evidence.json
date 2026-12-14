@@ -2322,13 +2322,13 @@
   },
   "Conversion reporting where measurable": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Reporting distinguishes opens from purchase conversions.",
-    "backend": "No downstream conversion attribution or payment processing added.",
-    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
+    "implementation": "Fully implemented",
+    "frontend": "Authorized placement reporting shows program enrollments and verified class entries separately from opens and explains the matching window.",
+    "backend": "0201 attributes a first verified outcome for the advertised item to an eligible prior open using canonical enrollment and attendance writes. The report contains counts only.",
+    "local": "Synthetic PostgreSQL tests passed for program enrollment without a click, matched enrollment, admission without entry, and idempotent verified entry.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verified downstream attribution policy and approved commercial workflow remain open."
+    "remaining": "Hosted acceptance. Sales or causal lift attribution remains unavailable and is excluded from the report."
   },
   "Placement frequency safeguards": {
     "origin": "Existing",
@@ -2342,13 +2342,13 @@
   },
   "Privacy-conscious audience categories": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Placement is separate from personalized search and appears only in the unfiltered signed-in trainer directory.",
-    "backend": "Selection takes no search terms, preferences, health information or member audience attributes.",
-    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
+    "implementation": "Fully implemented",
+    "frontend": "Labeled placement cards appear only in unfiltered signed-in trainer, program and live-class directories.",
+    "backend": "0200 selects eligible campaigns by a fixed directory allowlist. It receives no search terms or sensitive audience attributes and retains the shared daily cap.",
+    "local": "Focused component, server authorization and PostgreSQL context, eligibility and duplicate-delivery checks passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Future audience categories require approved context and dedicated acceptance."
+    "remaining": "Approved gate-off rollout and separate hosted placement acceptance."
   },
   "Support appropriate promotion of eligible trainer content, profiles, programs or live classes": {
     "origin": "Existing",
@@ -4232,13 +4232,13 @@
   },
   "Relevant trainer and Trybe updates": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account and Studio surface in-app updates and notification controls",
-    "backend": "Category-level preferences and deduplication exist; email coverage and reminder timing depend on the event class",
-    "local": "Launch notifications and trainer subscription announcement source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Account exposes an independent control for new classes from followed trainers and retains the existing Trybe poll opt-in. Notices link to the relevant class or poll.",
+    "backend": "0203 rechecks active recipient status, blocks and current poll visibility and preserves category-level deduplication.",
+    "local": "Local PostgreSQL tests passed for follow opt-out, block before delivery, duplicate poll dispatch, membership withdrawal and hidden content.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify full event and channel matrix against approved lead times and Resend settings."
+    "remaining": "Hosted inbox acceptance. Email and push remain separately gated."
   },
   "Live reservation reminders": {
     "origin": "Existing",
@@ -4264,8 +4264,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Account-scoped inbox with unread filter, pagination and refresh; serialized preferences",
-    "backend": "0148 explicit reminder opt-in, bounded queue and event deduplication; no new email or push channels",
-    "local": "AccountNoticeCenter and notification preference account-switch fixtures authored; execution pending",
+    "backend": "0148 explicit reminder opt-in, bounded queue and event deduplication; no new email or push channels Trainer-follow and Trybe poll fan-out respect blocks and current eligibility.",
+    "local": "AccountNoticeCenter and notification preference account-switch fixtures authored; execution pending New isolated regressions cover opt-out, poll dispatch and cross-block notice suppression.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify overall event/channel matrix, reminder volume and hosted inbox isolation. No external delivery enabled."
@@ -4342,13 +4342,13 @@
   },
   "Payment receipts": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Durable billing status and Studio views",
-    "backend": "Order, invoice and provider receipts are persisted",
-    "local": "Stripe and program reconciliation tests",
+    "implementation": "Fully implemented",
+    "frontend": "Buyers can download token, live class, private coaching, program and membership payment summaries from Account.",
+    "backend": "0202 provides paginated owner-only ledger receipts with opaque references, original gross amounts and refunds. Mirrored coaching charges appear once in the coaching section.",
+    "local": "Isolated PostgreSQL tests cover actual stored amounts, duplicate suppression, unpaid exclusion, outsider denial and field minimization. Export UI recovery and account switching are covered.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Buyer receipt delivery, invoice history and exact hosted portal behavior remain unverified."
+    "remaining": "Hosted synthetic receipt and refund acceptance. Stripe portal and email delivery require separate provider verification."
   },
   "Spotlight revenue: 100% Tryumph": {
     "origin": "Existing",
@@ -5543,9 +5543,9 @@
   "Never display fabricated analytics. Use honest empty states when real data is unavailable": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable",
+    "frontend": "Business Analytics labels available measurements and explicitly marks watch time unavailable Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Actual recorded observations and aggregates are used in existing reports",
-    "local": "CreatorBusiness and Founder HQ source review",
+    "local": "CreatorBusiness and Founder HQ source review Program engagement retry and trainer-switch component regression passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Full watch-time coverage and consistent empty states in every analytics panel remain open."
@@ -5773,9 +5773,9 @@
   "Clear error messages": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
+    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -6994,8 +6994,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Messaging and social controls display blocked-account boundaries.",
-    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones. Migration 0184 denies new direct comments, reactions and creator replies across account blocks.",
-    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL. The direct interaction regression covers blocks in both directions, creator replies and successful unrelated interactions.",
+    "backend": "Friendship, coaching, classroom chat and Trybe sharing use distinct block checks. Migration 0181 also denies Trybe ownership offers across blocks and withdraws pending ones. Migration 0184 denies new direct comments, reactions and creator replies across account blocks. Trainer-follow and Trybe poll fan-out respect blocks and current eligibility.",
+    "local": "Trybe ownership block and existing invitation regressions passed in isolated PostgreSQL. The direct interaction regression covers blocks in both directions, creator replies and successful unrelated interactions. New isolated regressions cover opt-out, poll dispatch and cross-block notice suppression.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish bypass regression matrix across each interaction and notification path."
@@ -7313,9 +7313,9 @@
   "Useful loading states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7883,9 +7883,9 @@
   "Appropriate empty states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry.",
+    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Fetch state and authorization differ by surface.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."

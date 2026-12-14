@@ -1,7 +1,7 @@
 import { CreatorDiscoveryObservations } from "./CreatorDiscoveryObservations";
 import { CreatorCancellationHistory } from "./CreatorCancellationHistory";
 import { CreatorWorkoutSearchStarts } from "./CreatorWorkoutSearchStarts";
-import type {z} from "zod";
+import {z} from "zod";
 import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessionComparisonSchema,demandReportSchema} from "@/lib/creator-report-validation";
 import { CATEGORIES } from "@/lib/data";
 import { DiscoveryFilters } from "./DiscoveryFilters";
@@ -915,53 +915,41 @@ export function TryumphSchool({ trainerView = false }: { trainerView?: boolean }
     </section>
   );
 }
+const programEngagement = z.array(z.object({
+  id: z.uuid(),
+  title: z.string(),
+  enrollments: z.number().int().nonnegative(),
+  starts: z.number().int().nonnegative(),
+  averageProgress: z.number().min(0).max(100),
+  completionRate: z.number().min(0).max(100),
+  lessons: z.array(z.object({
+    title: z.string(),
+    edition: z.number().int().positive(),
+    completed: z.number().int().nonnegative(),
+    started: z.number().int().nonnegative(),
+  })),
+}));
+
 export function CreatorProgramAnalytics() {
-  const me = useUserId(),
-    [items, setItems] = useState<
-      {
-        id: string;
-        title: string;
-        enrollments: number;
-        starts: number;
-        averageProgress: number;
-        completionRate: number;
-        lessons: {
-          title: string;
-          edition: number;
-          completed: number;
-          started: number;
-        }[];
-      }[]
-    >([]),
-    [error, setError] = useState("");
+  const owner = useUserId();
+  return owner ? <ProgramEngagement key={owner} /> : null;
+}
+
+function ProgramEngagement() {
+  const [attempt, setAttempt] = useState(0);
+  const [report, setReport] = useState<z.infer<typeof programEngagement> | "error" | null>(null);
   useEffect(() => {
-    let active = true;
-    void supabase.rpc("creator_program_analytics").then((r) => {
-      if (active) {
-        if (r.error) setError("Program engagement analytics unavailable");
-        else
-          setItems(
-            r.data as unknown as {
-              id: string;
-              title: string;
-              enrollments: number;
-              starts: number;
-              averageProgress: number;
-              completionRate: number;
-              lessons: {
-                title: string;
-                edition: number;
-                completed: number;
-                started: number;
-              }[];
-            }[],
-          );
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [me]);
+    const controller = new AbortController();
+    void supabase.rpc("creator_program_analytics").abortSignal(controller.signal).then(
+      ({ data, error }) => {
+        if (controller.signal.aborted) return;
+        const parsed = programEngagement.safeParse(data);
+        setReport(error || !parsed.success ? "error" : parsed.data);
+      },
+      () => { if (!controller.signal.aborted) setReport("error"); },
+    );
+    return () => controller.abort();
+  }, [attempt]);
   return (
     <section className="card space-y-4 p-5">
       <h2 className="text-xl font-bold">Program engagement</h2>
@@ -972,9 +960,18 @@ export function CreatorProgramAnalytics() {
         Lower lesson completion can identify potential drop-off points, not
         their cause.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {!error && !items.length && <p>No structured programs yet.</p>}
-      {items.map((p) => (
+      {report === null && <p role="status">Loading program engagement…</p>}
+      {report === "error" && (
+        <div>
+          <p role="alert">Program engagement analytics unavailable.</p>
+          <button type="button" className="btn btn-outline" onClick={() => {
+            setReport(null);
+            setAttempt((value) => value + 1);
+          }}>Retry program engagement</button>
+        </div>
+      )}
+      {report?.length === 0 && <p>No structured programs yet.</p>}
+      {Array.isArray(report) && report.map((p) => (
         <details key={p.id}>
           <summary>
             {p.title} · {p.enrollments} enrollments · {p.starts} starts ·{" "}

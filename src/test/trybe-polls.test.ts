@@ -470,3 +470,39 @@ it("does not deliver poll notifications after a member leaves or the parent beco
     ),
   ).toHaveLength(0);
 });
+
+it("suppresses trainer and poll updates across blocks and honors the separate follow preference", async () => {
+  await root(
+    "UPDATE profiles SET extra=jsonb_set(coalesce(extra,'{}'),'{followed}',jsonb_build_array($1::text)) WHERE id IN ($2,$3)",
+    [trainer, member, other],
+  );
+  await root(
+    "INSERT INTO notification_preferences(user_id,poll_updates,followed_trainer_updates) VALUES($1,true,true),($2,true,false)",
+    [member, other],
+  );
+  await root(
+    "INSERT INTO message_controls(user_id,other_id,blocked) VALUES($1,$2,true)",
+    [trainer, member],
+  );
+  await root("INSERT INTO trainer_accounts(user_id,stripe_account_id,payouts_enabled) VALUES($1,'acct_notice_fixture',true)", [trainer]);
+  const schedule = (days: number) =>
+    root<{ id: string }>(
+      "INSERT INTO live_sessions(trainer_id,trainer_name,title,starts_at,status,session_type) VALUES($1,'Coach','Fixture',now()+make_interval(days=>$2::integer),'scheduled','scheduled') RETURNING id",
+      [trainer, days],
+    );
+  await schedule(3);
+  await create({ notify: true });
+  await root("SELECT deliver_trybe_poll_notices()");
+  const notices = (actor: string) =>
+    as(actor, "SELECT href FROM account_notifications ORDER BY id");
+  expect(await notices(member)).toEqual([]);
+  expect(await notices(other)).toEqual([]);
+  await root(
+    "DELETE FROM message_controls WHERE user_id=$1 AND other_id=$2",
+    [trainer, member],
+  );
+  const [session] = await schedule(4);
+  await root("SELECT deliver_trybe_poll_notices()");
+  expect(await notices(member)).toEqual([{ href: `/live?classId=${session?.id}` }]);
+  expect(await notices(other)).toEqual([]);
+});

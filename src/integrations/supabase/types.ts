@@ -268,6 +268,7 @@ export type Database = {
       };
       checkout_payment_state: {
         Row: {
+          receipt_id: string;
           checkout_id: string;
           kind: string;
           user_id: string;
@@ -278,6 +279,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          receipt_id?: string;
           checkout_id: string;
           kind: string;
           user_id: string;
@@ -288,6 +290,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          receipt_id?: string;
           checkout_id?: string;
           kind?: string;
           user_id?: string;
@@ -1811,6 +1814,7 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
+          followed_trainer_updates: boolean;
           weekly_progress_summary: boolean;
           weekly_motivation: boolean;
           weekly_partner_checkin: boolean;
@@ -1827,6 +1831,7 @@ export type Database = {
           subscriber_lives: boolean;
         };
         Insert: {
+          followed_trainer_updates?: boolean;
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
           weekly_partner_checkin?: boolean;
@@ -1843,6 +1848,7 @@ export type Database = {
           subscriber_lives?: boolean;
         };
         Update: {
+          followed_trainer_updates?: boolean;
           weekly_progress_summary?: boolean;
           weekly_motivation?: boolean;
           weekly_partner_checkin?: boolean;
@@ -2111,6 +2117,7 @@ export type Database = {
       };
       private_booking_payments: {
         Row: {
+          receipt_id: string;
           payment_id: string;
           booking_id: string;
           stage: string;
@@ -2121,6 +2128,7 @@ export type Database = {
           created_at: string;
         };
         Insert: {
+          receipt_id?: string;
           payment_id: string;
           booking_id: string;
           stage: string;
@@ -2131,6 +2139,7 @@ export type Database = {
           created_at?: string;
         };
         Update: {
+          receipt_id?: string;
           payment_id?: string;
           booking_id?: string;
           stage?: string;
@@ -5581,7 +5590,7 @@ export type Database = {
         Args: { p_campaign: string; p_reviewed_at: string; p_start: string; p_end: string; p_limit: number; p_enabled: boolean }
         Returns: undefined
       }
-      issue_spotlight_placement: { Args: { p_actor: string }; Returns: Json }
+      issue_spotlight_placement: { Args: { p_actor: string; p_surface?: string }; Returns: Json }
       record_spotlight_delivery: { Args: { p_actor: string; p_slot: string; p_event: string }; Returns: boolean }
       read_trybe_feed: {
         Args: { p_owner: string | null; p_feed: string; p_page?: number; p_audience?: string; p_focus?: string }

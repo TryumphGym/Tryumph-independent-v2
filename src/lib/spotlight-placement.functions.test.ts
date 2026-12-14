@@ -71,7 +71,7 @@ it("exits before delivery calls if either the gate or expected account fails", a
   ).resolves.toBeNull();
   expect(mock.rpc).toHaveBeenCalledExactlyOnceWith(
     "issue_spotlight_placement",
-    { p_actor: "member" },
+    { p_actor: "member", p_surface: "trainers" },
   );
 });
 

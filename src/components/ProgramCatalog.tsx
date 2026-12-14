@@ -1,3 +1,4 @@
+import { SpotlightDirectoryPlacement } from "./SpotlightPlacement";
 import { DiscoveryResultState } from "./DiscoveryResultState";
 import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
@@ -109,6 +110,9 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
       ...(f.sort!=="relevance"?[{id:"sort",label:({newest:"Newest",price_low:"Price: low to high",price_high:"Price: high to low",popularity:"Popularity"} as Record<string,string>)[f.sort]??f.sort,remove:()=>change("sort","relevance")}]:[]),
       ...(personal?[{id:"personal",label:"Optional recommendations",remove:()=>{setPersonal(false);setPage(0);}}]:[])
     ]}/>
+    {owner && !trainerId && !personal && page === 0 && !loading && !error &&
+      Object.entries(defaults).every(([key,value])=>JSON.stringify(f[key as keyof Filters])===JSON.stringify(value)) &&
+      <SpotlightDirectoryPlacement owner={owner} surface="programs" />}
     {!valid ? <p role="alert">Choose a valid price range.</p> : (
       <DiscoveryResultState label="Program results" pending={loading || queryPending} error={error} count={rows.length}
         loadingText="Loading programs…" errorText="Programs are unavailable right now."

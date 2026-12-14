@@ -8,6 +8,7 @@ const labels = {
   weekly_motivation: "Weekly encouragement in my inbox",
   weekly_partner_checkin: "Weekly accountability partner check-in reminder in my inbox",
   session_updates: "Session reminders and booking updates",
+  followed_trainer_updates: "New classes from trainers you follow",
   poll_updates: "New polls in my Trybes",
   creator_updates: "Business and creator activity",
   subscriber_lives: "Subscriber-only live announcements",
@@ -22,6 +23,7 @@ const defaults: Preferences = {
   weekly_motivation: false,
   weekly_partner_checkin: false,
   session_updates: true,
+  followed_trainer_updates: true,
   poll_updates: false,
   creator_updates: true,
   subscriber_lives: false,
@@ -59,7 +61,7 @@ function PreferencesEditor({userId,trainer}:{userId:string;trainer:boolean}) {
       const response = await supabase
         .from("notification_preferences")
         .select(
-          "session_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,weekly_partner_checkin,quiet_start,quiet_end,quiet_timezone",
+          "session_updates,followed_trainer_updates,poll_updates,creator_updates,subscriber_lives,credential_updates,friend_activity,share_live_activity,weekly_progress_summary,weekly_motivation,weekly_partner_checkin,quiet_start,quiet_end,quiet_timezone",
         )
         .eq("user_id", userId)
         .maybeSingle();

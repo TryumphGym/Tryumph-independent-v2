@@ -9,7 +9,7 @@ const reviewer = "44444444-4444-4444-8444-444444444444";
 const campaign = "99999999-9999-4999-8999-999999999999";
 
 it("schedules reviewed content, limits offers, records idempotently, and revokes stale reviewed content", async () => {
-  const db = await createTestDatabase("0193_spotlight_placement_delivery.sql");
+  const db = await createTestDatabase("0201_spotlight_verified_outcomes.sql");
   try {
     for (const [id, role] of [
       [trainer, "trainer"],
@@ -62,6 +62,16 @@ it("schedules reviewed content, limits offers, records idempotently, and revokes
       [campaign],
     );
     await configure();
+    expect(
+      await call("SELECT issue_spotlight_placement($1,'programs') value", [
+        member,
+      ]),
+    ).toBeNull();
+    expect(
+      await call("SELECT issue_spotlight_placement($1,'medical') value", [
+        member,
+      ]),
+    ).toBeNull();
     const first = await issue(member);
     expect(first).toMatchObject({
       title: "Fixture trainer",
@@ -153,6 +163,89 @@ it("schedules reviewed content, limits offers, records idempotently, and revokes
         workout?.id,
       ]),
     ).toBe(false);
+    const live = "66666666-6666-4666-8666-666666666666";
+    await db.exec(`
+      INSERT INTO trainer_accounts(user_id,stripe_account_id,payouts_enabled)
+      VALUES('${trainer}','acct_spotlight_fixture',true);
+      INSERT INTO live_sessions(id,trainer_id,trainer_name,title,starts_at,status)
+      VALUES('${live}','${trainer}','Fixture trainer','Fixture session',now()+interval '5 minutes','scheduled');
+      DELETE FROM spotlight_exposures;
+    `);
+    await db.query(
+      "UPDATE spotlight_campaigns SET target_type='live',target_id=$1 WHERE id=$2",
+      [live, campaign],
+    );
+    await configure(10);
+    expect(await issue(member)).toBeNull();
+    const liveOffer = await call<{ id: string } | null>(
+      "SELECT issue_spotlight_placement($1,'live') value",
+      [member],
+    );
+    expect(liveOffer).toMatchObject({ targetId: live, type: "live" });
+    await call("SELECT record_spotlight_delivery($1,$2,'click') value", [
+      member,
+      liveOffer?.id,
+    ]);
+    await db.query(
+      "INSERT INTO live_room_access(session_id,user_id) VALUES($1,$2)",
+      [live, member],
+    );
+    expect(
+      await call("SELECT read_spotlight_placement($1,$2) value", [
+        campaign,
+        trainer,
+      ]),
+    ).toMatchObject({ verifiedEntries: 0 });
+    await db.query(
+      "UPDATE live_room_access SET status='paid', first_joined_at=now() WHERE session_id=$1 AND user_id=$2",
+      [live, member],
+    );
+    await db.query(
+      "UPDATE live_room_access SET first_joined_at=now() WHERE session_id=$1 AND user_id=$2",
+      [live, member],
+    );
+    expect(
+      await call("SELECT read_spotlight_placement($1,$2) value", [
+        campaign,
+        trainer,
+      ]),
+    ).toMatchObject({ verifiedEntries: 1, enrollments: 0 });
+    const program = crypto.randomUUID();
+    const edition = crypto.randomUUID();
+    await db.query(
+      "INSERT INTO trainer_programs(id,trainer_id,title,builder_version) VALUES($1,$2,'Fixture program',2)",
+      [program, trainer],
+    );
+    await db.query(
+      "INSERT INTO program_editions(id,program_id,version,document,review_status) VALUES($1,$2,1,'{}','approved')",
+      [edition, program],
+    );
+    await db.query(
+      "UPDATE trainer_programs SET current_edition=$2,published=true WHERE id=$1",
+      [program, edition],
+    );
+    await db.query(
+      "UPDATE spotlight_campaigns SET target_type='program',target_id=$1 WHERE id=$2",
+      [program, campaign],
+    );
+    await db.exec("DELETE FROM spotlight_exposures");
+    await configure(10);
+    const programOffer = await call<{ id: string } | null>(
+      "SELECT issue_spotlight_placement($1,'programs') value", [member],
+    );
+    expect(programOffer).toMatchObject({ targetId: program, type: "program" });
+    expect(await call("SELECT record_spotlight_delivery($1,$2,'click') value", [
+      member, programOffer?.id,
+    ])).toBe(true);
+    for (const actor of [outsider, member]) {
+      await db.query(
+        "INSERT INTO program_enrollments(user_id,program_id,edition_id,source) VALUES($1,$2,$3,'free')",
+        [actor, program, edition],
+      );
+    }
+    expect(await call("SELECT read_spotlight_placement($1,$2) value", [
+      campaign, trainer,
+    ])).toMatchObject({ enrollments: 1 });
     await db.exec("SET ROLE authenticated");
     await expect(
       db.query("SELECT issue_spotlight_placement($1)", [member]),

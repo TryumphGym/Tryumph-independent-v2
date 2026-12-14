@@ -73,6 +73,8 @@ it("saves a founder schedule tied to the exact reviewed draft and renders measur
     issued: 6,
     impressions: 4,
     clicks: 2,
+    enrollments: 1,
+    verifiedEntries: 0,
   });
   render(
     <SpotlightCampaignDelivery

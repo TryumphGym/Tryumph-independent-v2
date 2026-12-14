@@ -8,8 +8,10 @@ const sections = {
   posts: "Your Trybe posts",
   sent_messages: "Messages you sent",
   class_admissions: "Live class reservations and attendance",
-  program_purchases: "Program purchase summaries",
-  membership_payments: "Membership payment summaries",
+  program_purchases: "Program purchase receipts",
+  membership_payments: "Membership payment receipts",
+  checkout_receipts: "Token, live class and legacy booking receipts",
+  private_receipts: "Private coaching receipts",
 };
 const schema = z.object({
   section: z.string(),

@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
-import { AudienceDemandInsights, CreatorAnalytics, PartnershipInbox, WorkWithMe } from "./CreatorBusiness";
+import { AudienceDemandInsights, CreatorAnalytics, CreatorProgramAnalytics, PartnershipInbox, WorkWithMe } from "./CreatorBusiness";
 
 const mock = vi.hoisted(() => ({ account: "trainer-a", rpc: vi.fn(), search: vi.fn(), inbox: vi.fn(), getUser: vi.fn(), range: vi.fn() }));
 vi.mock("@/lib/community", () => ({ useUserId: () => mock.account }));
@@ -148,4 +148,28 @@ it("discards professional inquiry drafts when the signed-in account changes",()=
  fireEvent.click(screen.getByRole("button",{name:"Professional inquiry"}));
  expect(screen.getByLabelText("Your name")).toHaveValue("");
  expect(mock.rpc).not.toHaveBeenCalled();
+});
+
+
+it("shows program engagement only after validation and clears it when the trainer changes", async () => {
+  const privateReport = {
+    id: "11111111-1111-4111-8111-111111111111", title: "Trainer A plan",
+    enrollments: 2, starts: 1, averageProgress: 30, completionRate: 0, lessons: [],
+  };
+  const read = vi.fn()
+    .mockResolvedValueOnce({ data: null, error: null })
+    .mockResolvedValueOnce({ data: [privateReport], error: null })
+    .mockResolvedValueOnce({ data: [], error: null });
+  mock.rpc.mockImplementation(() => ({ abortSignal: read }));
+  const view = render(<CreatorProgramAnalytics />);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading program engagement");
+  expect(screen.queryByText("No structured programs yet.")).toBeNull();
+  expect(await screen.findByRole("alert")).toHaveTextContent("analytics unavailable");
+  fireEvent.click(screen.getByRole("button", { name: "Retry program engagement" }));
+  expect(await screen.findByText(/Trainer A plan/)).toBeInTheDocument();
+  mock.account = "trainer-b";
+  view.rerender(<CreatorProgramAnalytics />);
+  expect(screen.queryByText(/Trainer A plan/)).toBeNull();
+  expect(await screen.findByText("No structured programs yet.")).toBeInTheDocument();
+  expect(read.mock.calls[1]?.[0].aborted).toBe(true);
 });

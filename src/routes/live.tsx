@@ -1,3 +1,4 @@
+import { SpotlightDirectoryPlacement } from "@/components/SpotlightPlacement";
 import { DiscoveryResultState } from "@/components/DiscoveryResultState";
 import { DiscoveryObservationCard } from "@/components/DiscoveryObservationCard";
 import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
@@ -341,6 +342,9 @@ function LiveForIdentity({ classId,initialTrainer }: { classId: string | undefin
         </div>
       )}
       {classId && <Link className="mb-3 inline-block text-primary underline" to="/live">Browse all live classes</Link>}
+      {s.signedIn && s.accountId && !classId && !search.trim() && !classDay && !maxMinutes &&
+        classState === "all" && !selectedTrainer && !focus.length && page === 0 && !listLoading && !listError &&
+        <SpotlightDirectoryPlacement owner={s.accountId} surface="live" />}
       <DiscoveryResultState label="Live class results" pending={listLoading} error={listError} count={visibleLives.length}
         loadingText="Loading live classes…" errorText="Live classes unavailable."
         emptyText={classId ? "This class is not currently listed or available." : "No live classes match these filters."}

@@ -9,6 +9,8 @@ const campaign = z.object({
   founder: z.boolean().default(false),
 });
 const actor = z.object({ owner: z.uuid() });
+const surface = z.enum(["trainers", "programs", "live"]);
+export type SpotlightSurface = z.infer<typeof surface>;
 const placement = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -24,6 +26,8 @@ const report = z.object({
   issued: z.number().int().nonnegative(),
   impressions: z.number().int().nonnegative(),
   clicks: z.number().int().nonnegative(),
+  enrollments: z.number().int().nonnegative(),
+  verifiedEntries: z.number().int().nonnegative(),
 });
 
 async function deliveryEnabled() {
@@ -47,7 +51,7 @@ async function requireFounder(userId: string) {
 
 export const getSpotlightPlacement = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(actor)
+  .inputValidator(actor.extend({ surface: surface.default("trainers") }))
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     if (context.userId !== data.owner || !(await deliveryEnabled()))
@@ -56,6 +60,7 @@ export const getSpotlightPlacement = createServerFn({ method: "POST" })
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin.rpc("issue_spotlight_placement", {
       p_actor: context.userId,
+      p_surface: data.surface ?? "trainers",
     });
     return result.error
       ? null
