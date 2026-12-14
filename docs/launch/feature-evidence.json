@@ -2324,8 +2324,8 @@
     "origin": "Existing",
     "implementation": "Fully implemented",
     "frontend": "Authorized placement reporting shows program enrollments and verified class entries separately from opens and explains the matching window.",
-    "backend": "0201 attributes a first verified outcome for the advertised item to an eligible prior open using canonical enrollment and attendance writes. The report contains counts only.",
-    "local": "Synthetic PostgreSQL tests passed for program enrollment without a click, matched enrollment, admission without entry, and idempotent verified entry.",
+    "backend": "0201 attributes a first verified outcome for the advertised item to an eligible prior open using canonical enrollment and attendance writes. The report contains counts only. 0206 also listens to the canonical membership enrollment and attendance ledgers using the same deduplication.",
+    "local": "Synthetic PostgreSQL tests passed for program enrollment without a click, matched enrollment, admission without entry, and idempotent verified entry. Membership fixtures verify reservation exclusion, verified admission and deduplication across enrollment sources.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Hosted acceptance. Sales or causal lift attribution remains unavailable and is excluded from the report."

@@ -9,7 +9,7 @@ const reviewer = "44444444-4444-4444-8444-444444444444";
 const campaign = "99999999-9999-4999-8999-999999999999";
 
 it("schedules reviewed content, limits offers, records idempotently, and revokes stale reviewed content", async () => {
-  const db = await createTestDatabase("0201_spotlight_verified_outcomes.sql");
+  const db = await createTestDatabase("0206_spotlight_membership_outcomes.sql");
   try {
     for (const [id, role] of [
       [trainer, "trainer"],
@@ -210,6 +210,19 @@ it("schedules reviewed content, limits offers, records idempotently, and revokes
         trainer,
       ]),
     ).toMatchObject({ verifiedEntries: 1, enrollments: 0 });
+    const includedOffer = await call<{ id: string } | null>(
+      "SELECT issue_spotlight_placement($1,'live') value", [outsider],
+    );
+    expect(includedOffer).toMatchObject({ targetId: live });
+    expect(await call("SELECT record_spotlight_delivery($1,$2,'click') value", [
+      outsider, includedOffer?.id,
+    ])).toBe(true);
+    await db.query("INSERT INTO subscriber_live_access(session_id,user_id) VALUES($1,$2)", [live, outsider]);
+    expect(await call("SELECT read_spotlight_placement($1,$2) value", [campaign, trainer]))
+      .toMatchObject({ verifiedEntries: 1 });
+    await db.query("UPDATE subscriber_live_access SET attended_at=now() WHERE session_id=$1 AND user_id=$2", [live, outsider]);
+    expect(await call("SELECT read_spotlight_placement($1,$2) value", [campaign, trainer]))
+      .toMatchObject({ verifiedEntries: 2 });
     const program = crypto.randomUUID();
     const edition = crypto.randomUUID();
     await db.query(
@@ -246,6 +259,18 @@ it("schedules reviewed content, limits offers, records idempotently, and revokes
     expect(await call("SELECT read_spotlight_placement($1,$2) value", [
       campaign, trainer,
     ])).toMatchObject({ enrollments: 1 });
+    const membershipOffer = await call<{ id: string } | null>(
+      "SELECT issue_spotlight_placement($1,'programs') value", [outsider],
+    );
+    expect(membershipOffer).toMatchObject({ targetId: program });
+    expect(await call("SELECT record_spotlight_delivery($1,$2,'click') value", [
+      outsider, membershipOffer?.id,
+    ])).toBe(true);
+    await db.query("INSERT INTO program_subscription_enrollments(user_id,program_id,edition_id) VALUES($1,$2,$3)", [outsider, program, edition]);
+    // The second ledger does not count again for a member whose clicked offer already has an outcome.
+    await db.query("INSERT INTO program_subscription_enrollments(user_id,program_id,edition_id) VALUES($1,$2,$3)", [member, program, edition]);
+    expect(await call("SELECT read_spotlight_placement($1,$2) value", [campaign, trainer]))
+      .toMatchObject({ enrollments: 2 });
     await db.exec("SET ROLE authenticated");
     await expect(
       db.query("SELECT issue_spotlight_placement($1)", [member]),
