@@ -16,18 +16,10 @@ export const startClassRecording = createServerFn({ method: "POST" })
 export const retryRecordingImport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ egressId: z.string().min(1).max(150) }).parse(d),
+    z.object({ egressId: z.string().min(1).max(150), owner: z.string().uuid() }).parse(d),
   )
   .handler(async ({ context, data }) => {
-    const { supabaseAdmin } =
-      await import("@/integrations/supabase/client.server");
-    const { data: recording } = await supabaseAdmin
-      .from("live_recordings")
-      .select("trainer_id")
-      .eq("egress_id", data.egressId)
-      .maybeSingle();
-    if (!recording || recording.trainer_id !== context.userId)
-      throw new Error("Not your recording");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { finishRecordedClass } = await import("@/lib/recordings.server");
-    return finishRecordedClass(data.egressId);
+    return finishRecordedClass(data.egressId, context.userId);
   });

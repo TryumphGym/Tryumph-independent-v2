@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { retryRecordingImport } from "@/lib/recordings.functions";
@@ -11,6 +11,11 @@ export function RecordingManager() {
 }
 function RecordingList({owner}:{owner:string}) {
   const lock=useRef(false);
+  const mounted=useRef(false);
+  useEffect(() => {
+    mounted.current=true;
+    return () => { mounted.current=false; };
+  }, []);
   const [busy,setBusy]=useState<string|null>(null);
   const recordings=useQuery({
     queryKey:["creator-recordings",owner],gcTime:0,retry:false,
@@ -26,13 +31,18 @@ function RecordingList({owner}:{owner:string}) {
     if(lock.current||recordings.isFetching||!recordings.data?.some(row=>row.egress_id===id&&row.status==="completed"&&row.import_status!=="ready"))return;
     lock.current=true;setBusy(id);
     try {
-      await retryRecordingImport({data:{egressId:id}});
+      await retryRecordingImport({data:{egressId:id,owner}});
+      if(!mounted.current)return;
       const refreshed=await recordings.refetch();
+      if(!mounted.current)return;
       if(refreshed.isError)throw new Error("Import requested; refresh recordings to confirm.");
       toast.success("Import requested. Review the updated recording status.");
     }catch(error){
-      toast.error(error instanceof Error?error.message:"Import failed");
-    }finally{lock.current=false;setBusy(null);}
+      if(mounted.current)toast.error(error instanceof Error?error.message:"Import failed");
+    }finally{
+      lock.current=false;
+      if(mounted.current)setBusy(null);
+    }
   }
   return <section className="card space-y-3 p-5" aria-label="Class recordings">
     <h2 className="text-xl font-bold">Class recordings</h2>

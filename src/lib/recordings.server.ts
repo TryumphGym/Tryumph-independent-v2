@@ -15,31 +15,25 @@ function recordingsBucket(): {
 }
 
 /** Stream the R2 recording to Bunny. Never expose the raw object or provider keys in the browser. */
-export async function finishRecordedClass(egressId: string) {
+export async function finishRecordedClass(egressId: string, expectedTrainer?: string) {
   if (usesQaLiveKitIsolation())
     throw new Error("Recording disabled for QA attendance");
-  const { data: recording, error } = await supabaseAdmin
+  const { data: priorRecording, error } = await supabaseAdmin
     .from("live_recordings")
     .select("*")
     .eq("egress_id", egressId)
     .maybeSingle();
-  if (error || !recording) throw new Error("Unknown recording");
-  if (recording.import_status === "ready" && recording.bunny_guid)
-    return { videoId: recording.trainer_video_id };
-  if (
-    recording.status !== "completed" ||
-    !recording.object_key ||
-    !recording.object_key.startsWith(
-      `live-recordings/${recording.session_id}/`,
-    ) ||
-    !recording.object_key.endsWith(".mp4") ||
-    recording.object_key.includes("..")
-  )
+  if (error || !priorRecording ||
+      (expectedTrainer && priorRecording.trainer_id !== expectedTrainer))
+    throw new Error("Recording is unavailable");
+  if (priorRecording.import_status === "ready" && priorRecording.bunny_guid)
+    return { videoId: priorRecording.trainer_video_id };
+  if (priorRecording.status !== "completed")
     throw new Error("Recording is not ready to import");
   const sourceSession = await supabaseAdmin
     .from("live_sessions")
     .select("session_type")
-    .eq("id", recording.session_id)
+    .eq("id", priorRecording.session_id)
     .single();
   if (sourceSession.error)
     throw new Error("Original class visibility unavailable");
@@ -54,8 +48,24 @@ export async function finishRecordedClass(egressId: string) {
   const claim = await supabaseAdmin.rpc("claim_recording_import", {
     p_egress_id: egressId,
   });
-  if (claim.error || !claim.data?.length)
+  const recording = claim.data?.[0];
+  if (claim.error || !recording)
     throw new Error("Import already running; retry after lease expiry");
+  if (
+    recording.egress_id !== egressId ||
+    recording.session_id !== priorRecording.session_id ||
+    recording.trainer_id !== priorRecording.trainer_id ||
+    recording.status !== "completed" ||
+    !recording.object_key ||
+    !recording.object_key.startsWith(
+      `live-recordings/${recording.session_id}/`,
+    ) ||
+    !recording.object_key.endsWith(".mp4") ||
+    recording.object_key.includes("..")
+  )
+    throw new Error("Recording is not ready to import");
+  const source = await recordingsBucket().get(recording.object_key);
+  if (!source) throw new Error("R2 recording object not found");
   let guid: string | null = recording.bunny_guid;
   if (!guid) {
     const { data: session } = await supabaseAdmin
@@ -87,8 +97,6 @@ export async function finishRecordedClass(egressId: string) {
       .eq("egress_id", egressId);
     if (saveError) throw new Error(saveError.message);
   }
-  const source = await recordingsBucket().get(recording.object_key);
-  if (!source) throw new Error("R2 recording object not found");
   const uploaded = await fetch(
     `https://video.bunnycdn.com/library/${libraryId}/videos/${guid}`,
     {

@@ -12,6 +12,9 @@ const state = vi.hoisted(() => ({
     trainer_video_id: null as string | null,
   },
   claimed: true,
+  storedGuid: "bunny-guid" as string | null,
+  claimCount: 0,
+  objectExists: true,
   subscriber: false,
   protectedVerified: true,
   tables: [] as string[],
@@ -20,10 +23,13 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
-    rpc: async () => ({
-      data: state.claimed ? [state.recording] : [],
-      error: null,
-    }),
+    rpc: async () => {
+      state.claimCount++;
+      return {
+        data: state.claimed ? [{ ...state.recording, bunny_guid: state.storedGuid }] : [],
+        error: null,
+      };
+    },
     from: (table: string) => {
       state.tables.push(table);
       const b = {
@@ -66,13 +72,17 @@ vi.mock("./runtime-env.server", () => ({
           : "test-only-api-key",
 }));
 vi.mock("cloudflare:workers", () => ({
-  env: { R2_RECORDINGS: { get: async () => ({ body: new ReadableStream() }) } },
+  env: { R2_RECORDINGS: { get: async () => state.objectExists ? { body: new ReadableStream() } : null } },
 }));
 import { finishRecordedClass } from "./recordings.server";
 beforeEach(() => {
   state.recording.import_status = "pending";
   state.recording.trainer_video_id = null;
   state.claimed = true;
+  state.claimCount = 0;
+  state.objectExists = true;
+  state.storedGuid = "bunny-guid";
+  state.recording.bunny_guid = "bunny-guid";
   state.subscriber = false;
   state.protectedVerified = true;
   state.tables = [];
@@ -140,4 +150,31 @@ it("refuses subscriber recording import before protected media verification, wit
     "independently verified",
   );
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("recovers a previously initialized import even when the first read missed its provider ID", async () => {
+  state.recording.bunny_guid = "";
+  state.storedGuid = "already-initialized";
+  await finishRecordedClass("EG_test", "trainer");
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    expect.stringMatching(/videos\/already-initialized$/),
+    expect.objectContaining({ method: "PUT" }),
+  );
+  expect(state.inserted).toMatchObject({ review_status: "pending" });
+});
+
+it("rejects an import request from another trainer before acquiring the lease", async () => {
+  await expect(finishRecordedClass("EG_test", "another-trainer")).rejects.toThrow("unavailable");
+  expect(state.claimCount).toBe(0);
+  expect(fetch).not.toHaveBeenCalled();
+  expect(state.mutations).toEqual([]);
+});
+
+it("does not create a Bunny asset when the private source object is missing", async () => {
+  state.recording.bunny_guid = "";
+  state.storedGuid = null;
+  state.objectExists = false;
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("R2 recording object not found");
+  expect(fetch).not.toHaveBeenCalled();
+  expect(state.mutations).toEqual([]);
 });

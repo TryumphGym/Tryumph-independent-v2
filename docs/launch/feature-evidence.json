@@ -671,13 +671,13 @@
   },
   "Recording import and recovery": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio shows owner-scoped recording status and offers retry for completed recordings awaiting import. A late retry response cannot refresh or announce another account’s recordings.",
+    "backend": "The existing Worker queue and trainer retry use the same importer. The importer reads the leased row, reuses a recorded Bunny asset ID, checks the private source before creating an asset, and submits a stable video to independent review. Foreign and attendance-only requests are denied.",
+    "local": "22 isolated component, capture and import regressions passed, covering concurrent requests, staged-provider-ID recovery, missing-source safety, account switching, subscriber scope and unchanged review status.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Approved hosted capacity and recovery evidence."
+    "remaining": "Separately approve the hosted synthetic capture, import and recovery drill using verified provider bindings."
   },
   "LiveKit two-participant attendance": {
     "origin": "Existing",

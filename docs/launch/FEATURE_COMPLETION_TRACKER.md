@@ -1,10 +1,10 @@
 # Founder feature completion tracker
 
-**Reviewed rows: 815/815. Documented implementation: 763/815 (93.6%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
+**Reviewed rows: 815/815. Documented implementation: 764/815 (93.7%). Hosted acceptance: 61/815 (7.5%). Release-ready: 0/815.**
 
 | Dimension | GREEN | YELLOW | RED | UNASSESSED | GRAY |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Implementation | 763 | 51 | 0 | 0 | 1 |
+| Implementation | 764 | 50 | 0 | 0 | 1 |
 | Testing | 61 | 753 | 0 | 0 | 1 |
 | Production | 0 | 813 | 1 | 0 | 1 |
 
@@ -48,7 +48,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | Founder Hq And Business Intelligence | 40/40 | 40/40 | 0/40 |
 | Financial Rules And Compensation | 27/27 | 26/27 | 0/27 |
 | Stripe Connect Accounts V2 | 16/16 | 8/16 | 1/16 |
-| Provider Integrations And Infrastructure | 31/31 | 21/31 | 3/31 |
+| Provider Integrations And Infrastructure | 31/31 | 22/31 | 3/31 |
 | Security, Privacy, Moderation And Support | 26/26 | 22/26 | 0/26 |
 | Accessibility, Design And Platform Experience | 20/20 | 8/20 | 0/20 |
 
@@ -921,7 +921,7 @@ Unassessed origin means the existing versus new distinction is still being recon
 | F29-5aecbd0ff5 | Preserve and verify — Unauthorized raw CDN access denial | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Complete | Protected-path checks implemented | Locally verified in part | Hosted verified in part | Pending release | Unsigned fixture URLs denied. Entitled playback and full raw URL matrix remain open. |
 | F29-1997f09f85 | Preserve and verify — Secure PDF delivery | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Entitled members can view or download the same approved file through the protected reader. | The authenticated handler uses independent file approval and enrolment checks and issues no-store replies with exact-origin, exact-object, short-lived links. | Locally verified in the consolidated Trybe and protected-document batch | Hosted verified in part | Pending release | Private bucket, approval and entitlements passed isolated SQL tests. The signer contract rejects incorrect origin, object and expiry. Hosted scanner operation and storage verification remain gated. |
 | F29-76d753cb7c | Preserve and verify — LiveKit two-participant attendance | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Partial | Partial | Locally verified in part | Pending hosted acceptance | Pending release | Approved hosted capacity and recovery evidence. |
-| F29-302acc0510 | Preserve and verify — Recording import and recovery | YELLOW | YELLOW | YELLOW | Existing | Partially implemented | Partial | Partial | Locally verified in part | Pending hosted acceptance | Pending release | Approved hosted capacity and recovery evidence. |
+| F29-302acc0510 | Preserve and verify — Recording import and recovery | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Trainer Studio shows owner-scoped recording status and offers retry for completed recordings awaiting import. A late retry response cannot refresh or announce another account’s recordings. | The existing Worker queue and trainer retry use the same importer. The importer reads the leased row, reuses a recorded Bunny asset ID, checks the private source before creating an asset, and submits a stable video to independent review. Foreign and attendance-only requests are denied. | 22 isolated component, capture and import regressions passed, covering concurrent requests, staged-provider-ID recovery, missing-source safety, account switching, subscriber scope and unchanged review status. | Pending hosted acceptance | Pending release | Separately approve the hosted synthetic capture, import and recovery drill using verified provider bindings. |
 | F29-3107433b67 | Preserve and verify — Email confirmation and password recovery | GREEN | GREEN | YELLOW | Existing | Fully implemented | Complete | Complete | Locally verified | Hosted verified | Pending release | Release approval and final smoke test. |
 | F29-0f796a35c2 | Preserve and verify — Contact and support email delivery | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Contact handles public support and privacy intake, registered-account refund requests, and confirmed receipt or a recoverable delivery error. Founder HQ shows support delivery status. | The categorized queue hashes rate-limit identities, deduplicates retries, requires a provider receipt before marking sent, and rejects signed anonymous refund requests before claiming delivery. The QA sender remains restricted to the exact QA Worker and database behind a separate gate. | Mocked Resend tests cover receipt, prior success, concurrent submission, provider failure, QA identity checks, and signed anonymous refund denial before any delivery. The support queue has isolated database coverage. | Pending hosted acceptance | Pending release | Separate approval for a controlled one-address QA Resend delivery. Existing hosted Auth mail evidence does not cover Contact. |
 | F29-8157bcbad6 | Preserve and verify — Payment and entitlement reconciliation | GREEN | YELLOW | YELLOW | Existing | Fully implemented | Administrative and Studio state reflect reconciliation | Existing attendance, reconciliation and outbox workers retain gates and claim idempotently | Recovery and ledger regression tests | Hosted verified in part | Pending release | Verify approved sandbox provider replay with transfers off. |
