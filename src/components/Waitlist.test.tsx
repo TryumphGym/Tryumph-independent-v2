@@ -8,8 +8,20 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: () => ({ insert: api.insert }) },
 }));
 vi.mock("sonner", () => ({ toast: { info: api.info } }));
-beforeEach(() => { api.insert.mockReset(); api.info.mockReset(); });
-afterEach(cleanup);
+beforeEach(() => {
+  api.insert.mockReset();
+  api.info.mockReset();
+  // Radix measures its hidden native checkbox; jsdom has no layout observer.
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function fillEmail() {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "MEMBER@example.invalid" } });
