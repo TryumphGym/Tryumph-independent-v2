@@ -11,8 +11,12 @@ DECLARE reporter uuid := auth.uid();
 DECLARE chat live_class_chat_messages%ROWTYPE;
 BEGIN
   IF NEW.target_type IN ('live_chat','progress_photo') THEN
-    IF current_setting('role',true) IS DISTINCT FROM 'service_role'
-      THEN RAISE EXCEPTION 'Verified report required'; END IF;
+    IF current_setting('role',true) IS DISTINCT FROM 'service_role' THEN
+      IF NEW.target_type = 'live_chat' THEN
+        RAISE EXCEPTION 'Verified classroom report required';
+      END IF;
+      RAISE EXCEPTION 'Verified report required';
+    END IF;
     reporter := NEW.reporter_id;
   END IF;
   IF reporter IS NULL OR NEW.reporter_id <> reporter OR NEW.status <> 'open'
