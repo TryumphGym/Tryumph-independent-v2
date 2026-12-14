@@ -356,6 +356,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
               key={`${s.accountId}:${chatSession}`}
               session={chatSession}
               userId={s.accountId}
+              {...(authorizedHost ? { participants } : {})}
             />
           )}
         <div className="card p-4">

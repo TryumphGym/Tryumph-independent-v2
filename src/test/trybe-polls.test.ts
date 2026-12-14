@@ -502,6 +502,7 @@ it("suppresses trainer and poll updates across blocks and honors the separate fo
     [trainer, member],
   );
   const [session] = await schedule(4);
+  await schedule(5);
   await root("SELECT deliver_trybe_poll_notices()");
   expect(await notices(member)).toEqual([{ href: `/live?classId=${session?.id}` }]);
   expect(await notices(other)).toEqual([]);

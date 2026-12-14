@@ -24,6 +24,11 @@ type OnDemandPlayerProps = {
     breaks: number[];
     break_seconds: number;
     modification_notes?: string | null;
+    intensity?: string | null;
+    category?: string | null;
+    level?: string | null;
+    required_equipment?: string[] | null;
+    optional_equipment?: string[] | null;
   };
   initialUrl?: string;
   memberOwner?: string | undefined;
@@ -512,14 +517,30 @@ function WorkoutPlayback({
       <h2 id={titleId} className="p-4 font-semibold">{video.title}</h2>
       {url&&!synchronization&&<div role="group" aria-label="Workout playback controls" className="flex flex-wrap gap-2 px-4 pb-3"><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("play")}>Play workout</button><button type="button" className="btn btn-outline" disabled={!mediaReady||ad>0} onClick={()=>playbackControl("pause")}>Pause workout</button>{!bunny&&<NativeWorkoutCaptions key={url} media={ref} ready={mediaReady} disabled={ad>0}/>}<p className="basis-full text-xs text-muted-foreground">{bunny?"Use the embedded player’s captions control when available.":"Use the native player’s captions control when available."} Caption availability depends on the uploaded media.</p>{controlError&&<p role="status">{controlError}</p>}</div>}
       {eligibleWaterBreakCount(video.breaks, video.minutes) === 0 && <p className="px-4 text-sm text-muted-foreground">Ad-free workout</p>}
-      {video.modification_notes?.trim() && (
-        <details className="px-4 text-sm">
-          <summary className="cursor-pointer font-medium">
-            Trainer’s workout modifications
-          </summary>
-          <p className="mt-2 whitespace-pre-wrap">{video.modification_notes}</p>
-        </details>
-      )}
+      <div className="space-y-2 px-4 pb-2 text-sm">
+        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div><dt className="font-medium">Duration</dt><dd>{video.minutes} minutes</dd></div>
+          {video.category && <div><dt className="font-medium">Workout type</dt><dd>{video.category}</dd></div>}
+          {video.level && <div><dt className="font-medium">Difficulty</dt><dd>{video.level}</dd></div>}
+          {video.intensity && <div><dt className="font-medium">Intensity</dt><dd>{video.intensity}</dd></div>}
+          {video.required_equipment && (
+            <div><dt className="font-medium">Required equipment</dt>
+              <dd className="break-words">{video.required_equipment.length ? video.required_equipment.join(", ") : "None listed"}</dd>
+            </div>
+          )}
+          {video.optional_equipment && video.optional_equipment.length > 0 && (
+            <div><dt className="font-medium">Optional equipment</dt>
+              <dd className="break-words">{video.optional_equipment.join(", ")}</dd>
+            </div>
+          )}
+        </dl>
+        {video.modification_notes?.trim() && (
+          <details>
+            <summary className="cursor-pointer font-medium">Trainer’s workout modifications</summary>
+            <p className="mt-2 whitespace-pre-wrap break-words">{video.modification_notes}</p>
+          </details>
+        )}
+      </div>
       <p className="px-4 pt-3 text-xs text-muted-foreground">
         Trainer focus labels are not medical clearance. Pregnancy, postpartum
         recovery and individual health needs vary. Seek appropriate professional

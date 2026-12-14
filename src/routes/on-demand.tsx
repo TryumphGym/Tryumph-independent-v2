@@ -370,7 +370,7 @@ function OnDemandForViewer({viewer,initialTrainer}:{viewer:string|null;initialTr
         <>
           <OnDemandPlayer
             key={open.video.id}
-            video={open.video}
+            video={{ ...open.video, required_equipment: open.video.required_equipment ?? gearOf(open.video.equipment) }}
             fromPublicWorkoutSearch={open.fromPublicWorkoutSearch}
             memberOwner={viewer && s.signedIn && s.role==="member" && s.accountId===viewer ? viewer : undefined}
             onClose={() => setOpen(null)}

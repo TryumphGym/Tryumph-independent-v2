@@ -4951,6 +4951,10 @@ export type Database = {
         Args: { p_report: string; p_part: string; p_hide: boolean; p_note: string };
         Returns: undefined;
       };
+      set_live_class_chat_mute: {
+        Args: { p_actor: string; p_session: string; p_participant: string; p_muted: boolean };
+        Returns: undefined;
+      };
       moderate_live_class_chat: {
         Args: {
           p_actor: string; p_session: string; p_action: string;

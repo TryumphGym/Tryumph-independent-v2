@@ -35,9 +35,14 @@ export function DiscoveryFilters({
           ? "Select the focus of this content. These selections do not verify qualifications."
           : "Matches all selected focus labels. Free browsing; no diagnosis or paid membership required."}
       </p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        role="region"
+        aria-label="Focus filter choices"
+        tabIndex={0}
+        className="grid max-h-[min(55vh,24rem)] min-w-0 gap-3 overflow-y-auto overscroll-contain p-1 focus-visible:outline focus-visible:outline-2 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {Object.entries(DISCOVERY).map(([group, items]) => (
-          <fieldset key={group}>
+          <fieldset className="min-w-0" key={group}>
             <legend className="font-semibold">
               {groupLabels[group as keyof typeof groupLabels]}
             </legend>

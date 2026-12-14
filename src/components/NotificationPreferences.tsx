@@ -8,7 +8,7 @@ const labels = {
   weekly_motivation: "Weekly encouragement in my inbox",
   weekly_partner_checkin: "Weekly accountability partner check-in reminder in my inbox",
   session_updates: "Session reminders and booking updates",
-  followed_trainer_updates: "New classes from trainers you follow",
+  followed_trainer_updates: "New classes from trainers you follow (up to one notice per trainer per day)",
   poll_updates: "New polls in my Trybes",
   creator_updates: "Business and creator activity",
   subscriber_lives: "Subscriber-only live announcements",

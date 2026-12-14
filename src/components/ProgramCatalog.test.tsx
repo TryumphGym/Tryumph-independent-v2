@@ -105,3 +105,25 @@ it("aborts the obsolete catalog request and ignores its late result",async()=>{
  pending[1]!.resolve({data:[],error:null});
  await screen.findByText(/No published programs match these filters yet/);
 });
+
+
+it("rejects partial search results and retries with the original filters without recording invalid demand", async () => {
+  setup();
+  const validRow = {
+    id: "11111111-1111-4111-8111-111111111111", trainer_id: "22222222-2222-4222-8222-222222222222",
+    trainer_name: "Fixture trainer", title: "Synthetic video program", description: "Fixture",
+    cover_url: "", media_format: "video", duration_weeks: 2, difficulty: "Beginner",
+    access_mode: "native", price_cents: 2000, access_period: "lifetime", daily_minutes: 20,
+  };
+  f.rpc
+    .mockReturnValueOnce({ abortSignal: async () => ({ data: [validRow, { ...validRow, price_cents: null }], error: null }) })
+    .mockReturnValueOnce({ abortSignal: async () => ({ data: [validRow], error: null }) });
+  render(<ProgramCatalog />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Programs are unavailable");
+  expect(screen.queryByRole("heading", { name: validRow.title })).toBeNull();
+  expect(f.demand).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Retry programs" }));
+  expect(await screen.findByRole("heading", { name: validRow.title })).toBeInTheDocument();
+  expect(screen.getByText("$20.00 · one-time purchase")).toBeInTheDocument();
+  expect(f.rpc.mock.calls[0]).toEqual(f.rpc.mock.calls[1]);
+});

@@ -1992,23 +1992,23 @@
   },
   "Appropriate participant management": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "LiveRoom participant presence and camera/mic controls",
-    "backend": "Server derives host identity and participant grants",
-    "local": "Live room and live token source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "The host roster supports per-member camera permission and per-participant text mute and restore. Class members can keep reading trainer messages.",
+    "backend": "0205 scopes the control to the same class and verified attendee, requires current host moderation authority and preserves admission and attendance.",
+    "local": "PostgreSQL and component tests cover moderator authority, denied non-attendee action, reversible enforcement, idempotency and attendance preservation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+    "remaining": "Hosted multi-participant acceptance with the existing classroom gates separately approved."
   },
   "Safety and moderation controls": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "LiveRoom participant presence and camera/mic controls",
-    "backend": "Server derives host identity and participant grants",
-    "local": "Live room and live token source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Class chat supports host pause, hide and individual mute and member reporting. A muted member sees the class-specific reason.",
+    "backend": "Room attendance and provider presence remain required. Service-only controls are audited, with existing rate limits and report privacy preserved.",
+    "local": "SQL and component regressions cover forged role, active host, repeated moderation, recoverable errors and visibility after muting.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify complete trainer controls, moderation, and classroom role parity."
+    "remaining": "Hosted host/member and Safety Desk acceptance with approved LiveKit fixtures."
   },
   "Preserve trainer-defined pricing and private booking functionality": {
     "origin": "Existing",
@@ -2932,13 +2932,13 @@
   },
   "Appropriate accessible workout information": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages",
-    "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Discovery filters accessibility regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Approved workout duration, difficulty, intensity, equipment and trainer modifications are readable outside playback, including with keyboard controls. Caption controls remain conditional on real media tracks.",
+    "backend": "The player uses existing approved catalog metadata. Unknown metadata stays unspecified and no new asset route or provider grant was added.",
+    "local": "Focused player tests cover the named playback region, text workout details and preserved captions and playback behavior.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+    "remaining": "Hosted desktop and mobile screen-reader and protected-media acceptance."
   },
   "Preserve Tryumph's branding and encouraging product philosophy": {
     "origin": "Existing",
@@ -4262,13 +4262,13 @@
   },
   "Avoid unnecessary notification volume": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Account-scoped inbox with unread filter, pagination and refresh; serialized preferences",
-    "backend": "0148 explicit reminder opt-in, bounded queue and event deduplication; no new email or push channels Trainer-follow and Trybe poll fan-out respect blocks and current eligibility.",
-    "local": "AccountNoticeCenter and notification preference account-switch fixtures authored; execution pending New isolated regressions cover opt-out, poll dispatch and cross-block notice suppression.",
+    "implementation": "Fully implemented",
+    "frontend": "Account preferences include optional reminders and a separate followed-trainer setting with the daily announcement limit disclosed.",
+    "backend": "0204 deduplicates followed-trainer alerts per recipient and trainer each UTC day. Poll opt-in, reminder cadence and transactional notices use their existing distinct controls.",
+    "local": "Isolated PostgreSQL regression covers two distinct classes from the same trainer, block handling and opt-outs.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify overall event/channel matrix, reminder volume and hosted inbox isolation. No external delivery enabled."
+    "remaining": "Hosted inbox acceptance. Any activated delivery channel needs its own acceptance."
   },
   "Use sensible privacy-conscious defaults": {
     "origin": "Existing",
@@ -7532,13 +7532,13 @@
   },
   "Do not expose secrets or private provider credentials": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Public SDK publishable keys are distinct from server secrets.",
-    "backend": "Worker runtime references server-only provider credentials; documented QA/prod isolation and separate signing bindings. Runtime exception logging now omits raw error messages, stacks, cause payloads and provider objects on the covered paths.",
-    "local": "CONFIGURATION.md, stripe reliability mode tests, LiveKit isolation tests and server-only client modules. Runtime reporting regressions verify data minimization.",
+    "implementation": "Fully implemented",
+    "frontend": "The browser build accepts an allowlist of public configuration only.",
+    "backend": "Build validation rejects unknown VITE_ variables and server credentials placed in the Stripe and Supabase public fields. Rejection text excludes values. Provider secrets continue to use server bindings.",
+    "local": "Synthetic credential rejection tests and a browser artifact inspection passed without including server canaries.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Capture release-candidate secret/bundle/log audit and confirm live credentials are provisioned in production only after approval."
+    "remaining": "Repeat artifact and binding verification for the actual release candidate before launch."
   },
   "Server-side authorization": {
     "origin": "Existing",
@@ -7582,13 +7582,13 @@
   },
   "Provide appropriate trainer hosting functionality and preserve existing classroom capabilities": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "LiveRoom gives hosts camera and microphone controls; attendance-only QA intentionally disables them.",
-    "backend": "Join grants identify hosts and participants server-side; protected chat and trainer-only recording have independent controls.",
-    "local": "live-token.test.ts, qa-livekit.server.test.ts and live-class-chat authorization tests.",
+    "implementation": "Fully implemented",
+    "frontend": "LiveRoom keeps trainer media, classroom controls and the existing distinction between group rooms, private sessions and attendance-only QA. Hosts can manage individual participants without stopping the room.",
+    "backend": "Existing host grants and independent attendance and recording rules are preserved. New participant text controls do not modify room permissions, recordings or ledgers.",
+    "local": "Local LiveRoom, LiveClassChat and SQL denial regressions passed. Earlier attendance-only hosted evidence remains separate.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted full media/host management and trainer-only recording require a distinct approved QA scenario."
+    "remaining": "Hosted full-media, multi-participant and recording acceptance require their existing separate approvals."
   },
   "Optional personalized coaching benefits": {
     "origin": "Existing",
@@ -7822,13 +7822,13 @@
   },
   "Preserve existing search functionality and business rules": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Workouts, programs and live retain search or date/focus controls.",
-    "backend": "Queries run on approved catalogs. The live filters do not call checkout or grant access.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared directory filters and links retain the existing search rules. Program search rejects malformed partial pages and retries with the same filters without showing false prices or results.",
+    "backend": "Public program search still uses the approved listing RPC. Rejected payloads cannot emit demand observations, and search gains no enrollment or payment privileges.",
+    "local": "Focused component and isolated PostgreSQL program-directory regressions cover filter contracts, scoped listings, invalid response recovery and price display.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify matching parity and cross-role access in hosted acceptance."
+    "remaining": "Hosted search matching and cross-role acceptance on a pinned rollout."
   },
   "Live availability": {
     "origin": "Existing",
@@ -7912,13 +7912,13 @@
   },
   "Oversized filter panels": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared discovery uses an expandable filter panel and responsive columns.",
-    "backend": "Filtering state is scoped to supported approved catalogs.",
-    "local": "Source reviewed",
+    "implementation": "Fully implemented",
+    "frontend": "Shared focus filters keep choices in a named, keyboard-reachable viewport-bounded panel and preserve clear and reset controls on compact screens.",
+    "backend": "Existing discovery criteria and catalogs are unchanged. Live status uses a single set of quick filters.",
+    "local": "Shared filter component regression, existing desktop/mobile disclosure coverage and the new Chromium panel assertion.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify small viewports and authenticated variants."
+    "remaining": "Hosted responsive acceptance with authenticated fixtures."
   },
   "Excessive visible controls": {
     "origin": "Existing",

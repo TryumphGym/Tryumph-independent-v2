@@ -8,6 +8,8 @@ const classroomChat = z.object({
   isHost: z.boolean(),
   paused: z.boolean(),
   canSend: z.boolean(),
+  muted: z.boolean().default(false),
+  mutedParticipants: z.array(z.uuid()).default([]),
   messages: z
     .array(
       z.object({
@@ -66,6 +68,7 @@ export const moderateLiveClassChat = createServerFn({ method: "POST" })
       z.discriminatedUnion("action", [
         z.object({ action: z.literal("pause"), value: z.boolean() }),
         z.object({ action: z.literal("hide"), message: z.uuid() }),
+        z.object({ action: z.literal("mute"), participant: z.uuid(), value: z.boolean() }),
       ]),
     ),
   )
@@ -75,6 +78,13 @@ export const moderateLiveClassChat = createServerFn({ method: "POST" })
       context.userId,
       data.session,
     );
+    if (data.action === "mute") {
+      const result = await database.rpc("set_live_class_chat_mute", {
+        ...scope, p_participant: data.participant, p_muted: data.value,
+      });
+      if (result.error) throw new Error("Could not update classroom chat");
+      return true;
+    }
     const result = await database.rpc("moderate_live_class_chat", {
       ...scope,
       p_action: data.action,

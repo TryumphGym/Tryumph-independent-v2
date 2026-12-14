@@ -435,6 +435,18 @@ test("compact discovery quick filters are keyboard-operable and reset without ho
   const reset=page.getByRole("button",{name:row.reset,exact:true}).first();
   await reset.click();
   await expect(group.getByRole("button",{name:row.defaultChoice,exact:true})).toHaveAttribute("aria-pressed","true");
+  if (row.path === "/on-demand") {
+    await page.getByText("Goals, life stages & accessibility", { exact: true }).click();
+    const panel = page.getByRole("region", { name: "Focus filter choices" });
+    await panel.focus();
+    await expect(panel).toBeFocused();
+    const bounds = await panel.boundingBox();
+    expect(bounds?.height).toBeLessThanOrEqual((await page.evaluate(() => innerHeight)) * 0.55 + 1);
+    await page.getByLabel("Core strength", { exact: true }).check();
+    await expect(page.getByLabel("Core strength", { exact: true })).toBeChecked();
+    await page.getByRole("button", { name: "Clear focus filters" }).click();
+    await expect(page.getByLabel("Core strength", { exact: true })).not.toBeChecked();
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
  }
 });

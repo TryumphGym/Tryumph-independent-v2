@@ -224,3 +224,28 @@ it("supports host pause/hide and authorized reports without exposing unrelated m
     ),
   ).toEqual([{ evidence: "Moderated class discussion" }]);
 });
+
+
+it("lets only the current host mute a verified attendee, preserves attendance and allows reversal", async () => {
+  const mutate = (by: string, participant: string, mute: boolean) =>
+    service("SELECT set_live_class_chat_mute($1,$2,$3,$4)", [by, session, participant, mute]);
+  await verifyAttendance();
+  await expect(mutate(member, host, true)).rejects.toThrow("Only the trainer");
+  await expect(mutate(host, other, true)).rejects.toThrow("Verified classroom attendance");
+  await expect(actor("authenticated", host, "SELECT set_live_class_chat_mute($1,$2,$3,true)", [
+    host, session, member,
+  ])).rejects.toThrow("permission");
+  await mutate(host, member, true);
+  await mutate(host, member, true);
+  expect(await chat(host)).toMatchObject({ canSend: true, mutedParticipants: [member] });
+  expect(await chat(member)).toMatchObject({ canSend: false, muted: true, mutedParticipants: [] });
+  await expect(send(member, "Blocked while muted")).rejects.toThrow("muted");
+  await send(host, "Class guidance remains available");
+  expect(await chat(member)).toMatchObject({ messages: [{ text: "Class guidance remains available" }] });
+  expect((await db.query("SELECT status, first_joined_at IS NOT NULL AS present FROM live_room_access WHERE session_id=$1 AND user_id=$2", [session, member])).rows).toEqual([{ status: "paid", present: true }]);
+  await mutate(host, member, false);
+  expect(await chat(member)).toMatchObject({ canSend: true, muted: false });
+  await send(member, "Posting restored", crypto.randomUUID());
+  expect((await db.query("SELECT action FROM moderation_actions WHERE target_id=$1 ORDER BY action", [session])).rows)
+    .toEqual([{ action: `mute:${member}` }, { action: `unmute:${member}` }]);
+});

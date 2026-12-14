@@ -418,3 +418,24 @@ it("offers only native caption and subtitle tracks actually available on the med
  expect(subtitles.mode).toBe("disabled");
  expect(metadata.mode).toBe("hidden");
 });
+
+
+it("keeps approved workout preparation information available outside the video frame", () => {
+  render(<OnDemandPlayer
+    video={{
+      id: "fixture-workout", title: "Fixture strength workout", minutes: 24,
+      breaks: [], break_seconds: 0, category: "Strength", level: "Beginner",
+      intensity: "Gentle", required_equipment: ["Exercise mat"],
+      optional_equipment: ["Yoga block"], modification_notes: "Use a chair for support.",
+    }}
+    initialUrl="https://iframe.mediadelivery.net/embed/999/video?token=fixture"
+    onClose={() => {}}
+  />);
+  const player = screen.getByRole("region", { name: "Fixture strength workout" });
+  expect(player).toHaveTextContent("Duration24 minutes");
+  expect(player).toHaveTextContent("DifficultyBeginner");
+  expect(player).toHaveTextContent("IntensityGentle");
+  expect(player).toHaveTextContent("Required equipmentExercise mat");
+  expect(player).toHaveTextContent("Optional equipmentYoga block");
+  expect(screen.getByText("Trainer’s workout modifications").closest("details")).toHaveTextContent("Use a chair for support.");
+});

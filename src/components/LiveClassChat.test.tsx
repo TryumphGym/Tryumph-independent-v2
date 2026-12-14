@@ -57,3 +57,33 @@ it("locks report fields and suppresses a duplicate report until the first submis
  await act(async()=>finish(true));
  expect(await screen.findByText("Report sent to the safety team.")).toBeInTheDocument();
 });
+
+it("lets the host mute active participants and shows the restricted member an accurate status", async () => {
+  const participant = { id: "22222222-2222-4222-8222-222222222222", name: "Member fixture" };
+  const session = "33333333-3333-4333-8333-333333333333";
+  api.read.mockResolvedValue({ ...data, isHost: true, mutedParticipants: [] });
+  api.moderate.mockImplementation(async () => {
+    api.read.mockResolvedValue({ ...data, isHost: true, mutedParticipants: [participant.id] });
+    return true;
+  });
+  const client = new QueryClient();
+  const view = (userId: string) => (
+    <QueryClientProvider client={client}>
+      <LiveClassChat userId={userId} session={session} participants={[participant]} />
+    </QueryClientProvider>
+  );
+  const ui = render(view("host"));
+  open();
+  const section = await screen.findByText("Manage participant text chat");
+  section.closest("details")!.open = true;
+  fireEvent.click(screen.getByRole("button", { name: "Mute text chat for Member fixture" }));
+  expect(api.moderate).toHaveBeenCalledWith({ data: {
+    session, action: "mute", participant: participant.id, value: true,
+  } });
+  expect(await screen.findByRole("button", { name: "Unmute text chat for Member fixture" })).toBeInTheDocument();
+  api.read.mockResolvedValue({ ...data, canSend: false, muted: true });
+  ui.rerender(view("member"));
+  open();
+  expect(await screen.findByText("The trainer muted your text chat for this class.")).toBeInTheDocument();
+  expect(screen.queryByText("Manage participant text chat")).not.toBeInTheDocument();
+});

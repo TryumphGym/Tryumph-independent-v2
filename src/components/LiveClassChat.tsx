@@ -14,16 +14,17 @@ type Reason =
   | "spam"
   | "other";
 
-export function LiveClassChat({
-  session,
-  userId,
-}: {
+type ChatProps = {
   session: string;
   userId: string;
-}) {
-  return <ChatForAccount key={`${userId}:${session}`} session={session} userId={userId}/>;
+  participants?: { id: string; name: string }[];
+};
+
+export function LiveClassChat(props: ChatProps) {
+  return <ChatForAccount key={`${props.userId}:${props.session}`} {...props} />;
 }
-function ChatForAccount({session,userId}:{session:string;userId:string}) {
+
+function ChatForAccount({ session, userId, participants = [] }: ChatProps) {
   const [open, setOpen] = useState(false);
   const mounted=useRef(true);
   const lock=useRef(false);
@@ -138,6 +139,32 @@ function ChatForAccount({session,userId}:{session:string;userId:string}) {
                 >
                   {chat.data.paused ? "Resume text chat" : "Pause text chat"}
                 </button>
+              )}
+              {chat.data.isHost && participants.length > 0 && (
+                <details>
+                  <summary className="cursor-pointer">Manage participant text chat</summary>
+                  <ul className="mt-2 space-y-2">
+                    {participants.map(({ id, name }) => {
+                      const muted = chat.data.mutedParticipants?.includes(id) ?? false;
+                      return (
+                        <li key={id} className="flex flex-wrap items-center gap-2">
+                          <span>{name}</span>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            aria-label={`${muted ? "Unmute" : "Mute"} text chat for ${name}`}
+                            disabled={busy}
+                            onClick={() => void change(() => moderateLiveClassChat({
+                              data: { session, action: "mute", participant: id, value: !muted },
+                            }))}
+                          >
+                            {muted ? "Unmute text chat" : "Mute text chat"}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
               )}
               <ul
                 className="max-h-52 space-y-2 overflow-auto"
@@ -293,7 +320,9 @@ function ChatForAccount({session,userId}:{session:string;userId:string}) {
                   </button>
                 </form>
               ) : (
-                <p role="status">Posting is restricted for your account.</p>
+                <p role="status">
+                  {chat.data.muted ? "The trainer muted your text chat for this class." : "Posting is restricted for your account."}
+                </p>
               )}
             </>
           )}

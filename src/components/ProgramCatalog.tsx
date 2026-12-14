@@ -5,6 +5,7 @@ import { QuickDiscoveryFilters } from "@/components/QuickDiscoveryFilters";
 import { ActiveDiscoveryFilters } from "./ActiveDiscoveryFilters";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import { isPublicWorkoutAttributionTerm, trackDiscoveryDemand } from "@/lib/demand";
@@ -12,10 +13,18 @@ import { DiscoveryFilters } from "./DiscoveryFilters";
 import { DISCOVERY } from "@/lib/discovery";
 import { EQUIPMENT } from "@/lib/data";
 import { TrainerDiscoveryFilter } from "./TrainerDiscoveryFilter";
-import type { Database, Tables } from "@/integrations/supabase/types";
+import type { Tables } from "@/integrations/supabase/types";
 import type { ProgramSummary } from "@/lib/programs";
 
-type Row = Database["public"]["Functions"]["search_program_directory"]["Returns"][number];
+const directoryPage = z.array(z.object({
+  id: z.uuid(), trainer_id: z.uuid(), trainer_name: z.string(), title: z.string(),
+  description: z.string(), cover_url: z.string(), media_format: z.enum(["pdf", "video", "mixed", "other"]),
+  duration_weeks: z.number().int().positive(), difficulty: z.string(),
+  access_mode: z.enum(["free", "members", "native", "external"]),
+  price_cents: z.number().int().nonnegative().nullable(), access_period: z.string(),
+  daily_minutes: z.number().int().nullable(),
+}).refine((row) => row.access_mode !== "native" || row.price_cents !== null)).max(13);
+type Row = z.infer<typeof directoryPage>[number];
 type Filters = { query:string; format:string; access:string; minPrice:string; maxPrice:string; difficulty:string; goals:string[]; equipment:string; weeks:string; daily:string; category:string; trainer:string; sort:string };
 const defaults:Filters = {query:"",format:"all",access:"all",minPrice:"",maxPrice:"",difficulty:"all",goals:[],equipment:"",weeks:"52",daily:"0",category:"all",trainer:"",sort:"relevance"};
 const levels=["Beginner","Intermediate","Advanced","All levels"];
@@ -64,7 +73,24 @@ function Directory({trainerId,initialTrainer,signedIn,owner}:{trainerId?: string
       p_goals:f.goals,p_equipment:f.equipment,p_max_weeks:Number(f.weeks),p_max_daily_minutes:Number(f.daily),
       p_category:f.category,...((trainerId||f.trainer)?{p_trainer:trainerId||f.trainer}:{}),
       p_sort:f.sort,p_preferred_goal:personal?preferredGoal:"",p_preferred_difficulty:personal?preferredDifficulty:"all",p_page:page,
-    }).abortSignal(controller.signal).then(result=>{if(!active)return;if(result.error){setFailedKey(requestKey);}else{setRows(result.data.slice(0,12));setHasNext(result.data.length>12);if(signedIn&&!trainerId&&!f.trainer&&!personal&&page===0)trackDiscoveryDemand({source:"programs",query,tags:f.goals,equipment:f.equipment?[f.equipment]:[],category:f.category==="all"?"":f.category,difficulty:f.difficulty==="all"?"":f.difficulty,...(owner?{observed:{owner,resultCount:result.data.length}}:{})});setCompletedKey(requestKey);}},()=>{if(active)setFailedKey(requestKey);});
+    }).abortSignal(controller.signal).then(result => {
+      if (!active) return;
+      const parsed = directoryPage.safeParse(result.data);
+      if (result.error || !parsed.success) {
+        setFailedKey(requestKey);
+        return;
+      }
+      setRows(parsed.data.slice(0, 12));
+      setHasNext(parsed.data.length > 12);
+      if (signedIn && !trainerId && !f.trainer && !personal && page === 0) {
+        trackDiscoveryDemand({
+          source: "programs", query, tags: f.goals, equipment: f.equipment ? [f.equipment] : [],
+          category: f.category === "all" ? "" : f.category, difficulty: f.difficulty === "all" ? "" : f.difficulty,
+          ...(owner ? { observed: { owner, resultCount: parsed.data.length } } : {}),
+        });
+      }
+      setCompletedKey(requestKey);
+    }, () => { if (active) setFailedKey(requestKey); });
     return()=>{active=false;controller.abort();};
   },[query,f.format,f.access,min,max,f.difficulty,f.goals,f.equipment,f.weeks,f.daily,f.category,f.trainer,f.sort,trainerId,signedIn,owner,personal,preferredGoal,preferredDifficulty,page,attempt,valid,queryPending,requestKey]);
   function reset(){setF(defaults);setQuery("");setPersonal(false);setPreferredGoal("");setPreferredDifficulty("all");setPage(0);}
@@ -134,7 +160,7 @@ function DirectoryCard({row,observationOwner}:{row:Row;observationOwner:string|n
     <p className="line-clamp-3 text-sm text-muted-foreground">{row.description}</p>
     <p className="text-sm">{formats[row.media_format]??"Program"} · {row.duration_weeks} weeks · {row.difficulty}</p>
     <p className="text-sm">{row.daily_minutes==null?"Daily time not specified":row.media_format==="pdf"?`Trainer estimate: ${row.daily_minutes} minutes per day`:`Up to ${row.daily_minutes} minutes per scheduled training day`}</p>
-    <p className="font-semibold">{row.access_mode==="free"?"Free enrollment":row.access_mode==="members"?"Membership required":row.access_mode==="external"?"External seller · confirm price":`$${(row.price_cents/100).toFixed(2)} · one-time purchase`}</p>
+    <p className="font-semibold">{row.access_mode==="free"?"Free enrollment":row.access_mode==="members"?"Membership required":row.access_mode==="external"?"External seller · confirm price":`$${((row.price_cents ?? 0)/100).toFixed(2)} · one-time purchase`}</p>
     <p className="text-xs">{row.access_mode==="members"?"Access depends on eligible membership":row.access_period==="lifetime"?"Lifetime access":`${row.access_period} days from confirmation`}</p>
     <Link data-discovery-open="" className="btn btn-outline" to="/programs/$id" params={{id:row.id}}>View program</Link>
   </DiscoveryObservationCard>;

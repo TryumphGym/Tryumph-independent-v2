@@ -287,13 +287,18 @@ function PickedPlayer({ id, onClose, memberOwner }: { id: string; onClose: () =>
     breaks: number[];
     break_seconds: number;
     modification_notes: string | null;
+    category: string | null;
+    level: string | null;
+    intensity: string | null;
+    required_equipment: string[] | null;
+    optional_equipment: string[] | null;
   } | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
     void supabase
       .from("public_workout_catalog")
-      .select("id,title,minutes,breaks,break_seconds,modification_notes")
+      .select("id,title,minutes,breaks,break_seconds,modification_notes,category,level,intensity,required_equipment,optional_equipment")
       .eq("id", id)
       .single()
       .then((r) => {
