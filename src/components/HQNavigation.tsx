@@ -110,10 +110,10 @@ export function HQNavigation({
     onSelect(section);
   }
   return (
-    <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid min-w-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside aria-label="Tryumph HQ navigation" className="hidden lg:block">
         <nav
-          className="sticky top-20 space-y-1 rounded-2xl border border-border bg-card p-3"
+          className="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-1 overflow-y-auto rounded-2xl border border-border bg-card p-3"
           aria-label="HQ sections"
         >
           <div className="mb-3 border-b border-border px-3 pb-3">

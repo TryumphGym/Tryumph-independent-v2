@@ -36,6 +36,8 @@ export async function deliverContactMessage(
     const identity = await supabaseAdmin.auth.getUser(data.accessToken);
     if (identity.error || !identity.data.user)
       throw new Error("Your session expired. Please sign in again.");
+    if (identity.data.user.is_anonymous)
+      throw new Error("Please sign in to a registered account to request a refund.");
     verifiedAccountId = identity.data.user.id;
   }
   const key = runtimeEnv("RESEND_API_KEY"),

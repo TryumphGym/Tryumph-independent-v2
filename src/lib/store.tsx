@@ -235,6 +235,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 
 type Ctx = {
   s: State;
+  profileStatus: "idle" | "loading" | "ready" | "error";
+  retryProfile: () => void;
   set: (fn: (s: State) => State) => void;
   saveProfile: (fn: (s: State) => State) => Promise<void>;
   signIn: (name: string, role: State["role"]) => void;
@@ -353,6 +355,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<State>(initial);
   const [loaded, setLoaded] = useState(false);
   const userIdRef = useRef<string | null>(null);
+  const sessionOwner = useRef<string | null>(null);
+  const [profileStatus, setProfileStatus] = useState<Ctx["profileStatus"]>("idle");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipSave = useRef(false);
   const stateRef = useRef(s);
@@ -386,80 +390,73 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // Load guest state from device, then attach to the cloud session if one exists.
+  const loadProfile = useCallback(async (userId: string) => {
+    const version = ++profileLoadVersion.current;
+    const isCurrent = () => version === profileLoadVersion.current && sessionOwner.current === userId;
+    setProfileStatus("loading");
+    try {
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+      if (!isCurrent()) return;
+      if (error || !data || data.id !== userId) throw error || new Error("Account profile unavailable");
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      skipSave.current = true;
+      userIdRef.current = userId;
+      const profile = rowToState(data as ProfileRow);
+      persistedRowRef.current = stateToRow(userId, profile);
+      setS(profile);
+      setProfileStatus("ready");
+    } catch (error) {
+      if (isCurrent()) {
+        setProfileStatus("error");
+        reportRuntimeError(error, { boundary: "profile_read" });
+      }
+    }
+  }, []);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
-        const g = JSON.parse(raw);
-        setS({ ...initial, extra: mergeExtra(g.extra) });
+        const cached = JSON.parse(raw);
+        if (cached.signedIn || cached.accountId) localStorage.removeItem(KEY);
+        else setS({ ...initial, extra: mergeExtra(cached.extra) });
       }
     } catch {
-      /* Ignore invalid local preference cache. */
+      // Ignore invalid or inaccessible guest preference storage.
     }
     setLoaded(true);
 
-    const loadProfile = async (userId: string) => {
-      const version = ++profileLoadVersion.current;
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .maybeSingle();
-      if (version !== profileLoadVersion.current) return;
-      if (error) {
-        reportRuntimeError(error, { boundary: "profile_read" });
-        return;
-      }
-      if (data) {
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        skipSave.current = true;
-        userIdRef.current = userId;
-        const profile = rowToState(data as ProfileRow);
-        persistedRowRef.current = stateToRow(userId, profile);
-        setS(profile);
-        // SIGNED_IN can precede this response. Record immediately even if the
-        // signed-in boolean did not change again when the profile arrived.
-        void supabase
-          .rpc("record_account_activity", {
-            p_time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          })
-          .then((r) => {
-            if (
-              !r.error &&
-              userIdRef.current === userId &&
-              version === profileLoadVersion.current
-            )
-              setS((prev) => ({ ...prev, activeDays: arr(r.data) }));
-          });
-      }
+    let active = true;
+    let sawAuthEvent = false;
+    function attach(owner: string | null) {
+      if (!active || owner === sessionOwner.current) return;
+      sessionOwner.current = owner;
+      profileLoadVersion.current++;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      userIdRef.current = null;
+      persistedRowRef.current = null;
+      skipSave.current = true;
+      setS(initial);
+      if (owner) void loadProfile(owner);
+      else setProfileStatus("idle");
+    }
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      sawAuthEvent = true;
+      attach(session?.user.is_anonymous ? null : session?.user.id ?? null);
+    });
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!sawAuthEvent) attach(data.session?.user.is_anonymous ? null : data.session?.user.id ?? null);
+    }).catch((error) => {
+      if (active && !sawAuthEvent) reportRuntimeError(error, { boundary: "profile_read" });
+    });
+    return () => {
+      active = false;
+      profileLoadVersion.current++;
+      sessionOwner.current = null;
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      sub.subscription.unsubscribe();
     };
-
-    supabase.auth.getSession().then(({ data }) => {
-      const uidNow = data.session?.user.id;
-      if (uidNow) loadProfile(uidNow);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        if (event === "SIGNED_IN" && userIdRef.current !== session.user.id)
-          loadProfile(session.user.id);
-      } else if (event === "SIGNED_OUT") {
-        profileLoadVersion.current++;
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-        userIdRef.current = null;
-        persistedRowRef.current = null;
-        skipSave.current = true;
-        setS({
-          ...initial,
-          posts: seedPosts,
-          reviews: initial.reviews,
-          extra: emptyExtra,
-        });
-      }
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+  }, [loadProfile]);
 
   // A server timestamp plus the device's IANA zone records only actual signed-in
   // local days. Atomic union in SQL prevents two devices overwriting each other.
@@ -487,7 +484,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       window.removeEventListener("focus", record);
     };
-  }, [loaded, s.signedIn]);
+  }, [loaded, s.accountId, s.signedIn]);
 
   // Persist: localStorage for guests, cloud profile for signed-in users (debounced).
   useEffect(() => {
@@ -507,8 +504,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           reportRuntimeError(error, { boundary: "profile_write" }),
         );
       }, 600);
-    } else {
-      localStorage.setItem(KEY, JSON.stringify(s));
+    } else if (!sessionOwner.current && !s.signedIn && !s.accountId) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ extra: s.extra }));
+      } catch {
+        // The app still works without guest preference storage.
+      }
     }
   }, [s, loaded, writeProfile]);
 
@@ -583,6 +584,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const ctx: Ctx = {
     s,
+    profileStatus,
+    retryProfile: () => {
+      if (profileStatus === "error" && sessionOwner.current) void loadProfile(sessionOwner.current);
+    },
     set,
     saveProfile,
     uid,

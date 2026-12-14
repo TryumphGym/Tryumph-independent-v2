@@ -22,6 +22,7 @@ import { FounderMemberActivity } from "./FounderMemberActivity";
 import { FounderMemberActivation } from "./FounderMemberActivation";
 import { sumMeasuredCounts } from "@/lib/founder-panel-status";
 import { FounderOperationalAlerts } from "./FounderOperationalAlerts";
+import { WorkspaceJumpNav } from "./WorkspaceJumpNav";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
@@ -144,7 +145,7 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {stats.map(({ label, value, icon: Icon }) => (
-              <div key={label} className="rounded-lg bg-secondary p-4">
+              <div key={label} className="min-w-0 break-words rounded-lg bg-secondary p-3 sm:p-4">
                 <Icon
                   className="mb-2 h-4 w-4 text-primary"
                   aria-hidden="true"
@@ -155,12 +156,12 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
             ))}
           </div>
 
-          <nav aria-label="Founder overview sections" className="rounded-lg border p-3">
-            <p className="font-semibold text-sm mb-2">Jump to a report</p>
-            <div className="flex flex-wrap gap-2">
-              {[["hq-overview-activity","Member growth"],["hq-overview-trainers","Trainer business"],["hq-overview-reviews","Review queues"],["hq-overview-demand","Demand and search"],["hq-support-delivery","Support delivery"],["hq-overview-readiness","Launch readiness"],["hq-overview-finances","Financial reports"],["hq-overview-deletion","Deletion review"]].map(([id,label])=><button key={id} type="button" className="btn btn-outline text-sm" onClick={()=>document.getElementById(id!)?.focus()}>{label}</button>)}
-            </div>
-          </nav>
+          <WorkspaceJumpNav label="Jump to a Founder report" targets={[
+            ["hq-overview-activity", "Member growth"], ["hq-overview-trainers", "Trainer business"],
+            ["hq-overview-reviews", "Review queues"], ["hq-overview-demand", "Demand and search"],
+            ["hq-support-delivery", "Support delivery"], ["hq-overview-readiness", "Launch readiness"],
+            ["hq-overview-finances", "Financial reports"], ["hq-overview-deletion", "Deletion review"],
+          ]} />
           <p className="text-sm text-muted-foreground">Live operational records, privacy-protected cohort reports, bundled implementation evidence and manually reconciled financial reports are separate sources. Missing reports are not zero activity.</p>
           <FounderOperationalAlerts counts={snapshot} onOpenSection={(destination) => {
             if (destination === "hq-support-delivery") {

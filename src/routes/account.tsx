@@ -1,4 +1,5 @@
 import { fitnessLabel } from "@/lib/discovery";
+import { WorkspaceJumpNav } from "@/components/WorkspaceJumpNav";
 import { AccountRecordsExport } from "@/components/AccountRecordsExport";
 import {MemberAcquisitionSource} from "@/components/MemberAcquisitionSource";
 import { MemberTrybeVisibility } from "@/components/MemberTrybeVisibility";
@@ -35,7 +36,7 @@ import {
   type CredentialRecord,
 } from "@/lib/cpr";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { Avatar, PageHeader } from "@/components/Avatar";
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/account")({
 });
 
 function Account() {
-  const { s, set, signIn, signOut } = useStore();
+  const { s, set, signIn, signOut, profileStatus, retryProfile } = useStore();
   const authenticatedId = useUserId();
   const navigate = useNavigate();
   const [name, setName] = useState("");
@@ -215,6 +216,19 @@ function Account() {
       setBusy(false);
     }
   };
+
+  if (authenticatedId && mode !== "reset" && (!s.signedIn || s.accountId !== authenticatedId)) {
+    return <section className="card mx-auto max-w-lg space-y-4 p-8" aria-label="Account">
+      <h1 className="text-2xl font-bold">Your account</h1>
+      {profileStatus === "error" ? <>
+        <p role="alert">Could not load your account. Please try again.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-primary" onClick={retryProfile}>Retry account</button>
+          <button type="button" className="btn btn-outline" onClick={signOut}>Sign out</button>
+        </div>
+      </> : <p role="status">Loading your account…</p>}
+    </section>;
+  }
 
   if (!s.signedIn || mode === "reset") {
     const isSignup = mode === "signup";
@@ -462,7 +476,7 @@ function Account() {
     );
   }
 
-  if (s.accountId && authenticatedId !== s.accountId) {
+  if (!s.accountId || authenticatedId !== s.accountId) {
     return <p role="status">Loading your account…</p>;
   }
   return <SignedInAccount key={s.accountId} />;
@@ -502,6 +516,16 @@ function SignedInAccount() {
     };
   }, [s.signedIn, s.role]);
   const [editing, setEditing] = useState(false);
+  const editorName = useRef<HTMLInputElement>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (editing) editorName.current?.focus();
+  }, [editing]);
+  const doneEditing = () => {
+    setEditing(false);
+    // The edit button remounts after the form closes.
+    requestAnimationFrame(() => editButton.current?.focus());
+  };
   const [draft, setDraft] = useState(() => ({
     name: s.name,
     profile: s.profile,
@@ -542,7 +566,7 @@ function SignedInAccount() {
           onboarded: true,
         },
       }));
-      setEditing(false);
+      doneEditing();
       toast.success("Profile saved");
     } catch (error) {
       toast.error(
@@ -562,7 +586,7 @@ function SignedInAccount() {
   const uploadPhoto = async (file: File) => {
     const { data: ud } = await supabase.auth.getUser();
     const uidNow = ud.user?.id;
-    if (!uidNow) {
+    if (!uidNow || uidNow !== s.accountId) {
       toast.error("Sign in again to update your photo.");
       return;
     }
@@ -574,13 +598,13 @@ function SignedInAccount() {
       toast.error("Photo upload failed — try a smaller image (under 5 MB).");
       return;
     }
-    set((x) => ({ ...x, profile: { ...x.profile, avatar: path } }));
+    set((x) => x.accountId === uidNow ? { ...x, profile: { ...x.profile, avatar: path } } : x);
     toast.success("Profile photo updated");
   };
   const bmi = p.height && p.weight ? p.weight / (p.height / 100) ** 2 : 0;
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         eyebrow={s.role === "trainer" ? "Trainer account" : "Member account"}
         title={`Hi, ${s.name}`}
@@ -598,13 +622,13 @@ function SignedInAccount() {
                 </button>
                 <button
                   className="btn btn-ghost"
-                  onClick={() => setEditing(false)}
+                  onClick={doneEditing}
                 >
                   Cancel
                 </button>
               </>
             ) : (
-              <button className="btn btn-primary" onClick={startEdit}>
+              <button ref={editButton} type="button" className="btn btn-primary" onClick={startEdit}>
                 Edit profile
               </button>
             ))}
@@ -613,8 +637,21 @@ function SignedInAccount() {
           </button>
         </div>
       </PageHeader>
-      {s.signedIn && <AccountNoticeCenter trainer={s.role === "trainer"} />}
-      <details className="card mb-6 p-5" id="account-settings">
+      <div className="mb-6">
+        <WorkspaceJumpNav label="Jump to an account section" targets={[
+          ["account-notifications", "Notifications"],
+          ["account-settings", "Settings"],
+          ...(s.role === "member" ? [
+            ["fitness-goals", "Fitness goals"], ["private-progress-history", "Private progress"],
+            ["fitness-calendar", "Calendar"], ["account-coaching", "Coaching"],
+          ] as const : []),
+          ["account-records", "Privacy and account records"], ["account-photo", "Profile photo"],
+        ]} />
+      </div>
+      {s.signedIn && <div id="account-notifications" tabIndex={-1} className="scroll-mt-24">
+        <AccountNoticeCenter trainer={s.role === "trainer"} />
+      </div>}
+      <details className="card mb-6 scroll-mt-24 p-5" id="account-settings" tabIndex={-1}>
         <summary className="cursor-pointer text-lg font-semibold">
           Account settings
           <span className="ml-2 text-sm font-normal text-muted-foreground">
@@ -646,25 +683,27 @@ function SignedInAccount() {
       )}
       {s.role === "member" && s.accountId && (
         <>
-          <div id="fitness-goals" className="scroll-mt-24">
+          <div id="fitness-goals" tabIndex={-1} className="scroll-mt-24">
             <MemberFitnessGoals userId={s.accountId} units={units} />
           </div>
           <MemberAccountability userId={s.accountId} />
           <MemberPlatformActivity userId={s.accountId} />
           <MemberEarnedTryumphs owner={s.accountId} />
           <MemberMatchingPreferences userId={s.accountId} />
-          <div id="private-progress-history" className="scroll-mt-24">
+          <div id="private-progress-history" tabIndex={-1} className="scroll-mt-24">
             <MemberProgressHistory userId={s.accountId} units={units} />
             <MemberCoreObservations userId={s.accountId} />
             <MemberProgressPhotos userId={s.accountId} />
             <MemberEducation userId={s.accountId} />
           </div>
-          <div id="fitness-calendar" className="scroll-mt-24">
+          <div id="fitness-calendar" tabIndex={-1} className="scroll-mt-24">
             <MemberFitnessCalendar userId={s.accountId} />
           </div>
-          <CoachingRelationships userId={s.accountId} />
-          <MembershipCoachingInbox key={s.accountId} owner={s.accountId}/>
-          <CoachingFeedbackInbox userId={s.accountId} />
+          <div id="account-coaching" tabIndex={-1} className="scroll-mt-24">
+            <CoachingRelationships userId={s.accountId} />
+            <MembershipCoachingInbox key={s.accountId} owner={s.accountId}/>
+            <CoachingFeedbackInbox userId={s.accountId} />
+          </div>
           <MemberFitnessDataExport key={s.accountId} userId={s.accountId} />
         </>
       )}
@@ -691,7 +730,7 @@ function SignedInAccount() {
         <><MemberAcquisitionSource owner={s.accountId}/><MemberBiographyEditor key={s.accountId} memberId={s.accountId} /><MemberTrybeVisibility key={`trybe-visibility:${s.accountId}`} owner={s.accountId}/></>
       )}
       {s.signedIn && s.accountId && (
-        <div>
+        <div id="account-records" tabIndex={-1} className="scroll-mt-24">
           <AccountRecordsExport key={`account-records:${s.accountId}`} owner={s.accountId} member={s.role === "member"} />
           <Link className="mb-6 inline-block text-sm text-primary underline" to="/contact" search={{ purpose: "privacy" }}>
             Request other account records
@@ -699,7 +738,7 @@ function SignedInAccount() {
           <AccountDeletionRequest key={s.accountId} accountId={s.accountId} />
         </div>
       )}
-      <div className="card mb-6 flex flex-wrap items-center gap-4 p-6">
+      <div id="account-photo" tabIndex={-1} className="card mb-6 flex flex-wrap items-center gap-4 scroll-mt-24 p-6">
         <Avatar
           size="lg"
           initials={s.name.slice(0, 2).toUpperCase()}
@@ -708,20 +747,20 @@ function SignedInAccount() {
         <div>
           <h2 className="font-bold">Profile photo</h2>
           <p className="text-sm text-muted-foreground">
-            PNG or JPG, up to 5 MB. Shown next to your name.
+            PNG, JPG or WebP, up to 5 MB. Shown next to your name.
           </p>
-          <label className="btn btn-outline mt-2 cursor-pointer">
-            Upload photo
+          <label className="inline-block mt-2 cursor-pointer">
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              className="hidden"
+              className="sr-only peer"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void uploadPhoto(f);
                 e.target.value = "";
               }}
             />
+            <span className="btn btn-outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">Upload photo</span>
           </label>
         </div>
       </div>
@@ -760,7 +799,7 @@ function SignedInAccount() {
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link to="/welcome" className="btn btn-primary">
               Edit certifications & specialties
             </Link>
@@ -781,6 +820,7 @@ function SignedInAccount() {
                 <label className="block text-sm">
                   Name
                   <input
+                    ref={editorName}
                     className="field mt-1"
                     value={draft.name}
                     onChange={(e) =>
@@ -861,11 +901,11 @@ function SignedInAccount() {
                 <p className="text-sm">{goals.join(" · ") || "No goals yet"}</p>
               )}
               <div className="flex flex-wrap gap-2">
-                {(editing ? NEED_OPTS : conds).map((g) => (
+                {editing ? NEED_OPTS.map((g) => (
                   <button
                     key={g}
                     type="button"
-                    disabled={!editing}
+                    aria-pressed={conds.includes(g)}
                     className={`chip ${conds.includes(g) ? "chip-active" : ""}`}
                     onClick={() =>
                       setDraft((d) => ({
@@ -876,7 +916,7 @@ function SignedInAccount() {
                   >
                     {fitnessLabel(g)}
                   </button>
-                ))}
+                )) : conds.map((g) => <span key={g} className="chip break-words">{fitnessLabel(g)}</span>)}
               </div>
               {conds.includes("Pregnant") &&
                 (editing ? (

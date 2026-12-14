@@ -35,6 +35,7 @@ export async function createPlatformDatabase({ strictAuthSignup = false } = {}) 
     await db.exec(`
       CREATE FUNCTION auth.fixture_adult_signup() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN
+        NEW.email := coalesce(NEW.email, NEW.id::text || '@fixture.invalid');
         NEW.raw_user_meta_data := coalesce(NEW.raw_user_meta_data,'{}'::jsonb) || '{"adult_confirmed":true}'::jsonb;
         NEW.raw_app_meta_data := coalesce(NEW.raw_app_meta_data,'{}'::jsonb) || '{"provider":"email"}'::jsonb;
         RETURN NEW;

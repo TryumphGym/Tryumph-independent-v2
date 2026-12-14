@@ -108,9 +108,8 @@ function Studio() {
   return <StudioForIdentity key={me ?? "signed-out"} me={me} />;
 }
 function StudioForIdentity({ me }: { me: string | null }) {
-  const { s } = useStore();
-  const [profileRole, setProfileRole] = useState<string | null>(null);
-  const [profileAttempt, setProfileAttempt] = useState(0);
+  const { s, profileStatus, retryProfile } = useStore();
+  const accountReady = me !== null && s.signedIn && s.accountId === me;
   const { section, view } = Route.useSearch();
   const navigate = Route.useNavigate();
   const tab = TABS.find((t) => sectionKey(t) === section) ?? "Dashboard";
@@ -123,82 +122,63 @@ function StudioForIdentity({ me }: { me: string | null }) {
   const subnav = (options: { id: string; label: string }[], fallback: string) => (
     <StudioSubnav options={options} active={activeView(options.map(x => x.id), fallback)} onSelect={setView} />
   );
-  useEffect(() => {
-    let active = true;
-    setProfileRole(null);
-    if (me)
-      void (async () => {
-        try {
-          const r = await supabase.from("profiles").select("role").eq("id", me).single();
-          if (active) setProfileRole(r.error || !r.data ? "unavailable" : r.data.role);
-        } catch {
-          if (active) setProfileRole("unavailable");
-        }
-      })();
-    return () => {
-      active = false;
-    };
-  }, [me, profileAttempt]);
-  const [credentialsVerified, setCredentialsVerified] = useState(false);
-  const [certStatus, setCertStatus] = useState<CredentialRecord[]>([]);
-  useEffect(() => {
-    let active = true;
-    if (!s.signedIn) {
-      setCertStatus([]);
-      return;
-    }
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) {
-        if (active) setCertStatus([]);
-        return;
-      }
-      const { data } = await supabase
-        .from("certifications")
-        .select("name,status,expires,verified_at,verified_by")
-        .eq("user_id", user.id);
-      const eligibility = await supabase.rpc("trainer_is_eligible", {
-        p_user_id: user.id,
-        p_live: false,
-      });
-      if (active) {
-        setCertStatus((data ?? []) as CredentialRecord[]);
-        setCredentialsVerified(!eligibility.error && eligibility.data === true);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [s.signedIn]);
-  if (s.signedIn && me && (profileRole === null || profileRole === "unavailable")) {
+  const profile = useQuery({
+    queryKey: ["studio-account-role", me],
+    enabled: me !== null,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!me) throw new Error("Sign in first");
+      const { data, error } = await supabase.from("profiles").select("role").eq("id", me).abortSignal(signal).single();
+      if (error || (data?.role !== "trainer" && data?.role !== "member")) throw new Error("Trainer account unavailable");
+      return data.role;
+    },
+  });
+  const credentials = useQuery({
+    queryKey: ["studio-certification-status", me],
+    enabled: accountReady && profile.data === "trainer",
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!me) throw new Error("Sign in first");
+      const [certifications, eligibility] = await Promise.all([
+        supabase.from("certifications").select("name,status,expires,verified_at,verified_by")
+          .eq("user_id", me).abortSignal(signal),
+        supabase.rpc("trainer_is_eligible", { p_user_id: me, p_live: false }).abortSignal(signal),
+      ]);
+      if (certifications.error || eligibility.error || !Array.isArray(certifications.data) || typeof eligibility.data !== "boolean")
+        throw new Error("Certifications unavailable");
+      return { records: certifications.data as CredentialRecord[], verified: eligibility.data === true };
+    },
+  });
+  if (me && (profile.isPending || profile.isError || (profile.data === "trainer" && !accountReady))) {
     return <section className="card mx-auto max-w-lg p-8 text-center" aria-label="Trainer Studio access">
       <h1 className="text-2xl font-bold">Trainer Studio</h1>
-      {profileRole === null ? <p role="status">Checking your trainer account…</p> : <div role="alert" className="space-y-3">
+      {profile.isError ? <div role="alert" className="space-y-3">
         <p>Unable to verify your trainer account. No creator tools have been opened.</p>
-        <button type="button" className="btn btn-outline" onClick={()=>{setProfileRole(null);setProfileAttempt(attempt=>attempt+1);}}>Retry account check</button>
-      </div>}
+        <button type="button" className="btn btn-outline" onClick={() => void profile.refetch()}>Retry account check</button>
+      </div> : profileStatus === "error" ? <div role="alert" className="space-y-3">
+        <p>Could not load your trainer workspace. Please try again.</p>
+        <button type="button" className="btn btn-outline" onClick={retryProfile}>Retry workspace</button>
+      </div> : <p role="status">Checking your trainer account…</p>}
       <Link to="/account" className="btn btn-ghost mt-3">Go to account</Link>
     </section>;
   }
-  if (!s.signedIn || !me || profileRole !== "trainer") {
+  if (!accountReady || profile.data !== "trainer") {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
         <h1 className="text-2xl font-bold">Trainer Studio</h1>
         <p className="mt-2 text-muted-foreground">
           Sign in with a trainer account to manage classes and earnings.
         </p>
-        <div className="mt-6 flex justify-center gap-2">
-          <Link to="/account" className="btn btn-primary">
-            Go to account
-          </Link>
-          <Link to="/for-trainers" className="btn btn-ghost">
-            Why teach on Tryumph
-          </Link>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link to="/account" className="btn btn-primary">Go to account</Link>
+          <Link to="/for-trainers" className="btn btn-ghost">Why teach on Tryumph</Link>
         </div>
       </div>
     );
   }
   const tr = s.extra.trainer;
-  const verified = credentialsVerified;
+  const verified = credentials.isSuccess && credentials.data.verified;
+  const certStatus = credentials.isSuccess ? credentials.data.records : [];
   const expiredUnreplaced = certStatus.filter(
     (cert) =>
       isExpired(cert.expires) &&
@@ -210,8 +190,18 @@ function StudioForIdentity({ me }: { me: string | null }) {
       ),
   );
   const credentialsPaused = expiredUnreplaced.length > 0;
+  const creationUnavailable = !credentials.isSuccess || credentialsPaused;
+  const certificationLabel = credentials.isPending ? "Checking certifications…"
+    : credentials.isError ? "Certification status unavailable" : undefined;
   return (
-    <StudioNavigation active={tab} verified={verified} onSelect={setTab}>
+    <StudioNavigation active={tab} verified={verified} verificationLabel={certificationLabel}
+      uploadsPaused={creationUnavailable} onSelect={setTab}>
+      {credentials.isError && (
+        <div className="card flex flex-wrap items-center gap-3 p-4">
+          <p role="alert">Could not verify trainer certifications. Creation tools are paused until the check succeeds.</p>
+          <button className="btn btn-outline" type="button" onClick={() => void credentials.refetch()}>Retry certifications</button>
+        </div>
+      )}
       {credentialsPaused && (
         <div role="alert" className="card border-amber-500/60 p-5">
           <p className="font-bold">
@@ -272,18 +262,18 @@ function StudioForIdentity({ me }: { me: string | null }) {
           )}
         </>
       )}
-      {tab === "Live Studio" && !credentialsPaused && (
+      {tab === "Live Studio" && (
         <>
           {subnav([{id:"schedule",label:"Schedule & overview"},{id:"calendar",label:"Calendar"},{id:"sessions",label:"Clients & reservations"},{id:"classes",label:"Manage live classes"},{id:"recordings",label:"Recordings"},{id:"subscriber",label:"Subscriber lives"}], "schedule")}
-          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="schedule" && <Overview me={me} />}
+          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="schedule" && !creationUnavailable && <Overview me={me} />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="calendar" && <CalendarTab />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="sessions" && <MemberSessions trainer />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="classes" && <ClassManager />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="recordings" && <RecordingManager />}
-          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="subscriber" && <SubscriberLive />}
+          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="subscriber" && !creationUnavailable && <SubscriberLive />}
         </>
       )}
-      {tab === "Content Library" && !credentialsPaused && (
+      {tab === "Content Library" && !creationUnavailable && (
         <>
           {subnav([{id:"workouts",label:"Your videos & uploads"},{id:"visibility",label:"Membership video access"},{id:"comments",label:"Workout discussions"},{id:"playlists",label:"Playlists"}], "workouts")}
           {activeView(["workouts","visibility","comments","playlists"],"workouts")==="workouts" && <Uploads key={me??"signed-out"} />}
@@ -340,8 +330,15 @@ function StudioForIdentity({ me }: { me: string | null }) {
       {tab === "Creator Perks" && <CreatorPerks />}
       {tab === "Tryumph School" && <TryumphSchool trainerView />}
       {tab === "Marketing & Spotlight" && <TryumphSpotlight />}
-      {credentialsPaused && (tab === "Live Studio" || tab === "Content Library") && (
-        <p className="card p-6" role="alert">New uploads and live hosting are paused until expired required credentials are renewed and verified. Go to Settings → Certifications to submit updated proof.</p>
+      {creationUnavailable && (tab === "Content Library" || (tab === "Live Studio" &&
+        ["schedule", "subscriber"].includes(activeView(["schedule","calendar","sessions","classes","recordings","subscriber"], "schedule")))) && (
+        <div className="card space-y-2 p-5">
+          <p>{credentials.isPending ? "Checking certification status before opening creation tools."
+            : "New uploads and live hosting require current verified credentials."}</p>
+          <Link to="/studio" search={{ section: "settings", view: "credentials" }} className="btn btn-outline">Open certifications</Link>
+          {tab === "Live Studio" && <Link to="/studio" search={{ section: "live-studio", view: "classes" }}
+            className="btn btn-ghost">Manage existing classes</Link>}
+        </div>
       )}
     </StudioNavigation>
   );

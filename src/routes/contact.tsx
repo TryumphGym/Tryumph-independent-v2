@@ -49,7 +49,7 @@ export function Contact({ initialTopic = "General question" }: { initialTopic?: 
     setError("");
     try {
       const auth = topic === "Refund request" ? (await supabase.auth.getSession()).data : { session: null };
-      if (topic === "Refund request" && !auth.session?.access_token) {
+      if (topic === "Refund request" && (!auth.session?.access_token || auth.session.user.is_anonymous)) {
         throw new Error(
           "Please sign in to request a refund so we can identify the correct account.",
         );

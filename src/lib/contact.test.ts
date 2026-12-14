@@ -145,6 +145,12 @@ describe("Resend contact delivery with mocked provider", () => {
         "192.0.2.1",
       ),
     ).rejects.toThrow("expired");
+    f.auth.mockResolvedValue({ data: { user: { id: "anonymous", is_anonymous: true } }, error: null });
+    await expect(deliverContactMessage(
+      { ...data(), topic: "Refund request", accessToken: "signed-anonymous" },
+      "192.0.2.1",
+    )).rejects.toThrow("registered account");
+    expect(f.rpc).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });
   it("attaches verified account identity but never includes its session token", async () => {

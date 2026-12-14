@@ -75,11 +75,14 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
     access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
   });
   let liveChecks = 0;
+  let certificationsUnavailable = true;
   await context.route("http://127.0.0.1:43179/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const headers = { "access-control-allow-origin": "*" };
     if (pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
     if (pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic Trainer", role: "trainer" } });
+    if (pathname === "/rest/v1/certifications" && certificationsUnavailable)
+      return route.fulfill({ headers, status: 503, json: { message: "Synthetic certification failure" } });
     if (pathname === "/rest/v1/rpc/trainer_is_eligible" && route.request().postDataJSON().p_live) {
       liveChecks += 1;
       expect(route.request().postDataJSON()).toEqual({ p_live: true, p_user_id: id });
@@ -87,11 +90,21 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
         ? route.fulfill({ headers, status: 503, json: { message: "Synthetic failure" } })
         : route.fulfill({ headers, json: liveChecks >= 3 });
     }
+    if (pathname === "/rest/v1/rpc/trainer_is_eligible") return route.fulfill({ headers, json: true });
     if (pathname === "/rest/v1/rpc/creator_live_video_count") return route.fulfill({ headers, json: 0 });
     return route.fulfill({ headers, json: [] });
   });
   await page.goto("/studio?section=live-studio&view=schedule");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true", { timeout: 45_000 });
+  await expect(page.getByText("Could not verify trainer certifications.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upload workout", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Schedule a live class" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Manage existing classes" }).click();
+  await expect(page.getByRole("heading", { name: "Your live classes" })).toBeVisible();
+  await expect(page.getByText("No scheduled classes yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Schedule & overview" }).click();
+  certificationsUnavailable = false;
+  await page.getByRole("button", { name: "Retry certifications", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Schedule a live class" })).toBeVisible();
   await expect(page.getByText("We couldn’t check your credentials.")).toBeVisible();
   await expect(page.getByText("Current verified credentials are required to host.")).toHaveCount(0);
@@ -105,6 +118,7 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await expect(page.getByRole("combobox", { name: "Class category" })).toBeVisible();
   await expect(page.getByLabel("Class date and time")).toBeVisible();
   await expect(page.getByRole("button", { name: "Schedule class", exact: true })).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
 test("anonymous visitors cannot open founder tools", async ({ page }) => {
@@ -347,6 +361,20 @@ test("member can save goals and manage private workout details after a lost resp
   await expect(
     page.getByRole("heading", { name: "Coaching feedback", exact: true }),
   ).toBeVisible();
+  await page.getByText("Jump to an account section", { exact: true }).press("Enter");
+  await page.getByRole("link", { name: "Settings", exact: true }).press("Enter");
+  await expect(page.locator("#account-settings")).toHaveAttribute("open", "");
+  await expect(page.locator("#account-settings")).toBeFocused();
+  await page.getByRole("link", { name: "Fitness goals", exact: true }).press("Enter");
+  await expect(page.locator("#fitness-goals")).toBeFocused();
+  await page.getByRole("button", { name: "Edit profile", exact: true }).press("Enter");
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Cancel", exact: true }).press("Enter");
+  await expect(page.getByRole("button", { name: "Edit profile", exact: true })).toBeFocused();
+  const photoPicker = page.getByLabel("Upload photo", { exact: true });
+  await photoPicker.focus();
+  await expect(photoPicker).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
   const fitnessGoal = page.getByRole("textbox", {
     name: "New goal",
     exact: true,

@@ -1283,12 +1283,12 @@
   "Secure account and session management": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Sign-in, recovery and authenticated account boundaries",
-    "backend": "Supabase Auth and identity-bound account reads",
-    "local": "Hosted role and account-switch evidence for core flows",
+    "frontend": "Recovery is bound to the verified session. Account and Studio discard the previous profile immediately on identity change and provide owner-bound retry after a failed read.",
+    "backend": "Supabase Auth, identity-bound account reads, and the existing gated privileged MFA policy. The profile store ignores stale reads and never persists authenticated profile data in guest storage.",
+    "local": "Deferred-profile tests cover account switch while reads are in flight, older initial sessions, anonymous sessions, mismatched owner responses, recovery and guest cache isolation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Privileged hardening and full session lifecycle acceptance."
+    "remaining": "Verify the full hosted Auth lifecycle, privileged enrollment and enforcement, and revocation under separate approval."
   },
   "Support workflows": {
     "origin": "Existing",
@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -4572,13 +4572,13 @@
   },
   "Contact and support email delivery": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Support form and QA-only sender compatibility",
-    "backend": "Default-off QA sender requires isolated Worker and exact Supabase identity",
-    "local": "Contact mocks and hosted Auth email acceptance",
+    "implementation": "Fully implemented",
+    "frontend": "Contact handles public support and privacy intake, registered-account refund requests, and confirmed receipt or a recoverable delivery error. Founder HQ shows support delivery status.",
+    "backend": "The categorized queue hashes rate-limit identities, deduplicates retries, requires a provider receipt before marking sent, and rejects signed anonymous refund requests before claiming delivery. The QA sender remains restricted to the exact QA Worker and database behind a separate gate.",
+    "local": "Mocked Resend tests cover receipt, prior success, concurrent submission, provider failure, QA identity checks, and signed anonymous refund denial before any delivery. The support queue has isolated database coverage.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Separate QA Resend binding and controlled one-address Contact acceptance."
+    "remaining": "Separate approval for a controlled one-address QA Resend delivery. Existing hosted Auth mail evidence does not cover Contact."
   },
   "Bunny.net": {
     "origin": "Existing",
@@ -5775,7 +5775,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7315,7 +7315,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7863,12 +7863,12 @@
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics under role-specific subnavigation. Classroom picker and class-management screens distinguish loading, empty and retryable failures. Class registration rows clear on account switch. Report tables have named, keyboard-focusable scroll regions.",
-    "backend": "Trainer APIs bind class operations and private rosters to the active expected owner before privileged reads or writes.",
-    "local": "Component tests cover the class read and roster retry, accurate empty state and trainer switch. Server-handler tests cover stale identity denial.",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states.",
+    "backend": "Credential and class management reads are scoped to the current trainer. Trainer APIs bind class operations and private rosters to the active expected owner.",
+    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Validate complete trainer workflows and usability with consistent desktop and mobile navigation."
+    "remaining": "Complete the remaining provider-dependent creator workflows and hosted acceptance."
   },
   "Custom thumbnails": {
     "origin": "Existing",
