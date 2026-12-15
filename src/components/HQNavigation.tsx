@@ -101,12 +101,12 @@ export function HQNavigation({
     heading.current?.focus();
   }, [active]);
 
-  function select(section: HQSection) {
+  function select(section: HQSection, focusHeading = true) {
     if (section === active) {
-      heading.current?.focus();
+      if (focusHeading) heading.current?.focus();
       return;
     }
-    requested.current = section;
+    requested.current = focusHeading ? section : null;
     onSelect(section);
   }
   return (
@@ -137,7 +137,7 @@ export function HQNavigation({
       <div className="min-w-0 space-y-6">
         <div className="rounded-2xl border border-border bg-card p-5">
           <p className="eyebrow">Founder operations</p>
-          <h1 ref={heading} tabIndex={-1} className="mt-1 text-2xl font-bold">{current.label}</h1>
+          <h1 ref={heading} tabIndex={-1} aria-live="polite" className="mt-1 text-2xl font-bold">{current.label}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {current.description}
           </p>
@@ -153,7 +153,7 @@ export function HQNavigation({
             id="hq-mobile-section"
             className="field w-full"
             value={active}
-            onChange={(e) => select(e.target.value as HQSection)}
+            onChange={(e) => select(e.target.value as HQSection, false)}
           >
             {HQ_SECTIONS.map((x) => (
               <option key={x.id} value={x.id}>

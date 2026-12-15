@@ -18,16 +18,14 @@ export function requireStripeMode(
   return mode === "live";
 }
 
+export function stripeRuntimeIsQa() {
+  return (runtimeEnv("APP_ORIGIN")?.startsWith("https://tryumph-qa.") ?? false) ||
+    runtimeEnv("SUPABASE_URL")?.includes("nrnivekaxbmkkpvyuwyp.supabase.co") === true;
+}
+
 export function createStripeClient() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
-  const live = requireStripeMode(
-    key,
-    runtimeEnv("STRIPE_EXPECTED_MODE"),
-    (runtimeEnv("APP_ORIGIN")?.startsWith("https://tryumph-qa.") ?? false) ||
-      runtimeEnv("SUPABASE_URL")?.includes(
-        "nrnivekaxbmkkpvyuwyp.supabase.co",
-      ) === true,
-  );
+  const live = requireStripeMode(key, runtimeEnv("STRIPE_EXPECTED_MODE"), stripeRuntimeIsQa());
   return { stripe: new Stripe(key!, { apiVersion: STRIPE_API_VERSION }), live };
 }
 

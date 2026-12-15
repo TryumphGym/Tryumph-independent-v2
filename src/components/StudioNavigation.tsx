@@ -40,9 +40,9 @@ export function StudioNavigation({ active, verified, verificationLabel, uploadsP
     pending.current=null;
     heading.current?.focus();
   },[active]);
-  function selectSection(section:StudioSection){
-    if(section===active){heading.current?.focus();return;}
-    pending.current=section;
+  function selectSection(section:StudioSection, focusHeading = true){
+    if(section===active){if(focusHeading)heading.current?.focus();return;}
+    pending.current=focusHeading ? section : null;
     onSelect(section);
   }
   const shown = groups.map(group => ({ ...group, items: group.items.filter(item => (item.name+" "+descriptions[item.name]).toLowerCase().includes(search.trim().toLowerCase())) })).filter(group => group.items.length);
@@ -56,9 +56,9 @@ export function StudioNavigation({ active, verified, verificationLabel, uploadsP
       </nav>
     </div></aside>
     <div className="min-w-0 space-y-5">
-      <div className="rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 break-words"><p className="eyebrow">Trainer Studio</p><h1 ref={heading} tabIndex={-1} className="mt-1 font-display text-2xl font-bold">{active}</h1><p className="mt-2 text-sm text-muted-foreground">{descriptions[active]}</p><p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true"/>{verificationLabel ?? (verified ? "Verified trainer" : "Certification verification needed")}</p></div>
+      <div className="rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 break-words"><p className="eyebrow">Trainer Studio</p><h1 ref={heading} tabIndex={-1} aria-live="polite" className="mt-1 font-display text-2xl font-bold">{active}</h1><p className="mt-2 text-sm text-muted-foreground">{descriptions[active]}</p><p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true"/>{verificationLabel ?? (verified ? "Verified trainer" : "Certification verification needed")}</p></div>
       {!uploadsPaused && <button type="button" className="btn btn-primary inline-flex items-center gap-2" onClick={() => selectSection("Content Library")}><Upload className="h-4 w-4" aria-hidden="true"/>Upload workout</button>}</div></div>
-      <div className="lg:hidden"><label className="mb-2 block text-sm font-medium" htmlFor={sectionId}>Go to section</label><select id={sectionId} className="field w-full" value={active} onChange={e => {if(STUDIO_SECTIONS.includes(e.target.value as StudioSection))selectSection(e.target.value as StudioSection);}}>{groups.map(group => <optgroup key={group.title} label={group.title}>{group.items.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>)}</select></div>
+      <div className="lg:hidden"><label className="mb-2 block text-sm font-medium" htmlFor={sectionId}>Go to section</label><select id={sectionId} className="field w-full" value={active} onChange={e => {if(STUDIO_SECTIONS.includes(e.target.value as StudioSection))selectSection(e.target.value as StudioSection, false);}}>{groups.map(group => <optgroup key={group.title} label={group.title}>{group.items.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}</optgroup>)}</select></div>
       {children}
     </div>
   </div>;

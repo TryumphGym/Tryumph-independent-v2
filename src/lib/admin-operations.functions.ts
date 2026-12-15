@@ -1,8 +1,13 @@
+import { z } from "zod";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const getOperations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => z.object({ owner: z.uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open operations again.");
     const admin = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
@@ -44,7 +49,9 @@ export const getOperations = createServerFn({ method: "POST" })
       ]);
     for (const result of [earnings, refunds, disputes, balances, shutdowns])
       if (result.error) throw new Error("Unable to read operational records");
+    const { qaRefundDispatchPaused } = await import("./refunds.server");
     return {
+      refundsPaused: qaRefundDispatchPaused(),
       earnings: earnings.data ?? [],
       refunds: refunds.data ?? [],
       disputes: disputes.data ?? [],

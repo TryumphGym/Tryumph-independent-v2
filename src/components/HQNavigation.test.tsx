@@ -38,14 +38,17 @@ it("uses the same section selection and active state in desktop and compact navi
 });
 
 
-it("moves focus to the selected section heading after desktop or mobile navigation", () => {
+it("moves desktop focus to the heading and keeps compact keyboard focus on the selector", () => {
   const select = vi.fn();
   const view = render(<HQNavigation active="overview" onSelect={select}>Content</HQNavigation>);
   fireEvent.click(screen.getByRole("button",{name:"Approvals"}));
   expect(select).toHaveBeenLastCalledWith("reviews");
   view.rerender(<HQNavigation active="reviews" onSelect={select}>Content</HQNavigation>);
   expect(screen.getByRole("heading",{name:"Approvals"})).toHaveFocus();
-  fireEvent.change(screen.getByLabelText("HQ section"), {target:{value:"safety"}});
+  const compact = screen.getByLabelText("HQ section");
+  compact.focus();
+  fireEvent.change(compact, {target:{value:"safety"}});
   view.rerender(<HQNavigation active="safety" onSelect={select}>Content</HQNavigation>);
-  expect(screen.getByRole("heading",{name:"Safety & moderation"})).toHaveFocus();
+  expect(compact).toHaveFocus();
+  expect(screen.getByRole("heading",{name:"Safety & moderation"})).toHaveAttribute("aria-live", "polite");
 });

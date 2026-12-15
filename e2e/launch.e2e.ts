@@ -118,6 +118,14 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await expect(page.getByRole("combobox", { name: "Class category" })).toBeVisible();
   await expect(page.getByLabel("Class date and time")).toBeVisible();
   await expect(page.getByRole("button", { name: "Schedule class", exact: true })).toBeDisabled();
+  const compact = page.getByRole("combobox", { name: "Go to section" });
+  if (await compact.isVisible()) {
+    await compact.focus();
+    await compact.press("ArrowDown");
+    await expect(compact).toHaveValue("Programs");
+    await expect(compact).toBeFocused();
+    await expect(page.getByRole("heading", { name: "Programs", level: 1 })).toBeVisible();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
@@ -1023,10 +1031,17 @@ test("admin review deep link recovers from a failed read without loading unrelat
   await expect(page.getByRole("button", { name: "Create resource draft" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const compact = page.getByRole("combobox", { name: "HQ section", exact: true });
-  if (await compact.isVisible()) await compact.selectOption("operations");
-  else await page.getByRole("button", { name: "Payments & operations", exact: true }).click();
+  if (await compact.isVisible()) {
+    await compact.focus();
+    await compact.press("ArrowDown");
+    await expect(compact).toHaveValue("operations");
+    await expect(compact).toBeFocused();
+    await expect(page.getByRole("heading", { name: "Payments & operations", exact: true })).toBeVisible();
+  } else {
+    await page.getByRole("button", { name: "Payments & operations", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Payments & operations", exact: true })).toBeFocused();
+  }
   await expect(page).toHaveURL(/section=operations/);
-  await expect(page.getByRole("heading", { name: "Payments & operations", exact: true })).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/section=reviews&destination=hq-certifications/);
   await expect(page.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();

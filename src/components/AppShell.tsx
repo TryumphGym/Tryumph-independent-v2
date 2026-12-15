@@ -38,23 +38,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const main = useRef<HTMLElement>(null);
   const menuDestination = useRef<string | null>(null);
   const userId = useUserId();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminOwner, setAdminOwner] = useState<string | null>(null);
+  const sessionOwner = s.signedIn && s.accountId === userId ? userId : null;
+  const isAdmin = sessionOwner !== null && adminOwner === sessionOwner;
   useEffect(() => {
     let active = true;
-    setIsAdmin(false);
-    if (s.signedIn)
-      void supabase.auth.getUser().then(async ({ data }) => {
-        if (!data.user) return;
+    setAdminOwner(null);
+    if (sessionOwner) {
+      void supabase.auth.getUser().then(async ({ data, error }) => {
+        if (!active || error || data.user?.id !== sessionOwner || data.user.is_anonymous) return;
         const result = await supabase.rpc("has_role", {
-          _user_id: data.user.id,
+          _user_id: sessionOwner,
           _role: "admin",
         });
-        if (active) setIsAdmin(!result.error && !!result.data);
+        if (active && !result.error && result.data === true) setAdminOwner(sessionOwner);
+      }).catch(() => {
+        if (active) setAdminOwner(null);
       });
+    }
     return () => {
       active = false;
     };
-  }, [s.signedIn, userId]);
+  }, [sessionOwner]);
   const loc = useLocation();
   useEffect(() => {
     if (menuDestination.current === loc.pathname) {

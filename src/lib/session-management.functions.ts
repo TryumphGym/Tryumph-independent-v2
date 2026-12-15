@@ -53,7 +53,9 @@ export const manageClass = createServerFn({ method: "POST" })
       await stopRecordedClass(data.id, context.userId);
       if (data.action === "cancel") {
         const { processRefundJobs } = await import("./refunds.server");
-        await processRefundJobs();
+        await processRefundJobs().catch(() =>
+          console.error("Class cancelled. Refund jobs remain queued for retry."),
+        );
       }
     }
     return { ok: true };
@@ -82,7 +84,9 @@ export const cancelPrivateSession = createServerFn({ method: "POST" })
   });
 export const retryPendingRefunds = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => z.object({ owner: z.uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open operations again.");
     const admin = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",

@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -5775,7 +5775,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7315,7 +7315,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7495,7 +7495,7 @@
     "implementation": "Partially implemented",
     "frontend": "Sandbox Stripe Express onboarding and existing trainer readiness status previously verified.",
     "backend": "Separate platform/Connect snapshot destinations and signing bindings, test-mode isolation, strict allowlists, dedupe and bounded replay. V2 candidate is isolated.",
-    "local": "Stripe reliability, reconciliation, creator/private payment and v2 journal regressions.",
+    "local": "Stripe reliability, reconciliation, creator/private payment and v2 journal regressions. Refund dispatch is expressly paused in QA unless independently approved, test mode is explicit and the key is sandbox scoped. Paused calls perform no database or provider work.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete approval-bound sandbox purchase/attendance/transfer/refund/dispute/portal matrix and separately prove live Connect eligibility."
@@ -7885,7 +7885,7 @@
     "implementation": "Partially implemented",
     "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
     "backend": "Fetch state and authorization differ by surface.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Founder operational earnings, disputes, refund and private booking queues display their own empty state after successful load.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."

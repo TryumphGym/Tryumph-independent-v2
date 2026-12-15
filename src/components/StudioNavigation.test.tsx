@@ -21,11 +21,16 @@ it("searches tool descriptions, recovers empty results and focuses the selected 
  expect(search).toHaveValue("");
  expect(search).toHaveFocus();
 });
-it("uses the same section and heading for mobile section selection",()=>{
+it("retains compact keyboard focus across repeated section selections",()=>{
  render(<Fixture/>);
- fireEvent.change(screen.getByLabelText("Go to section"),{target:{value:"Programs"}});
- expect(screen.getByRole("heading",{name:"Programs",level:1})).toHaveFocus();
- expect(screen.getByText("Current tools for Programs")).toBeInTheDocument();
+ const picker = screen.getByLabelText("Go to section");
+ picker.focus();
+ fireEvent.change(picker,{target:{value:"Programs"}});
+ expect(screen.getByRole("heading",{name:"Programs",level:1})).toHaveAttribute("aria-live", "polite");
+ expect(picker).toHaveFocus();
+ fireEvent.change(picker,{target:{value:"Settings"}});
+ expect(picker).toHaveFocus();
+ expect(screen.getByText("Current tools for Settings")).toBeInTheDocument();
 });
 it("provides distinct labeled section tools with the selected state",()=>{
  const change=vi.fn();
