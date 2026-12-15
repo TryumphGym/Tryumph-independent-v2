@@ -2895,7 +2895,7 @@
     "implementation": "Partially implemented",
     "frontend": "Responsive layout and mobile navigation across member and public discovery screens Studio calendar actions use a wrapping list and an optional, keyboard-scrollable month grid.",
     "backend": "Shared responsive components with route-specific layout",
-    "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases A synthetic desktop and mobile friend conversation verifies unbroken messages stay within the scrollable thread and the page.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify the remaining authenticated and provider-dependent screens."
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -5775,7 +5775,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Studio calendar reports confirmed write failures, and the program and membership desks can retry unavailable data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds. Conversation queries now distinguish read failure from an empty chat and provide a retry. Trybe sends retain the draft after a failed attempt.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7315,7 +7315,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility. Program and membership administration and the Studio calendar announce reads and retries.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records. Trybe and trainer inboxes announce scoped conversation loading. Trainer contacts distinguish loading from an empty inbox.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."

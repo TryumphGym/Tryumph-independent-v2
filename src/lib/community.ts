@@ -280,7 +280,7 @@ export function usePartnerAlerts(me: string | null, partnerIds: string) {
 }
 
 export function useChat(me: string | null, other: string | null) {
-  const { data, isError, refetch } = useQuery({
+  const { data, isError, isPending, isFetching, refetch } = useQuery({
     queryKey: ["friend-chat", me, other],
     enabled: !!me && !!other,
     gcTime: 0,
@@ -316,5 +316,5 @@ export function useChat(me: string | null, other: string | null) {
     };
   }, [me, other, refetch]);
   const msgs: Msg[] = isError ? [] : (data ?? []);
-  return { msgs, refresh: refetch };
+  return { msgs, isError, isPending: !!me && !!other && isPending, isFetching, refresh: refetch };
 }

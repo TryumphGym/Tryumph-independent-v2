@@ -204,6 +204,27 @@ it("clears messages immediately when a different friend or account is selected",
   expect(result.current.msgs).toEqual([]);
 });
 
+it("exposes conversation failure and retries only the selected account and recipient", async () => {
+  const { result, rerender } = renderHook(
+    ({ account }: { account: string }) => useChat(account, "friend-one"),
+    { initialProps: { account: "member-one" }, wrapper: createWrapper() },
+  );
+  const failed = await requestFor("messages", "member-one");
+  expect(result.current.isPending).toBe(true);
+  act(() => failed.respond({ data: null, error: new Error("network unavailable") }));
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  act(() => { void result.current.refresh(); });
+  const retry = await requestFor("messages", "member-one", 1);
+  rerender({ account: "member-two" });
+  expect(retry.signal?.aborted).toBe(true);
+  expect(result.current.isPending).toBe(true);
+  expect(result.current.isError).toBe(false);
+  respond(retry, [{ id: "old-private-message" }]);
+  respond(await requestFor("messages", "member-two"), []);
+  await waitFor(() => expect(result.current.isPending).toBe(false));
+  expect(result.current.msgs).toEqual([]);
+});
+
 it("hides old partner class alerts on revocation and filters partner IDs before loading sessions", async () => {
   const { result, rerender } = renderHook(
     ({ partners }) => usePartnerAlerts("member-one", partners),

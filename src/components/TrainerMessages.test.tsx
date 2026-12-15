@@ -12,6 +12,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const provider = vi.hoisted(() => ({
   account: "account-a",
   chat: new Map<string, unknown[]>(),
+  chatState: "ready",
+  refresh: vi.fn(),
   send: vi.fn(),
   writeControl: vi.fn(),
 }));
@@ -19,7 +21,10 @@ vi.mock("@/lib/community", () => ({
   useUserId: () => provider.account,
   useChat: (me: string, other: string) => ({
     msgs: provider.chat.get(`${me}:${other}`) ?? [],
-    refresh: vi.fn(),
+    isPending: provider.chatState === "loading",
+    isError: provider.chatState === "error",
+    isFetching: false,
+    refresh: provider.refresh,
   }),
 }));
 vi.mock("@/lib/message-controls", () => ({
@@ -76,6 +81,8 @@ import { TrainerMessages } from "./TrainerMessages";
 beforeEach(() => {
   provider.account = "account-a";
   provider.chat.clear();
+  provider.chatState = "ready";
+  provider.refresh.mockReset();
   provider.send.mockReset();
   provider.writeControl.mockReset().mockResolvedValue(undefined);
 });
@@ -163,4 +170,33 @@ it("marks only the latest visible incoming message and clears private previews a
     screen.queryByText("Private reply for account A"),
   ).not.toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("");
+});
+
+it("distinguishes thread loading, a recoverable read error, and a confirmed empty conversation", async () => {
+  provider.chatState = "loading";
+  const view = renderInbox();
+  expect(await screen.findByText("Loading conversation…")).toBeVisible();
+  expect(screen.getByRole("region", { name: "Trainer conversation" })).toHaveAttribute("aria-busy", "true");
+  expect(screen.queryByText(/Ask about one-on-one/)).toBeNull();
+
+  provider.chatState = "error";
+  view.rerenderInbox();
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not load this conversation.");
+  expect(screen.queryByText(/Ask about one-on-one/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Retry conversation" }));
+  expect(provider.refresh).toHaveBeenCalledOnce();
+
+  provider.chatState = "ready";
+  view.rerenderInbox();
+  expect(screen.getByText(/Ask about one-on-one/)).toBeVisible();
+  expect(screen.getByRole("region", { name: "Trainer conversation" })).toHaveAttribute("aria-busy", "false");
+  expect(await screen.findByRole("button", { name: /Trainer One/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+it("shows a confirmed empty inbox separately from an unselected conversation", async () => {
+  provider.account = "account-without-contacts";
+  render(<QueryClientProvider client={new QueryClient()}><TrainerMessages /></QueryClientProvider>);
+  expect(await screen.findByText("You have no trainer conversations yet.")).toBeVisible();
+  expect(screen.queryByText("Loading conversations…")).toBeNull();
+  expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
 });

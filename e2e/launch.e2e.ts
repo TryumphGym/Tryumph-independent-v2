@@ -899,6 +899,82 @@ test("Trybe membership retries preserve the signed-in audience and locked contro
   expect(duplicateKeys).toEqual([]);
 });
 
+test("friend conversation retries the scoped read and wraps long messages", async ({ context, page }) => {
+  const id = "93f80000-0000-4000-8000-000000000026";
+  const friend = "93f80000-0000-4000-8000-000000000027";
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const user = { id, aud: "authenticated", role: "authenticated", email: "member@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  let unavailable = true;
+  let threadReads = 0;
+  let sends = 0;
+  let releaseFirstSend!: () => void;
+  const firstSendResponse = new Promise<void>((resolve) => { releaseFirstSend = resolve; });
+  const text = "synthetic-long-message-".repeat(20);
+  await context.route("http://127.0.0.1:43179/**", async (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Fixture member", role: "member" } });
+    if (url.pathname === "/rest/v1/friendships") {
+      return route.fulfill({ headers, json: [{ friend_id: friend, friend_name: "Fixture Friend", partner: false }] });
+    }
+    if (url.pathname === "/rest/v1/messages" && route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toMatchObject({ sender_id: id, recipient_id: friend, text: "Synthetic draft" });
+      sends++;
+      if (sends === 1) {
+        await firstSendResponse;
+        return route.fulfill({ status: 503, headers, json: { message: "Synthetic send failure" } });
+      }
+      return route.fulfill({ status: 201, headers, json: [] });
+    }
+    if (url.pathname === "/rest/v1/messages" && url.searchParams.get("or")?.includes(friend)) {
+      expect(url.searchParams.get("or")).toContain(id);
+      expect(route.request().method()).toBe("GET");
+      threadReads++;
+      return unavailable
+        ? route.fulfill({ status: 503, headers, json: { message: "Synthetic conversation failure" } })
+        : route.fulfill({ headers, json: [{ id: "friend-retry-fixture", sender_id: friend, recipient_id: id, sender_name: "Fixture Friend", text, created_at: "2026-12-05T12:00:00Z" }] });
+    }
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/trybes");
+  const contact = page.getByRole("button", { name: "Fixture Friend", exact: true });
+  await contact.press("Enter");
+  await expect(contact).toHaveAttribute("aria-pressed", "true");
+  const thread = page.getByRole("region", { name: "Friend conversation" });
+  await expect(thread.getByRole("alert")).toContainText("Could not load this conversation.");
+  await expect(thread.getByText("Start your conversation", { exact: false })).toHaveCount(0);
+  unavailable = false;
+  await thread.getByRole("button", { name: "Retry conversation" }).press("Enter");
+  await expect(thread.getByText(text, { exact: false })).toBeVisible();
+  expect(threadReads).toBeGreaterThanOrEqual(2);
+  const draft = page.getByRole("textbox", { name: "Private message" });
+  await draft.fill("Synthetic draft");
+  await draft.press("Enter");
+  await expect(page.getByRole("button", { name: "Sending message" })).toBeDisabled();
+  await draft.press("Enter");
+  try {
+    await expect.poll(() => sends).toBe(1);
+  } finally {
+    releaseFirstSend();
+  }
+  await expect(page.getByText("Could not send the message. Check your permissions and try again.")).toBeVisible();
+  await expect(draft).toHaveValue("Synthetic draft");
+  await draft.press("Enter");
+  await expect(draft).toHaveValue("");
+  expect(sends).toBe(2);
+  expect(await thread.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(await thread.evaluate((element) => element.clientWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+});
+
 test("eligible drop-ins disclose live sponsorship before reservation and checkout", async ({ page }) => {
   const trainer = "a1990000-0000-4000-8000-000000000001";
   const rows = ["scheduled", "subscriber"].map((session_type, index) => ({

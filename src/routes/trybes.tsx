@@ -258,6 +258,8 @@ function TrybesForAccount({ me }: { me: string | null }) {
     recipient: string;
     text: string;
   } | null>(null);
+  const sendsInFlight = useRef(new Set<string>());
+  const [sending, setSending] = useState<ReadonlySet<string>>(new Set());
   const [updatingPartner, setUpdatingPartner] = useState(false);
   const chatWith =
     chat?.accountId === me &&
@@ -269,7 +271,8 @@ function TrybesForAccount({ me }: { me: string | null }) {
   const setMsg = (text: string) => {
     if (me && chatWith) setDraft({ accountId: me, recipient: chatWith, text });
   };
-  const { msgs, refresh: refreshChat } = useChat(me, chatWith);
+  const chatThread = useChat(me, chatWith);
+  const { msgs, refresh: refreshChat } = chatThread;
   const canModeratePosts = (id: string) => Boolean(me && accountReady && (
     (s.role === "trainer" && id === `coach-${me}`) ||
     accessibleGroups.some((group) => group.id === id && group.is_owner) ||
@@ -644,26 +647,34 @@ function TrybesForAccount({ me }: { me: string | null }) {
     setMsg(templates[kind]);
   };
   const send = async () => {
-    if (!chatWith || !msg.trim() || !me) return;
-    const { error } = await supabase.from("messages").insert({
-      sender_id: me,
-      recipient_id: chatWith,
-      sender_name: s.name,
-      text: msg.trim(),
-    });
-    if (currentFriendAccount.current !== me) return;
-    if (error) {
-      toast.error(`Couldn't send message: ${error.message}`);
-      return;
+    if (!chatWith || !msg.trim() || !me || sendsInFlight.current.has(me)) return;
+    sendsInFlight.current.add(me);
+    setSending(new Set(sendsInFlight.current));
+    try {
+      const { error } = await supabase.from("messages").insert({
+        sender_id: me,
+        recipient_id: chatWith,
+        sender_name: s.name,
+        text: msg.trim(),
+      });
+      if (currentFriendAccount.current !== me) return;
+      if (error) throw error;
+      setDraft((current) =>
+        current?.accountId === me &&
+        current.recipient === chatWith &&
+        current.text === msg
+          ? null
+          : current,
+      );
+      void refreshChat();
+    } catch {
+      if (currentFriendAccount.current === me) {
+        toast.error("Could not send the message. Check your permissions and try again.");
+      }
+    } finally {
+      sendsInFlight.current.delete(me);
+      setSending(new Set(sendsInFlight.current));
     }
-    setDraft((current) =>
-      current?.accountId === me &&
-      current.recipient === chatWith &&
-      current.text === msg
-        ? null
-        : current,
-    );
-    void refreshChat();
   };
 
   return (
@@ -1420,6 +1431,8 @@ function TrybesForAccount({ me }: { me: string | null }) {
                 {friends.map((p) => (
                   <button
                     key={p.friend_id}
+                    type="button"
+                    aria-pressed={chatWith === p.friend_id}
                     className={`chip ${chatWith === p.friend_id ? "chip-active" : ""}`}
                     onClick={() => {
                       if (me && p.friend_id !== chatWith) {
@@ -1444,8 +1457,17 @@ function TrybesForAccount({ me }: { me: string | null }) {
                       />
                     </div>
                   )}
-                  <div className="mt-3 max-h-48 space-y-2 overflow-y-auto">
-                    {msgs.length === 0 && (
+                  <div role="region" aria-label="Friend conversation" aria-busy={chatThread.isPending}
+                    className="mt-3 max-h-48 space-y-2 overflow-y-auto" tabIndex={0}>
+                    {chatThread.isPending && <p role="status">Loading conversation…</p>}
+                    {chatThread.isError && (
+                      <div role="alert">
+                        <p>Could not load this conversation.</p>
+                        <button type="button" className="btn btn-outline" disabled={chatThread.isFetching}
+                          onClick={() => void refreshChat()}>Retry conversation</button>
+                      </div>
+                    )}
+                    {!chatThread.isPending && !chatThread.isError && msgs.length === 0 && (
                       <p className="text-sm text-muted-foreground">
                         Start your conversation 💪
                       </p>
@@ -1453,7 +1475,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
                     {msgs.map((c) => (
                       <p
                         key={c.id}
-                        className={`rounded-lg px-3 py-2 text-sm ${c.sender_id === me ? "ml-6 bg-primary/15" : "mr-6 bg-secondary"}`}
+                        className={`break-words rounded-lg px-3 py-2 text-sm [overflow-wrap:anywhere] ${c.sender_id === me ? "ml-6 bg-primary/15" : "mr-6 bg-secondary"}`}
                       >
                         {c.sender_id !== me && <b>{c.sender_name}: </b>}
                         <TrybeMessageBody text={c.text} />
@@ -1492,23 +1514,24 @@ function TrybesForAccount({ me }: { me: string | null }) {
                     </form>
                     <p className="text-xs text-muted-foreground">Review the link and choose Send. A shared link does not grant access, enroll anyone or reserve a class.</p>
                   </details>
-                  <div className="mt-3 flex gap-2">
+                  <form className="mt-3 flex gap-2" onSubmit={(event) => {
+                    event.preventDefault();
+                    void send();
+                  }}>
                     <input
-                      className="field"
+                      className="field min-w-0"
                       value={msg}
+                      maxLength={2000}
                       onChange={(ev) => setMsg(ev.target.value)}
                       aria-label="Private message"
                       placeholder="Message…"
-                      onKeyDown={(ev) => ev.key === "Enter" && send()}
                     />
-                    <button
-                      className="btn btn-primary"
-                      aria-label="Send"
-                      onClick={send}
-                    >
-                      <Send className="h-4 w-4" />
+                    <button type="submit" className="btn btn-primary shrink-0"
+                      disabled={!msg.trim() || !me || sending.has(me)}
+                      aria-label={me && sending.has(me) ? "Sending message" : "Send message"}>
+                      <Send className="h-4 w-4" aria-hidden="true" />
                     </button>
-                  </div>
+                  </form>
                 </>
               )}
             </div>

@@ -39,7 +39,8 @@ function TrainerInbox({
   const [busy, setBusy] = useState(false);
   const [controlBusy, setControlBusy] = useState(false);
   const queryClient = useQueryClient();
-  const { msgs, refresh: refreshChat } = useChat(me, selected);
+  const chat = useChat(me, selected);
+  const { msgs, refresh: refreshChat } = chat;
   const controlsQuery = useQuery({
     queryKey: ["trainer-message-controls", me],
     gcTime: 0,
@@ -209,15 +210,21 @@ function TrainerInbox({
           </button>
         </p>
       )}
-      <div className="grid gap-4 md:grid-cols-[220px_1fr]">
-        <div className="space-y-1 border-r pr-2">
+      <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-1 border-b pb-3 md:border-b-0 md:border-r md:pb-0 md:pr-2">
+          {contactsQuery.isPending && <p role="status">Loading conversations…</p>}
+          {contactsQuery.isSuccess && !contacts.length && !selected && (
+            <p className="text-sm text-muted-foreground">You have no trainer conversations yet.</p>
+          )}
           {contacts.map((c) => (
             <button
               key={c.id}
               className={`block w-full rounded p-2 text-left text-sm ${selected === c.id ? "bg-secondary" : ""}`}
+              type="button"
+              aria-pressed={selected === c.id}
               onClick={() => setSelected(c.id)}
             >
-              <strong>
+              <strong className="break-words">
                 {c.name}
                 {c.incoming &&
                 !controls[c.id]?.muted &&
@@ -229,11 +236,11 @@ function TrainerInbox({
               <p className="truncate text-xs text-muted-foreground">{c.last}</p>
             </button>
           ))}
-          {selected && !contacts.some((c) => c.id === selected) && (
+          {selected && contactsQuery.isSuccess && !contacts.some((c) => c.id === selected) && (
             <p className="text-sm">New trainer inquiry</p>
           )}
         </div>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           {selected ? (
             <>
               <div className="flex flex-wrap gap-3 text-sm">
@@ -257,11 +264,20 @@ function TrainerInbox({
                   label="Report account"
                 />
               </div>
-              <div className="max-h-80 space-y-2 overflow-auto">
+              <div role="region" aria-label="Trainer conversation" aria-busy={chat.isPending}
+                className="max-h-80 space-y-2 overflow-y-auto" tabIndex={0}>
+                {chat.isPending && <p role="status">Loading conversation…</p>}
+                {chat.isError && (
+                  <div role="alert">
+                    <p>Could not load this conversation.</p>
+                    <button type="button" className="btn btn-outline" disabled={chat.isFetching}
+                      onClick={() => void refreshChat()}>Retry conversation</button>
+                  </div>
+                )}
                 {msgs.map((m) => (
                   <p
                     key={m.id}
-                    className={`rounded-lg p-2 text-sm ${m.sender_id === me ? "bg-primary/10" : "bg-secondary"}`}
+                    className={`break-words rounded-lg p-2 text-sm [overflow-wrap:anywhere] ${m.sender_id === me ? "bg-primary/10" : "bg-secondary"}`}
                   >
                     <strong>{m.sender_name}: </strong>
                     {m.text}
@@ -276,7 +292,7 @@ function TrainerInbox({
                     )}
                   </p>
                 ))}
-                {!msgs.length && (
+                {!chat.isPending && !chat.isError && !msgs.length && (
                   <p className="text-sm text-muted-foreground">
                     Ask about one-on-one availability, equipment, or training
                     style.
