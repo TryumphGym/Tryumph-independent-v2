@@ -123,8 +123,11 @@ function TrybesForAccount({ me }: { me: string | null }) {
     };
   }, [me]);
 
-  const { friends, reload: reloadFriends } = useFriends(me);
-  const { incoming, outgoing, reload: reloadRequests } = useFriendRequests(me);
+  const friendshipQuery = useFriends(me);
+  const requestQuery = useFriendRequests(me);
+  const { friends, reload: reloadFriends } = friendshipQuery;
+  const { incoming, outgoing, reload: reloadRequests } = requestQuery;
+  const relationshipsReady = friendshipQuery.ready && requestQuery.ready;
   const [trybe, setTrybe] = useState(t ?? "all");
   const followingFeed = trybe === "following";
   const aggregateFeed = trybe === "all" || trybe === "discover" || followingFeed;
@@ -350,7 +353,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
       incoming.some((r) => r.requester_id === id) ||
       outgoing.some((r) => r.recipient_id === id));
   // Never suggest partners based on private-Trybe activity.
-  const suggestions = me
+  const suggestions = me && relationshipsReady
     ? [
         ...new Map(
           all
@@ -549,7 +552,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
     }
   };
   const addFriend = async (id: string, name: string) => {
-    if (needAuth("send friend requests") || id === me || isFriend(id)) return;
+    if (needAuth("send friend requests") || !relationshipsReady || id === me || isFriend(id)) return;
     const { error } = await supabase.from("friend_requests").insert({
       requester_id: me!,
       recipient_id: id,
@@ -1107,6 +1110,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
                       {!p.official &&
                         p.author_id &&
                         p.author_id !== me &&
+                        relationshipsReady &&
                         !isFriend(p.author_id) && (
                           <button
                             className="flex items-center gap-1 text-xs text-primary"
@@ -1229,7 +1233,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
                             label="Report comment"
                           />
                         )}
-                        {c.author_id !== me && !isFriend(c.author_id) && (
+                        {relationshipsReady && c.author_id !== me && !isFriend(c.author_id) && (
                           <button
                             className="ml-auto text-xs text-primary"
                             onClick={() =>
@@ -1269,7 +1273,7 @@ function TrybesForAccount({ me }: { me: string | null }) {
                 Sign in to meet members and pair up.
               </p>
             )}
-            {me && suggestions.length === 0 && (
+            {me && relationshipsReady && suggestions.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
                 No public community connections to suggest yet. You can also choose to join the voluntary accountability directory.
               </p>
@@ -1304,7 +1308,16 @@ function TrybesForAccount({ me }: { me: string | null }) {
               Friend requests{" "}
               {incoming.length > 0 ? `(${incoming.length})` : ""}
             </p>
-            {incoming.length === 0 && (
+            {requestQuery.loading && <p role="status">Loading friend requests…</p>}
+            {requestQuery.error && (
+              <div role="alert" className="mt-2 space-y-2">
+                <p>Could not load friend requests.</p>
+                <button type="button" className="btn btn-outline" disabled={requestQuery.refreshing}
+                  onClick={() => void reloadRequests()}>Retry friend requests</button>
+              </div>
+            )}
+            {!me && <p className="mt-2 text-sm text-muted-foreground">Sign in to see your friend requests.</p>}
+            {requestQuery.ready && incoming.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
                 No pending requests.
               </p>
@@ -1351,7 +1364,16 @@ function TrybesForAccount({ me }: { me: string | null }) {
           </div>
           <div className="card p-5">
             <p className="eyebrow">Friends</p>
-            {friends.length === 0 && (
+            {friendshipQuery.loading && <p role="status">Loading friends…</p>}
+            {friendshipQuery.error && (
+              <div role="alert" className="mt-2 space-y-2">
+                <p>Could not load your friends.</p>
+                <button type="button" className="btn btn-outline" disabled={friendshipQuery.refreshing}
+                  onClick={() => void reloadFriends()}>Retry friends</button>
+              </div>
+            )}
+            {!me && <p className="mt-2 text-sm text-muted-foreground">Sign in to see your friends.</p>}
+            {friendshipQuery.ready && friends.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
                 Send friend requests from suggestions, posts and replies. Once
                 accepted, tap "Make partner" to get a private chat and alerts

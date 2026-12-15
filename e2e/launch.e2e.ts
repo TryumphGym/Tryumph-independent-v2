@@ -913,6 +913,8 @@ test("friend conversation retries the scoped read and wraps long messages", asyn
     access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
   });
   let unavailable = true;
+  let friendsUnavailable = true;
+  let requestsUnavailable = true;
   let threadReads = 0;
   let sends = 0;
   let releaseFirstSend!: () => void;
@@ -924,7 +926,13 @@ test("friend conversation retries the scoped read and wraps long messages", asyn
     if (url.pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
     if (url.pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Fixture member", role: "member" } });
     if (url.pathname === "/rest/v1/friendships") {
-      return route.fulfill({ headers, json: [{ friend_id: friend, friend_name: "Fixture Friend", partner: false }] });
+      expect(url.searchParams.get("user_id")).toBe(`eq.${id}`);
+      return friendsUnavailable
+        ? route.fulfill({ headers, status: 503, json: { message: "Synthetic friendship failure" } })
+        : route.fulfill({ headers, json: [{ friend_id: friend, friend_name: "Fixture Friend", partner: false }] });
+    }
+    if (url.pathname === "/rest/v1/friend_requests" && requestsUnavailable) {
+      return route.fulfill({ headers, status: 503, json: { message: "Synthetic requests failure" } });
     }
     if (url.pathname === "/rest/v1/messages" && route.request().method() === "POST") {
       expect(route.request().postDataJSON()).toMatchObject({ sender_id: id, recipient_id: friend, text: "Synthetic draft" });
@@ -946,6 +954,14 @@ test("friend conversation retries the scoped read and wraps long messages", asyn
     return route.fulfill({ headers, json: [] });
   });
   await page.goto("/trybes");
+  await expect(page.getByText("Could not load your friends.")).toBeVisible();
+  await expect(page.getByText("Could not load friend requests.")).toBeVisible();
+  await expect(page.getByText("No pending requests.")).toHaveCount(0);
+  friendsUnavailable = false;
+  requestsUnavailable = false;
+  await page.getByRole("button", { name: "Retry friends", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Retry friend requests", exact: true }).press("Enter");
+  await expect(page.getByText("No pending requests.")).toBeVisible();
   const contact = page.getByRole("button", { name: "Fixture Friend", exact: true });
   await contact.press("Enter");
   await expect(contact).toHaveAttribute("aria-pressed", "true");

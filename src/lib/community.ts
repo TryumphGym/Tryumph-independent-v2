@@ -83,6 +83,10 @@ export function useFriendRequests(me: string | null) {
   return {
     incoming: requests.filter((item) => item.recipient_id === me),
     outgoing: requests.filter((item) => item.requester_id === me),
+    ready: query.isSuccess,
+    loading: !!me && query.isPending,
+    error: query.isError,
+    refreshing: query.isFetching,
     reload: query.refetch,
   };
 }
@@ -229,7 +233,14 @@ export function useFriends(me: string | null) {
     },
   });
   const friends: Friend[] = query.isError ? [] : (query.data ?? []);
-  return { friends, reload: query.refetch };
+  return {
+    friends,
+    ready: query.isSuccess,
+    loading: !!me && query.isPending,
+    error: query.isError,
+    refreshing: query.isFetching,
+    reload: query.refetch,
+  };
 }
 
 export function usePartnerAlerts(me: string | null, partnerIds: string) {
