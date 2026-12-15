@@ -13,6 +13,13 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  -- BEFORE triggers run before the INSERT policy check. Do not let
+  -- the conflict error disclose someone else's pending booking.
+  IF current_setting('role', true) IN ('anon', 'authenticated')
+    AND auth.uid()::text IS DISTINCT FROM NEW.trainer_id THEN
+    RAISE EXCEPTION 'Trainer calendar access required' USING ERRCODE = '42501';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM public.profiles
     WHERE id::text = NEW.trainer_id AND role = 'trainer'

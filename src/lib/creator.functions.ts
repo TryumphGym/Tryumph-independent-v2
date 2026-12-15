@@ -190,7 +190,7 @@ export const approveCreatorTerms = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: uuid,
         enabled: z.boolean(),
         commissionBps: z.literal(1000),
         termsVersion: z.string().trim().min(3).max(120),
@@ -198,6 +198,7 @@ export const approveCreatorTerms = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const { runtimeEnv } = await import("./runtime-env.server");
     if (runtimeEnv("PROGRAM_TERMS_OWNER_ID") !== context.userId)
       throw new Error(
@@ -218,7 +219,7 @@ export const moderateCreatorOffer = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: uuid,
         trainerId: uuid,
         blocked: z.boolean(),
         reason: z.string().trim().min(3).max(1000),
@@ -226,6 +227,7 @@ export const moderateCreatorOffer = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("moderate_creator_offer", {
       p_trainer: data.trainerId,
       p_blocked: data.blocked,
@@ -238,10 +240,11 @@ export const requestCreatorRefund = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ receiptId: uuid, reason: z.string().trim().min(3).max(1000) })
+      .object({ owner: uuid, receiptId: uuid, reason: z.string().trim().min(3).max(1000) })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("request_creator_refund", {
       p_receipt: data.receiptId,
       p_reason: data.reason,
@@ -251,7 +254,10 @@ export const requestCreatorRefund = createServerFn({ method: "POST" })
   });
 export const getCreatorAdminReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",

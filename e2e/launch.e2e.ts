@@ -76,6 +76,7 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   });
   let liveChecks = 0;
   let certificationsUnavailable = true;
+  let calendarUnavailable = true;
   await context.route("http://127.0.0.1:43179/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const headers = { "access-control-allow-origin": "*" };
@@ -91,6 +92,13 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
         : route.fulfill({ headers, json: liveChecks >= 3 });
     }
     if (pathname === "/rest/v1/rpc/trainer_is_eligible") return route.fulfill({ headers, json: true });
+    if (pathname === "/rest/v1/trainer_busy") {
+      expect(route.request().method()).toBe("GET");
+      const day = new URL(route.request().url()).searchParams.get("day")?.slice(4);
+      return calendarUnavailable
+        ? route.fulfill({ headers, status: 503, json: { message: "Synthetic calendar failure" } })
+        : route.fulfill({ headers, json: [{ day, time: "09:00", source: "personal" }] });
+    }
     if (pathname === "/rest/v1/rpc/creator_live_video_count") return route.fulfill({ headers, json: 0 });
     return route.fulfill({ headers, json: [] });
   });
@@ -126,6 +134,16 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
     await expect(compact).toBeFocused();
     await expect(page.getByRole("heading", { name: "Programs", level: 1 })).toBeVisible();
   }
+  await page.goto("/studio?section=bookings-clients&view=calendar");
+  const calendar = page.getByRole("region", { name: "Trainer availability calendar" });
+  await expect(calendar.getByRole("alert")).toHaveText("Could not load trainer availability.");
+  calendarUnavailable = false;
+  await calendar.getByRole("button", { name: "Retry calendar" }).press("Enter");
+  await expect(calendar.getByRole("button", { name: /Remove block/ })).toBeVisible();
+  await calendar.getByText("Month grid", { exact: true }).press("Enter");
+  const monthGrid = calendar.getByRole("region", { name: "Availability by day" });
+  await monthGrid.focus();
+  await expect(monthGrid).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
@@ -969,7 +987,7 @@ test("forced colors keep keyboard focus and selected discovery controls distinct
   expect(await headline.evaluate((element) => getComputedStyle(element).backgroundImage)).toBe("none");
 });
 
-test("shared accent and destructive controls meet normal text contrast", async ({ page }) => {
+test("shared text, status colors, and field outlines meet contrast thresholds", async ({ page }) => {
   await page.goto("/programs");
   await expect(page.getByRole("searchbox", { name: "Search programs" })).toBeVisible();
   const ratios = await page.evaluate(() => {
@@ -987,23 +1005,33 @@ test("shared accent and destructive controls meet normal text contrast", async (
         return total + weight * linear;
       }, 0);
     };
-    const pairs = [["accent", 1], ["destructive", 1], ["destructive", 0.9], ["destructive", 0.95]] as const;
-    return pairs.map(([token, opacity]) => {
+    const pairs = [
+      ...(["background", "card", "secondary", "muted"] as const).flatMap((background) =>
+        ["foreground", "muted-foreground", "primary", "accent", "destructive", "warning", "success"]
+          .map((foreground) => ({ foreground, background, opacity: 1, minimum: 4.5 }))),
+      ...([["accent", 1], ["destructive", 1], ["destructive", 0.9], ["destructive", 0.95]] as const)
+        .map(([background, opacity]) => ({ background, foreground: `${background}-foreground`, opacity, minimum: 4.5 })),
+      { background: "secondary", foreground: "input", opacity: 1, minimum: 3 },
+      { background: "card", foreground: "input", opacity: 1, minimum: 3 },
+      { background: "secondary", foreground: "ring", opacity: 1, minimum: 3 },
+    ];
+    return pairs.map((pair) => {
       drawing.globalAlpha = 1;
       drawing.fillStyle = theme("background");
       drawing.fillRect(0, 0, 1, 1);
-      drawing.globalAlpha = opacity;
-      drawing.fillStyle = theme(token);
+      drawing.globalAlpha = pair.opacity;
+      drawing.fillStyle = theme(pair.background);
       drawing.fillRect(0, 0, 1, 1);
       const background = luminance();
       drawing.globalAlpha = 1;
-      drawing.fillStyle = theme(`${token}-foreground`);
+      drawing.fillStyle = theme(pair.foreground);
       drawing.fillRect(0, 0, 1, 1);
       const foreground = luminance();
-      return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+      return { ...pair, ratio: (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05) };
     });
   });
-  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+  for (const pair of ratios)
+    expect(pair.ratio, `${pair.foreground} against ${pair.background}`).toBeGreaterThanOrEqual(pair.minimum);
 });
 
 test("admin review deep link recovers from a failed read without loading unrelated private queues", async ({ context, page }) => {

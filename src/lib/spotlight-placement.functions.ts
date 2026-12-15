@@ -135,3 +135,40 @@ export const saveSpotlightPlacement = createServerFn({ method: "POST" })
       );
     return true;
   });
+
+export const updateSpotlightTestPackage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(actor.extend({
+    packageId: z.uuid(),
+    updatedAt: date,
+    priceCents: z.number().int().min(50).max(1_000_000),
+    inventory: z.number().int().min(0).max(2_147_483_647),
+    available: z.boolean(),
+  }))
+  .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Account changed");
+    const result = await context.supabase.from("spotlight_packages").update({
+      price_cents: data.priceCents, inventory: data.inventory, available: data.available, updated_at: new Date().toISOString(),
+    }).eq("id", data.packageId).eq("updated_at", data.updatedAt).select("id");
+    if (result.error || result.data.length !== 1)
+      throw new Error("Package changed or could not be saved. Review the refreshed configuration.");
+    return true;
+  });
+
+export const reviewSpotlightDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(actor.extend({
+    campaignId: z.uuid(),
+    updatedAt: date,
+    eligible: z.boolean(),
+    note: z.string().trim().max(1000),
+  }))
+  .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Account changed");
+    const result = await context.supabase.from("spotlight_campaigns").update({
+      admin_eligible: data.eligible, admin_note: data.note, updated_at: new Date().toISOString(),
+    }).eq("id", data.campaignId).eq("status", "draft").eq("updated_at", data.updatedAt).select("id");
+    if (result.error || result.data.length !== 1)
+      throw new Error("Campaign changed or is no longer a draft. Review the refreshed details.");
+    return true;
+  });

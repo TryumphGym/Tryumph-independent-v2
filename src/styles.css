@@ -39,6 +39,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --radius: 0.875rem;
   --background: oklch(0.155 0.003 286); /* #0F0F10 */
   --foreground: oklch(0.98 0 0);
@@ -55,12 +56,12 @@
   --muted-foreground: oklch(0.7 0.01 286);
   --accent: oklch(0.65 0.18 245); /* electric blue */
   --accent-foreground: var(--primary-foreground);
-  --destructive: oklch(0.65 0.22 25);
+  --destructive: oklch(0.69 0.22 25);
   --destructive-foreground: var(--primary-foreground);
   --success: oklch(0.78 0.17 155);
   --warning: oklch(0.82 0.15 80);
   --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 12%);
+  --input: oklch(0.57 0.014 286);
   --ring: oklch(0.82 0.15 195);
   --gradient-brand: linear-gradient(120deg, var(--primary), var(--accent));
   --gradient-fade: linear-gradient(
@@ -78,6 +79,10 @@
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 3px;
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 1;
   }
   body {
     background-color: var(--color-background);

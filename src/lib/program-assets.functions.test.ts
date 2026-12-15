@@ -44,6 +44,7 @@ import {
 const issue = getProgramDownload as unknown as (input: {
   context: { userId: string };
   data: {
+    owner: string;
     editionId: string;
     assetId: string;
     disposition: "view" | "download";
@@ -52,7 +53,7 @@ const issue = getProgramDownload as unknown as (input: {
 
 const input = {
   context: { userId: "synthetic-member" },
-  data: { editionId: "edition", assetId: "asset" },
+  data: { owner: "synthetic-member", editionId: "edition", assetId: "asset" },
 };
 
 const signedUrl = (
@@ -166,11 +167,11 @@ it("discards time-limited Storage URLs that overrun the entitlement or cannot be
 it("requires database-authorized review access before signing a preview", async () => {
   const preview = previewProgramAsset as unknown as (input: {
     context: { userId: string };
-    data: { id: string };
+    data: { id: string; owner: string };
   }) => Promise<string>;
   const request = {
     context: { userId: "synthetic-reviewer" },
-    data: { id: "asset" },
+    data: { id: "asset", owner: "synthetic-reviewer" },
   };
   f.rpc.mockResolvedValue({ data: null, error: null });
   await expect(preview(request)).rejects.toThrow("clean scan");
@@ -188,7 +189,7 @@ it("requires database-authorized review access before signing a preview", async 
 
   f.sign.mockClear();
   await expect(
-    preview({ ...request, context: { userId: "trainer" } }),
+    preview({ data: { ...request.data, owner: "trainer" }, context: { userId: "trainer" } }),
   ).resolves.toBe(validUrl);
   expect(f.sign).toHaveBeenCalledExactlyOnceWith("trainer/guide.pdf", 120, {
     download: true,
@@ -208,4 +209,28 @@ it("rejects a different origin or object even for perpetual access", async () =>
     f.sign.mockResolvedValueOnce({ data: { signedUrl: url } });
     await expect(issue(request)).rejects.toThrow("Download unavailable");
   }
+});
+
+it("checks a review grant against its exact private PDF and rejects a previous account before authorizing", async () => {
+  const preview = previewProgramAsset as unknown as (value: {
+    data: { id: string; owner: string }; context: { userId: string };
+  }) => Promise<string>;
+  const request = { data: { id: "asset", owner: "reviewer" }, context: { userId: "reviewer" } };
+  await expect(preview({ ...request, context: { userId: "other" } })).rejects.toThrow("account changed");
+  await expect(issue({ data: { ...input.data, owner: "prior", disposition: "download" }, context: input.context }))
+    .rejects.toThrow("account changed");
+  expect(f.rpc).not.toHaveBeenCalled();
+  expect(f.sign).not.toHaveBeenCalled();
+
+  f.rpc.mockResolvedValue({ data: "trainer/guide.pdf", error: null });
+  const exp = Math.floor(Date.now() / 1000);
+  for (const url of [
+    signedUrl(exp + 60, "https://other.invalid"),
+    signedUrl(exp + 60, undefined, "trainer/wrong.pdf"),
+    signedUrl(exp + 600),
+  ]) {
+    f.sign.mockResolvedValueOnce({ data: { signedUrl: url } });
+    await expect(preview(request)).rejects.toThrow("Private PDF preview unavailable");
+  }
+  await expect(preview(request)).resolves.toBe(validUrl);
 });

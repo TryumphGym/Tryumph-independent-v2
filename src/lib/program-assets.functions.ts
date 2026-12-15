@@ -7,13 +7,14 @@ export const registerProgramAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: z.uuid(),
         path: z.string().min(38).max(300),
         title: z.string().trim().min(1).max(160),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the program again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     if (data.path.split("/")[0] !== context.userId)
@@ -43,13 +44,14 @@ export const reviewProgramAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: z.uuid(),
         id: z.string().uuid(),
         status: z.enum(["approved", "rejected"]),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the program again.");
     const { runtimeEnv } = await import("./runtime-env.server");
     if (
       data.status === "approved" &&
@@ -69,7 +71,7 @@ export const getProgramDownload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: z.uuid(),
         editionId: z.string().uuid(),
         assetId: z.string().uuid(),
         disposition: z.enum(["view", "download"]).default("download"),
@@ -77,6 +79,7 @@ export const getProgramDownload = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the program again.");
     setResponseHeader("Cache-Control", "private, no-store");
     const { runtimeEnv } = await import("./runtime-env.server");
     if (runtimeEnv("PROGRAM_DOWNLOADS_VERIFIED") !== "true")
@@ -110,7 +113,7 @@ export const getProgramDownload = createServerFn({ method: "POST" })
         data.disposition === "download" ? { download: true } : undefined,
       );
     if (
-      r.error ||
+      r.error || !r.data?.signedUrl ||
       !isBoundedStorageGrant(
         r.data.signedUrl,
         storageUrl,
@@ -124,9 +127,13 @@ export const getProgramDownload = createServerFn({ method: "POST" })
   });
 export const previewProgramAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ owner: z.uuid(), id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the program again.");
     setResponseHeader("Cache-Control", "private, no-store");
+    const { runtimeEnv } = await import("./runtime-env.server");
+    const storageUrl = runtimeEnv("SUPABASE_URL");
+    if (!storageUrl) throw new Error("Private PDF preview unavailable");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const r = await supabaseAdmin.rpc("program_pdf_review_path", {
@@ -137,6 +144,7 @@ export const previewProgramAsset = createServerFn({ method: "POST" })
       throw new Error(
         "Private PDF preview requires ownership or a clean scan and reviewer access",
       );
+    const maxExpiry = Date.now() + 125_000;
     const signed = await supabaseAdmin.storage
       .from("program-downloads")
       .createSignedUrl(r.data, 120, {
@@ -144,6 +152,8 @@ export const previewProgramAsset = createServerFn({ method: "POST" })
         // independent reviewer branch of the RPC requires a clean scan.
         download: r.data.split("/")[0] === context.userId,
       });
-    if (signed.error) throw signed.error;
+    if (signed.error || !signed.data?.signedUrl ||
+      !isBoundedStorageGrant(signed.data.signedUrl, storageUrl, "program-downloads", r.data, maxExpiry))
+      throw new Error("Private PDF preview unavailable");
     return signed.data.signedUrl;
   });

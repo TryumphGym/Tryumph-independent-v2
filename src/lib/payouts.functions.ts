@@ -1,6 +1,7 @@
 import { appOrigin } from "./app-origin.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -14,23 +15,27 @@ function stripe() {
 // Trainer: create (or reuse) their Stripe payout account and return the bank-linking page.
 export const startPayoutOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const s = stripe();
-    const origin = appOrigin();
+  .inputValidator((d) => z.object({ owner: z.uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open payouts again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
-    const { data: prof } = await supabaseAdmin
+    const { data: prof, error: profileError } = await supabaseAdmin
       .from("profiles")
       .select("role")
       .eq("id", context.userId)
       .single();
-    if (prof?.role !== "trainer")
+    if (profileError || prof?.role !== "trainer")
       throw new Error("Only trainers can set up payouts.");
-    const { data: acct } = await supabaseAdmin
+    const { data: acct, error: accountError } = await supabaseAdmin
       .from("trainer_accounts")
       .select("stripe_account_id")
       .eq("user_id", context.userId)
       .maybeSingle();
+    if (accountError) throw new Error("Could not verify your linked payout account.");
+    const s = stripe();
+    const origin = appOrigin();
     let id = acct?.stripe_account_id ?? null;
     if (!id) {
       const email = (context.claims as { email?: string }).email;
@@ -43,17 +48,22 @@ export const startPayoutOnboarding = createServerFn({ method: "POST" })
         },
         { idempotencyKey: `connect:${context.userId}` },
       );
-      id = a.id;
-      const saved = await supabaseAdmin
-        .from("trainer_accounts")
-        .upsert({ user_id: context.userId, stripe_account_id: id });
-      if (saved.error) throw saved.error;
+      const accounts = supabaseAdmin.from("trainer_accounts");
+      const saved = acct
+        ? await accounts.update({ stripe_account_id: a.id }).eq("user_id", context.userId).is("stripe_account_id", null)
+        : await accounts.upsert({ user_id: context.userId, stripe_account_id: a.id }, { onConflict: "user_id", ignoreDuplicates: true });
+      if (saved.error) throw new Error("Could not save your payout account. Try again.");
+      const linked = await supabaseAdmin.from("trainer_accounts").select("stripe_account_id")
+        .eq("user_id", context.userId).single();
+      if (linked.error || !linked.data?.stripe_account_id)
+        throw new Error("Could not verify your linked payout account.");
+      id = linked.data.stripe_account_id;
     }
     const link = await s.accountLinks.create({
       account: id,
       type: "account_onboarding",
-      refresh_url: `${origin}/studio?payouts=retry`,
-      return_url: `${origin}/studio?payouts=done`,
+      refresh_url: `${origin}/studio?section=earnings-payouts&payouts=retry`,
+      return_url: `${origin}/studio?section=earnings-payouts&payouts=done`,
     });
     return { url: link.url };
   });
@@ -61,25 +71,33 @@ export const startPayoutOnboarding = createServerFn({ method: "POST" })
 // Trainer: refresh payout status and summarise earnings (all after fees).
 export const getPayoutStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: z.uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open payouts again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
-    const { data: acct } = await supabaseAdmin
+    const profile = await supabaseAdmin.from("profiles").select("role").eq("id", context.userId).single();
+    if (profile.error || profile.data?.role !== "trainer") throw new Error("Trainer payout report access required.");
+    const { data: acct, error: accountError } = await supabaseAdmin
       .from("trainer_accounts")
       .select("*")
       .eq("user_id", context.userId)
       .maybeSingle();
-    let enabled = acct?.payouts_enabled ?? false;
+    if (accountError) throw new Error("Could not verify your linked payout account.");
+    let enabled = false;
     if (acct?.stripe_account_id) {
       const a = await stripe().accounts.retrieve(acct.stripe_account_id);
+      if (a.id !== acct.stripe_account_id) throw new Error("Could not verify your linked payout account.");
       enabled =
         !a.deleted &&
         !!a.payouts_enabled &&
         a.capabilities?.transfers === "active";
-      await supabaseAdmin
-        .from("trainer_accounts")
+      const saved = await supabaseAdmin.from("trainer_accounts")
         .update({ payouts_enabled: enabled })
-        .eq("user_id", context.userId);
+        .eq("user_id", context.userId).eq("stripe_account_id", acct.stripe_account_id)
+        .select("user_id");
+      if (saved.error || saved.data?.length !== 1) throw new Error("Your linked account changed. Refresh payouts.");
     }
     const slugs = [context.userId, acct?.slug].filter(Boolean) as string[];
     const { data: rows, error: earningsError } = await supabaseAdmin

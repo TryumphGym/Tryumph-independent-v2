@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CreatorSessionSummary, type SessionSummary } from "./CreatorSessionSummary";
@@ -18,7 +19,7 @@ vi.mock("@/lib/programs.functions", () => ({
 afterEach(cleanup);
 
 it("allows keyboard focus on the financial table and identifies its header axes", async () => {
-  render(<ProgramFinancialReport />);
+  render(<QueryClientProvider client={new QueryClient()}><ProgramFinancialReport owner="admin" /></QueryClientProvider>);
   fireEvent.click(screen.getByText("Program sales, Tryumph revenue and estimated delivery costs"));
   const region = await screen.findByRole("region", { name: "Program financial results" });
   expect(region.tabIndex).toBe(0);

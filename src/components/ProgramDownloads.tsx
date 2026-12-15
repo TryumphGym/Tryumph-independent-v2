@@ -9,71 +9,69 @@ import {
   reviewProgramAsset,
 } from "@/lib/program-assets.functions";
 import { useUserId } from "@/lib/community";
-import type { Tables } from "@/integrations/supabase/types";
 const failure = (e: unknown) =>
   toast.error(e instanceof Error ? e.message : "File action failed");
-export function ProgramDownloadEditor({
-  value,
-  onChange,
-}: {
-  value: string[];
-  onChange: (ids: string[]) => void;
-}) {
-  const me = useUserId(),
-    [items, setItems] = useState<Tables<"program_assets">[]>([]),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+type EditorProps = { value: string[]; onChange: (ids: string[]) => void };
+export function ProgramDownloadEditor(props: EditorProps) {
+  const owner = useUserId();
+  return owner ? <ProgramDownloadsForEditor key={owner} owner={owner} {...props} /> : null;
+}
+
+function ProgramDownloadsForEditor({ value, onChange, owner }: EditorProps & { owner: string }) {
+  const active = useRef(false);
+  const uploading = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
+  const files = useQuery({
+    queryKey: ["program-pdf-trainer-files", owner],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.from("program_assets").select("*")
+        .eq("trainer_id", owner).order("created_at", { ascending: false }).abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+  const items = files.isSuccess ? files.data : [];
   useEffect(() => {
-    let active = true;
-    setItems([]);
-    if (me)
-      void supabase
-        .from("program_assets")
-        .select("*")
-        .eq("trainer_id", me)
-        .order("created_at", { ascending: false })
-        .then((r) => {
-          if (!active) return;
-          if (r.error) setError("Cannot load private files");
-          else {
-            setItems(r.data);
-            setError("");
-          }
-        });
-    return () => {
-      active = false;
-    };
-  }, [me]);
-  const upload = async (file?: File) => {
-    if (!file || !me) return;
-    if (file.size > 10485760 || file.type !== "application/pdf")
-      return void toast.error("Use a plain PDF up to 10 MB");
-    setBusy(true);
-    try {
-      const path = `${me}/${crypto.randomUUID()}.pdf`;
-      const r = await supabase.storage
-        .from("program-downloads")
-        .upload(path, file, { contentType: "application/pdf", upsert: false });
-      if (r.error) throw r.error;
-      await registerProgramAsset({
-        data: { path, title: file.name.replace(/\.pdf$/i, "").slice(0, 160) },
-      });
-      const rows = await supabase
-        .from("program_assets")
-        .select("*")
-        .eq("trainer_id", me)
-        .order("created_at", { ascending: false });
-      if (rows.error) throw rows.error;
-      setItems(rows.data);
-      toast.success(
-        "Private PDF submitted for independent review. Select it below to include it in this draft.",
-      );
-    } catch (e) {
-      failure(e);
-    } finally {
-      setBusy(false);
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+
+  async function upload(file?: File) {
+    if (!file || uploading.current) return;
+    if (file.size > 10485760 || file.type !== "application/pdf") {
+      setFeedback({ text: "Use a plain PDF up to 10 MB.", error: true });
+      return;
     }
-  };
+    uploading.current = true;
+    setBusy(true);
+    setFeedback(undefined);
+    try {
+      const auth = await supabase.auth.getUser();
+      if (!active.current) return;
+      if (auth.error || auth.data.user?.id !== owner || auth.data.user.is_anonymous)
+        throw new Error("Your account changed. Open the editor again.");
+      const path = `${owner}/${crypto.randomUUID()}.pdf`;
+      const result = await supabase.storage.from("program-downloads")
+        .upload(path, file, { contentType: "application/pdf", upsert: false });
+      if (result.error) throw new Error("Could not save the PDF. Try uploading again.");
+      if (!active.current) return;
+      await registerProgramAsset({
+        data: { owner, path, title: file.name.replace(/\.pdf$/i, "").trim().slice(0, 160) || "Program guide" },
+      });
+      if (!active.current) return;
+      setFeedback({ text: "PDF submitted for independent review. Select it to include it in this draft.", error: false });
+      await files.refetch();
+    } catch (error) {
+      if (active.current)
+        setFeedback({ text: error instanceof Error ? error.message : "Could not submit the PDF.", error: true });
+    } finally {
+      uploading.current = false;
+      if (active.current) setBusy(false);
+    }
+  }
   return (
     <fieldset className="card space-y-3 p-4" disabled={busy}>
       <legend className="font-semibold">Private downloadable guides and printable worksheets</legend>
@@ -90,10 +88,21 @@ export function ProgramDownloadEditor({
           type="file"
           className="field"
           accept="application/pdf"
-          onChange={(e) => void upload(e.target.files?.[0])}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            void upload(file);
+          }}
         />
       </label>
-      {error && <p role="alert">{error}</p>}
+      {busy && <p role="status">Submitting private PDF…</p>}
+      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
+      {files.isFetching && <p role="status">Loading private files…</p>}
+      {files.isError && <div className="space-y-2">
+        <p role="alert">Cannot load private files.</p>
+        <button type="button" className="btn btn-outline" onClick={() => void files.refetch()}>Retry private files</button>
+      </div>}
+      {files.isSuccess && !items.length && <p>No private PDF files in this library.</p>}
       {items.map((a) => (
         <label key={a.id} className="flex gap-2">
           <input
@@ -211,7 +220,7 @@ function ProgramDownloadsForViewer({
     if (disposition === "view") setPreview(undefined);
     try {
       const raw = await getProgramDownload({
-        data: { editionId, assetId: id, disposition },
+        data: { owner: me, editionId, assetId: id, disposition },
       });
       if (!active.current || !(await confirmViewer())) return;
       const url = new URL(raw);
@@ -333,11 +342,25 @@ const scanLabels: Record<string, string> = {
 };
 
 export function ProgramAssetAdmin() {
-  const me = useUserId();
+  const owner = useUserId();
+  return owner ? <AssetsForReviewer key={owner} owner={owner} /> : null;
+}
+function AssetsForReviewer({ owner }: { owner: string }) {
   const [busy, setBusy] = useState(false);
+  const acting = useRef(false);
+  const mounted = useRef(false);
+  const pendingTabs = useRef(new Set<Window>());
+  useEffect(() => {
+    mounted.current = true;
+    const tabs = pendingTabs.current;
+    return () => {
+      mounted.current = false;
+      for (const tab of tabs) tab.close();
+      tabs.clear();
+    };
+  }, []);
   const queue = useQuery({
-    queryKey: ["program-pdf-review-queue", me],
-    enabled: !!me,
+    queryKey: ["program-pdf-review-queue", owner],
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
@@ -349,17 +372,21 @@ export function ProgramAssetAdmin() {
     },
   });
   const act = async (run: () => Promise<unknown>) => {
+    if (acting.current) return;
+    acting.current = true;
     setBusy(true);
     try {
       await run();
-      await queue.refetch();
-    } catch (e) {
-      failure(e);
+      if (mounted.current) await queue.refetch();
+    } catch (error) {
+      if (mounted.current) failure(error);
     } finally {
-      setBusy(false);
+      acting.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
   function openPreview(assetId: string) {
+    if (acting.current) return;
     // Open inside the click event so browsers retain the user gesture.
     const tab = window.open("", "_blank");
     if (!tab) {
@@ -367,13 +394,16 @@ export function ProgramAssetAdmin() {
       return;
     }
     tab.opener = null;
+    pendingTabs.current.add(tab);
     void act(async () => {
       try {
-        const url = await previewProgramAsset({ data: { id: assetId } });
-        tab.location.replace(url);
+        const url = await previewProgramAsset({ data: { id: assetId, owner } });
+        if (mounted.current) tab.location.replace(url);
       } catch (error) {
         tab.close();
         throw error;
+      } finally {
+        pendingTabs.current.delete(tab);
       }
     });
   }
@@ -390,10 +420,11 @@ export function ProgramAssetAdmin() {
         type="button"
         className="btn btn-outline"
         onClick={() => void queue.refetch()}
-        disabled={!me || busy}
+        disabled={busy || queue.isFetching}
       >
-        Refresh files
+        {queue.isError ? "Retry files" : "Refresh files"}
       </button>
+      {queue.isSuccess && !queue.data.length && <p>No PDFs in the review queue.</p>}
       {queue.isSuccess &&
         queue.data.map((asset) => {
           const mayPreview = ["ready_for_review", "approved_current"].includes(
@@ -430,7 +461,7 @@ export function ProgramAssetAdmin() {
                   onClick={() =>
                     void act(() =>
                       reviewProgramAsset({
-                        data: { id: asset.asset_id, status },
+                        data: { id: asset.asset_id, status, owner },
                       }),
                     )
                   }

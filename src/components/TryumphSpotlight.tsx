@@ -1,3 +1,4 @@
+import { reviewSpotlightDraft, updateSpotlightTestPackage } from "@/lib/spotlight-placement.functions";
 import { SpotlightCampaignDelivery } from "./SpotlightPlacement";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -308,27 +309,18 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
             setBusy(true);
             const f = new FormData(e.currentTarget);
             try {
-              const r = await supabase
-                .from("spotlight_packages")
-                .update({
-                  price_cents: Math.round(Number(f.get("price")) * 100),
-                  inventory: Number(f.get("inventory")),
-                  available: f.has("available"),
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("id", p.id)
-                .eq("updated_at", p.updated_at)
-                .select("id");
-              if (r.error) throw r.error;
-              if (r.data?.length !== 1) {
-                await load();
-                throw new Error("Package changed. Review the refreshed configuration.");
-              }
+              await updateSpotlightTestPackage({ data: {
+                owner, packageId: p.id, updatedAt: p.updated_at,
+                priceCents: Math.round(Number(f.get("price")) * 100),
+                inventory: Number(f.get("inventory")),
+                available: f.has("available"),
+              } });
               await load();
               toast.success(
                 "Test configuration saved; paid campaigns remain disabled",
               );
             } catch (e) {
+              await load();
               toast.error(e instanceof Error ? e.message : "Save failed");
             } finally {
               lock.current = false;
@@ -343,6 +335,8 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
               className="field"
               name="price"
               type="number"
+              required
+              max="10000"
               min="0.5"
               step="0.01"
               defaultValue={p.price_cents / 100}
@@ -354,6 +348,7 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
               className="field"
               name="inventory"
               type="number"
+              required
               min="0"
               step="1"
               defaultValue={p.inventory}
@@ -385,24 +380,14 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
             const f = new FormData(e.currentTarget);
             setBusy(true);
             try {
-              const r = await supabase
-                .from("spotlight_campaigns")
-                .update({
-                  admin_eligible: f.has("eligible"),
-                  admin_note: String(f.get("note") ?? ""),
-                  updated_at: new Date().toISOString(),
-                })
-                .eq("id", c.id)
-                .eq("status", "draft")
-                .eq("updated_at", c.updated_at)
-                .select("id");
-              if (r.error) throw r.error;
-              if (r.data?.length !== 1) {
-                await load();
-                throw new Error("Campaign changed or is no longer a draft. Review the refreshed details.");
-              }
+              await reviewSpotlightDraft({ data: {
+                owner, campaignId: c.id, updatedAt: c.updated_at,
+                eligible: f.has("eligible"), note: String(f.get("note") ?? ""),
+              } });
               await load();
+              toast.success("Campaign eligibility updated.");
             } catch (e) {
+              await load();
               toast.error(e instanceof Error ? e.message : "Review failed");
             } finally {
               lock.current = false;

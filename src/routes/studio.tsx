@@ -74,9 +74,10 @@ import { isLaunchWorkout } from "@/lib/launch";
 import { MultiDropdown } from "@/components/WorkoutFilters";
 
 export const Route = createFileRoute("/studio")({
-  validateSearch: (search: Record<string, unknown>): { section?: string; view?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { section?: string; view?: string; payouts?: "retry" | "done" } => ({
     ...(typeof search["section"] === "string" ? { section: search["section"] } : {}),
     ...(typeof search["view"] === "string" ? { view: search["view"] } : {}),
+    ...(search["payouts"] === "retry" || search["payouts"] === "done" ? { payouts: search["payouts"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -108,9 +109,9 @@ function Studio() {
 function StudioForIdentity({ me }: { me: string | null }) {
   const { s, profileStatus, retryProfile } = useStore();
   const accountReady = me !== null && s.signedIn && s.accountId === me;
-  const { section, view } = Route.useSearch();
+  const { section, view, payouts } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const tab = TABS.find((t) => sectionKey(t) === section) ?? "Dashboard";
+  const tab = TABS.find((t) => sectionKey(t) === (section ?? (payouts ? "earnings-payouts" : undefined))) ?? "Dashboard";
   const setTab = (t: (typeof TABS)[number]) =>
     void navigate({ search: { section: sectionKey(t) } });
   const setView = (next: string) =>
@@ -324,7 +325,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
           {activeView(["calendar","clients"],"calendar")==="clients" && <MemberSessions trainer />}
         </>
       )}
-      {tab === "Earnings & Payouts" && <Payouts />}
+      {tab === "Earnings & Payouts" && <Payouts owner={me} returned={payouts} />}
       {tab === "Creator Perks" && <CreatorPerks />}
       {tab === "Tryumph School" && <TryumphSchool trainerView />}
       {tab === "Marketing & Spotlight" && <TryumphSpotlight />}
@@ -409,14 +410,8 @@ function Overview({ me }: { me: string }) {
     retry: false,
   });
   const unlocked = eligibility.isSuccess && !eligibility.isFetching && eligibility.data;
-  const [st, setSt] = useState<Awaited<
-    ReturnType<typeof getPayoutStatus>
-  > | null>(null);
-  useEffect(() => {
-    getPayoutStatus()
-      .then(setSt)
-      .catch(() => setSt(null));
-  }, []);
+  const payout = useStudioPayouts(me);
+  const st = payout.isSuccess ? payout.data : undefined;
   const money = (c: number) => `$${(c / 100).toFixed(2)}`;
   const livesHeld = st?.stats.liveClassesMonth ?? 0;
   const att = st?.stats.liveAttendanceMonth ?? 0;
@@ -438,16 +433,16 @@ function Overview({ me }: { me: string }) {
   ];
   return (
     <div className="space-y-6">
-      <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Studio analytics overview">
         {analytics.map(([l, v]) => (
-          <div key={l} className="card p-5">
-            <p className="font-display text-3xl font-bold">{v}</p>
+          <div key={l} className="card min-w-0 break-words p-3 sm:p-5">
+            <p className="font-display text-xl font-bold sm:text-3xl">{v}</p>
             <p className="text-sm text-muted-foreground">{l}</p>
           </div>
         ))}
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Payouts />
+        <Payouts owner={me} />
         <section className="card space-y-3 p-6">
           <h2 className="text-xl font-bold">Schedule a live class</h2>
           {eligibility.isPending || eligibility.isFetching ? (
@@ -674,44 +669,35 @@ function Overview({ me }: { me: string }) {
   );
 }
 
-function Payouts() {
-  const [st, setSt] = useState<Awaited<
-    ReturnType<typeof getPayoutStatus>
-  > | null>(null);
+function useStudioPayouts(owner: string) {
+  return useQuery({
+    queryKey: ["studio-payout-status", owner],
+    queryFn: ({ signal }) => getPayoutStatus({ data: { owner }, signal }),
+    retry: false,
+    gcTime: 0,
+  });
+}
+
+function Payouts({ owner, returned }: { owner: string; returned?: "retry" | "done" | undefined }) {
+  const payout = useStudioPayouts(owner);
   const [busy, setBusy] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  const [attempt,setAttempt] = useState(0);
+  const [setupError, setSetupError] = useState("");
   const setupLock = useRef(false);
-  const active = useRef(true);
-  useEffect(()=>{
-    active.current=true;
-    return()=>{active.current=false;};
-  },[]);
+  const active = useRef(false);
   useEffect(() => {
-    let current=true;
-    setSt(null);
-    setUnavailable(false);
-    void getPayoutStatus()
-      .then(value=>{if(current)setSt(value);})
-      .catch(()=>{if(current)setUnavailable(true);});
-    return()=>{current=false;};
-  }, [attempt]);
-  useEffect(()=>{
-    const p = new URLSearchParams(window.location.search).get("payouts");
-    if (p === "done")
-      toast.success("Bank details saved — we're confirming them with Stripe.");
-  },[]);
-  if (unavailable)
-    return (
-      <section className="card p-6">
-        <h2 className="text-xl font-bold">Earnings &amp; payouts</h2>
-        <p className="text-sm text-muted-foreground" role="alert">
-          Your verified earnings could not be loaded. No balance is being reported.
-        </p>
-        <button type="button" className="btn btn-outline mt-3" onClick={()=>{setUnavailable(false);setAttempt(value=>value+1);}}>Retry earnings report</button>
-      </section>
-    );
-  if (!st) return <p className="card p-6" role="status">Loading verified earnings…</p>;
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+  if (payout.isError) return (
+    <section className="card p-6">
+      <h2 className="text-xl font-bold">Earnings &amp; payouts</h2>
+      <p className="text-sm text-muted-foreground" role="alert">Your verified earnings could not be loaded.</p>
+      <button type="button" className="btn btn-outline mt-3" disabled={payout.isFetching}
+        onClick={() => void payout.refetch()}>Retry earnings report</button>
+    </section>
+  );
+  if (!payout.isSuccess) return <p className="card p-6" role="status">Loading verified earnings…</p>;
+  const st = payout.data;
   const $ = (c: number) => `$${(c / 100).toFixed(2)}`;
   return (
     <section className="card p-6">
@@ -720,6 +706,9 @@ function Payouts() {
         All payouts are after card processing fees: 90% of 1-on-1s, 50% of
         live-class tokens, 50% of ad revenue.
       </p>
+      {returned && <p role="status" className="mt-3 text-sm">
+        {returned === "retry" ? "Your setup link expired. Open a new link below if setup is incomplete." : "You returned from Stripe. The status below reflects current verification."}
+      </p>}
       <div className="mt-4 divide-y text-sm">
         {(
           [
@@ -774,7 +763,8 @@ function Payouts() {
         </div>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">Live sponsorship earnings are unavailable while sponsorship settlement is disabled.</p>
-      {st?.enabled ? (
+      {setupError && <p role="alert">{setupError}</p>}
+      {st.enabled ? (
         <p className="mt-2 flex items-center gap-2 text-sm text-primary">
           <ShieldCheck className="h-4 w-4" />
           Stripe can receive transfers. Stripe schedules deposits to your bank.
@@ -787,15 +777,14 @@ function Payouts() {
             if(setupLock.current)return;
             setupLock.current=true;
             setBusy(true);
+            setSetupError("");
             try {
-              const r = await startPayoutOnboarding();
+              const r = await startPayoutOnboarding({ data: { owner } });
               if(!active.current)return;
               if (r.url) window.location.href = r.url;
               else throw new Error("Payout setup did not return a destination.");
             } catch (e) {
-              if(active.current)toast.error(
-                e instanceof Error ? e.message : "Couldn't start payout setup",
-              );
+              if (active.current) setSetupError(e instanceof Error ? e.message : "Could not start payout setup. Try again.");
             } finally {
               setupLock.current=false;
               if(active.current)setBusy(false);

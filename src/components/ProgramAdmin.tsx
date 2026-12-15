@@ -1,6 +1,6 @@
 import { ProgramAssetAdmin } from "./ProgramDownloads";
-import { useUserId } from "@/lib/community";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { programSchema } from "@/lib/programs";
@@ -13,118 +13,104 @@ import {
   reviewFitnessProgram,
   reviewProgramImage,
 } from "@/lib/programs.functions";
-import type { Tables } from "@/integrations/supabase/types";
 import { ProgramOutline } from "./ProgramOutline";
 import { PrivateVideoPreview } from "./PrivateVideoPreview";
 import { ProgramImagePreview } from "./ProgramImagePreview";
 import { ProgramFinancialReport } from "./ProgramFinancialReport";
 const message = (e: unknown) =>
   e instanceof Error ? e.message : "Program admin action failed";
-export function ProgramAdmin() {
-  const me = useUserId();
-  const viewer = useRef(me);
-  viewer.current = me;
-  const [allowed, setAllowed] = useState(false),
-    [error, setError] = useState(""),
-    [editions, setEditions] = useState<Tables<"program_editions">[]>([]),
-    [orders, setOrders] = useState<Tables<"program_orders">[]>([]),
-    [terms, setTerms] = useState<Awaited<
-      ReturnType<typeof getProgramCommercialTerms>
-    > | null>(null),
-    [selected, setSelected] = useState<string | null>(null),
-    [note, setNote] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [images, setImages] = useState<Tables<"program_images">[]>([]),
-    [confirmedAt, setConfirmedAt] = useState("");
-  const [member, setMember] = useState(""),
-    [reference, setReference] = useState(""),
-    [verified, setVerified] = useState(false),
-    [bps, setBps] = useState("1000"),
-    [version, setVersion] = useState(""),
-    [enabled, setEnabled] = useState(false),
-    [approved, setApproved] = useState(false);
-  const load = useCallback(async () => {
-    try {
-      if (!me) return;
-      const auth = await supabase.auth.getUser();
-      if (!auth.data.user || viewer.current !== me) return;
-      const role = await supabase.rpc("has_role", {
-        _user_id: auth.data.user.id,
-        _role: "admin",
-      });
-      if (role.error || !role.data || viewer.current !== me) return;
-      setAllowed(true);
-      const [e, o, c, im] = await Promise.all([
-        supabase
-          .from("program_editions")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(100),
-        supabase
-          .from("program_orders")
-          .select("*")
-          .not("paid_at", "is", null)
-          .order("created_at", { ascending: false })
-          .limit(50),
-        getProgramCommercialTerms(),
-        supabase
-          .from("program_images")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(100),
-      ]);
-      if (viewer.current !== me) return;
-      if (e.error || o.error || im.error)
-        throw new Error(
-          e.error?.message ?? o.error?.message ?? im.error?.message,
-        );
-      setEditions(e.data ?? []);
-      setImages(im.data ?? []);
-      setOrders(o.data ?? []);
-      setTerms(c);
-      setError("");
-    } catch (e) {
-      if (viewer.current === me) setError(message(e));
-    }
-  }, [me]);
+export function ProgramAdmin({ owner }: { owner: string }) {
+  return <ProgramAdminForOwner key={owner} owner={owner} />;
+}
+
+function ProgramAdminForOwner({ owner }: { owner: string }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [confirmedAt, setConfirmedAt] = useState("");
+  const [member, setMember] = useState("");
+  const [reference, setReference] = useState("");
+  const [verified, setVerified] = useState(false);
+  const [version, setVersion] = useState("");
+  const [enabled, setEnabled] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const mounted = useRef(false);
+  const writing = useRef(false);
   useEffect(() => {
-    setAllowed(false);
-    setEditions([]);
-    setOrders([]);
-    setImages([]);
-    setTerms(null);
-    setSelected(null);
-    void load();
-  }, [load]);
-  const act = async (run: () => Promise<unknown>) => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const queue = useQuery({
+    queryKey: ["admin-program-review", owner],
+    retry: false,
+    gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const auth = await supabase.auth.getUser();
+      if (auth.error || signal.aborted) throw new Error("Program review access unavailable.");
+      if (auth.data.user?.id !== owner || auth.data.user.is_anonymous) return { allowed: false } as const;
+      const role = await supabase.rpc("has_role", { _user_id: owner, _role: "admin" }).abortSignal(signal);
+      if (role.error) throw role.error;
+      if (role.data !== true) return { allowed: false } as const;
+
+      const [editions, orders, terms, images] = await Promise.all([
+        supabase.from("program_editions").select("*").order("created_at", { ascending: false }).limit(100).abortSignal(signal),
+        supabase.from("program_orders").select("*").not("paid_at", "is", null)
+          .order("created_at", { ascending: false }).limit(50).abortSignal(signal),
+        getProgramCommercialTerms({ data: { owner }, signal }),
+        supabase.from("program_images").select("*").order("created_at", { ascending: false }).limit(100).abortSignal(signal),
+      ]);
+      if (editions.error || orders.error || images.error) throw new Error("Program review unavailable.");
+      return { allowed: true, editions: editions.data, orders: orders.data, terms, images: images.data } as const;
+    },
+  });
+
+  async function act(run: () => Promise<unknown>) {
+    if (writing.current || queue.isFetching || !queue.data?.allowed) return;
+    writing.current = true;
     setBusy(true);
     try {
       await run();
+      if (!mounted.current) return;
       toast.success("Program action recorded");
       setVerified(false);
-      await load();
-    } catch (e) {
-      toast.error(message(e));
+      setApproved(false);
+      await queue.refetch();
+    } catch (error) {
+      if (mounted.current) toast.error(message(error));
     } finally {
-      setBusy(false);
+      writing.current = false;
+      if (mounted.current) setBusy(false);
     }
-  };
-  if (!allowed) return null;
+  }
+  if (!queue.isSuccess || !queue.data.allowed) {
+    return <section className="card space-y-3 p-5" aria-label="Program review workspace">
+      <h2 className="text-xl font-bold">Program review, access and payments</h2>
+      {queue.isPending && <p role="status">Loading program reviews…</p>}
+      {queue.isError && <>
+        <p role="alert">Could not load program reviews.</p>
+        <button type="button" className="btn btn-outline" disabled={queue.isFetching}
+          onClick={() => void queue.refetch()}>Retry program reviews</button>
+      </>}
+      {queue.isSuccess && <p>Administrator access is required to review programs.</p>}
+    </section>;
+  }
+  const { editions, orders, terms, images } = queue.data;
   const edition = editions.find((e) => e.id === selected);
   const parsed = edition ? programSchema.safeParse(edition.document) : null;
   return (
     <section className="card space-y-4 p-6">
       <h2 className="text-xl font-bold">Program review, access and payments</h2>
       <ProgramAssetAdmin />
-      {error && <p role="alert">{error}</p>}
+      {queue.isFetching && <p role="status">Refreshing program reviews…</p>}
       <button
         className="btn btn-outline"
-        disabled={busy}
-        onClick={() => void load()}
+        disabled={busy || queue.isFetching}
+        onClick={() => void queue.refetch()}
       >
         Refresh programs
       </button>
-      <label className="block">
+      {!editions.length && <p>No program editions to review.</p>}
+      {!!editions.length && <label className="block">
         Edition to review
         <select
           className="field"
@@ -139,7 +125,7 @@ export function ProgramAdmin() {
             </option>
           ))}
         </select>
-      </label>
+      </label>}
       {edition && parsed?.success && (
         <details className="rounded border p-4">
           <summary>Preview schedule and media</summary>
@@ -209,7 +195,7 @@ export function ProgramAdmin() {
               onClick={() =>
                 void act(() =>
                   reviewFitnessProgram({
-                    data: { editionId: edition.id, status, note },
+                    data: { owner, editionId: edition.id, status, note },
                   }),
                 )
               }
@@ -227,7 +213,7 @@ export function ProgramAdmin() {
             onClick={() =>
               void act(() =>
                 moderateFitnessProgram({
-                  data: { id: edition.program_id, blocked: true, note },
+                  data: { owner, id: edition.program_id, blocked: true, note },
                 }),
               )
             }
@@ -240,7 +226,7 @@ export function ProgramAdmin() {
             onClick={() =>
               void act(() =>
                 moderateFitnessProgram({
-                  data: { id: edition.program_id, blocked: false, note },
+                  data: { owner, id: edition.program_id, blocked: false, note },
                 }),
               )
             }
@@ -299,6 +285,7 @@ export function ProgramAdmin() {
               void act(() =>
                 grantExternalProgram({
                   data: {
+                    owner,
                     editionId: edition.id,
                     memberId: member,
                     reference,
@@ -317,6 +304,7 @@ export function ProgramAdmin() {
         <summary className="font-bold">
           Private demonstration image review
         </summary>
+        {!images.length && <p>No demonstration images to review.</p>}
         {images.map((i) => (
           <div key={i.id} className="my-3 space-y-2 rounded border p-3">
             <p>
@@ -325,11 +313,11 @@ export function ProgramAdmin() {
             <ProgramImagePreview id={i.id} />
             <button
               className="btn btn-outline"
-              disabled={busy || i.trainer_id === me}
+              disabled={busy || i.trainer_id === owner}
               onClick={() =>
                 void act(() =>
                   reviewProgramImage({
-                    data: { id: i.id, status: "approved" },
+                    data: { owner, id: i.id, status: "approved" },
                   }),
                 )
               }
@@ -338,11 +326,11 @@ export function ProgramAdmin() {
             </button>
             <button
               className="btn btn-ghost"
-              disabled={busy || i.trainer_id === me}
+              disabled={busy || i.trainer_id === owner}
               onClick={() =>
                 void act(() =>
                   reviewProgramImage({
-                    data: { id: i.id, status: "rejected" },
+                    data: { owner, id: i.id, status: "rejected" },
                   }),
                 )
               }
@@ -352,7 +340,7 @@ export function ProgramAdmin() {
           </div>
         ))}
       </details>
-      <ProgramFinancialReport />
+      <ProgramFinancialReport owner={owner} />
       <details>
         <summary className="font-bold">
           Verified native purchases / refunds
@@ -362,12 +350,13 @@ export function ProgramAdmin() {
           provider worker must confirm actual refunds; a queued request is not a
           completed refund.
         </p>
+        {!orders.length && <p>No paid native program orders.</p>}
         {orders.map((o) => (
           <div
             key={o.id}
             className="my-2 flex flex-wrap items-center justify-between gap-2 rounded border p-3"
           >
-            <span className="text-sm">
+            <span className="min-w-0 break-all text-sm">
               {o.id} · ${(o.price_cents / 100).toFixed(2)} · refunded $
               {(o.refunded_cents / 100).toFixed(2)} ·{" "}
               {o.refund_pending ? "refund requested" : o.status}
@@ -383,7 +372,7 @@ export function ProgramAdmin() {
               onClick={() =>
                 void act(() =>
                   requestProgramRefund({
-                    data: { orderId: o.id, reason: note },
+                    data: { owner, orderId: o.id, reason: note },
                   }),
                 )
               }
@@ -407,23 +396,8 @@ export function ProgramAdmin() {
         {terms?.ownerCanApprove ? (
           <fieldset className="mt-3 space-y-3" disabled={busy}>
             <p className="text-sm">
-              Enter the commercially approved rate, not an estimate. 100 basis
-              points = 1%. This affects future orders only; prior purchase terms
-              remain frozen.
+              Commission is 10% after confirmed processing fees. This applies to future orders.
             </p>
-            <label className="block">
-              Approved commission (basis points)
-              <input
-                className="field"
-                type="number"
-                min={1000}
-                max={1000}
-                step={1}
-                required
-                value={bps}
-                onChange={(e) => setBps(e.target.value)}
-              />
-            </label>
             <label className="block">
               Approved terms version / reference
               <input
@@ -451,11 +425,12 @@ export function ProgramAdmin() {
             </label>
             <button
               className="btn btn-outline"
-              disabled={!approved || bps === ""}
+              disabled={!approved || version.trim().length < 3}
               onClick={() =>
                 void act(() =>
                   approveProgramTerms({
                     data: {
+                    owner,
                       enabled,
                       commissionBps: 1000,
                       termsVersion: version,

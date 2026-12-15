@@ -5287,6 +5287,15 @@ export type Database = {
         };
         Returns: boolean;
       };
+      stripe_connect_candidate_parity: {
+        Args: Record<never, never>;
+        Returns: {
+          snapshot_payout_ready: boolean;
+          candidate_state: string;
+          trainer_count: number;
+          last_observed_at: string | null;
+        }[];
+      };
       observe_stripe_v2_account: {
         Args: {
           p_account_id: string;

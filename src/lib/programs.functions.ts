@@ -128,7 +128,7 @@ export const reviewFitnessProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: id,
         editionId: id,
         status: z.enum(["approved", "rejected", "revoked"]),
         note: z.string().max(2000),
@@ -136,6 +136,7 @@ export const reviewFitnessProgram = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("review_fitness_program", {
       p_edition: data.editionId,
       p_status: data.status,
@@ -148,10 +149,11 @@ export const moderateFitnessProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ id, blocked: z.boolean(), note: z.string().min(3).max(2000) })
+      .object({ owner: id, id, blocked: z.boolean(), note: z.string().min(3).max(2000) })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("moderate_fitness_program", {
       p_id: data.id,
       p_blocked: data.blocked,
@@ -164,7 +166,7 @@ export const grantExternalProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: id,
         editionId: id,
         memberId: id,
         reference: z.string().min(8).max(500),
@@ -174,6 +176,7 @@ export const grantExternalProgram = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("grant_external_program", {
       p_edition: data.editionId,
       p_member: data.memberId,
@@ -186,9 +189,10 @@ export const grantExternalProgram = createServerFn({ method: "POST" })
 export const requestProgramRefund = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ orderId: id, reason: z.string().min(3).max(1000) }).parse(d),
+    z.object({ owner: id, orderId: id, reason: z.string().min(3).max(1000) }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("request_program_refund", {
       p_order: data.orderId,
       p_reason: data.reason,
@@ -200,7 +204,7 @@ export const approveProgramTerms = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({
+      .object({ owner: id,
         enabled: z.boolean(),
         commissionBps: z.literal(1000),
         termsVersion: z.string().trim().min(3).max(120),
@@ -209,6 +213,7 @@ export const approveProgramTerms = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const { runtimeEnv } = await import("./runtime-env.server");
     if (runtimeEnv("PROGRAM_TERMS_OWNER_ID") !== context.userId)
       throw new Error("Only the configured owner can approve commercial terms");
@@ -225,7 +230,10 @@ export const approveProgramTerms = createServerFn({ method: "POST" })
   });
 export const getProgramCommercialTerms = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: id }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const role = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
@@ -310,9 +318,10 @@ export const registerProgramImage = createServerFn({ method: "POST" })
 export const reviewProgramImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ id, status: z.enum(["approved", "rejected"]) }).parse(d),
+    z.object({ owner: id, id, status: z.enum(["approved", "rejected"]) }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("review_program_image", {
       p_id: data.id,
       p_status: data.status,
@@ -337,7 +346,10 @@ export const reportProgramUsage = createServerFn({ method: "POST" })
   });
 export const getProgramAdminReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: id }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the review desk again.");
     const r = await context.supabase.rpc("program_admin_report");
     if (r.error) throw new Error(r.error.message);
     const { runtimeEnv } = await import("./runtime-env.server");

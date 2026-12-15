@@ -94,7 +94,7 @@ it("opens a newly authorized PDF inline, leaves completion untouched, and closes
     screen.getByRole("link", { name: "Open PDF in a new tab" }),
   ).toHaveAttribute("rel", "noopener noreferrer");
   expect(fixture.signed).toHaveBeenCalledWith({
-    data: { editionId: "edition", assetId: "first", disposition: "view" },
+    data: { owner: "member", editionId: "edition", assetId: "first", disposition: "view" },
   });
   expect(fixture.complete).not.toHaveBeenCalled();
   expect(screen.getByText(/print it from your device/)).toBeInTheDocument();
@@ -124,7 +124,7 @@ it("downloads with a separate attachment authorization and suppresses the referr
     }),
   );
   expect(fixture.signed).toHaveBeenCalledWith({
-    data: { editionId: "edition", assetId: "second", disposition: "download" },
+    data: { owner: "member", editionId: "edition", assetId: "second", disposition: "download" },
   });
   expect(
     screen.queryByRole("region", { name: "Private PDF viewer" }),

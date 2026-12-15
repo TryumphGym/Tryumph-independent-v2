@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   approveCreatorTerms,
@@ -6,38 +7,43 @@ import {
   moderateCreatorOffer,
   requestCreatorRefund,
 } from "@/lib/creator.functions";
-export function CreatorAdmin() {
-  const [report, setReport] = useState<Awaited<
-      ReturnType<typeof getCreatorAdminReport>
-    > | null>(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [reason, setReason] = useState(""),
-    [version, setVersion] = useState(""),
-    [enabled, setEnabled] = useState(false),
-    [approved, setApproved] = useState(false);
-  const load = () =>
-    void getCreatorAdminReport()
-      .then((r) => {
-        setReport(r);
-        setError("");
-      })
-      .catch(() =>
-        setError(
-          "Membership administration unavailable. Administrator access and the staging schema are required.",
-        ),
-      );
-  useEffect(load, []);
+export function CreatorAdmin({ owner }: { owner: string }) {
+  return <CreatorAdminForOwner key={owner} owner={owner} />;
+}
+function CreatorAdminForOwner({ owner }: { owner: string }) {
+  const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState("");
+  const [version, setVersion] = useState("");
+  const [enabled, setEnabled] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const mounted = useRef(false);
+  const working = useRef(false);
+  const membership = useQuery({
+    queryKey: ["admin-memberships", owner],
+    queryFn: ({ signal }) => getCreatorAdminReport({ data: { owner }, signal }),
+    gcTime: 0,
+    retry: false,
+  });
+  const report = membership.isSuccess ? membership.data : null;
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const act = async (fn: () => Promise<unknown>) => {
+    if (!report || working.current || membership.isFetching) return;
+    working.current = true;
     setBusy(true);
     try {
       await fn();
-      load();
+      if (!mounted.current) return;
+      setApproved(false);
       toast.success("Membership action recorded");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Action failed");
+      await membership.refetch();
+    } catch {
+      if (mounted.current) toast.error("Membership action could not be confirmed. Refresh and try again.");
     } finally {
-      setBusy(false);
+      working.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
   return (
@@ -45,9 +51,11 @@ export function CreatorAdmin() {
       <h2 className="text-xl font-bold">
         Optional memberships · review and payments
       </h2>
-      {error && <p role="alert">{error}</p>}
-      <button className="btn btn-outline" onClick={load}>
-        Refresh memberships
+      {membership.isFetching && <p role="status">Loading membership administration…</p>}
+      {membership.isError && <p role="alert">Could not load membership administration.</p>}
+      <button type="button" className="btn btn-outline" disabled={busy || membership.isFetching}
+        onClick={() => void membership.refetch()}>
+        {membership.isError ? "Retry membership administration" : "Refresh memberships"}
       </button>
       {report && (
         <>
@@ -64,8 +72,9 @@ export function CreatorAdmin() {
             separately required.
           </p>
           {report.ownerCanApprove && (
-            <fieldset disabled={busy} className="space-y-2">
-              <legend className="font-bold">Owner commercial approval</legend>
+            <details className="rounded border p-3">
+              <summary className="cursor-pointer font-bold">Owner commercial approval</summary>
+              <fieldset disabled={busy || membership.isFetching} className="mt-3 space-y-2">
               <p>
                 Trainer 90% / platform 10% for standard tiers, and trainer 80% /
                 platform 20% for tiers with included lives. Both apply after actual
@@ -105,6 +114,7 @@ export function CreatorAdmin() {
                   void act(() =>
                     approveCreatorTerms({
                       data: {
+                        owner,
                         enabled,
                         commissionBps: 1000,
                         termsVersion: version,
@@ -115,9 +125,10 @@ export function CreatorAdmin() {
               >
                 Save owner approval
               </button>
-            </fieldset>
+              </fieldset>
+            </details>
           )}
-          <label className="block">
+          {!!(report.offers.length || report.receipts.length) && <label className="block">
             Moderation / refund reason
             <textarea
               className="field"
@@ -125,10 +136,11 @@ export function CreatorAdmin() {
               maxLength={1000}
               onChange={(e) => setReason(e.target.value)}
             />
-          </label>
+          </label>}
           <h3 className="font-bold">Offers</h3>
+          {!report.offers.length && <p>No membership offers to review.</p>}
           {report.offers.map((o) => (
-            <div key={o.trainer_id} className="border-t py-3">
+            <div key={o.trainer_id} className="min-w-0 break-words border-t py-3">
               <p>
                 {o.title} · Trainer {o.trainer_id} · $
                 {(o.price_cents / 100).toFixed(2)}/month ·{" "}
@@ -136,11 +148,12 @@ export function CreatorAdmin() {
               </p>
               <button
                 className="btn btn-outline"
-                disabled={busy || reason.trim().length < 3}
+                disabled={busy || membership.isFetching || reason.trim().length < 3}
                 onClick={() =>
                   void act(() =>
                     moderateCreatorOffer({
                       data: {
+                        owner,
                         trainerId: o.trainer_id,
                         blocked: !o.blocked,
                         reason,
@@ -156,8 +169,9 @@ export function CreatorAdmin() {
             </div>
           ))}
           <h3 className="font-bold">Paid invoice receipts</h3>
+          {!report.receipts.length && <p>No paid membership invoices.</p>}
           {report.receipts.map((r) => (
-            <div key={r.id} className="border-t py-3">
+            <div key={r.id} className="min-w-0 break-words border-t py-3">
               <p>
                 {r.invoice_id} · ${(r.price_cents / 100).toFixed(2)} gross · $
                 {(r.fee_cents / 100).toFixed(2)} actual fees · $
@@ -167,14 +181,14 @@ export function CreatorAdmin() {
               <button
                 className="btn btn-outline"
                 disabled={
-                  busy ||
+                  busy || membership.isFetching ||
                   reason.trim().length < 3 ||
                   r.refunded_cents >= r.price_cents ||
                   r.refund_pending
                 }
                 onClick={() =>
                   void act(() =>
-                    requestCreatorRefund({ data: { receiptId: r.id, reason } }),
+                    requestCreatorRefund({ data: { owner, receiptId: r.id, reason } }),
                   )
                 }
               >

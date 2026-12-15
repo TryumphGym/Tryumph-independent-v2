@@ -95,7 +95,7 @@ it("withholds preview and approval for quarantined PDFs and opens a clean previe
   expect(open).toHaveBeenCalledOnce();
   expect(tab.opener).toBeNull();
   expect(tab.location.replace).not.toHaveBeenCalled();
-  expect(fixture.preview).toHaveBeenCalledWith({ data: { id: "ready" } });
+  expect(fixture.preview).toHaveBeenCalledWith({ data: { id: "ready", owner: "reviewer" } });
   completePreview("https://storage.example/signed");
   await waitFor(() =>
     expect(tab.location.replace).toHaveBeenCalledWith(

@@ -561,13 +561,13 @@
   },
   "Protected video playback": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Complete",
-    "backend": "Protected-path checks implemented",
-    "local": "Locally verified in part",
+    "implementation": "Fully implemented",
+    "frontend": "Program and subscriber players use authorized private grants with retry, expiry and account-switch handling.",
+    "backend": "Issuer validates the approved asset, requesting viewer and current entitlement, uses the separated verified Bunny library and signs only bounded media URLs. The delivery gate remains disabled.",
+    "local": "Isolated SDK signing, program playback, stale viewer, expiration and forged Storage grant tests pass.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Unsigned fixture URLs denied. Entitled playback and full raw URL matrix remain open."
+    "remaining": "Separately approve hosted entitled playback, expiry and raw CDN playlist and segment probes."
   },
   "Raw storage and CDN access denial": {
     "origin": "Existing",
@@ -644,7 +644,7 @@
     "implementation": "Partially implemented",
     "frontend": "Current flow remains v1",
     "backend": "Offline contract only",
-    "local": "Locally verified",
+    "local": "Locally verified Mocked v1 onboarding reuses the stored account, fails closed on an unreadable mapping and reads the canonical mapping again after concurrent creation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Pinned Endive request and response shapes are confirmed in official docs and offline contract tests. Existing v1 account IDs and behavior still require separately approved sandbox parity."
@@ -681,13 +681,13 @@
   },
   "LiveKit two-participant attendance": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Locally verified in part Concurrent signed webhook deliveries and replay passed with isolated synthetic fixtures and active-participant checks.",
+    "implementation": "Fully implemented",
+    "frontend": "The existing QA room and private classroom preserve owner-scoped joins and reconnect feedback.",
+    "backend": "Signed attendance checks active media state. The private path forwards only active identities, and the QA attendance-only path writes to the isolated room/user ledger before any billing or recording action.",
+    "local": "Concurrent signed deliveries for two synthetic participants, replay, foreign room denial and private active/non-active membership pass with mocked provider responses.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Approved hosted capacity and recovery evidence."
+    "remaining": "Verify simultaneous browser connections, reconnect evidence and separately approved paid/private scenarios in hosted QA."
   },
   "Backup and restore": {
     "origin": "Existing",
@@ -2282,13 +2282,13 @@
   },
   "Campaign management": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing drafts and eligibility review plus founder schedule, limit and disable controls.",
-    "backend": "Service-only configuration tied to the reviewed draft revision.",
-    "local": "Focused Spotlight component, server authorization and isolated PostgreSQL acceptance.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio supports creating, editing, cancelling and reporting on drafts. Administrator eligibility review and founder inventory scheduling and disablement have recovery paths.",
+    "backend": "Draft changes and moderation are actor-bound. Package and draft review writes require the exact revision; scheduled no-charge delivery tracks reviewed eligibility, start and end times, allowed inventory, and revocation.",
+    "local": "Trainer/admin recovery, stale draft rejection, owner-scoped SQL placement delivery and revocation regressions passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Hosted schedule and revocation acceptance, paid campaign fulfillment and approved terms remain open."
+    "remaining": "Hosted schedule and revocation acceptance require isolated QA approval. Paid fulfillment and approved commercial terms are tracked separately."
   },
   "Eligibility controls": {
     "origin": "Existing",
@@ -2912,23 +2912,23 @@
   },
   "Appropriate keyboard navigation": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
-    "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed. Desktop and compact primary navigation focus the destination after keyboard activation. Tablet sign-in preserves keyboard focus and fits the viewport. Private session dialogs use the shared focus trap and restore keyboard focus after leaving.",
+    "implementation": "Fully implemented",
+    "frontend": "Skip links, route-change focus, compact section selectors, keyboard-scrollable regions and private session dialogs support keyboard operation and focus restoration.",
+    "backend": "Account and role checks remain enforced independently of keyboard controls.",
+    "local": "Desktop and mobile Chromium traverse public navigation, Creator Studio calendar and Founder HQ section controls. Private session component tests verify the dialog isolates background controls and restores focus on leave.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+    "remaining": "Repeat representative hosted role journeys and assistive-technology acceptance."
   },
   "Readable text and contrast": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Labeled discovery controls, workout modifications and keyboard-native elements in reviewed pages. Shared blue accent states and red destructive controls use a dark foreground. Open menu triggers retain a solid accent background.",
-    "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Desktop and mobile Chromium verified forced-colors focus, selected controls, gradient fallbacks and at least 4.5:1 contrast for the shared accent and destructive text styles, including translucent destructive hover states.",
+    "implementation": "Fully implemented",
+    "frontend": "Shared body text, secondary text, status colors, destructive controls, focus indicators, native dark inputs and readable placeholders remain distinguishable on the product surfaces.",
+    "backend": "Shared theme tokens are used across route, Studio and Founder HQ controls.",
+    "local": "Desktop and mobile Chromium measure normal text contrast at 4.5:1 and field and focus boundaries at 3:1. Forced-colors, role status and selected control regressions retain keyboard visibility.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
+    "remaining": "Confirm representative authenticated and provider-hosted screens during hosted accessibility acceptance."
   },
   "Appropriate accessible workout information": {
     "origin": "Existing",
@@ -4482,33 +4482,33 @@
   },
   "Account verification": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
-    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
-    "local": "Stripe v2 mock route and observation tests",
+    "implementation": "Fully implemented",
+    "frontend": "The isolated founder workspace compares recorded payout readiness with the latest v2 observations for currently mapped accounts.",
+    "backend": "The QA thin endpoint verifies signatures, sandbox mode and expected context. It re-reads the mapped account from the SDK and keeps candidate observations outside payout routing.",
+    "local": "Signed fixture coverage rejects foreign and invalid events, exercises retry and duplicates, and verifies the founder-only report does not reveal IDs or change readiness.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+    "remaining": "Separate sandbox approval for signed thin and snapshot delivery, recipient account onboarding, mapped-account parity and payout-readiness cutover. Existing routing stays on v1."
   },
   "Capability requirements": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
-    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
-    "local": "Stripe v2 mock route and observation tests",
+    "implementation": "Fully implemented",
+    "frontend": "The parity view distinguishes ready, restricted, closed and unobserved candidate states alongside recorded payout readiness.",
+    "backend": "An applied recipient configuration and both active transfer and payout capabilities are required before the candidate records ready. Missing properties and closed accounts cannot look ready.",
+    "local": "Mock Stripe SDK and database regressions cover missing capabilities, restricted transitions, closure and stale account mappings.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+    "remaining": "Separate sandbox approval for signed thin and snapshot delivery, recipient account onboarding, mapped-account parity and payout-readiness cutover. Existing routing stays on v1."
   },
   "Account lifecycle handling": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
-    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
-    "local": "Stripe v2 mock route and observation tests",
+    "implementation": "Fully implemented",
+    "frontend": "Recorded candidate lifecycle changes are visible for current trainer mappings in isolated Founder HQ.",
+    "backend": "The namespaced event journal records mapped account creation/update, capability restrictions and verified closure. A deleted state is terminal, out-of-order snapshots cannot reopen it and unlinking excludes the obsolete result from the parity report.",
+    "local": "Signed replay, transient retrieval failure, closure, stale updates and mapping-change tests exercise the journal and its role-scoped report without Stripe calls.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+    "remaining": "Separate sandbox approval for signed thin and snapshot delivery, recipient account onboarding, mapped-account parity and payout-readiness cutover. Existing routing stays on v1."
   },
   "Existing financial ledger compatibility": {
     "origin": "Existing",
@@ -5773,7 +5773,7 @@
   "Clear error messages": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
+    "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Studio calendar reports confirmed write failures, and the program and membership desks can retry unavailable data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
     "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds.",
     "hosted": "Hosted verified in part",
@@ -6482,13 +6482,13 @@
   },
   "Private media and file access": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Private PDF review and owned progress galleries are present behind gates.",
-    "backend": "Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows. Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
-    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed. Program demonstration and reviewer preview grants now validate the exact configured Storage origin, object and expiry before returning a URL.",
+    "implementation": "Fully implemented",
+    "frontend": "Progress photos, signed workout media and private PDFs use account-scoped viewers. Program reviewers get explicit loading, retry and empty states.",
+    "backend": "Private grants check exact owner intent, object, origin and expiry. Program PDF delivery requires entitlement, a currently approved object version, independent clean scanning and the existing delivery gate.",
+    "local": "Local PDF and photo tests cover mismatched owners, wrong origin or object, expired links, scanner/reviewer permissions, paid entitlement and denied access.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish authorized media provider, scanning and entitlement acceptance."
+    "remaining": "Hosted protected media signing, scanner and PDF delivery acceptance require their own approved window."
   },
   "Proceed under the planning assumption that Stripe Accounts v2 compatibility will be required rather than waiting for Stripe Support": {
     "origin": "Existing",
@@ -6905,7 +6905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account, community, programs and private coaching distinguish public and signed-in workflows. Wallet balances and ledger require the current account, while public pricing links to sign-in.",
     "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points. Membership checkout, renewals, portal and private payment reads reject a different account before provider work. Room grants, recording intents and checkout links remain tied to the requesting account.",
-    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes. Mocked cases confirm stale membership requests and private payment reads perform no operation. A pending card form or a delayed payment client after a viewer switch cannot trigger payment confirmation.",
+    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes. Mocked cases confirm stale membership requests and private payment reads perform no operation. A pending card form or a delayed payment client after a viewer switch cannot trigger payment confirmation. PDF preview, registration and delivery, payout setup and reads, and founder campaign and program actions reject stale expected accounts before service work.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish the remaining per-surface public/authenticated matrix."
@@ -7313,7 +7313,7 @@
   "Useful loading states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility.",
+    "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility. Program and membership administration and the Studio calendar announce reads and retries.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
     "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records.",
     "hosted": "Pending hosted acceptance",
@@ -7542,23 +7542,23 @@
   },
   "Server-side authorization": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "UI exposes only account- and role-scoped actions but server checks independently.",
-    "backend": "Money, private media, journals, deletion review and live paths use dedicated role checks, protected RPCs, RLS and provider gates.",
-    "local": "Local denial regressions include QA room foreign room, Stripe unsupported events, private program assets, coaching and deletion review.",
+    "implementation": "Fully implemented",
+    "frontend": "Private actions across member, trainer and admin screens carry the expected active account. Review and payout views distinguish denial and recoverable errors.",
+    "backend": "RLS, independent review, registered-session middleware, owner-bound grant/checkout endpoints, trainer calendar guards and explicit administrator checks enforce permissions independently of the UI.",
+    "local": "Regressions deny stale admin intentions before service RPCs and test authenticated negative cases across attendance, private media, payments, calendar, coaching and account deletion.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Complete candidate-level hosted negative role matrix without relaxing safeguards."
+    "remaining": "Hosted candidate-level cross-role negative matrix remains pending."
   },
   "Do not weaken existing safeguards to make tests pass": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "UI exposes only account- and role-scoped actions but server checks independently.",
-    "backend": "Money, private media, journals, deletion review and live paths use dedicated role checks, protected RPCs, RLS and provider gates.",
-    "local": "Local denial regressions include QA room foreign room, Stripe unsupported events, private program assets, coaching and deletion review.",
+    "implementation": "Fully implemented",
+    "frontend": "Display states and retry paths report denial or unavailability while keeping restricted controls inaccessible.",
+    "backend": "Existing RLS, independent PDF review, checkout, provider and privacy gates remain in force. The calendar trigger checks ownership before reading booking conflicts and founder parity is read-only with an exact QA identity check.",
+    "local": "Regression fixtures verify unauthorized and synthetic cases without disabling RLS or calling live providers. Full integration CI validates the local migration chain and existing negative tests.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Complete candidate-level hosted negative role matrix without relaxing safeguards."
+    "remaining": "Repeat the candidate-level hosted negative cases once a separate QA rollout is approved."
   },
   "Do not independently approve legal obligations or claim legal compliance without appropriate verification": {
     "origin": "Existing",
@@ -7863,7 +7863,7 @@
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states.",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states. Stripe onboarding returns directly to Earnings & Payouts. Account-scoped reads share one query across Studio analytics and earnings, and status and setup errors have recovery states.",
     "backend": "Credential and class management reads are scoped to the current trainer. Trainer APIs bind class operations and private rosters to the active expected owner.",
     "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch. Trainer calendar component and SQL tests verify server-confirmed availability, failed writes, stale account denial and preservation of pending private reservations. Existing labels are read only for confirmed rows.",
     "hosted": "Pending hosted acceptance",
@@ -7883,7 +7883,7 @@
   "Appropriate empty states": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data.",
+    "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Program and membership review panels and calendar show empty states only after a confirmed read.",
     "backend": "Fetch state and authorization differ by surface.",
     "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Founder operational earnings, disputes, refund and private booking queues display their own empty state after successful load.",
     "hosted": "Pending hosted acceptance",
@@ -7923,7 +7923,7 @@
   "Excessive visible controls": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Discovery uses disclosures and Studio subnavigation to reduce visible choices.",
+    "frontend": "Discovery uses disclosures and Studio subnavigation to reduce visible choices. Founder review desks collapse financial reports and commercial approval and hide controls irrelevant to an empty queue.",
     "backend": "Existing feature flags hide restricted surfaces.",
     "local": "Source reviewed",
     "hosted": "Pending hosted acceptance",
@@ -7953,7 +7953,7 @@
   "Cluttered interfaces": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared cards and disclosures are used across discovery and Studio.",
+    "frontend": "Shared cards and disclosures are used across discovery and Studio. Calendar uses a wrapping mobile list, with the month grid available on demand.",
     "backend": "Large workflow blocks still use route-specific presentations.",
     "local": "Source reviewed",
     "hosted": "Pending hosted acceptance",

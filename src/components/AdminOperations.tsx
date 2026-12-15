@@ -1,3 +1,4 @@
+import { StripeConnectParity } from "./StripeConnectParity";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getOperations } from "@/lib/admin-operations.functions";
@@ -75,6 +76,7 @@ function OperationsForOwner({ owner }: { owner: string }) {
       {operations.isError && <p role="alert">Could not load payment operations.</p>}
       {dispatching && <p role="status">Checking queued refunds…</p>}
       {feedback && <p role={feedback.failed ? "alert" : "status"}>{feedback.text}</p>}
+      {data?.stripeConnectParityAvailable && <StripeConnectParity owner={owner} />}
       {data && <>
         {data.refundsPaused && <p role="status">Refund dispatch is paused. Queued jobs are retained.</p>}
         <QueueSection title="Refund requests" empty="No refund requests.">

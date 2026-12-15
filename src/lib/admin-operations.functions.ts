@@ -49,8 +49,10 @@ export const getOperations = createServerFn({ method: "POST" })
       ]);
     for (const result of [earnings, refunds, disputes, balances, shutdowns])
       if (result.error) throw new Error("Unable to read operational records");
+    const { stripeConnectParityVisible } = await import("./stripe-connect-parity.server");
     const { qaRefundDispatchPaused } = await import("./refunds.server");
     return {
+      stripeConnectParityAvailable: stripeConnectParityVisible(context.userId),
       refundsPaused: qaRefundDispatchPaused(),
       earnings: earnings.data ?? [],
       refunds: refunds.data ?? [],

@@ -377,7 +377,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
       {hqTab === "operations" && <div id="hq-operations" tabIndex={-1} className="scroll-mt-24" aria-label="Payments and operations">{me && <AdminOperations owner={me} />}</div>}
       {hqTab === "growth" && <AdminAnnouncements />}
       {hqTab === "safety" && <div id="hq-safety" tabIndex={-1} className="scroll-mt-24" aria-label="Safety reports"><AdminSafetyCenter /></div>}
-      {hqTab === "creators" && <><ProgramAdmin /><CreatorAdmin /><CreatorResourcesAdmin /><CreatorPriceBounds /></>}
+      {hqTab === "creators" && me && <><ProgramAdmin owner={me} /><CreatorAdmin owner={me} /><CreatorResourcesAdmin /><CreatorPriceBounds /></>}
       {hqTab === "growth" && <SpotlightAdmin />}
       {hqTab === "safety" && <CommunitySafetyAdmin />}
       {hqTab === "reviews" && me && <MemberEducationDesk key={me} userId={me} editorView />}
