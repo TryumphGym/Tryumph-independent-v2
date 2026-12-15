@@ -337,7 +337,7 @@ it.each(["valid", "foreign origin", "wrong path", "late expiry"] as const)(
       access_expires_at: new Date(deadline).toISOString(),
     }], error: null }).mockResolvedValueOnce({ data: "usage", error: null });
     f.single.mockResolvedValueOnce({ data: { id: guid, title: "Demo", minutes: 20 }, error: null });
-    const origin = scenario === "foreign origin" ? "https://foreign.example.invalid" : f.env.SUPABASE_URL;
+    const origin = scenario === "foreign origin" ? "https://foreign.example.invalid" : f.env["SUPABASE_URL"];
     const grantPath = scenario === "wrong path" ? "trainer/foreign.png" : "trainer/demo%20image.png";
     const expiry = Math.floor(Date.now() / 1000) + (scenario === "late expiry" ? 90 : 45);
     const body = Buffer.from(JSON.stringify({ exp: expiry })).toString("base64url");

@@ -684,7 +684,7 @@
     "implementation": "Partially implemented",
     "frontend": "Partial",
     "backend": "Partial",
-    "local": "Locally verified in part",
+    "local": "Locally verified in part Concurrent signed webhook deliveries and replay passed with isolated synthetic fixtures and active-participant checks.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approved hosted capacity and recovery evidence."
@@ -1151,13 +1151,13 @@
   },
   "Attendance verification": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "QA attendance room with camera and microphone disabled",
-    "backend": "Verified signed events, current provider presence and idempotent journal",
-    "local": "Locally verified",
+    "implementation": "Fully implemented",
+    "frontend": "Room entry and reconnection use owner-scoped access. Group admission and private-session delivery depend on verified server attendance rather than a reservation or token request.",
+    "backend": "The signed webhook rechecks active provider presence in a recognized room. A signalling-only or disconnected participant cannot consume admission or satisfy the two-person attendance rule. Scheduled recovery and post-payment permissions use the same active-presence filter. The isolated room writes only its idempotent QA attendance ledger.",
+    "local": "Signed QA webhook tests cover two concurrent synthetic participants, replay, foreign-room denial and zero billing or recording calls. Attendance handler tests cover invalid room IDs, pre-connection and disconnect, verified group access and simultaneous private presence. Existing database and mocked private billing tests cover idempotent consumption and settlement.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Two distinct signed QA joins recorded. Simultaneous presence, reconnect and financial acceptance remain open."
+    "remaining": "Separately verify concurrent connections and reconnect in the hosted isolated room. Financial acceptance requires a separate approved sandbox window."
   },
   "Workout descriptions": {
     "origin": "Existing",

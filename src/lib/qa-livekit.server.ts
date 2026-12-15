@@ -2,6 +2,7 @@ import type { UpdateParticipantOptions } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
 import { runtimeEnv } from "./runtime-env.server";
+import { activeLiveKitParticipantIds } from "./livekit-presence.server";
 
 const qaOrigin = "https://tryumph-qa.mackenzie-anne-ryan.workers.dev";
 const qaDatabase = "https://nrnivekaxbmkkpvyuwyp.supabase.co";
@@ -146,7 +147,7 @@ export async function recordQaLiveKitAttendance(
     key,
     secret,
   ).listParticipants(QA_LIVEKIT_ROOM);
-  if (!participants.some((participant) => participant.identity === identity))
+  if (!activeLiveKitParticipantIds(participants).includes(identity))
     return;
 
   const { error } = await supabaseAdmin

@@ -1,3 +1,4 @@
+import { activeLiveKitParticipantIds } from "./livekit-presence.server";
 import type Stripe from "stripe";
 import { createStripeClient } from "./stripe-client.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -172,11 +173,8 @@ export async function advancePrivateAttendance(
   if (saved.error) throw saved.error;
   if (intent.status === "succeeded") {
     await settlePrivateBalance(stripe, intent.id);
-    const current = await service.listParticipants(room);
-    if (
-      current.some((p) => p.identity === b.member_id) &&
-      current.some((p) => p.identity === b.trainer_id)
-    ) {
+    const current = activeLiveKitParticipantIds(await service.listParticipants(room));
+    if (current.includes(b.member_id) && current.includes(b.trainer_id)) {
       const access = await supabaseAdmin
         .from("private_session_access")
         .select("status")
@@ -211,12 +209,8 @@ export async function advancePresentPrivateSessions() {
   for (const b of bookings.data) {
     const room = `oneonone-${b.trainer_id}-${b.day}-${b.time}`;
     try {
-      const present = await service.listParticipants(room);
-      await advancePrivateAttendance(
-        room,
-        present.map((p) => p.identity),
-        service,
-      );
+      const present = activeLiveKitParticipantIds(await service.listParticipants(room));
+      await advancePrivateAttendance(room, present, service);
     } catch (error) {
       if ((error as { code?: string }).code !== "not_found")
         console.error("Private attendance maintenance will retry", error);

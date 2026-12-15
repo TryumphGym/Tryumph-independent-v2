@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { AccessToken, TokenVerifier } from "livekit-server-sdk";
+import { AccessToken, ParticipantInfo_State, TokenVerifier } from "livekit-server-sdk";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const f = vi.hoisted(() => ({
@@ -86,7 +86,7 @@ beforeEach(() => {
     STRIPE_AUTO_RECONCILE_TRANSFERS: "false",
     STRIPE_RECONCILIATION_ENABLED: "false",
   };
-  f.listParticipants.mockResolvedValue([{ identity }]);
+  f.listParticipants.mockResolvedValue([{ identity, state: ParticipantInfo_State.ACTIVE }]);
   f.from.mockReturnValue({ upsert: f.upsert });
   f.upsert.mockResolvedValue({ error: null });
 });
@@ -172,6 +172,8 @@ it("ignores signed foreign rooms, egress, and unrelated identities before provid
 
 it("records only current signed QA attendance with an idempotent insert", async () => {
   f.listParticipants.mockResolvedValueOnce([]);
+  f.listParticipants.mockResolvedValueOnce([{ identity, state: ParticipantInfo_State.JOINED }]);
+  expect((await deliver(QA_LIVEKIT_ROOM)).status).toBe(200);
   expect((await deliver(QA_LIVEKIT_ROOM)).status).toBe(200);
   expect(f.from).not.toHaveBeenCalled();
 
@@ -321,7 +323,7 @@ it("allows a configured QA member only in the fixed attendance room", async () =
     canPublish: false,
     roomRecord: false,
   });
-  f.listParticipants.mockResolvedValue([{ identity: member }]);
+  f.listParticipants.mockResolvedValue([{ identity: member, state: ParticipantInfo_State.ACTIVE }]);
   expect(
     (await deliver(QA_LIVEKIT_ROOM, "participant_joined", member)).status,
   ).toBe(200);
@@ -337,4 +339,23 @@ it("allows a configured QA member only in the fixed attendance room", async () =
     ),
   ).rejects.toThrow();
   expect(f.billedAttendance).not.toHaveBeenCalled();
+});
+
+it("accepts concurrent active QA participants and replays only into the attendance ledger", async () => {
+  const member = "00000000-0000-4000-8000-000000000001";
+  f.env["LIVEKIT_QA_ATTENDANCE_MEMBER_ID"] = member;
+  f.listParticipants.mockResolvedValue([identity, member].map((participant) => ({
+    identity: participant, state: ParticipantInfo_State.ACTIVE,
+  })));
+  const joined = (participant: string) => deliver(QA_LIVEKIT_ROOM, "participant_joined", participant);
+  const responses = await Promise.all([joined(identity), joined(member), joined(member)]);
+  expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
+  expect(f.from.mock.calls).toEqual(Array.from({ length: 3 }, () => ["qa_livekit_attendance"]));
+  for (const participant of [identity, member])
+    expect(f.upsert).toHaveBeenCalledWith(
+      { room_name: QA_LIVEKIT_ROOM, user_id: participant },
+      { onConflict: "room_name,user_id", ignoreDuplicates: true },
+    );
+  expect(f.billedAttendance).not.toHaveBeenCalled();
+  expect(f.sendRecording).not.toHaveBeenCalled();
 });

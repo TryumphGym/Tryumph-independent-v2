@@ -9,6 +9,7 @@ import {
 } from "livekit-server-sdk";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
+import { activeLiveKitParticipantIds } from "./livekit-presence.server";
 
 export function roomService() {
   if (usesQaLiveKitIsolation()) throw new Error("QA permits attendance only");
@@ -39,12 +40,20 @@ export async function roomServiceForAttendance(
     : roomService();
 }
 
+const uuidPattern = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+const participantId = new RegExp(`^${uuidPattern}$`, "i");
+const liveRoom = new RegExp(`^live-(${uuidPattern})$`, "i");
+const privateRoom = new RegExp(
+  `^oneonone-${uuidPattern}-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}:[0-9]{2}$`, "i",
+);
+
 /** Called only after signing verification. Re-read provider presence before accepting attendance. */
 export async function handleVerifiedAttendance(room: string, identity: string) {
+  const live = liveRoom.exec(room);
+  if ((!live && !privateRoom.test(room)) || !participantId.test(identity)) return;
   const service = await roomServiceForAttendance(room, identity);
-  const participants = await service.listParticipants(room);
-  if (!participants.some((p) => p.identity === identity)) return;
-  const live = /^live-([0-9a-f-]{36})$/i.exec(room);
+  const participants = activeLiveKitParticipantIds(await service.listParticipants(room));
+  if (!participants.includes(identity)) return;
   if (live) {
     const session = await supabaseAdmin
       .from("live_sessions")
@@ -88,15 +97,8 @@ export async function handleVerifiedAttendance(room: string, identity: string) {
     });
     return;
   }
-  if (/^oneonone-/.test(room)) {
-    const { advancePrivateAttendance } =
-      await import("./private-payments.server");
-    await advancePrivateAttendance(
-      room,
-      participants.map((p) => p.identity),
-      service,
-    );
-  }
+  const { advancePrivateAttendance } = await import("./private-payments.server");
+  await advancePrivateAttendance(room, participants, service);
 }
 
 export async function enablePrivateParticipants(

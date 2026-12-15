@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { ParticipantInfo_State } from "livekit-server-sdk";
 import { beforeEach, describe, it, expect, vi } from "vitest";
 import type { RoomServiceClient } from "livekit-server-sdk";
 const f = vi.hoisted(() => ({
@@ -62,7 +63,7 @@ function service() {
     deleteRoom: vi.fn(),
     listParticipants: vi
       .fn()
-      .mockResolvedValue([{ identity: trainer }, { identity: member }]),
+      .mockResolvedValue([{ identity: trainer, state: ParticipantInfo_State.ACTIVE }, { identity: member, state: ParticipantInfo_State.ACTIVE }]),
   };
 }
 beforeEach(() => {

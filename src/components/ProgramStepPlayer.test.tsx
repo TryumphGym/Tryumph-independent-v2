@@ -247,7 +247,7 @@ it("replaces an existing credential when the same video's entitlement deadline s
   render(<ProgramStepPlayer owner="member-fixture" editionId="edition" step={step} onClose={() => {}} />);
   await flush();
   expect(screen.getByTestId("demo-media")).toHaveTextContent("original-grant");
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: step.variations![0].id } });
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: step.variations[0]!.id } });
   await flush();
   expect(screen.getByTestId("demo-media")).toHaveTextContent("shortened-grant");
 });
