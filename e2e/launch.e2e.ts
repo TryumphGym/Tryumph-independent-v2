@@ -77,6 +77,13 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   let liveChecks = 0;
   let certificationsUnavailable = true;
   let calendarUnavailable = true;
+  let playlist = "Fixture Strength Series";
+  const workout = {
+    id: "a1980000-0000-4000-8000-000000000012", user_id: id,
+    title: "Synthetic strength workout", category: "Strength", level: "Beginner",
+    minutes: 20, path: "fixture/example.mp4", equipment: "", pregnancy_safe: false,
+    review_status: "approved", review_note: "", access_scope: "public",
+  };
   await context.route("http://127.0.0.1:43179/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const headers = { "access-control-allow-origin": "*" };
@@ -92,6 +99,16 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
         : route.fulfill({ headers, json: liveChecks >= 3 });
     }
     if (pathname === "/rest/v1/rpc/trainer_is_eligible") return route.fulfill({ headers, json: true });
+    if (pathname === "/rest/v1/trainer_videos") {
+      if (route.request().method() === "PATCH") {
+        const url = new URL(route.request().url());
+        expect(url.searchParams.get("user_id")).toBe(`eq.${id}`);
+        expect(url.searchParams.get("playlist")).toBe("eq.Fixture Strength Series");
+        playlist = route.request().postDataJSON().playlist;
+        return route.fulfill({ headers, json: [{ id: workout.id }] });
+      }
+      return route.fulfill({ headers, json: [{ ...workout, playlist }] });
+    }
     if (pathname === "/rest/v1/trainer_busy") {
       expect(route.request().method()).toBe("GET");
       const day = new URL(route.request().url()).searchParams.get("day")?.slice(4);
@@ -144,6 +161,16 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   const monthGrid = calendar.getByRole("region", { name: "Availability by day" });
   await monthGrid.focus();
   await expect(monthGrid).toBeFocused();
+  await page.getByRole("button", { name: "Upload workout", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Your library (1)" })).toBeVisible();
+  await page.getByText("Organize workout playlists", { exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Rename playlist Fixture Strength Series" }).press("Enter");
+  const rename = page.getByRole("textbox", { name: "New name for Fixture Strength Series" });
+  await expect(rename).toBeFocused();
+  await rename.fill("Updated Strength Series");
+  await page.getByRole("button", { name: "Save playlist name" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Rename playlist Updated Strength Series" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your library (1)" })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 

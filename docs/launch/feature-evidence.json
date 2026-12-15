@@ -7865,7 +7865,7 @@
     "implementation": "Partially implemented",
     "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states. Stripe onboarding returns directly to Earnings & Payouts. Account-scoped reads share one query across Studio analytics and earnings, and status and setup errors have recovery states.",
     "backend": "Credential and class management reads are scoped to the current trainer. Trainer APIs bind class operations and private rosters to the active expected owner.",
-    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch. Trainer calendar component and SQL tests verify server-confirmed availability, failed writes, stale account denial and preservation of pending private reservations. Existing labels are read only for confirmed rows.",
+    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch. Trainer calendar component and SQL tests verify server-confirmed availability, failed writes, stale account denial and preservation of pending private reservations. Existing labels are read only for confirmed rows. Desktop and mobile fixtures verify a keyboard-only playlist rename, owner-bound write, focus restoration and preservation of the open organization panel after refresh.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete the remaining provider-dependent creator workflows and hosted acceptance."
@@ -7953,7 +7953,7 @@
   "Cluttered interfaces": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared cards and disclosures are used across discovery and Studio. Calendar uses a wrapping mobile list, with the month grid available on demand.",
+    "frontend": "Shared cards and disclosures are used across discovery and Studio. Calendar uses a wrapping mobile list, with the month grid available on demand. The workout editor groups optional gear, playlist and water-break controls in labelled sections.",
     "backend": "Large workflow blocks still use route-specific presentations.",
     "local": "Source reviewed",
     "hosted": "Pending hosted acceptance",
@@ -7965,7 +7965,7 @@
     "implementation": "Partially implemented",
     "frontend": "Future centralized shop remains gated, and restricted commerce actions indicate availability.",
     "backend": "Some incomplete feature workflows await provider or policy gates.",
-    "local": "Source reviewed",
+    "local": "Source reviewed The playlist preparation action is disabled without a name; activation opens the upload section and focuses the prepared field.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Confirm every shipped entry point has working actions or a clear disabled state."

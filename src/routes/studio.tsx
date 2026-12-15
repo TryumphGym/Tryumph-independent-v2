@@ -848,6 +848,7 @@ function Uploads() {
     };
     media.src = url;
     return () => {
+      media.onloadedmetadata = null;
       media.removeAttribute("src");
       URL.revokeObjectURL(url);
     };
@@ -856,6 +857,24 @@ function Uploads() {
   const [progress, setProgress] = useState(0);
   const [playlistName, setPlaylistName] = useState("");
   const [playlistBusy, setPlaylistBusy] = useState(false);
+  const [playlistPanelOpen, setPlaylistPanelOpen] = useState(false);
+  const [renameDraft, setRenameDraft] = useState<{ previous: string; name: string }>();
+  const renameButton = useRef<HTMLButtonElement | null>(null);
+  const renameInput = useRef<HTMLInputElement>(null);
+  const libraryHeading = useRef<HTMLHeadingElement>(null);
+  const uploadExtras = useRef<HTMLDetailsElement>(null);
+  const newPlaylistInput = useRef<HTMLInputElement>(null);
+  const [preparedPlaylist, setPreparedPlaylist] = useState(false);
+  useEffect(() => {
+    if (preparedPlaylist && f.playlist === "__new") {
+      if (uploadExtras.current) uploadExtras.current.open = true;
+      newPlaylistInput.current?.focus();
+      setPreparedPlaylist(false);
+    }
+  }, [preparedPlaylist, f.playlist]);
+  useEffect(() => {
+    if (renameDraft?.previous) renameInput.current?.focus();
+  }, [renameDraft?.previous]);
   const [libraryRevision,setLibraryRevision]=useState(0);
   const [libraryState,setLibraryState]=useState<"loading"|"error"|"ready">("loading");
   const vids=libraryState==="ready"?ownedVideos.filter(isLaunchWorkout):[];
@@ -882,6 +901,8 @@ function Uploads() {
         if (error || !data) {setLibraryState("error");return;}
         setOwnedVideos(data.map(v=>({...v,pregnancySafe:v.pregnancy_safe,reviewStatus:v.review_status,reviewNote:v.review_note,accessScope:v.access_scope,goals:goalsOf(v)})));
         setLibraryState("ready");
+      }, () => {
+        if (active) setLibraryState("error");
       });
     return()=>{active=false;};
   }, [me,libraryRevision]);
@@ -1052,7 +1073,7 @@ function Uploads() {
   };
   const playlistLock=useRef(false);
   async function mutateLibrary(run:()=>PromiseLike<{error:unknown;data?:unknown}>,message:string){
-    if(!me||activeAccount.current!==me||libraryState!=="ready"||playlistLock.current)return;
+    if(!me||activeAccount.current!==me||libraryState!=="ready"||playlistLock.current)return false;
     playlistLock.current=true;setPlaylistBusy(true);
     try{
       const auth=await supabase.auth.getUser();
@@ -1060,13 +1081,26 @@ function Uploads() {
       const result=await run();
       if(result.error||!Array.isArray(result.data)||!result.data.length)throw new Error("No owned rows changed");
       if(activeAccount.current===me){setLibraryRevision(n=>n+1);toast.success(message);}
-    }catch{if(activeAccount.current===me){toast.error("Could not confirm the workout library change. Refresh and retry.");setLibraryRevision(n=>n+1);}}
+      return activeAccount.current === me;
+    }catch{
+      if(activeAccount.current===me){toast.error("Could not confirm the workout library change. Refresh and retry.");setLibraryRevision(n=>n+1);}
+      return false;
+    }
     finally{playlistLock.current=false;if(activeAccount.current===me)setPlaylistBusy(false);}
   }
   const assignPlaylist=(video:TrainerVideo,playlist:string)=>mutateLibrary(()=>supabase.from("trainer_videos").update({playlist:playlist.trim()}).eq("id",video.id).eq("user_id",me!).select("id"),"Playlist updated; review status refreshed");
-  const renamePlaylist=(oldName:string,newName:string)=>{
-    if(!newName.trim()||oldName===newName.trim())return;
-    void mutateLibrary(()=>supabase.from("trainer_videos").update({playlist:newName.trim()}).eq("user_id",me!).eq("playlist",oldName).select("id"),"Playlist renamed; review status refreshed");
+  const renamePlaylist = async (previous: string, name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed || previous === trimmed) return;
+    const saved = await mutateLibrary(
+      () => supabase.from("trainer_videos").update({ playlist: trimmed })
+        .eq("user_id", me!).eq("playlist", previous).select("id"),
+      "Playlist renamed; review status refreshed",
+    );
+    if (saved) {
+      setRenameDraft(undefined);
+      libraryHeading.current?.focus();
+    }
   };
   const drop=(v:TrainerVideo)=>{
     if(!vids.some(row=>row.id===v.id)||!window.confirm("Remove this exact workout? Content in published programs may prevent removal."))return;
@@ -1075,8 +1109,8 @@ function Uploads() {
     void mutateLibrary(()=>supabase.from("trainer_videos").delete().eq("user_id",me!).eq("id",v.id).select("id"),"Workout removed from library");
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section className="card space-y-3 p-6">
+    <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+      <section className="card min-w-0 space-y-3 p-4 sm:p-6">
         <h2 className="text-xl font-bold">Upload a workout</h2>
         <label className="block text-sm">
           Video access
@@ -1096,10 +1130,6 @@ function Uploads() {
           secured Bunny library and cannot be converted from previously public
           videos.
         </p>
-        <p className="text-sm text-muted-foreground">
-          Choose your services. Sample workouts are optional; current
-          verification and payment eligibility are checked for paid offerings.
-        </p>
         {youthLocked && (
           <p className="rounded-lg bg-secondary p-3 text-sm text-warning">
             Youth Ambassador uploads are locked until the Tryumph team approves
@@ -1108,6 +1138,8 @@ function Uploads() {
         )}
         <input
           type="file"
+          aria-label="Workout video file"
+          disabled={busy}
           accept="video/*"
           className="field"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -1123,27 +1155,23 @@ function Uploads() {
         </p>
         <input
           className="field"
+          aria-label="Workout title"
           placeholder="Title"
           value={f.title}
           onChange={(e) => setF({ ...f, title: e.target.value })}
         />
         <textarea
           className="field"
+          aria-label="Workout description"
           placeholder="Workout description"
           maxLength={4000}
           value={f.description}
           onChange={(e) => setF({ ...f, description: e.target.value })}
         />
-        <input
-          className="field"
-          type="url"
-          placeholder="Spotify playlist link (optional)"
-          value={f.spotify}
-          onChange={(e) => setF({ ...f, spotify: e.target.value })}
-        />
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-3">
           <select
             className="field"
+            aria-label="Workout category"
             value={f.category}
             onChange={(e) => setF({ ...f, category: e.target.value })}
           >
@@ -1153,6 +1181,7 @@ function Uploads() {
           </select>
           <select
             className="field"
+            aria-label="Workout difficulty"
             value={f.level}
             onChange={(e) => setF({ ...f, level: e.target.value })}
           >
@@ -1163,13 +1192,24 @@ function Uploads() {
           <input
             type="number"
             className="field"
+            aria-label="Workout duration in minutes"
             value={f.minutes}
             onChange={(e) => setF({ ...f, minutes: e.target.value })}
             placeholder="min"
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2">
+        <details ref={uploadExtras} className="space-y-3 rounded-lg border p-3">
+          <summary className="cursor-pointer font-semibold">Workout details, equipment and playlist</summary>
+        <input
+          className="field"
+          type="url"
+          aria-label="Spotify playlist link (optional)"
+          placeholder="Spotify playlist link (optional)"
+          value={f.spotify}
+          onChange={(e) => setF({ ...f, spotify: e.target.value })}
+        />
+        <div className="grid gap-3">
+          <div>
             <label className="block">
               Intensity
               <select
@@ -1205,7 +1245,7 @@ function Uploads() {
               onChange={(goals) => setF({ ...f, goals })}
             />
           </div>
-          <div className="col-span-2 text-sm font-medium">
+          <div className="text-sm font-medium">
             Equipment used
             <p className="mt-1 text-xs font-normal text-muted-foreground">
               Select all equipment used. Each selected item can be required or
@@ -1217,6 +1257,7 @@ function Uploads() {
                 <button
                   type="button"
                   key={c}
+                  aria-pressed={f.gear.includes(c)}
                   className={`chip ${f.gear.includes(c) ? "chip-active" : ""}`}
                   onClick={() =>
                     setF({
@@ -1264,13 +1305,14 @@ function Uploads() {
                 </p>
               )}
           </div>
-          <div className="col-span-2 text-sm font-medium">
+          <div className="text-sm font-medium">
             Good for
             <div className="mt-1 flex flex-wrap gap-2">
               {FRIENDLY.map((c) => (
                 <button
                   type="button"
                   key={c}
+                  aria-pressed={f.friendly.includes(c)}
                   className={`chip ${f.friendly.includes(c) ? "chip-active" : ""}`}
                   onClick={() =>
                     setF({
@@ -1304,7 +1346,10 @@ function Uploads() {
         {f.playlist === "__new" && (
           <input
             className="field"
+            ref={newPlaylistInput}
+            aria-label="New playlist name"
             placeholder="New playlist name"
+            maxLength={120}
             value={f.newPl}
             onChange={(e) => setF({ ...f, newPl: e.target.value })}
           />
@@ -1318,6 +1363,11 @@ function Uploads() {
           />
           Pregnancy / prenatal focus (trainer-labeled; not medical clearance)
         </label>
+        </details>
+        <details className="space-y-3 rounded-lg border p-3">
+          <summary className="cursor-pointer font-semibold">
+            Optional water breaks{f.breaks && breakErr ? " · check timestamps" : ""}
+          </summary>
         <label className="block text-sm font-medium">
           Rest / water breaks
           <input
@@ -1327,12 +1377,13 @@ function Uploads() {
             onChange={(e) => setF({ ...f, breaks: e.target.value })}
           />
         </label>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Break length">
           Break length{" "}
           {BREAK_LENGTHS.map((n) => (
             <button
               key={n}
               type="button"
+              aria-pressed={f.breakSecs === n}
               className={`chip ${f.breakSecs === n ? "chip-active" : ""}`}
               onClick={() => setF({ ...f, breakSecs: n })}
             >
@@ -1341,7 +1392,7 @@ function Uploads() {
           ))}
         </div>
         {breakErr && f.breaks && (
-          <p className="text-sm text-destructive">{breakErr}</p>
+          <p role="alert" className="text-sm text-destructive">{breakErr}</p>
         )}
         <p className="text-xs text-muted-foreground">
           Rules: no breaks in the first 3 or last 2 minutes, and at least 5
@@ -1351,7 +1402,9 @@ function Uploads() {
           water breaks, your 50% share is calculated after payment-processing
           fees.
         </p>
+        </details>
         <button
+          type="button"
           className="btn btn-primary w-full"
           disabled={!f.title || !file || busy || (!!f.breaks && !!breakErr)}
           onClick={publish}
@@ -1359,62 +1412,70 @@ function Uploads() {
           {busy ? "Uploading…" : "Upload for review"}
         </button>
       </section>
-      <section className="card p-6">
-        <h2 className="text-xl font-bold">Your library {libraryState==="ready"?`(${vids.length})`:""}</h2>
+      <section className="card min-w-0 p-4 sm:p-6">
+        <h2 ref={libraryHeading} tabIndex={-1} className="text-xl font-bold">Your library {libraryState==="ready"?`(${vids.length})`:""}</h2>
         <button type="button" className="btn btn-outline mt-2" onClick={()=>setLibraryRevision(n=>n+1)}>Refresh workout library</button>
         {libraryState==="loading"&&<p role="status">Loading your workout library…</p>}
         {libraryState==="error"&&<p role="alert">Workout library unavailable. Use Refresh workout library to retry.</p>}
-        <div className="mt-4 rounded-lg border p-3 space-y-2">
-          <h3 className="font-semibold">Organize workout playlists</h3>
+        {libraryState === "ready" && <details
+          className="mt-4 min-w-0 rounded-lg border p-3 space-y-2"
+          open={playlistPanelOpen} onToggle={(event) => setPlaylistPanelOpen(event.currentTarget.open)}
+        >
+          <summary className="cursor-pointer font-semibold">Organize workout playlists</summary>
           <p className="text-xs text-muted-foreground">
-            Create a playlist by entering a name below, then assign your
-            existing workouts. You can change a workout's playlist without
-            re-uploading it.
+            Enter a playlist name to use it in the upload form or assign an existing workout from the library.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <input
-              className="field flex-1"
-              placeholder="Playlist name (e.g. 4-Week Beginner Strength)"
+              className="field min-w-0 sm:flex-1"
+              aria-label="Playlist name to prepare"
+              maxLength={120}
+              placeholder="Playlist name"
               value={playlistName}
               onChange={(e) => setPlaylistName(e.target.value)}
             />
             <button
               type="button"
               className="btn btn-outline"
+              disabled={!playlistName.trim() || busy}
               onClick={() => {
-                if (playlistName.trim()) {
-                  setF((old) => ({
-                    ...old,
-                    playlist: "__new",
-                    newPl: playlistName.trim(),
-                  }));
-                  toast(
-                    "Playlist name prepared for your next upload. You can also assign this name below.",
-                  );
-                }
+                setF((old) => ({ ...old, playlist: "__new", newPl: playlistName.trim() }));
+                setPreparedPlaylist(true);
               }}
             >
               Use for next upload
             </button>
           </div>
           {myPlaylists.map((name) => (
-            <div key={name} className="flex items-center gap-2 text-xs">
-              <span className="flex-1 truncate">
+            <div key={name} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+              <span className="min-w-0 flex-1 break-words">
                 {name} ({vids.filter((v) => v.playlist === name).length})
               </span>
-              <button
-                className="text-primary underline"
-                disabled={playlistBusy}
-                onClick={() => {
-                  const next = window.prompt("Rename playlist", name);
-                  if (next) void renamePlaylist(name, next);
-                }}
-              >
-                Rename
-              </button>
+              <button type="button" className="text-primary underline" disabled={playlistBusy}
+                aria-label={`Rename playlist ${name}`} onClick={(event) => {
+                  renameButton.current = event.currentTarget;
+                  setRenameDraft({ previous: name, name });
+                }}>Rename</button>
             </div>
           ))}
-        </div>
+          {renameDraft && <form className="space-y-2" onSubmit={(event) => {
+            event.preventDefault();
+            void renamePlaylist(renameDraft.previous, renameDraft.name);
+          }}>
+            <label className="block text-sm">New name for {renameDraft.previous}
+              <input ref={renameInput} className="field" maxLength={120} value={renameDraft.name}
+                onChange={(event) => setRenameDraft({ ...renameDraft, name: event.target.value })} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" className="btn btn-outline" disabled={playlistBusy || !renameDraft.name.trim() ||
+                renameDraft.name.trim() === renameDraft.previous}>Save playlist name</button>
+              <button type="button" className="btn btn-ghost" disabled={playlistBusy} onClick={() => {
+                setRenameDraft(undefined);
+                renameButton.current?.focus();
+              }}>Cancel rename</button>
+            </div>
+          </form>}
+        </details>}
         {libraryState==="ready"&&vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
         {libraryState==="ready"&&<label className="block mt-3">Filter library<select className="field" value={libraryFilter} onChange={e=>setLibraryFilter(e.target.value)}><option value="all">All workouts</option><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="public">Public scope</option><option value="program">Protected scope</option></select></label>}
         {libraryState==="ready"&&vids.length>0&&!visibleVideos.length&&<p>No workouts match this library filter.</p>}
@@ -1424,7 +1485,7 @@ function Uploads() {
               key={v.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-2"
             >
-              <span>
+              <span className="min-w-0 break-words">
                 {v.title}
                 <label className="mt-1 block text-xs">
                   Playlist{" "}
@@ -1452,7 +1513,7 @@ function Uploads() {
                   </span>
                 )}
               </span>
-              <span className="flex items-center gap-3 text-muted-foreground">
+              <span className="flex min-w-0 flex-wrap items-center gap-3 text-muted-foreground">
                 {v.category} · {v.level} · {v.minutes}m
                 <button type="button" disabled={playlistBusy} className="text-destructive" onClick={() => drop(v)}>
                   Remove
