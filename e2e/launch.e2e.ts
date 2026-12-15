@@ -221,6 +221,76 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
+test("Studio discussion desks recover from read failures without exposing stale actions", async ({ context, page }) => {
+  test.setTimeout(120_000);
+  const id = "a1980000-0000-4000-8000-000000000031";
+  const video = "a1980000-0000-4000-8000-000000000032";
+  const post = "a1980000-0000-4000-8000-000000000033";
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const user = { id, aud: "authenticated", role: "authenticated", email: "synthetic@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  let workoutUnavailable = true;
+  let moderationUnavailable = true;
+  let unexpectedWrites = 0;
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (url.pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic trainer", role: "trainer" } });
+    if (url.pathname === "/rest/v1/rpc/trainer_is_eligible") return route.fulfill({ headers, json: true });
+    if (url.pathname === "/rest/v1/trainer_videos" && url.searchParams.get("select") === "id") {
+      expect(url.searchParams.get("user_id")).toBe(`eq.${id}`);
+      return route.fulfill({ headers, json: [{ id: video }] });
+    }
+    if (url.pathname === "/rest/v1/workout_comments") {
+      expect(url.searchParams.get("video_id")).toContain(video);
+      return workoutUnavailable ? route.fulfill({ headers, status: 503, json: { message: "Synthetic workout read failure" } })
+        : route.fulfill({ headers, json: [] });
+    }
+    if (url.pathname === "/rest/v1/posts" && url.searchParams.get("select") === "id") {
+      expect(url.searchParams.get("author_id")).toBe(`eq.${id}`);
+      return route.fulfill({ headers, json: [{ id: post }] });
+    }
+    if (url.pathname === "/rest/v1/creator_comment_holds") {
+      return moderationUnavailable ? route.fulfill({ headers, status: 503, json: { message: "Synthetic moderation history failure" } })
+        : route.fulfill({ headers, json: [] });
+    }
+    if (url.pathname === "/rest/v1/post_comments") {
+      expect(url.searchParams.get("post_id")).toContain(post);
+      return route.fulfill({ headers, json: [{ id: "synthetic-comment", author_name: "Fixture Member", text: "synthetic-message-".repeat(24) }] });
+    }
+    if (url.pathname.includes("moderate_") || url.pathname.includes("reply_creator_comment")) unexpectedWrites++;
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/studio?section=content-library&view=comments");
+  const workout = page.getByRole("region", { name: "Workout discussion" });
+  await expect(workout.getByRole("alert")).toContainText("Workout discussion unavailable.");
+  await expect(workout.getByText("No comments to show.")).toHaveCount(0);
+  workoutUnavailable = false;
+  await workout.getByRole("button", { name: "Retry workout discussion" }).press("Enter");
+  await expect(workout.getByText("No comments to show.")).toBeVisible();
+
+  await page.goto("/studio?section=trybe-community&view=comments");
+  const community = page.getByRole("region", { name: "Recent community comments" });
+  await expect(community.getByRole("alert")).toContainText("Could not verify your community comments");
+  await expect(community.getByText("Fixture Member")).toHaveCount(0);
+  moderationUnavailable = false;
+  await community.getByRole("button", { name: "Retry community comments" }).press("Enter");
+  await expect(community.getByText("Fixture Member")).toBeVisible();
+  await expect(community.getByRole("button", { name: "Hide comment" })).toBeHidden();
+  await community.getByText("Comment actions", { exact: true }).press("Enter");
+  await expect(community.getByRole("button", { name: "Hide comment" })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  expect(unexpectedWrites).toBe(0);
+});
+
 test("signed-in member sees private account navigation without Studio or Founder HQ access", async ({ context, page }) => {
   const id = "a1980000-0000-4000-8000-000000000021";
   const expiry = Math.floor(Date.now() / 1000) + 3_600;

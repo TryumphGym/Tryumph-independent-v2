@@ -6,7 +6,8 @@ import {businessMetricsSchema,membershipGrowthSchema,contentOutcomesSchema,sessi
 import { CATEGORIES } from "@/lib/data";
 import { DiscoveryFilters } from "./DiscoveryFilters";
 import { TrainerWelcomeGuides, trainerWelcomeMatch } from "./TrainerWelcomeGuides";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -990,140 +991,112 @@ function ProgramEngagement() {
   );
 }
 export function CreatorComments() {
-  const me = useUserId(),
-    [rows, setRows] = useState<Tables<"post_comments">[]>([]),
-    [holds, setHolds] = useState<string[]>([]),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = async () => {
-    if (!me) return;
-    const p = await supabase
-      .from("posts")
-      .select("id")
-      .eq("author_id", me)
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (p.error) {
-      setError("Could not load your posts");
-      return;
-    }
-    if (!p.data.length) {
-      setRows([]);
-      return;
-    }
-    const [c, h] = await Promise.all([
-      supabase
-        .from("post_comments")
-        .select("*")
-        .in(
-          "post_id",
-          p.data.map((x) => x.id),
-        )
-        .order("created_at", { ascending: false })
-        .limit(100),
-      supabase
-        .from("creator_comment_holds")
-        .select("comment_id")
-        .eq("trainer_id", me)
-        .eq("hidden", true),
-    ]);
-    setError(c.error || h.error ? "Could not load comments" : "");
-    setRows(c.data ?? []);
-    setHolds((h.data ?? []).map((x) => x.comment_id));
-  };
+  const owner = useUserId();
+  return owner ? <CommentDeskForOwner key={owner} owner={owner} /> :
+    <p role="status">Sign in to manage your community comments.</p>;
+}
+function CommentDeskForOwner({ owner }: { owner: string }) {
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; failed: boolean }>();
+  const lock = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me]);
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+
+  const discussion = useQuery({
+    queryKey: ["creator-comment-desk", owner],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const posts = await supabase.from("posts").select("id").eq("author_id", owner)
+        .order("created_at", { ascending: false }).limit(100).abortSignal(signal);
+      if (posts.error) throw posts.error;
+      if (!posts.data.length) return { rows: [], holds: [] };
+      const [comments, holds] = await Promise.all([
+        supabase.from("post_comments").select("*").in("post_id", posts.data.map((post) => post.id))
+          .order("created_at", { ascending: false }).limit(100).abortSignal(signal),
+        supabase.from("creator_comment_holds").select("comment_id").eq("trainer_id", owner)
+          .eq("hidden", true).abortSignal(signal),
+      ]);
+      if (comments.error || holds.error) throw new Error("Could not verify the comment desk");
+      return { rows: comments.data, holds: holds.data.map((hold) => hold.comment_id) };
+    },
+  });
+  const desk = discussion.isSuccess ? discussion.data : undefined;
+
+  async function submit(
+    event: FormEvent<HTMLFormElement>,
+    action: (fields: FormData) => PromiseLike<{ error: unknown }>,
+    success: string,
+  ) {
+    event.preventDefault();
+    if (!desk || lock.current) return;
+    lock.current = true;
+    setSaving(true);
+    setFeedback(undefined);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || data.user?.id !== owner || !mounted.current) throw new Error("Account changed");
+      const result = await action(fields);
+      if (result.error) throw result.error;
+      if (!mounted.current) return;
+      form.reset();
+      await discussion.refetch();
+      if (mounted.current) setFeedback({ text: success, failed: false });
+    } catch {
+      if (mounted.current) setFeedback({ text: "Could not complete the comment action. Check your access and try again.", failed: true });
+    } finally {
+      lock.current = false;
+      if (mounted.current) setSaving(false);
+    }
+  }
+
   return (
-    <section className="card p-5 space-y-4">
+    <section className="card min-w-0 space-y-4 p-4 sm:p-5" aria-label="Recent community comments">
       <h2 className="text-xl font-bold">Recent community comments</h2>
       <p className="text-sm">
-        Latest 100 comments across your latest 100 posts. Hide a comment from
-        community readers while retaining its original text and an audit trail.
-        Replies appear in the same post discussion.
+        Review the latest 100 comments across your 100 most recent posts.
+        Hiding a comment retains its original text and audit trail.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {!error && !rows.length && <p>No comments on your recent posts.</p>}
-      {rows.map((c) => (
-        <article className="border rounded p-3 space-y-2" key={c.id}>
-          <strong>
-            {c.author_name}
-            {holds.includes(c.id) ? " · hidden" : ""}
-          </strong>
-          <p className="whitespace-pre-wrap">{c.text}</p>
-          <form
-            className="flex flex-wrap gap-2"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              setBusy(true);
-              try {
-                const r = await supabase.rpc("moderate_creator_comment", {
-                  p_id: c.id,
-                  p_hidden: !holds.includes(c.id),
-                  p_reason: String(f.get("reason")),
-                });
-                if (r.error) throw r.error;
-                await load();
-              } catch (e) {
-                fail(e);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label>
-              Moderation reason
-              <input
-                name="reason"
-                className="field"
-                minLength={3}
-                maxLength={500}
-                required
-              />
-            </label>
-            <button className="btn btn-outline" disabled={busy}>
-              {holds.includes(c.id) ? "Restore comment" : "Hide comment"}
-            </button>
-          </form>
-          <form
-            className="flex flex-wrap gap-2"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              const f = new FormData(form);
-              setBusy(true);
-              try {
-                const r = await supabase.rpc("reply_creator_comment", {
-                  p_id: c.id,
-                  p_text: String(f.get("reply")),
-                });
-                if (r.error) throw r.error;
-                form.reset();
-                await load();
-              } catch (e) {
-                fail(e);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label>
-              Reply
-              <input
-                name="reply"
-                className="field"
-                minLength={1}
-                maxLength={1000}
-                required
-              />
-            </label>
-            <button className="btn btn-outline" disabled={busy}>
-              Reply in discussion
-            </button>
-          </form>
-        </article>
-      ))}
+      {discussion.isPending && <p role="status">Loading community comments…</p>}
+      {discussion.isError && <div role="alert" className="space-y-2">
+        <p>Could not verify your community comments or moderation history.</p>
+        <button type="button" className="btn btn-outline" disabled={discussion.isFetching}
+          onClick={() => void discussion.refetch()}>Retry community comments</button>
+      </div>}
+      {feedback && <p role={feedback.failed ? "alert" : "status"}>{feedback.text}</p>}
+      {desk && !desk.rows.length && <p>No comments on your recent posts.</p>}
+      {desk?.rows.map((comment) => {
+        const hidden = desk.holds.includes(comment.id);
+        return <article className="min-w-0 space-y-2 rounded border p-3" key={comment.id}>
+          <strong className="break-words [overflow-wrap:anywhere]">{comment.author_name}{hidden ? " · hidden" : ""}</strong>
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{comment.text}</p>
+          <details className="space-y-3">
+            <summary className="cursor-pointer font-medium">Comment actions</summary>
+            <form className="space-y-2" onSubmit={(event) => void submit(event,
+              (fields) => supabase.rpc("moderate_creator_comment", {
+                p_id: comment.id, p_hidden: !hidden, p_reason: String(fields.get("reason")),
+              }), hidden ? "Comment restored." : "Comment hidden.")}>
+              <label className="block">Moderation reason
+                <input name="reason" className="field" minLength={3} maxLength={500} required />
+              </label>
+              <button type="submit" className="btn btn-outline" disabled={saving}>{hidden ? "Restore comment" : "Hide comment"}</button>
+            </form>
+            <form className="space-y-2" onSubmit={(event) => void submit(event,
+              (fields) => supabase.rpc("reply_creator_comment", { p_id: comment.id, p_text: String(fields.get("reply")) }),
+              "Reply published.")}>
+              <label className="block">Reply
+                <input name="reply" className="field" minLength={1} maxLength={1000} required />
+              </label>
+              <button type="submit" className="btn btn-outline" disabled={saving}>Reply in discussion</button>
+            </form>
+          </details>
+        </article>;
+      })}
     </section>
   );
 }

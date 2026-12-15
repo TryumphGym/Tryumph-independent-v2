@@ -1,205 +1,131 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useUserId } from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
-import { toast } from "sonner";
+
 export function WorkoutComments({ videoId }: { videoId?: string }) {
-  const me = useUserId();
-  return <ViewerComments key={`${me}:${videoId}`} me={me} videoId={videoId} />;
+  const viewer = useUserId();
+  return <ViewerComments key={`${viewer}:${videoId}`} viewer={viewer} videoId={videoId} />;
 }
-function ViewerComments({
-  me,
-  videoId,
-}: {
-  me: string | null;
-  videoId: string | undefined;
-}) {
-  const [rows, setRows] = useState<Tables<"workout_comments">[]>([]),
-    [owned, setOwned] = useState<string[]>([]),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const load = async () => {
-    if (!me) return;
-    const videos = await supabase
-      .from("trainer_videos")
-      .select("id")
-      .eq("user_id", me);
-    if (videos.error) {
-      setError("Comments unavailable");
-      return;
-    }
-    const ids = videos.data.map((v) => v.id);
-    setOwned(ids);
-    if (!videoId && !ids.length) {
-      setRows([]);
-      return;
-    }
-    let query = supabase
-      .from("workout_comments")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    query = videoId ? query.eq("video_id", videoId) : query.in("video_id", ids);
-    const r = await query;
-    setRows(r.data ?? []);
-    setError(r.error ? "Comments unavailable" : "");
-  };
+
+function ViewerComments({ viewer, videoId }: { viewer: string | null; videoId: string | undefined }) {
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ text: string; failed: boolean }>();
+  const lock = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me, videoId]);
-  const send = async (text: string, video: string, parent?: string) => {
-    const r = await supabase.rpc("save_workout_comment", {
-      p_video: video,
-      p_text: text,
-      ...(parent ? { p_parent: parent } : {}),
-    });
-    if (r.error) throw r.error;
-    await load();
-  };
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const discussion = useQuery({
+    queryKey: ["workout-discussion", viewer, videoId],
+    enabled: !!viewer,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!viewer) throw new Error("Account required");
+      const videos = supabase.from("trainer_videos").select("id").eq("user_id", viewer);
+      const result = await (videoId ? videos.eq("id", videoId) : videos).abortSignal(signal);
+      if (result.error) throw result.error;
+      const owned = result.data.map((video) => video.id);
+      if (!videoId && !owned.length) return { owned, rows: [] };
+      const comments = supabase.from("workout_comments").select("*")
+        .order("created_at", { ascending: false }).limit(100);
+      const rows = await (videoId ? comments.eq("video_id", videoId) : comments.in("video_id", owned))
+        .abortSignal(signal);
+      if (rows.error) throw rows.error;
+      return { owned, rows: rows.data };
+    },
+  });
+  const items = discussion.isSuccess ? discussion.data : undefined;
+
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+    action: (fields: FormData) => PromiseLike<{ error: unknown }>,
+    success: string,
+  ) {
+    event.preventDefault();
+    if (!viewer || !items || lock.current) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    lock.current = true;
+    setSaving(true);
+    setMessage(undefined);
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || data.user?.id !== viewer || !mounted.current) throw new Error("Account changed");
+      const result = await action(fields);
+      if (result.error) throw result.error;
+      if (!mounted.current) return;
+      form.reset();
+      await discussion.refetch();
+      if (mounted.current) setMessage({ text: success, failed: false });
+    } catch {
+      if (mounted.current) setMessage({ text: "Could not complete the discussion action. Check your access and try again.", failed: true });
+    } finally {
+      lock.current = false;
+      if (mounted.current) setSaving(false);
+    }
+  }
+
   return (
-    <section className="card p-4 space-y-3">
+    <section className="card min-w-0 space-y-3 p-4" aria-label="Workout discussion">
       <h3 className="text-xl font-bold">Workout discussion</h3>
       <p className="text-sm">
         Commenting requires this trainer’s Trybe membership and current workout
         access. Premium discussions follow the same access rules as their
-        workouts. No medical advice or sensitive personal details, please.
+        workouts. Please keep medical advice and sensitive personal details out of comments.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {!me ? (
-        <p>Sign in and join the trainer’s free Trybe to participate.</p>
-      ) : (
-        <>
-          {!rows.length && !error && <p>No comments available.</p>}
-          {videoId && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                setBusy(true);
-                try {
-                  await send(String(new FormData(form).get("text")), videoId);
-                  form.reset();
-                } catch (e) {
-                  toast.error(
-                    e instanceof Error ? e.message : "Comment unavailable",
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              <label>
-                Your comment
-                <textarea
-                  name="text"
-                  className="field"
-                  maxLength={1000}
-                  minLength={1}
-                  required
-                />
-              </label>
-              <button className="btn btn-outline" disabled={busy}>
-                Post comment
-              </button>
-            </form>
-          )}
-          {rows.map((c) => (
-            <article key={c.id} className="rounded border p-3 space-y-2">
-              <strong>
-                {c.author_name}
-                {c.parent_id ? " · reply" : ""}
-                {c.hidden ? " · hidden" : ""}
-              </strong>
-              <p className="whitespace-pre-wrap">{c.text}</p>
-              {owned.includes(c.video_id) && (
-                <>
-                  {!c.parent_id && !c.hidden && (
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const form = e.currentTarget;
-                        setBusy(true);
-                        try {
-                          await send(
-                            String(new FormData(form).get("text")),
-                            c.video_id,
-                            c.id,
-                          );
-                          form.reset();
-                        } catch (e) {
-                          toast.error(
-                            e instanceof Error
-                              ? e.message
-                              : "Reply unavailable",
-                          );
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      <label>
-                        Reply
-                        <textarea
-                          name="text"
-                          className="field"
-                          maxLength={1000}
-                          minLength={1}
-                          required
-                        />
-                      </label>
-                      <button className="btn btn-outline" disabled={busy}>
-                        Reply
-                      </button>
-                    </form>
-                  )}
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      setBusy(true);
-                      try {
-                        const r = await supabase.rpc(
-                          "moderate_workout_comment",
-                          {
-                            p_id: c.id,
-                            p_hidden: !c.hidden,
-                            p_reason: String(
-                              new FormData(e.currentTarget).get("reason"),
-                            ),
-                          },
-                        );
-                        if (r.error) throw r.error;
-                        await load();
-                      } catch (e) {
-                        toast.error(
-                          e instanceof Error
-                            ? e.message
-                            : "Moderation unavailable",
-                        );
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    <label>
-                      Moderation reason
-                      <input
-                        name="reason"
-                        className="field"
-                        minLength={3}
-                        maxLength={500}
-                        required
-                      />
-                    </label>
-                    <button className="btn btn-outline" disabled={busy}>
-                      {c.hidden ? "Restore" : "Hide"}
-                    </button>
-                  </form>
-                </>
-              )}
-            </article>
-          ))}
-        </>
+      {!viewer && <p>Sign in and join the trainer’s free Trybe to participate.</p>}
+      {viewer && discussion.isPending && <p role="status">Loading workout discussion…</p>}
+      {discussion.isError && (
+        <div role="alert" className="space-y-2">
+          <p>Workout discussion unavailable.</p>
+          <button className="btn btn-outline" type="button" disabled={discussion.isFetching}
+            onClick={() => void discussion.refetch()}>Retry workout discussion</button>
+        </div>
       )}
+      {message && <p role={message.failed ? "alert" : "status"}>{message.text}</p>}
+      {items && <>
+        {!items.rows.length && <p>No comments to show.</p>}
+        {videoId && <form className="space-y-2" onSubmit={(event) => void handleSubmit(event,
+          (fields) => supabase.rpc("save_workout_comment", { p_video: videoId, p_text: String(fields.get("text")) }),
+          "Comment posted.")}>
+          <label className="block">Your comment
+            <textarea name="text" className="field" maxLength={1000} required />
+          </label>
+          <button type="submit" className="btn btn-outline" disabled={saving}>Post comment</button>
+        </form>}
+        {items.rows.map((comment) => (
+          <article key={comment.id} className="min-w-0 space-y-2 rounded border p-3">
+            <strong className="break-words [overflow-wrap:anywhere]">
+              {comment.author_name}{comment.parent_id ? " · reply" : ""}{comment.hidden ? " · hidden" : ""}
+            </strong>
+            <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{comment.text}</p>
+            {items.owned.includes(comment.video_id) && <details className="space-y-3">
+              <summary className="cursor-pointer font-medium">Discussion actions</summary>
+              {!comment.parent_id && !comment.hidden && <form className="space-y-2" onSubmit={(event) => void handleSubmit(event,
+                (fields) => supabase.rpc("save_workout_comment", {
+                  p_video: comment.video_id, p_text: String(fields.get("text")), p_parent: comment.id,
+                }), "Reply published.")}>
+                <label className="block">Reply
+                  <textarea name="text" className="field" maxLength={1000} required />
+                </label>
+                <button type="submit" className="btn btn-outline" disabled={saving}>Reply</button>
+              </form>}
+              <form className="space-y-2" onSubmit={(event) => void handleSubmit(event,
+                (fields) => supabase.rpc("moderate_workout_comment", {
+                  p_id: comment.id, p_hidden: !comment.hidden, p_reason: String(fields.get("reason")),
+                }), comment.hidden ? "Comment restored." : "Comment hidden.")}>
+                <label className="block">Moderation reason
+                  <input name="reason" className="field" minLength={3} maxLength={500} required />
+                </label>
+                <button type="submit" className="btn btn-outline" disabled={saving}>{comment.hidden ? "Restore" : "Hide"}</button>
+              </form>
+            </details>}
+          </article>
+        ))}
+      </>}
     </section>
   );
 }
