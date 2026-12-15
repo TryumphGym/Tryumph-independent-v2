@@ -520,6 +520,11 @@ it("counts only completed-date manual workouts while preserving owner isolation"
       lifetime_workouts: prior.lifetime_workouts + 3,
     },
   ]);
+  const bound = "SELECT * FROM manual_workout_summary_for_account($1)";
+  expect((await asUser(db, owner, bound, [owner])).rows).toEqual((await asUser(db, owner, query)).rows);
+  await expect(asUser(db, owner, bound, [partner])).rejects.toThrow(/Expected member account/);
+  await expect(asUser(db, partner, bound, [owner])).rejects.toThrow(/Expected member account/);
+  await expect(asUser(db, admin, bound, [owner])).rejects.toThrow(/Expected member account/);
   for (const actor of [partner, admin]) {
     expect((await asUser(db, actor, query)).rows).toEqual([
       {

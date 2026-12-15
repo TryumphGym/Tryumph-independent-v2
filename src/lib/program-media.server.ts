@@ -65,6 +65,8 @@ export async function programPlayback(
       "id,title,minutes,breaks,break_seconds,category,registration_required",
     )
     .eq("id", video.id)
+    .eq("path", video.path)
+    .eq("access_scope", video.access_scope)
     .eq("review_status", "approved")
     .single();
   if (metadata.error || !metadata.data)
@@ -90,13 +92,19 @@ export async function programPlayback(
   const expiresAt = videoGrantExpiresAt(seconds, deadline);
   const url = await signProgramPath(video.path, video.access_scope, seconds, expiresAt);
   videoGrantExpiresAt(seconds, expiresAt);
-  const usage = await supabaseAdmin.rpc("start_program_usage", {
+  const usage = await supabaseAdmin.rpc("start_bound_program_usage", {
     p_user: userId,
     p_edition: editionId,
     p_step: stepId,
+    p_expected: {
+      video: video.id, path: video.path, scope: video.access_scope,
+      ads: video.ads_allowed ?? false, image: video.image_path ?? null,
+      registration: registered ?? false, category: metadata.data.category,
+    },
+    p_grant_expires: new Date(expiresAt).toISOString(),
     ...(variationId ? { p_variation: variationId } : {}),
   });
-  if (usage.error)
+  if (usage.error || !usage.data)
     throw new Error("Program playback authorization unavailable");
   videoGrantExpiresAt(seconds, expiresAt);
   return {

@@ -4861,6 +4861,10 @@ export type Database = {
         Returns: string | null;
       };
       my_platform_activity_summary: { Args: { p_owner: string }; Returns: { kind: string; week_count: number; month_count: number; lifetime_count: number }[] };
+      manual_workout_summary_for_account: {
+        Args: { p_owner: string };
+        Returns: { week_workouts: number; month_workouts: number; lifetime_workouts: number }[];
+      };
       my_manual_workout_summary: {
         Args: never;
         Returns: {
@@ -5721,6 +5725,10 @@ export type Database = {
       };
       share_menu: { Args: { _code: string }; Returns: string };
       start_creator_playback: { Args: { p_video: string }; Returns: string };
+      start_bound_program_usage: {
+        Args: { p_user: string; p_edition: string; p_step: string; p_expected: Json; p_grant_expires: string; p_variation?: string };
+        Returns: string;
+      };
       start_program_usage: {
         Args: {
           p_user: string;

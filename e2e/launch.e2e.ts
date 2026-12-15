@@ -456,6 +456,12 @@ test("member can save goals and manage private workout details after a lost resp
         }
         return route.fulfill({ headers, json: [...workouts.values()] });
       }
+      case "/rest/v1/rpc/manual_workout_summary_for_account":
+        expect(route.request().postDataJSON()).toEqual({ p_owner: id });
+        return route.fulfill({
+          headers,
+          json: [{ week_workouts: workouts.size, month_workouts: workouts.size, lifetime_workouts: workouts.size }],
+        });
       case "/rest/v1/rpc/export_my_fitness_data":
         expect(route.request().postDataJSON()).toEqual({ p_account: id });
         return route.fulfill({
@@ -558,6 +564,7 @@ test("member can save goals and manage private workout details after a lost resp
   await page
     .getByRole("button", { name: "Edit workout Walked after lunch" })
     .click();
+  await expect(workoutInput).toBeFocused();
   await expect(page.getByLabel("Activity date")).toHaveValue("2026-12-01");
   await expect(page.getByLabel("Duration (minutes)")).toHaveValue("25");
   await expect(page.getByLabel("Intensity")).toHaveValue("moderate");

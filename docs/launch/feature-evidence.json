@@ -2895,7 +2895,7 @@
     "implementation": "Partially implemented",
     "frontend": "Responsive layout and mobile navigation across member and public discovery screens Studio calendar actions use a wrapping list and an optional, keyboard-scrollable month grid.",
     "backend": "Shared responsive components with route-specific layout",
-    "local": "Playwright viewport checks and prior hosted Account and Trybes cases A synthetic desktop and mobile friend conversation verifies unbroken messages stay within the scrollable thread and the page. The shared trainer, member and HQ route checks cover compact navigation and the ordered program controls at phone and desktop sizes.",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases A synthetic desktop and mobile friend conversation verifies unbroken messages stay within the scrollable thread and the page. The shared trainer, member and HQ route checks cover compact navigation and the ordered program controls at phone and desktop sizes. Workout history titles wrap inside the member card, and editing puts keyboard focus in the description field. The integrated member workout edit and export case passed on desktop and mobile.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify the remaining authenticated and provider-dependent screens."
@@ -5614,8 +5614,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Public and member player paths load only eligible items",
-    "backend": "Public playback signer checks approved public media and protected signer checks entitlement; raw private storage is denied Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
-    "local": "Public playback and protected media regressions; previous private raw QA denial Local forged-grant, role isolation and stale-preview regressions passed.",
+    "backend": "Public playback signer checks approved public media and protected signer checks entitlement; raw private storage is denied Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store. Program playback rechecks the exact approved video, path, scope, image, registration and advertising policy, and current grant deadline when recording usage before releasing the signed link.",
+    "local": "Public playback and protected media regressions; previous private raw QA denial Local forged-grant, role isolation and stale-preview regressions passed. Isolated authorization coverage proves changed media, scope, registration, image and shortened entitlements do not start usage or return a playback link.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Hosted protected Bunny segment and direct URL matrix remains under separate approval."
@@ -6902,13 +6902,13 @@
   },
   "Other personalized or transactional functionality": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Account, community, programs and private coaching distinguish public and signed-in workflows. Wallet balances and ledger require the current account, while public pricing links to sign-in.",
-    "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points. Membership checkout, renewals, portal and private payment reads reject a different account before provider work. Room grants, recording intents and checkout links remain tied to the requesting account.",
-    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes. Mocked cases confirm stale membership requests and private payment reads perform no operation. A pending card form or a delayed payment client after a viewer switch cannot trigger payment confirmation. PDF preview, registration and delivery, payout setup and reads, and founder campaign and program actions reject stale expected accounts before service work.",
+    "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points. Membership checkout, renewals, portal and private payment reads reject a different account before provider work. Room grants, recording intents and checkout links remain tied to the requesting account. Founder overview, private workout totals and playback issuance bind their reads or usage entry to the active expected identity. The server functions without session middleware are the public support form, local text moderation check and public reviewed-workout thumbnail lookup.",
+    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes. Mocked cases confirm stale membership requests and private payment reads perform no operation. A pending card form or a delayed payment client after a viewer switch cannot trigger payment confirmation. PDF preview, registration and delivery, payout setup and reads, and founder campaign and program actions reject stale expected accounts before service work. A synthetic registered member sees private account controls while Studio and Founder HQ deny privileged access without reading private queues. Database tests deny mismatched account summaries, and desktop and mobile private workout totals, editing and download passed.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Finish the remaining per-surface public/authenticated matrix."
+    "remaining": "Repeat the public, registered, trainer and founder role matrix on the approved hosted candidate, alongside separately authorized payment-provider checks."
   },
   "Appropriate notifications": {
     "origin": "Existing",

@@ -1,9 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export function MemberAccountability({ userId }: { userId: string }) {
+  return <ActivityForMember key={userId} userId={userId} />;
+}
+
+function ActivityForMember({ userId }: { userId: string }) {
+  const heading = useId();
+  const goalInputId = useId();
+  const workoutInputId = useId();
+  const workoutInput = useRef<HTMLInputElement>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [goalDraft, setGoalDraft] = useState<string>();
   const [workout, setWorkout] = useState("");
   const [activityOn, setActivityOn] = useState("");
@@ -11,13 +24,16 @@ export function MemberAccountability({ userId }: { userId: string }) {
   const [intensity, setIntensity] = useState("");
   const [notes, setNotes] = useState("");
   const [editing, setEditing] = useState<string>();
+  useEffect(() => {
+    if (editing) workoutInput.current?.focus();
+  }, [editing]);
   const [busy, setBusy] = useState(false);
   const updating = useRef(false);
   const [page, setPage] = useState(0);
   const pendingWorkout = useRef<{ id: string; fingerprint: string } | null>(
     null,
   );
-  const { data, isError, isPending, refetch } = useQuery({
+  const activity = useQuery({
     queryKey: ["private-member-activity", userId, page],
     gcTime: 0,
     queryFn: async ({ signal }) => {
@@ -49,13 +65,14 @@ export function MemberAccountability({ userId }: { userId: string }) {
     },
   });
 
+  const data = activity.isSuccess ? activity.data : undefined;
   const summary = useQuery({
     queryKey: ["private-manual-workout-summary", userId],
     gcTime: 0,
     retry: false,
     queryFn: async ({ signal }) => {
       const result = await supabase
-        .rpc("my_manual_workout_summary")
+        .rpc("manual_workout_summary_for_account", { p_owner: userId })
         .abortSignal(signal);
       if (result.error) throw result.error;
       return result.data[0] ?? null;
@@ -63,7 +80,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
   });
 
   async function saveGoal() {
-    if (goalDraft === undefined || updating.current) return;
+    if (goalDraft === undefined || !data || updating.current) return;
     updating.current = true;
     setBusy(true);
     try {
@@ -72,14 +89,16 @@ export function MemberAccountability({ userId }: { userId: string }) {
         goal: goalDraft.trim(),
       });
       if (error) throw error;
-      await refetch();
+      if (!mounted.current) return;
+      await activity.refetch();
+      if (!mounted.current) return;
       setGoalDraft(undefined);
       toast.success("Goal saved");
     } catch {
-      toast.error("Could not save your goal");
+      if (mounted.current) toast.error("Could not save your goal");
     } finally {
       updating.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
 
@@ -95,7 +114,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
 
   async function logWorkout() {
     const title = workout.trim();
-    if (!title || updating.current) return;
+    if (!title || !data || updating.current) return;
     updating.current = true;
     setBusy(true);
     const fields = {
@@ -127,21 +146,24 @@ export function MemberAccountability({ userId }: { userId: string }) {
               { onConflict: "user_id,id", ignoreDuplicates: true },
             );
       if (error) throw error;
+      if (!mounted.current) return;
       resetWorkout();
       if (!editing && page > 0) setPage(0);
-      else await refetch();
+      else await activity.refetch();
+      if (!mounted.current) return;
       void summary.refetch();
       toast.success(editing ? "Workout updated" : "Workout logged");
     } catch {
-      toast.error("Could not save your workout. Try again.");
+      if (mounted.current) toast.error("Could not save your workout. Try again.");
     } finally {
       updating.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
 
   async function deleteWorkout(id: string) {
-    if (updating.current || !window.confirm("Delete this private workout?")) return;
+    if (!data?.workouts.some((entry) => entry.id === id) || updating.current ||
+      !window.confirm("Delete this private workout?")) return;
     updating.current = true;
     setBusy(true);
     try {
@@ -153,25 +175,27 @@ export function MemberAccountability({ userId }: { userId: string }) {
         .select("id")
         .single();
       if (result.error) throw result.error;
+      if (!mounted.current) return;
       if (editing === id) resetWorkout();
       if (page > 0 && data?.workouts.length === 1) setPage(page - 1);
-      else await refetch();
+      else await activity.refetch();
+      if (!mounted.current) return;
       void summary.refetch();
       toast.success("Workout deleted");
     } catch {
-      toast.error("Could not delete your workout. Try again.");
+      if (mounted.current) toast.error("Could not delete your workout. Try again.");
     } finally {
       updating.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
 
   return (
     <section
-      className="card mb-6 space-y-4 p-5"
-      aria-labelledby="private-activity-heading"
+      className="card mb-6 min-w-0 space-y-4 p-4 sm:p-5"
+      aria-labelledby={heading}
     >
-      <h2 id="private-activity-heading" className="text-lg font-semibold">
+      <h2 id={heading} className="text-lg font-semibold">
         Private goals and workouts
       </h2>
       <p className="text-sm text-muted-foreground">
@@ -192,7 +216,8 @@ export function MemberAccountability({ userId }: { userId: string }) {
             </button>
           </p>
         )}
-        {summary.data && (
+        {summary.isSuccess && !summary.data && <p>No workout totals available yet.</p>}
+        {summary.isSuccess && summary.data && (
           <>
             <dl className="grid grid-cols-3 gap-2 text-sm">
               <div>
@@ -216,15 +241,13 @@ export function MemberAccountability({ userId }: { userId: string }) {
           </>
         )}
       </div>
-      {isPending && <p role="status">Loading goals and workouts…</p>}
-      {isError && (
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={() => void refetch()}
-        >
-          Retry loading goals and workouts
-        </button>
+      {activity.isPending && <p role="status">Loading goals and workouts…</p>}
+      {activity.isError && (
+        <div role="alert" className="space-y-2">
+          <p>Could not load your private goals and workouts.</p>
+          <button type="button" className="btn btn-outline" disabled={activity.isFetching}
+            onClick={() => void activity.refetch()}>Retry loading goals and workouts</button>
+        </div>
       )}
       {data && (
         <>
@@ -235,11 +258,11 @@ export function MemberAccountability({ userId }: { userId: string }) {
               void saveGoal();
             }}
           >
-            <label htmlFor="personal-goal">My current goal</label>
+            <label htmlFor={goalInputId}>My current goal</label>
             <div className="flex flex-wrap gap-2">
               <input
-                id="personal-goal"
-                className="field flex-1"
+                id={goalInputId}
+                className="field min-w-0 flex-1"
                 maxLength={200}
                 disabled={busy}
                 value={goalDraft ?? data.goal}
@@ -260,11 +283,12 @@ export function MemberAccountability({ userId }: { userId: string }) {
               void logWorkout();
             }}
           >
-            <label htmlFor="personal-workout">Workout description</label>
+            <label htmlFor={workoutInputId}>Workout description</label>
             <div className="flex flex-wrap gap-2">
               <input
-                id="personal-workout"
-                className="field flex-1"
+                id={workoutInputId}
+                ref={workoutInput}
+                className="field min-w-0 flex-1"
                 maxLength={120}
                 disabled={busy}
                 value={workout}
@@ -345,7 +369,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
               <h3 className="font-medium">Recent workouts</h3>
               <ul className="space-y-1 text-sm">
                 {data.workouts.map((entry) => (
-                  <li key={entry.id}>
+                  <li key={entry.id} className="break-words [overflow-wrap:anywhere]">
                     {entry.title} ·{" "}
                     {entry.activity_on ??
                       new Date(entry.logged_at).toLocaleDateString()}
@@ -396,7 +420,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={busy || page === 0}
+                disabled={busy || !!editing || page === 0}
                 onClick={() => setPage(page - 1)}
               >
                 Newer workouts
@@ -405,7 +429,7 @@ export function MemberAccountability({ userId }: { userId: string }) {
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={busy || !data.hasNext}
+                disabled={busy || !!editing || !data.hasNext}
                 onClick={() => setPage(page + 1)}
               >
                 Older workouts

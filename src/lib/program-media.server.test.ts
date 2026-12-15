@@ -322,7 +322,7 @@ it("verifies the registered player identity before issuing a bounded program gra
   expect(f.rpc.mock.calls.map(([name]) => name)).toEqual([
     "program_media_access",
     "account_can_act",
-    "start_program_usage",
+    "start_bound_program_usage",
   ]);
 });
 
@@ -346,9 +346,11 @@ it.each(["valid", "foreign origin", "wrong path", "late expiry"] as const)(
 
     if (scenario === "valid") {
       expect((await programPlayback("member", "edition", "step")).imageUrl).toBe(signedUrl);
-      expect(f.rpc).toHaveBeenLastCalledWith("start_program_usage", {
+      expect(f.rpc).toHaveBeenLastCalledWith("start_bound_program_usage", expect.objectContaining({
         p_user: "member", p_edition: "edition", p_step: "step",
-      });
+        p_expected: expect.objectContaining({ image: path }),
+        p_grant_expires: expect.any(String),
+      }));
     } else {
       await expect(programPlayback("member", "edition", "step")).rejects.toThrow("Approved image unavailable");
       expect(f.rpc).toHaveBeenCalledTimes(1);
@@ -369,4 +371,17 @@ it("does not start usage when the playback asset cannot produce a grant", async 
   expect(f.rpc).toHaveBeenCalledExactlyOnceWith("program_media_access", {
     p_user: "member", p_edition: "edition", p_step: "step",
   });
+});
+
+it("withholds a signed grant when the final bound usage check rejects a changed source", async () => {
+  f.rpc.mockResolvedValueOnce(programAccessFixture())
+    .mockResolvedValueOnce({ data: null, error: { message: "Program media or entitlement changed" } });
+  f.single.mockResolvedValueOnce({
+    data: { id: guid, title: "Approved", minutes: 20, category: "Strength", registration_required: false },
+    error: null,
+  });
+  await expect(programPlayback("member", "edition", "step")).rejects.toThrow("Program playback authorization unavailable");
+  expect(f.rpc).toHaveBeenLastCalledWith("start_bound_program_usage", expect.objectContaining({
+    p_expected: { video: guid, path: `bunny:123:${guid}`, scope: "public", ads: true, image: null, registration: false, category: "Strength" },
+  }));
 });

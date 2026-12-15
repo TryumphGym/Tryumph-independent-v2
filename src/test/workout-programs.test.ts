@@ -1173,6 +1173,35 @@ describe("program access periods, rich exercises and delivery accounting", () =>
       ]),
     ).toEqual([{ image_path: path }]);
   });
+  it("records playback only for the same authorized source and current entitlement deadline", async () => {
+    const program = await published(document());
+    await actor(member, "SELECT enroll_fitness_program($1)", [program.id]);
+    const step = program.document.weeks[0]!.days[0]!.workouts[0]!.id;
+    const params = [member, program.edition, step];
+    const expected = (await owner<{ expected: Record<string, unknown> }>(
+      `SELECT jsonb_build_object(
+        'video', media.id, 'path', media.path, 'scope', media.access_scope,
+        'ads', coalesce(media.ads_allowed,false), 'image', media.image_path,
+        'registration', video.registration_required, 'category', video.category
+      ) AS expected FROM program_media_access($1,$2,$3) media
+      JOIN trainer_videos video ON video.id=media.id`, params,
+    ))[0]!.expected;
+    const issue = "SELECT start_bound_program_usage($1,$2,$3,$4,now()+interval '30 seconds') AS id";
+    await expect(actor(member, issue, [...params, expected])).rejects.toThrow(/permission denied/);
+    for (const changed of [{ path: "another-video.mp4" }, { scope: "program" }, { image: "old-image.png" }, { registration: true }]) {
+      await expect(owner(issue, [...params, { ...expected, ...changed }])).rejects.toThrow(/media or entitlement changed/);
+    }
+    await owner("UPDATE program_enrollments SET expires_at=now()+interval '15 seconds' WHERE user_id=$1 AND edition_id=$2", params.slice(0, 2));
+    await expect(owner(issue, [...params, expected])).rejects.toThrow(/media or entitlement changed/);
+    expect(await owner("SELECT count(*)::int AS count FROM program_usage WHERE edition_id=$1", [program.edition]))
+      .toEqual([{ count: 0 }]);
+    const granted = await owner<{ id: string }>(
+      "SELECT start_bound_program_usage($1,$2,$3,$4,now()+interval '5 seconds') AS id",
+      [...params, expected],
+    );
+    expect(granted[0]?.id).toEqual(expect.any(String));
+  });
+
   it("records bounded idempotent usage checkpoints without polling or changing the payment split", async () => {
     const p = await published(document());
     await actor(member, "SELECT enroll_fitness_program($1)", [p.id]);
