@@ -87,7 +87,9 @@ export async function programPlayback(
     );
     if (!imageUrl) throw new Error("Approved image unavailable");
   }
-  videoGrantExpiresAt(seconds, deadline);
+  const expiresAt = videoGrantExpiresAt(seconds, deadline);
+  const url = await signProgramPath(video.path, video.access_scope, seconds, expiresAt);
+  videoGrantExpiresAt(seconds, expiresAt);
   const usage = await supabaseAdmin.rpc("start_program_usage", {
     p_user: userId,
     p_edition: editionId,
@@ -96,17 +98,11 @@ export async function programPlayback(
   });
   if (usage.error)
     throw new Error("Program playback authorization unavailable");
-  const expiresAt = videoGrantExpiresAt(seconds, deadline);
+  videoGrantExpiresAt(seconds, expiresAt);
   return {
     imageUrl,
     usageId: usage.data,
-    url:
-      (await signProgramPath(
-        video.path,
-        video.access_scope,
-        seconds,
-        expiresAt,
-      )) + (variationId ? "&loop=true" : ""),
+    url: url + (variationId ? "&loop=true" : ""),
     expiresAt,
     video: {
       id,

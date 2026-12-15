@@ -229,6 +229,7 @@ function CreatorMembershipForViewer({
                   void run(async () => {
                     const result = await subscribeToCreator({
                       data: {
+                        owner: me,
                         trainerId,
                         consent: "monthly-auto-renew-v1",
                         ...(tier && {
@@ -273,7 +274,7 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
     queryKey: ["member-subscriptions", me],
     gcTime: 0,
     retry: false,
-    queryFn: () => getCreatorDashboard(),
+    queryFn: () => getCreatorDashboard({ data: { owner: me } }),
   });
   const data = subscriptionQuery.isError ? undefined : subscriptionQuery.data;
   return (
@@ -317,7 +318,7 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
                 )
                   return;
                 void run(async () => {
-                  await cancelCreatorSubscription({ data: { orderId: s.id } });
+                  await cancelCreatorSubscription({ data: { owner: me, orderId: s.id } });
                   if (await assertViewer()) await subscriptionQuery.refetch();
                 });
               }}
@@ -353,7 +354,7 @@ function MemberSubscriptionsForViewer({ me }: { me: string }) {
           disabled={busy || subscriptionQuery.isFetching}
           onClick={() =>
             void run(async () => {
-              const result = await creatorPaymentPortal();
+              const result = await creatorPaymentPortal({ data: { owner: me } });
               if (await assertViewer()) window.location.assign(result.url);
             })
           }
@@ -382,10 +383,11 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
     [enabled, setEnabled] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const load = () =>
-    void getCreatorDashboard()
+  const load = () => {
+    if (me) void getCreatorDashboard({ data: { owner: me } })
       .then(setData)
       .catch((e) => setError(msg(e)));
+  };
   useEffect(() => {
     let active = true;
     setData(null);
@@ -396,7 +398,7 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
     setError("");
     if (me)
       void Promise.all([
-        getCreatorDashboard(),
+        getCreatorDashboard({ data: { owner: me } }),
         supabase.rpc("creator_price_limits"),
       ])
         .then(([r, bounds]) => {

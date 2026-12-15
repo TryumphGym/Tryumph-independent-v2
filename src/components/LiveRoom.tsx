@@ -370,7 +370,7 @@ function ConnectedLiveRoom({owner,roomId,title,hostName,onLeave}:RoomProps & {ow
           <p className="text-xs text-muted-foreground">Members may choose to share their camera after the trainer permits it. Your camera is initially off; turning it on shares your video with people in the class, not the recording.</p>
           <div ref={galleryRef} className="grid grid-cols-2 gap-2"/>
         </div>
-        {roomId.startsWith("oneonone-") && <PrivatePaymentGate room={roomId} />}
+        {roomId.startsWith("oneonone-") && <PrivatePaymentGate owner={owner} room={roomId} />}
         {status === "live" &&
           classroomChat &&
           canSubscribe &&

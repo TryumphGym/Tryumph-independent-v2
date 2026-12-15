@@ -31,7 +31,10 @@ export const saveCreatorOffer = createServerFn({ method: "POST" })
   });
 export const getCreatorDashboard = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open memberships again.");
     const r = await context.supabase.rpc("creator_dashboard");
     if (r.error) throw new Error(r.error.message);
     return r.data as unknown as import("./creators").CreatorDashboard;
@@ -41,6 +44,7 @@ export const subscribeToCreator = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        owner: uuid,
         trainerId: uuid,
         consent: z.literal("monthly-auto-renew-v1"),
         tier: z
@@ -53,6 +57,8 @@ export const subscribeToCreator = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open memberships again.");
     const { createCreatorCheckout } = await import("./creator-payments.server");
     return createCreatorCheckout(
       context.userId,
@@ -63,15 +69,19 @@ export const subscribeToCreator = createServerFn({ method: "POST" })
   });
 export const cancelCreatorSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ orderId: uuid }).parse(d))
+  .inputValidator((d) => z.object({ owner: uuid, orderId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open memberships again.");
     const { cancelCreatorMembership } =
       await import("./creator-payments.server");
     return cancelCreatorMembership(context.userId, data.orderId);
   });
 export const creatorPaymentPortal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: uuid }).parse(d))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open memberships again.");
     const { creatorBillingPortal } = await import("./creator-payments.server");
     return creatorBillingPortal(context.userId);
   });

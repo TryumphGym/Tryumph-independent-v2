@@ -357,3 +357,16 @@ it.each(["valid", "foreign origin", "wrong path", "late expiry"] as const)(
     expect(f.signStorage.mock.calls[0]?.[1]).toBeLessThan(60);
   },
 );
+
+it("does not start usage when the playback asset cannot produce a grant", async () => {
+  f.env["BUNNY_PROGRAM_MEDIA_VERIFIED"] = "true";
+  f.rpc.mockResolvedValueOnce({
+    data: [{ id: guid, path: `bunny:123:${guid}`, access_scope: "program" }],
+    error: null,
+  });
+  f.single.mockResolvedValueOnce({ data: { id: guid, title: "Approved", minutes: 20 }, error: null });
+  await expect(programPlayback("member", "edition", "step")).rejects.toThrow("library mismatch");
+  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("program_media_access", {
+    p_user: "member", p_edition: "edition", p_step: "step",
+  });
+});

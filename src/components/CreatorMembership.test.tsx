@@ -163,6 +163,7 @@ it("requires current revision consent and binds checkout to the selected tier", 
   await screen.findByText("Stop before sandbox checkout");
   expect(mocks.subscribe).toHaveBeenCalledWith({
     data: {
+      owner: "member",
       trainerId: "coach",
       consent: "monthly-auto-renew-v1",
       tier: { tierNo: 2, revision: -22 },
@@ -242,7 +243,7 @@ it("retries subscription fetch and serializes cancellation before refreshing pai
   });
   await waitFor(() =>
     expect(mocks.cancel).toHaveBeenCalledExactlyOnceWith({
-      data: { orderId: "order" },
+      data: { owner: "member", orderId: "order" },
     }),
   );
   await act(async () => complete());

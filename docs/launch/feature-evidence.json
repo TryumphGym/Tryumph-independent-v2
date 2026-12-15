@@ -2075,7 +2075,7 @@
     "implementation": "Fully implemented",
     "frontend": "Trainer pricing, booking deposit disclosure, private waiting room, payment recovery and Account sessions",
     "backend": "Signed verified two-party attendance, idempotent balance claims, payment-gated media, reschedule and refund transitions",
-    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation",
+    "local": "Private payments and launch completion regressions cover eligibility, retry, payment denial, cancellation and deposit preservation Mocked confirmation tests withhold saved-card submission while the selected replacement form loads and ignore a payment client that resolves after the account changes.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approved sandbox payment and LiveKit attendance acceptance."
@@ -6904,8 +6904,8 @@
     "origin": "Existing",
     "implementation": "Partially implemented",
     "frontend": "Account, community, programs and private coaching distinguish public and signed-in workflows. Wallet balances and ledger require the current account, while public pricing links to sign-in.",
-    "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points.",
-    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes.",
+    "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points. Membership checkout, renewals, portal and private payment reads reject a different account before provider work. Room grants, recording intents and checkout links remain tied to the requesting account.",
+    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes. Mocked cases confirm stale membership requests and private payment reads perform no operation. A pending card form or a delayed payment client after a viewer switch cannot trigger payment confirmation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish the remaining per-surface public/authenticated matrix."

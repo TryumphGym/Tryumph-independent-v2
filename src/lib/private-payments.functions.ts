@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { activeLiveKitParticipantIds } from "./livekit-presence.server";
 import { z } from "zod";
 import {
   qaSandboxPaymentRoom,
@@ -12,6 +14,7 @@ export const getPrivatePaymentState = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        owner: z.uuid(),
         room: z
           .string()
           .regex(/^oneonone-[0-9a-f-]{36}-\d{4}-\d{2}-\d{2}-\d{2}:\d{2}$/i),
@@ -19,6 +22,8 @@ export const getPrivatePaymentState = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the room again.");
     if (
       usesQaLiveKitIsolation() &&
       !qaSandboxPaymentRoom(data.room, context.userId)
@@ -101,11 +106,8 @@ export const getPrivatePaymentState = createServerFn({ method: "POST" })
       const { roomServiceForAttendance, enablePrivateParticipants } =
         await import("./attendance.server");
       const service = await roomServiceForAttendance(data.room, context.userId);
-      const present = await service.listParticipants(data.room);
-      if (
-        present.some((p) => p.identity === b.member_id) &&
-        present.some((p) => p.identity === b.trainer_id)
-      )
+      const present = activeLiveKitParticipantIds(await service.listParticipants(data.room));
+      if (present.includes(b.member_id) && present.includes(b.trainer_id))
         await enablePrivateParticipants(
           data.room,
           b.member_id,

@@ -51,7 +51,10 @@ vi.mock("./video-playback.server", () => ({
 }));
 vi.mock("./program-media.server", () => ({ signProgramPath: f.protectedSign }));
 import { getVideoUrl } from "./videos.functions";
-import { getCreatorVideo } from "./creator.functions";
+import {
+  cancelCreatorSubscription, creatorPaymentPortal, getCreatorDashboard, getCreatorVideo, subscribeToCreator,
+} from "./creator.functions";
+import { getPrivatePaymentState } from "./private-payments.functions";
 import {
   buyFitnessProgram, checkpointProgramStep, enrollFitnessProgram, getProgramVideo,
   reportProgramUsage, updateProgramProgress,
@@ -143,12 +146,15 @@ it("rejects replay from a stale viewer before issuing media, claiming usage or c
   const fixture = "11111111-1111-4111-8111-111111111111";
   const data = {
     id: fixture, videoId: fixture, editionId: fixture, stepId: fixture,
-    owner: "another-member", elapsedSeconds: 1, seconds: 1,
+    owner: "another-member", elapsedSeconds: 1, seconds: 1, orderId: fixture,
+    trainerId: fixture, room: `oneonone-${fixture}-2026-12-15-09:30`,
   };
   const rpc = vi.fn();
   const context = { userId: "member", supabase: { rpc } };
   for (const handler of [getCreatorVideo, getProgramVideo, enrollFitnessProgram,
-    updateProgramProgress, checkpointProgramStep, reportProgramUsage, buyFitnessProgram]) {
+    updateProgramProgress, checkpointProgramStep, reportProgramUsage, buyFitnessProgram,
+    getCreatorDashboard, subscribeToCreator, cancelCreatorSubscription, creatorPaymentPortal,
+    getPrivatePaymentState]) {
     await expect(handler({ data, context } as never)).rejects.toThrow("account changed");
   }
   expect(setResponseHeader).toHaveBeenCalledWith("Cache-Control", "private, no-store");

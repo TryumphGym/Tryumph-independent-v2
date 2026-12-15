@@ -8,26 +8,37 @@ import { getPrivatePaymentState } from "@/lib/private-payments.functions";
 
 /** This component never creates a payment. It can authenticate only the existing
  * balance intent created after provider-verified two-party attendance. */
-export function PrivatePaymentGate({ room }: { room: string }) {
+export function PrivatePaymentGate(props: { room: string; owner: string }) {
+  return <PrivatePaymentForOwner key={`${props.owner}:${props.room}`} {...props} />;
+}
+
+function PrivatePaymentForOwner({ room, owner }: { room: string; owner: string }) {
   const [state, setState] = useState(
     "Waiting for both participants to enter. Your balance has not been charged.",
   );
   const [secret, setSecret] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
-    [replace, setReplace] = useState(false);
+    [replace, setReplace] = useState(false),
+    [cardReady, setCardReady] = useState(false);
+  const alive = useRef(false);
+  const inFlight = useRef(false);
+  const currentGrant = useRef<string | null>(null);
   const cardHost = useRef<HTMLDivElement>(null),
     card = useRef<StripeCardElement | null>(null),
     stripe = useRef<Stripe | null>(null);
   useEffect(() => {
+    alive.current = true;
     let active = true,
       running = false;
     const refresh = async () => {
       if (running) return;
       running = true;
       try {
-        const result = await getPrivatePaymentState({ data: { room } });
+        const result = await getPrivatePaymentState({ data: { room, owner } });
         if (active) {
+          currentGrant.current = result.clientSecret;
           setSecret(result.clientSecret);
+          if (!result.clientSecret) setReplace(false);
           setState(
             result.status === "paid"
               ? "Payment confirmed. Your session is ready."
@@ -41,10 +52,12 @@ export function PrivatePaymentGate({ room }: { room: string }) {
           );
         }
       } catch {
-        if (active)
-          setState(
-            "Unable to confirm payment status. Session access remains locked. Retry or contact support.",
-          );
+        if (active) {
+          currentGrant.current = null;
+          setSecret(null);
+          setReplace(false);
+          setState("Unable to confirm payment status. Session access remains locked. Rechecking automatically.");
+        }
       } finally {
         running = false;
       }
@@ -53,11 +66,14 @@ export function PrivatePaymentGate({ room }: { room: string }) {
     const timer = setInterval(() => void refresh(), 4000);
     return () => {
       active = false;
+      alive.current = false;
+      currentGrant.current = null;
       clearInterval(timer);
     };
-  }, [room]);
+  }, [owner, room]);
   useEffect(() => {
     let active = true;
+    setCardReady(false);
     if (!replace || !secret) return;
     const key = import.meta.env["VITE_STRIPE_PUBLISHABLE_KEY"];
     if (!key) {
@@ -66,11 +82,15 @@ export function PrivatePaymentGate({ room }: { room: string }) {
       );
       return;
     }
-    void loadStripe(key).then((s) => {
-      if (!s || !active || !cardHost.current) return;
-      stripe.current = s;
-      card.current = s.elements().create("card");
+    void loadStripe(key).then((client) => {
+      if (!active || !cardHost.current) return;
+      if (!client) throw new Error("Cannot load payment form.");
+      stripe.current = client;
+      card.current = client.elements().create("card");
       card.current.mount(cardHost.current);
+      setCardReady(true);
+    }).catch(() => {
+      if (active) setState("Could not load the replacement card form. Choose the saved card or try again.");
     });
     return () => {
       active = false;
@@ -79,30 +99,32 @@ export function PrivatePaymentGate({ room }: { room: string }) {
     };
   }, [replace, secret]);
   async function confirm() {
-    if (!secret) return;
+    if (!secret || currentGrant.current !== secret || inFlight.current || (replace && !card.current)) return;
+    inFlight.current = true;
     setBusy(true);
     try {
       const key = import.meta.env["VITE_STRIPE_PUBLISHABLE_KEY"];
-      if (!key)
-        throw new Error(
-          "Payment confirmation is not configured. Contact support.",
-        );
-      const s = stripe.current ?? (await loadStripe(key));
-      if (!s) throw new Error("Cannot load secure payment confirmation.");
-      const result = await s.confirmCardPayment(
+      if (!key) throw new Error("Payment confirmation is not configured. Contact support.");
+      const client = stripe.current ?? (await loadStripe(key));
+      if (!alive.current || currentGrant.current !== secret) return;
+      if (!client) throw new Error("Cannot load secure payment confirmation.");
+      const replacementCard = replace ? card.current : null;
+      if (replace && !replacementCard) return;
+      const result = await client.confirmCardPayment(
         secret,
-        replace && card.current
-          ? { payment_method: { card: card.current } }
-          : undefined,
+        replacementCard ? { payment_method: { card: replacementCard } } : undefined,
       );
-      if (result.error)
-        throw new Error(result.error.message ?? "Payment confirmation failed");
+      if (!alive.current || currentGrant.current !== secret) return;
+      if (result.error) throw new Error(result.error.message ?? "Payment confirmation failed");
+      currentGrant.current = null;
       setSecret(null);
       setState("Payment submitted. Waiting for secure confirmation.");
-    } catch (e) {
-      setState(e instanceof Error ? e.message : "Payment failed");
+    } catch (error) {
+      if (alive.current && currentGrant.current === secret)
+        setState(error instanceof Error ? error.message : "Payment failed");
     } finally {
-      setBusy(false);
+      inFlight.current = false;
+      if (alive.current) setBusy(false);
     }
   }
   return (
@@ -116,7 +138,9 @@ export function PrivatePaymentGate({ room }: { room: string }) {
       {secret && (
         <>
           <button
+            type="button"
             className="btn btn-outline"
+            disabled={busy}
             onClick={() => setReplace((x) => !x)}
           >
             {replace ? "Use saved card" : "Use another card"}
@@ -129,8 +153,9 @@ export function PrivatePaymentGate({ room }: { room: string }) {
             />
           )}
           <button
+            type="button"
             className="btn btn-primary"
-            disabled={busy}
+            disabled={busy || (replace && !cardReady)}
             onClick={() => void confirm()}
           >
             {busy ? "Confirming…" : "Confirm remaining balance"}
