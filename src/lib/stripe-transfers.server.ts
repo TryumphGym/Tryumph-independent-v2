@@ -19,6 +19,7 @@ export async function reconcileStripeTransfer(
 ) {
   const observed = new Date().toISOString();
   const transfer = await stripe.transfers.retrieve(transferId);
+  if (transfer.id !== transferId) throw new Error("Stripe transfer mismatch");
   const destination =
     typeof transfer.destination === "string"
       ? transfer.destination

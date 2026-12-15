@@ -45,3 +45,5 @@ After a reviewed gate-off deployment, verify the new route returns 404 and both 
 ## Read-only readiness comparison
 
 The Founder HQ payments section exposes a comparison in isolated QA for the configured owner with administrator access. It reads aggregate records from migration 0222 and never requests Stripe data. A candidate observation counts only while its trainer and account still match the active mapping. Unobserved and restricted accounts display separately, and the report cannot change payout readiness, routing or a financial ledger. Keep the thin-event gate off until the separately approved sandbox window.
+
+Migration 0223 keeps active v1 readiness writes ordered against the current trainer mapping. The local ledger test uses one account ID with a completed transfer and bank payout and verifies that candidate v2 restricted and closed observations leave both entries intact. The isolated QA manual transfer gate defaults closed across legacy, program and membership settlement. Hosted provider compatibility remains unverified.

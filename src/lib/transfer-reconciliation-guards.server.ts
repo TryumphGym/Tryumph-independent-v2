@@ -7,6 +7,7 @@ export async function refreshStripeTransferDestination(
 ) {
   const account = await stripe.accounts.retrieve(destination);
   if (
+    account.id !== destination ||
     account.deleted ||
     !account.payouts_enabled ||
     account.capabilities?.transfers !== "active"

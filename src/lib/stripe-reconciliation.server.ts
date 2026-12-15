@@ -124,6 +124,7 @@ export async function refreshStripeAccount(
     p_observed_at: started,
     p_trainer_id: trainerId,
   });
+  return ready;
 }
 
 async function observePayout(
@@ -180,6 +181,7 @@ export async function dispatchConnectEvent(
     {},
     { stripeAccount: event.account },
   );
+  if (payout.id !== id) throw new Error("Connect payout mismatch");
   await observePayout(event.account, trainer.user_id, payout, started);
 }
 

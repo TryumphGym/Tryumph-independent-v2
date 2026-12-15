@@ -3,13 +3,15 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AdminOperations } from "./AdminOperations";
 
-const fixture = vi.hoisted(() => ({ operations: vi.fn(), dispatch: vi.fn() }));
+const fixture = vi.hoisted(() => ({ operations: vi.fn(), dispatch: vi.fn(), transfers: vi.fn() }));
 vi.mock("@/lib/admin-operations.functions", () => ({ getOperations: fixture.operations }));
 vi.mock("@/lib/session-management.functions", () => ({ retryPendingRefunds: fixture.dispatch }));
 
-const empty = { refunds: [], earnings: [], balances: [], shutdowns: [], disputes: [] };
+vi.mock("@/lib/payouts.functions", () => ({ payOutPending: fixture.transfers }));
+
+const empty = { transfersPaused: true, refunds: [], earnings: [], balances: [], shutdowns: [], disputes: [] };
 beforeEach(() => vi.resetAllMocks());
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function view(owner: string) {
   const client = new QueryClient();
@@ -30,6 +32,9 @@ it("shows loading, recoverable read errors and real empty results while withhold
   expect(screen.getByText("Refund dispatch is paused. Queued jobs are retained.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Retry queued refunds" })).toBeNull();
   expect(fixture.dispatch).not.toHaveBeenCalled();
+  expect(screen.getByText("Trainer transfers are paused in QA.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Process trainer transfers" })).toBeNull();
+  expect(fixture.transfers).not.toHaveBeenCalled();
 });
 
 it("binds refund actions to the active admin and ignores another admin’s response", async () => {
@@ -48,4 +53,19 @@ it("binds refund actions to the active admin and ignores another admin’s respo
   await act(async () => finish({ completed: 1, failed: 0, paused: false }));
   expect(screen.queryByText(/1 refunds confirmed/)).toBeNull();
   expect(fixture.operations).toHaveBeenCalledTimes(2);
+});
+
+it("requires confirmation and uses the active admin for an available transfer action", async () => {
+  fixture.operations.mockResolvedValue({ ...empty, refundsPaused: true, transfersPaused: false });
+  fixture.transfers.mockResolvedValue({ paid: 1, reversed: 0, waiting: 2 });
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+  view("admin-a");
+  const button = await screen.findByRole("button", { name: "Process trainer transfers" });
+  fireEvent.click(button);
+  expect(fixture.transfers).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(fixture.transfers).toHaveBeenCalledExactlyOnceWith({ data: { owner: "admin-a" } });
+  expect(await screen.findByText("1 transfers confirmed. 0 reversals confirmed. 2 operations waiting.")).toBeVisible();
 });

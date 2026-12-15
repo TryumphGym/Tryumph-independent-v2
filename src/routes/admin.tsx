@@ -15,7 +15,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { LAUNCH } from "@/lib/launch";
 import { useUserId } from "@/lib/community";
 import { PageHeader } from "@/components/Avatar";
-import { payOutPending } from "@/lib/payouts.functions";
 import { PrivateVideoPreview } from "@/components/PrivateVideoPreview";
 import { AdminOperations } from "@/components/AdminOperations";
 import { FounderHQ } from "@/components/FounderHQ";
@@ -340,32 +339,6 @@ function AdminAccountScope({ me }: { me: string | null }) {
           </div>
         )}
         </AdminQueueStatus>
-      </section>
-      )}
-      {hqTab === "operations" && (
-      <section className="card flex flex-wrap items-center gap-4 p-5">
-        <div className="flex-1">
-          <h2 className="text-xl font-bold">Trainer payouts</h2>
-          <p className="text-sm text-muted-foreground">
-            Pays eligible pending trainer earnings after processing fees and
-            reconciles refunds.
-          </p>
-        </div>
-        <button
-          className="btn btn-primary"
-          onClick={async () => {
-            try {
-              const r = await payOutPending();
-              toast.success(
-                `Transferred ${r.paid} earning(s), reversed ${r.reversed} refund(s), ${r.waiting} still waiting.`,
-              );
-            } catch (e) {
-              toast.error(e instanceof Error ? e.message : "Payout failed");
-            }
-          }}
-        >
-          Pay out now
-        </button>
       </section>
       )}
       {hqTab === "growth" && (

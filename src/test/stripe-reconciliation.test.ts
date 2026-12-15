@@ -161,3 +161,54 @@ it("denies browser access to provider journals and accounts-only earnings summar
   );
   expect(r.rows[0]?.allowed).toBe(false);
 });
+
+it("keeps the existing transfer and bank ledger intact across candidate transitions and orders active snapshots independently", async () => {
+  const owner = "10000000-0000-4000-8000-000000000223";
+  const account = "acct_SnapshotFixture";
+  const first = "2026-12-05T12:00:00Z";
+  const next = "2026-12-05T12:01:00Z";
+  const last = "2026-12-05T12:02:00Z";
+  await db.query("INSERT INTO auth.users(id,email) VALUES($1,'connect-order@example.invalid')", [owner]);
+  await db.query("INSERT INTO trainer_accounts(user_id,stripe_account_id) VALUES($1,$2)", [owner, account]);
+  const observe = async (status: string, at: string) =>
+    (await db.query<{ applied: boolean }>(
+      "SELECT observe_stripe_state($1,$1,'account',$2,$3,NULL,NULL,NULL,$4) AS applied",
+      [account, status, at, owner],
+    )).rows[0]?.applied;
+  expect(await observe("ready", first)).toBe(true);
+  const earning = (await db.query<{ id: string }>(
+    "INSERT INTO trainer_earnings(trainer_slug,source,ref,gross_cents,fee_cents,net_cents,share_pct,payout_cents) VALUES($1,'live','connect-snapshot-order',500,50,450,50,225) RETURNING id",
+    [owner],
+  )).rows[0]!;
+  const claim = (await db.query<{ operation_key: string }>(
+    "SELECT operation_key FROM claim_earning_operation($1)", [earning.id],
+  )).rows[0]!;
+  await db.query("SELECT finish_earning_operation($1,$2,'tr_SnapshotFixture')", [earning.id, claim.operation_key]);
+  await db.query(
+    "SELECT observe_stripe_state($1,'po_SnapshotFixture','payout','paid',$2,225,'usd','bank_account',$3)",
+    [account, next, owner],
+  );
+  const summary = async () => (await db.query<{ entries: unknown }>(
+    "SELECT stripe_trainer_financial_summary($1) AS entries", [owner],
+  )).rows[0]?.entries;
+  const initial = await summary();
+  expect(initial).toMatchObject({ transferredCents: 225, bankPayouts: [{ currency: "usd", amount: 225 }] });
+
+  await db.query("SELECT observe_stripe_v2_account($1,$2,'restricted',$3)", [account, owner, next]);
+  await db.query("SELECT observe_stripe_v2_account($1,$2,'deleted',$3)", [account, owner, last]);
+  expect(await summary()).toEqual(initial);
+
+  expect(await observe("restricted", first)).toBe(true);
+  expect(await observe("ready", first)).toBe(false);
+  expect(await observe("ready", next)).toBe(true);
+  expect(await observe("deleted", next)).toBe(true);
+  expect(await observe("ready", last)).toBe(false);
+  expect((await db.query("SELECT payouts_enabled FROM trainer_accounts WHERE user_id=$1", [owner])).rows)
+    .toEqual([{ payouts_enabled: false }]);
+  expect(await summary()).toMatchObject({ transferredCents: 225, bankPayouts: [{ currency: "usd", amount: 225 }] });
+
+  await db.query("UPDATE trainer_accounts SET stripe_account_id='acct_NewMapping' WHERE user_id=$1", [owner]);
+  expect(await observe("ready", "2026-12-05T12:03:00Z")).toBe(false);
+  expect((await db.query("SELECT payouts_enabled FROM trainer_accounts WHERE user_id=$1", [owner])).rows)
+    .toEqual([{ payouts_enabled: false }]);
+});

@@ -3,7 +3,7 @@ import {
   recoverStripeRefund,
 } from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
-import { createStripeClient } from "./stripe-client.server";
+import { createStripeClient, qaTransferDispatchPaused } from "./stripe-client.server";
 import { executeConnectOperation } from "./native-commerce.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -121,6 +121,7 @@ export async function createProgramCheckout(
     if (protectedVideos.error) throw protectedVideos.error;
     if (protectedVideos.data.length) assertProgramMediaReady();
     const account = await stripe.accounts.retrieve(order.destination);
+    if (account.id !== order.destination) throw new Error("Connect account mismatch");
     if (
       account.deleted ||
       !account.payouts_enabled ||
@@ -222,18 +223,8 @@ export async function settleProgramCheckout(
     paid.metadata["editionId"] !== order.edition_id
   )
     throw new Error("Program intent identity or amount mismatch");
-  const account = await stripe.accounts.retrieve(order.destination);
-  if (
-    account.deleted ||
-    !account.payouts_enabled ||
-    account.capabilities?.transfers !== "active"
-  ) {
-    const updated = await db
-      .from("trainer_accounts")
-      .update({ payouts_enabled: false })
-      .eq("stripe_account_id", order.destination);
-    if (updated.error) throw updated.error;
-  }
+  const { refreshStripeAccount } = await import("./stripe-reconciliation.server");
+  await refreshStripeAccount(stripe, order.destination, order.trainer_id);
   const settled = await db.rpc("confirm_program_order", {
     p_order: order.id,
     p_checkout: session.id,
@@ -294,7 +285,9 @@ export async function adjustProgramCharge(
   return true;
 }
 /** Uses existing Connect accounts, with its own exact-basis-point ledger. No legacy earning types/splits change. */
-export async function reconcileProgramTransfers(stripe = programStripe()) {
+export async function reconcileProgramTransfers(stripe?: Stripe) {
+  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
+  stripe ??= programStripe();
   const orders = await db
     .from("program_orders")
     .select("id,destination")

@@ -113,6 +113,7 @@ function stripe() {
     },
     accounts: {
       retrieve: vi.fn().mockResolvedValue({
+        id: "acct_fixture",
         payouts_enabled: true,
         capabilities: { transfers: "active" },
       }),

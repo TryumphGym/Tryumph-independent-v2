@@ -1,4 +1,5 @@
-import { assertNoTransferDiscrepancy } from "./stripe-transfers.server";
+import { assertNoTransferDiscrepancy, refreshStripeTransferDestination } from "./transfer-reconciliation-guards.server";
+import { qaTransferDispatchPaused } from "./stripe-client.server";
 import type Stripe from "stripe";
 /** Shared Connect execution for program and recurring-invoice ledgers. Claims/targets stay transactional in SQL. */
 export async function executeConnectOperation(
@@ -13,6 +14,7 @@ export async function executeConnectOperation(
     metadata?: Record<string, string>;
   },
 ) {
+  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
   await assertNoTransferDiscrepancy(op.destination);
   if (op.kind === "reversal") {
     if (!op.transfer_id) throw new Error("Missing original transfer");
@@ -31,9 +33,7 @@ export async function executeConnectOperation(
     op.amount <= 0
   )
     throw new Error("Invalid payout operation");
-  const a = await stripe.accounts.retrieve(op.destination);
-  if (a.deleted || !a.payouts_enabled || a.capabilities?.transfers !== "active")
-    throw new Error("Payout account unavailable");
+  await refreshStripeTransferDestination(stripe, op.destination);
   const t = await stripe.transfers.create(
     {
       amount: op.amount,

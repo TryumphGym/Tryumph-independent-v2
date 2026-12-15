@@ -385,10 +385,12 @@ describe("server-authoritative recurring membership provider orchestration", () 
     await expect(
       createCreatorCheckout(user, trainer, provider(s)),
     ).rejects.toThrow("not eligible");
-    expect(f.mutations).toContainEqual({
-      table: "trainer_accounts",
-      value: { payouts_enabled: false },
-    });
+    expect(f.rpc).toHaveBeenCalledWith("observe_stripe_state", expect.objectContaining({
+      p_kind: "account",
+      p_id: "acct_verified",
+      p_trainer_id: trainer,
+      p_status: "restricted",
+    }));
     expect(s.checkout.sessions.create).not.toHaveBeenCalled();
   });
   it("never grants entitlement for an unpaid invoice or subscription status alone", async () => {

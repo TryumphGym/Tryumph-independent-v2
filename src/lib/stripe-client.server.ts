@@ -23,6 +23,23 @@ export function stripeRuntimeIsQa() {
     runtimeEnv("SUPABASE_URL")?.includes("nrnivekaxbmkkpvyuwyp.supabase.co") === true;
 }
 
+export function qaTransferDispatchPaused() {
+  if (!stripeRuntimeIsQa()) return false;
+  if (
+    runtimeEnv("APP_ORIGIN") !== "https://tryumph-qa.mackenzie-anne-ryan.workers.dev" ||
+    runtimeEnv("SUPABASE_URL") !== "https://nrnivekaxbmkkpvyuwyp.supabase.co" ||
+    runtimeEnv("STRIPE_QA_TRANSFERS_ENABLED") !== "true" ||
+    runtimeEnv("STRIPE_EXPECTED_MODE") !== "test" ||
+    runtimeEnv("STRIPE_AUTO_RECONCILE_TRANSFERS") !== "false"
+  ) return true;
+  try {
+    requireStripeMode(runtimeEnv("STRIPE_SECRET_KEY"), "test", true);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export function createStripeClient() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   const live = requireStripeMode(key, runtimeEnv("STRIPE_EXPECTED_MODE"), stripeRuntimeIsQa());

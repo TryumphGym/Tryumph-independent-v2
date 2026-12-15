@@ -1,4 +1,4 @@
-import { createStripeClient } from "./stripe-client.server";
+import { createStripeClient, qaTransferDispatchPaused } from "./stripe-client.server";
 import {
   assertNoTransferDiscrepancy,
   refreshStripeTransferDestination,
@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 /** Only an authenticated admin calls this. Amounts and durable operation keys come from locked DB records. */
 export async function reconcilePendingTrainerTransfers() {
+  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
   const { stripe } = createStripeClient();
   const restored = await supabaseAdmin.rpc("restore_won_disputes", {});
   if (restored.error) throw restored.error;

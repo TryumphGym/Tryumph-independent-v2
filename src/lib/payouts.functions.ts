@@ -87,17 +87,12 @@ export const getPayoutStatus = createServerFn({ method: "POST" })
     if (accountError) throw new Error("Could not verify your linked payout account.");
     let enabled = false;
     if (acct?.stripe_account_id) {
-      const a = await stripe().accounts.retrieve(acct.stripe_account_id);
-      if (a.id !== acct.stripe_account_id) throw new Error("Could not verify your linked payout account.");
-      enabled =
-        !a.deleted &&
-        !!a.payouts_enabled &&
-        a.capabilities?.transfers === "active";
-      const saved = await supabaseAdmin.from("trainer_accounts")
-        .update({ payouts_enabled: enabled })
-        .eq("user_id", context.userId).eq("stripe_account_id", acct.stripe_account_id)
-        .select("user_id");
-      if (saved.error || saved.data?.length !== 1) throw new Error("Your linked account changed. Refresh payouts.");
+      const { refreshStripeAccount } = await import("./stripe-reconciliation.server");
+      await refreshStripeAccount(stripe(), acct.stripe_account_id, context.userId);
+      const current = await supabaseAdmin.from("trainer_accounts").select("payouts_enabled")
+        .eq("user_id", context.userId).eq("stripe_account_id", acct.stripe_account_id).maybeSingle();
+      if (current.error || !current.data) throw new Error("Your linked account changed. Refresh payouts.");
+      enabled = current.data.payouts_enabled;
     }
     const slugs = [context.userId, acct?.slug].filter(Boolean) as string[];
     const { data: rows, error: earningsError } = await supabaseAdmin
@@ -224,11 +219,12 @@ export const recordLiveAttendance = createServerFn({ method: "POST" })
     );
   });
 
-// Payouts must be reconciled against immutable Stripe transfer IDs first.
-// Disabled until the settlement migration and reconciliation workflow are installed.
+// Transfer dispatch uses the existing provider operation ledger and environment gates.
 export const payOutPending = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => z.object({ owner: z.uuid() }).parse(input))
+  .handler(async ({ context, data }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open operations again.");
     const { data: admin, error } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",

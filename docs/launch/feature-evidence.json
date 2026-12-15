@@ -4512,13 +4512,13 @@
   },
   "Existing financial ledger compatibility": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Existing Stripe onboarding and Studio status remain on proven snapshot path",
-    "backend": "Default-off QA thin endpoint uses mapped test-mode candidate journal; no production write path",
-    "local": "Stripe v2 mock route and observation tests",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer Studio continues to read existing payout readiness and distinguishes transfers from bank payouts. Founder HQ reports v1 and candidate v2 readiness separately.",
+    "backend": "Candidate v2 observations retain the same mapped account ID without modifying active v1 readiness or existing ledgers. Active Connect snapshots reject stale mappings and never reopen closed accounts.",
+    "local": "The migration replay exercises candidate restricted and closed states against an existing mapped account with a confirmed ledger transfer and bank payout. Neither entry changes. Mocked Stripe SDK contracts cover reuse of the same account ID on v1 transfer, reversal and connected payout routes.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Authorized Stripe Accounts v2 acceptance and v1 parity before any cutover."
+    "remaining": "Verify the same account-ID and ledger compatibility with signed sandbox deliveries and transfers, reversals and bank payouts under separate approval before any cutover."
   },
   "Existing Accounts v1 implementation": {
     "origin": "Existing",

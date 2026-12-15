@@ -3,6 +3,7 @@ import {
   recoverStripeRefund,
 } from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
+import { qaTransferDispatchPaused } from "./stripe-client.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { appOrigin } from "./app-origin.server";
@@ -37,19 +38,14 @@ export async function checkCreatorConnect(
     throw new Error(
       "Set up your payout account before activating paid services",
     );
-  const a = await stripe.accounts.retrieve(row.stripe_account_id);
-  const ready =
-    !a.deleted &&
-    a.payouts_enabled === true &&
-    a.capabilities?.transfers === "active";
-  optional(
-    await db
-      .from("trainer_accounts")
-      .update({ payouts_enabled: ready })
-      .eq("user_id", trainer),
-  );
+  const { refreshStripeAccount } = await import("./stripe-reconciliation.server");
+  const ready = await refreshStripeAccount(stripe, row.stripe_account_id, trainer);
   if (!ready) throw new Error("Stripe transfers and payouts are not eligible");
-  return a.id;
+  const current = optional(await db.from("trainer_accounts").select("payouts_enabled")
+    .eq("user_id", trainer).eq("stripe_account_id", row.stripe_account_id).maybeSingle());
+  if (current?.payouts_enabled !== true)
+    throw new Error("Stripe transfers and payouts are not eligible");
+  return row.stripe_account_id;
 }
 export async function createCreatorCheckout(
   user: string,
@@ -567,7 +563,9 @@ export async function creatorBillingPortal(
   });
   return { url: session.url };
 }
-export async function reconcileCreatorTransfers(stripe = programStripe()) {
+export async function reconcileCreatorTransfers(stripe?: Stripe) {
+  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
+  stripe ??= programStripe();
   const rows = await db
     .from("creator_receipts")
     .select("id,destination")
