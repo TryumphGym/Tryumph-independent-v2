@@ -317,11 +317,22 @@ test("signed-in member sees private account navigation without Studio or Founder
   await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
   await expect(page.getByText("Jump to an account section", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
-  await page.goto("/studio?section=content-library&view=playlists");
-  await expect(page.getByText("Sign in with a trainer account", { exact: false })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Your library/ })).toHaveCount(0);
-  await page.goto("/admin?section=reviews");
-  await expect(page.getByRole("heading", { name: "Admins only" })).toBeVisible();
+  const studio = await context.newPage();
+  const studioRoleRead = studio.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return url.pathname === "/rest/v1/profiles" && url.searchParams.get("select") === "role" && response.ok();
+  });
+  await studio.goto("/studio?section=content-library&view=playlists", { waitUntil: "domcontentloaded" });
+  await studioRoleRead;
+  await expect(studio.getByText("Sign in with a trainer account", { exact: false })).toBeVisible();
+  await expect(studio.getByRole("heading", { name: /Your library/ })).toHaveCount(0);
+  const hq = await context.newPage();
+  const adminRoleRead = hq.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/rest/v1/rpc/has_role" && response.ok(),
+  );
+  await hq.goto("/admin?section=reviews", { waitUntil: "domcontentloaded" });
+  await adminRoleRead;
+  await expect(hq.getByRole("heading", { name: "Admins only" })).toBeVisible();
   expect(reads).not.toContain("/rest/v1/trainer_videos");
   expect(reads).not.toContain("/rest/v1/certifications");
 });
