@@ -2,7 +2,7 @@
 import {act,cleanup,fireEvent,render,screen} from "@testing-library/react";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import LiveRoom from "./LiveRoom";
-const f=vi.hoisted(()=>({owner:"member",token:vi.fn(),start:vi.fn(),connect:vi.fn(),disconnect:vi.fn(),rooms:[] as {handlers:Map<string,(...args:unknown[])=>void>}[]}));
+const f=vi.hoisted(()=>({owner:"member" as string|null,token:vi.fn(),start:vi.fn(),connect:vi.fn(),disconnect:vi.fn(),rooms:[] as {handlers:Map<string,(...args:unknown[])=>void>}[]}));
 vi.mock("@/lib/store",()=>({useStore:()=>({s:{accountId:f.owner,name:"Fixture member"}})}));
 vi.mock("@/lib/livekit.functions",()=>({getLiveKitToken:f.token,setLiveMemberCameraPermission:vi.fn()}));
 vi.mock("@/lib/recordings.functions",()=>({startClassRecording:f.start}));
@@ -68,12 +68,17 @@ it("withholds water-break content on reconnect and excludes private and QA rooms
  const handlers=f.rooms[0]!.handlers;
  act(()=>handlers.get("reconnecting")!());
  expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
- expect(screen.getByText("● LIVE")).toBeInTheDocument();
+ expect(screen.getByRole("status")).toHaveTextContent("Reconnecting to the room");
+ expect(screen.queryByText("● LIVE")).not.toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"Camera off"})).toBeDisabled();
+ expect(screen.getByRole("button",{name:"Leave room"})).toBeEnabled();
  act(()=>handlers.get("reconnected")!());
  expect(screen.getByText("Water break connection 2")).toBeInTheDocument();
  act(()=>handlers.get("signalReconnecting")!());
  expect(screen.queryByText(/Water break connection/)).not.toBeInTheDocument();
- expect(screen.getByText("● LIVE")).toBeInTheDocument();
+ expect(screen.getByRole("status")).toHaveTextContent("Reconnecting to the room");
+ expect(screen.queryByText("● LIVE")).not.toBeInTheDocument();
+ expect(f.connect).toHaveBeenCalledOnce();
  for (const prefix of ["oneonone-","qa-attendance-"]) {
   ui.rerender(<LiveRoom {...props} roomId={props.roomId.replace("live-",prefix)}/>);
   expect(await screen.findByText("● LIVE")).toBeInTheDocument();
@@ -117,4 +122,16 @@ it("places optional member video in a separate gallery and never attaches member
  expect(screen.getByLabelText("Optional member cameras")).toContainElement(member);
  expect(screen.getByLabelText("Optional member cameras")).not.toContainElement(trainer);
  expect(ui.container.querySelectorAll("audio")).toHaveLength(0);
+});
+
+it("requires an account before requesting a token and binds the retry to that account",async()=>{
+ f.owner=null;
+ const view=render(<LiveRoom {...props}/>);
+ expect(screen.getByRole("link",{name:"Sign in to join the room"})).toHaveAttribute("href","/account");
+ expect(f.token).not.toHaveBeenCalled();
+ f.owner="second-member";
+ view.rerender(<LiveRoom {...props}/>);
+ await screen.findByText("● LIVE");
+ expect(f.token).toHaveBeenCalledOnce();
+ expect(f.token).toHaveBeenCalledWith({data:{owner:"second-member",room:props.roomId,name:"Fixture member"}});
 });

@@ -23,15 +23,26 @@ type RoomProps = {
   isHost?: boolean;
 };
 export default function LiveRoom(props: RoomProps) {
-  const {s}=useStore();
-  return <ConnectedLiveRoom key={`${s.accountId ?? "guest"}:${props.roomId}`} {...props}/>;
+  const { s, profileStatus, retryProfile } = useStore();
+  if (!s.accountId) {
+    return <section className="card space-y-3 p-5" aria-label="Live room access">
+      {profileStatus === "loading" ? <p role="status">Loading your account…</p>
+        : profileStatus === "error" ? <>
+          <p role="alert">Could not load your account.</p>
+          <button type="button" className="btn btn-outline" onClick={retryProfile}>Retry account</button>
+        </> : <a href="/account" className="btn btn-primary">Sign in to join the room</a>}
+      <button type="button" className="btn btn-outline" onClick={props.onLeave}>Leave room</button>
+    </section>;
+  }
+  return <ConnectedLiveRoom key={`${s.accountId}:${props.roomId}`} owner={s.accountId} {...props}/>;
 }
-function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
+function ConnectedLiveRoom({owner,roomId,title,hostName,onLeave}:RoomProps & {owner:string}) {
   const {s}=useStore();
   const [attempt,setAttempt]=useState(0);
   const [status, setStatus] = useState<"connecting" | "live" | "error">(
     "connecting",
   );
+  const [reconnecting, setReconnecting] = useState(false);
   const [participants, setParticipants] = useState<{id:string;name:string}[]>([]);
   const [authorizedHost, setAuthorizedHost] = useState(false),
     [canPublish, setCanPublish] = useState(false);
@@ -54,6 +65,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
   useEffect(() => {
     let cancelled = false;
     let room: LKRoom | null = null;
+    setReconnecting(false);
     setStatus("connecting");setParticipants([]);setAuthorizedHost(false);setCanPublish(false);setCam(false);setMic(false);setMediaBusy(false);mediaLock.current=false;
     setClassroomChat(false);setClassroomCameras(false);
     setCanSubscribe(false);
@@ -71,7 +83,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           classroomChat: chatGrant,
           classroomCameras: camerasGrant,
           hostIdentity,
-        } = await getLiveKitToken({ data: { room: roomId, name: s.name } });
+        } = await getLiveKitToken({ data: { owner, room: roomId, name: s.name } });
         if (cancelled) return;
         setAuthorizedHost(serverHost);
         setCanPublish(!waiting && (serverHost || isPrivate));
@@ -90,7 +102,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             ),
           );
         };
-        room.on(RoomEvent.ParticipantPermissionsChanged, () => {
+        const refreshPermissions = () => {
           if(cancelled||roomRef.current!==room)return;
           const permitted=room?.localParticipant.permissions?.canPublish===true&&(serverHost||isPrivate||camerasGrant===true);
           setCanPublish(permitted);
@@ -102,17 +114,24 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           setCanSubscribe(
             room?.localParticipant.permissions?.canSubscribe === true,
           );
-        });
+        };
+        room.on(RoomEvent.ParticipantPermissionsChanged, refreshPermissions);
         const suspendWaterBreak = () => {
-          if (!cancelled && roomRef.current === room) setWaterBreakConnection(0);
+          if (cancelled || roomRef.current !== room) return;
+          setReconnecting(true);
+          setWaterBreakConnection(0);
         };
         room.on(RoomEvent.SignalReconnecting, suspendWaterBreak);
         room.on(RoomEvent.Reconnecting, suspendWaterBreak);
         room.on(RoomEvent.Reconnected, () => {
-          if (!cancelled && roomRef.current === room) setWaterBreakConnection(++connectionSequence.current);
+          if (cancelled || roomRef.current !== room) return;
+          refreshPermissions();
+          refreshNames();
+          setReconnecting(false);
+          setWaterBreakConnection(++connectionSequence.current);
         });
         room.on(RoomEvent.Disconnected, () => {
-          if (!cancelled) {clearTracks();roomRef.current=null;selfRef.current?.replaceChildren();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setStatus("error");}
+          if (!cancelled) {clearTracks();roomRef.current=null;selfRef.current?.replaceChildren();setCanSubscribe(false);setCanPublish(false);setCam(false);setMic(false);setParticipants([]);setReconnecting(false);setStatus("error");}
         });
         room.on(RoomEvent.ParticipantConnected, refreshNames);
         room.on(RoomEvent.ParticipantDisconnected, refreshNames);
@@ -169,7 +188,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
           mediaLock.current=true;setMediaBusy(true);
           const match = /^live-([0-9a-f-]{36})$/i.exec(roomId);
           if (match)
-            void startClassRecording({ data: { sessionId: match[1] } }).catch(
+            void startClassRecording({ data: { owner, sessionId: match[1] } }).catch(
               (error) => {
                 if(!cancelled&&roomRef.current===room){console.warn("Class recording not started", error);
                 toast.error("Recording unavailable; class can continue live.");}
@@ -209,11 +228,11 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
       roomRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId, s.accountId,attempt]);
+  }, [roomId, owner, attempt]);
 
   const toggleCam = async () => {
     const room = roomRef.current;
-    if (!room||status!=="live"||!canPublish||mediaLock.current) return;
+    if (!room||status!=="live"||reconnecting||!canPublish||mediaLock.current) return;
     mediaLock.current=true;setMediaBusy(true);
     const next = !cam;
     try {
@@ -227,12 +246,12 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
   };
   const toggleMic = async () => {
     const room = roomRef.current;
-    if (!room||status!=="live"||!canPublish||mediaLock.current||(groupRoom&&!authorizedHost)) return;
+    if (!room||status!=="live"||reconnecting||!canPublish||mediaLock.current||(groupRoom&&!authorizedHost)) return;
     mediaLock.current=true;setMediaBusy(true);
     const next = !mic;
     try {
       await room.localParticipant.setMicrophoneEnabled(next);
-      if(roomRef.current===room)setMic(next);
+      if(roomRef.current===room)setMic(next&&room.localParticipant.permissions?.canPublish===true);
     } catch {
       toast.error(
         "Microphone access was blocked. Allow mic permission and try again.",
@@ -245,7 +264,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="card overflow-hidden">
         <div className="relative aspect-video bg-secondary">
-          {status==="live"&&<span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">● LIVE</span>}
+          {status==="live"&&!reconnecting&&<span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground">● LIVE</span>}
           <div ref={stageRef} className="absolute inset-0" />
           <div ref={audioRef} aria-hidden="true" />
           <div
@@ -253,6 +272,11 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             className={`absolute bottom-3 right-3 z-10 aspect-video w-1/4 min-w-28 overflow-hidden rounded-lg border-2 border-background bg-muted shadow-lg ${cam ? "" : "hidden"}`}
             aria-label="Your camera"
           />
+          {reconnecting && status === "live" && (
+            <p role="status" className="absolute left-3 top-3 z-10 rounded-full bg-background px-3 py-1 text-sm">
+              Reconnecting to the room…
+            </p>
+          )}
           {status === "connecting" && (
             <div className="absolute inset-0 grid place-items-center">
               <p role="status" className="text-muted-foreground">Connecting to the room…</p>
@@ -302,7 +326,7 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             className="btn btn-ghost"
             type="button" aria-pressed={cam}
             onClick={toggleCam}
-            disabled={status !== "live" || !canPublish || mediaBusy}
+            disabled={status !== "live" || reconnecting || !canPublish || mediaBusy}
           >
             {cam ? (
               <Video className="h-4 w-4" />
@@ -315,12 +339,12 @@ function ConnectedLiveRoom({roomId,title,hostName,onLeave}:RoomProps) {
             className="btn btn-ghost"
             type="button" aria-pressed={mic}
             onClick={toggleMic}
-            disabled={status !== "live" || !canPublish || mediaBusy || (groupRoom&&!authorizedHost)}
+            disabled={status !== "live" || reconnecting || !canPublish || mediaBusy || (groupRoom&&!authorizedHost)}
           >
             {mic ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
             Mic {mic ? "on" : "off"}
           </button>
-          <button className="btn btn-outline ml-auto" onClick={onLeave}>
+          <button type="button" className="btn btn-outline ml-auto" onClick={onLeave}>
             Leave room
           </button>
         </div>

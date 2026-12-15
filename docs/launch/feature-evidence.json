@@ -2875,7 +2875,7 @@
     "implementation": "Partially implemented",
     "frontend": "Responsive layout and mobile navigation across member and public discovery screens",
     "backend": "Shared responsive components with route-specific layout",
-    "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases Desktop and mobile Chromium verify the compact navigation and sign-in path at 1024 pixels without horizontal overflow.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify the remaining authenticated and provider-dependent screens."
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed. Desktop and compact primary navigation focus the destination after keyboard activation. Tablet sign-in preserves keyboard focus and fits the viewport.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -7503,9 +7503,9 @@
   "LiveKit": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Shared LiveKit project uses QA prefix, synthetic attendance-only room and disabled media controls.",
-    "backend": "Signature plus room namespace verified before QA ledger; attendance-only mode bypasses payments, recording and production room events.",
-    "local": "qa-livekit.server.test.ts, live token isolation and current LiveKit QA evidence.",
+    "frontend": "Shared LiveKit project uses QA prefix, synthetic attendance-only room and disabled media controls. During reconnect the classroom stays mounted, announces reconnecting, pauses camera and microphone actions, and suspends sponsorships until the connection is confirmed.",
+    "backend": "Signature plus room namespace verified before QA ledger; attendance-only mode bypasses payments, recording and production room events. Token and capture requests are bound to the active expected account and checkout or capture gates remain independent.",
+    "local": "qa-livekit.server.test.ts, live token isolation and current LiveKit QA evidence. Modelled LiveKit provider and browser component tests verify reconnect without a second token request, stale account denial, and the normal retry flow.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Separate approval for private and paid live matrix plus trainer-only recording; use existing project within credit allowance."

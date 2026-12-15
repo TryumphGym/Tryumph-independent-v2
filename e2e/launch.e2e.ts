@@ -638,7 +638,26 @@ test("keyboard users can bypass navigation and dismiss the mobile menu", async (
     await expect(page).toHaveURL("/live");
     await expect(page.getByRole("main")).toBeFocused();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
+  } else {
+    const navigation = page.getByRole("navigation", { name: "Main navigation" });
+    await navigation.getByRole("link", { name: "Live Classes" }).press("Enter");
+    await expect(page).toHaveURL("/live");
+    await expect(page.getByRole("main")).toBeFocused();
   }
+});
+
+test("tablet navigation makes sign-in reachable without a clipped desktop menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto("/on-demand");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.press("Enter");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+  await nav.getByRole("link", { name: "Sign in", exact: true }).press("Enter");
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByRole("main")).toBeFocused();
 });
 
 test("compact discovery quick filters are keyboard-operable and reset without horizontal overflow",async({page})=>{

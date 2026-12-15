@@ -68,16 +68,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [loc.pathname]);
 
-  const navigateFromMenu = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    setOpen(false);
+  const focusNavigationDestination = (event: MouseEvent<HTMLAnchorElement>, compact = false) => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (compact) setOpen(false);
     if (event.currentTarget.pathname === loc.pathname) {
       main.current?.focus({ preventScroll: true });
     } else {
       menuDestination.current = event.currentTarget.pathname;
-      menuButton.current?.focus({ preventScroll: true });
+      if (compact) menuButton.current?.focus({ preventScroll: true });
     }
   };
+  const navigateFromMenu = (event: MouseEvent<HTMLAnchorElement>) => focusNavigationDestination(event, true);
   const [hideNudge, setHideNudge] = useState(false);
   useEffect(() => {
     if (localStorage.getItem("tryumph-nudge-later")) setHideNudge(true);
@@ -148,12 +149,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             TRY<span className="text-gradient">UMPH</span>
           </Link>
-          <nav aria-label="Main navigation" className="hidden flex-1 items-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="hidden flex-1 items-center gap-1 xl:flex">
             {primaryNav.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
                 activeOptions={{ exact: n.to === "/" }}
+                onClick={focusNavigationDestination}
                 className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 activeProps={{ className: "bg-secondary text-foreground" }}
               >
@@ -163,6 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {!(s.signedIn && s.role === "trainer") && (
               <Link
                 to="/for-trainers"
+                onClick={focusNavigationDestination}
                 className="ml-1 rounded-full border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary transition hover:bg-primary/10"
                 activeProps={{ className: "bg-primary/10" }}
               >
@@ -199,8 +202,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             )}
             {s.signedIn && (
-              <Link to="/wallet" className="btn btn-ghost">
-                <Coins className="h-4 w-4 text-primary" />
+              <Link to="/wallet" className="btn btn-ghost" aria-label={`Wallet, ${s.tokens} tokens`}>
+                <Coins className="h-4 w-4 text-primary" aria-hidden="true" />
                 {s.tokens}
               </Link>
             )}
@@ -222,7 +225,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               aria-expanded={open}
               aria-controls="mobile-navigation"
-              className="btn btn-ghost lg:hidden"
+              className="btn btn-ghost xl:hidden"
               onClick={() => setOpen((current) => !current)}
               aria-label="Menu"
             >
@@ -230,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        <nav id="mobile-navigation" aria-label="Main navigation" className={open ? "grid gap-1 border-t px-4 py-3 lg:hidden" : "hidden"}>
+        <nav id="mobile-navigation" aria-label="Main navigation" className={open ? "grid gap-1 border-t px-4 py-3 xl:hidden" : "hidden"}>
             {!(s.signedIn && s.role === "trainer") && (
               <Link
                 to="/for-trainers"
@@ -259,7 +262,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 activeOptions={{ exact: n.to === "/" }}
                 activeProps={{ className: "bg-secondary" }}
               >
-                {n.label}
+                {n.to === "/account" && !s.signedIn ? "Sign in" : n.label}
               </Link>
             ))}
             {isAdmin && (

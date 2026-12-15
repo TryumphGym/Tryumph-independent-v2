@@ -22,7 +22,8 @@ export default function LiveRoom({ roomId, title, hostName, onLeave, isHost = fa
     let room: LKRoom | null = null;
     (async () => {
       try {
-        const { token, url } = await getLiveKitToken({ data: { room: roomId, name: s.name } });
+        if (!s.accountId) throw new Error("Sign in to join the room.");
+        const { token, url } = await getLiveKitToken({ data: { owner: s.accountId, room: roomId, name: s.name } });
         if (cancelled) return;
         const { Room, RoomEvent, Track } = await import("livekit-client");
         room = new Room();

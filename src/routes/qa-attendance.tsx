@@ -11,10 +11,10 @@ export const Route = createFileRoute("/qa-attendance")({
 function QaAttendance() {
   const [joined, setJoined] = useState(false);
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
-      <h1 className="text-2xl font-bold">QA attendance test</h1>
+    <section aria-labelledby="qa-attendance-heading" className="mx-auto max-w-3xl space-y-4 p-6">
+      <h1 id="qa-attendance-heading" className="text-2xl font-bold">QA attendance test</h1>
       {joined ? (
-        <Suspense fallback={<p>Loading room…</p>}>
+        <Suspense fallback={<p role="status">Loading room…</p>}>
           <LiveRoom
             roomId={QA_LIVEKIT_ROOM}
             title="QA attendance test"
@@ -23,10 +23,10 @@ function QaAttendance() {
           />
         </Suspense>
       ) : (
-        <button className="btn btn-primary" onClick={() => setJoined(true)}>
+        <button type="button" className="btn btn-primary" onClick={() => setJoined(true)}>
           Join QA attendance room
         </button>
       )}
-    </main>
+    </section>
   );
 }
