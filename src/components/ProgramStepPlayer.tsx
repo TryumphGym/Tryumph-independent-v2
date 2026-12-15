@@ -8,6 +8,7 @@ import {
 import { useProgramClock, clockLabel } from "@/lib/use-program-clock";
 import { OnDemandPlayer } from "./OnDemandPlayer";
 export function ProgramStepPlayer({
+  owner,
   editionId,
   step,
   initialElapsed = 0,
@@ -15,6 +16,7 @@ export function ProgramStepPlayer({
   onClose,
   recordProgress = true,
 }: {
+  owner: string;
   editionId: string;
   step: ProgramWorkout;
   initialElapsed?: number;
@@ -56,6 +58,7 @@ export function ProgramStepPlayer({
         if (recordProgress)
           await checkpointProgramStep({
             data: {
+              owner,
               editionId,
               stepId: step.id,
               elapsedSeconds: elapsed,
@@ -66,6 +69,7 @@ export function ProgramStepPlayer({
           await reportProgramUsage({
             data: {
               id: session.id,
+              owner,
               seconds: Math.min(
                 18000,
                 Math.max(0, Math.floor(elapsed - session.start)),
@@ -76,11 +80,12 @@ export function ProgramStepPlayer({
       } catch (error) {
         if (
           error instanceof Error &&
-          /Enrollment|access denied|Unauthorized/i.test(error.message)
+          /Enrollment|access denied|Unauthorized|account changed/i.test(error.message)
         ) {
           accessDenied.current = true;
           clockRef.current.pause();
           setMedia(null);
+          setImage(null);
           setError(
             "Program access is no longer available. Refresh your enrollment or contact support.",
           );
@@ -88,7 +93,7 @@ export function ProgramStepPlayer({
         setSyncError(true);
       }
     },
-    [editionId, step.id, recordProgress],
+    [editionId, owner, step.id, recordProgress],
   );
   useEffect(() => {
     let active = true;
@@ -97,6 +102,7 @@ export function ProgramStepPlayer({
     setError("");
     void getProgramVideo({
       data: {
+        owner,
         editionId,
         stepId: step.id,
         ...(variation ? { variationId: variation } : {}),
@@ -109,7 +115,9 @@ export function ProgramStepPlayer({
             : null;
           setImage(r.imageUrl ?? null);
           setMedia((old) =>
-            old?.video.id === r.video.id && old.expiresAt > Date.now() + 60000
+            old?.video.id === r.video.id &&
+            old.expiresAt <= r.expiresAt &&
+            old.expiresAt > Date.now() + 60000
               ? { ...r, url: old.url, expiresAt: old.expiresAt }
               : r,
           );
@@ -119,6 +127,7 @@ export function ProgramStepPlayer({
         if (active) {
           clockRef.current.pause();
           setMedia(null);
+          setImage(null);
           setError(
             e instanceof Error ? e.message : "Workout playback unavailable",
           );
@@ -130,7 +139,7 @@ export function ProgramStepPlayer({
     return () => {
       active = false;
     };
-  }, [editionId, step.id, variation, retry]);
+  }, [editionId, owner, step.id, variation, retry]);
   useEffect(() => {
     const checkpoint = () => {
       if (document.visibilityState === "hidden") void save();

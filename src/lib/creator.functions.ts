@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const uuid = z.string().uuid();
 export const saveCreatorOffer = createServerFn({ method: "POST" })
@@ -130,8 +131,10 @@ export const setCreatorVideoAudience = createServerFn({ method: "POST" })
   });
 export const getCreatorVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ videoId: uuid }).parse(d))
+  .inputValidator((d) => z.object({ owner: uuid, videoId: uuid }).parse(d))
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open the workout again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const a = await supabaseAdmin.rpc("creator_video_token", {

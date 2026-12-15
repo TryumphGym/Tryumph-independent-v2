@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   dashboard: vi.fn(),
   cancel: vi.fn(),
   portal: vi.fn(),
+  releases: vi.fn(),
+  video: vi.fn(),
 }));
 vi.mock("@/lib/community", () => ({ useUserId: () => mocks.viewer }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -27,7 +29,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     auth: { getUser: mocks.auth },
     rpc: (name: string) => ({
       abortSignal:
-        name === "creator_membership_tiers" ? mocks.tiers : mocks.offer,
+        name === "creator_membership_tiers" ? mocks.tiers : name === "creator_workouts" ? mocks.releases : mocks.offer,
     }),
   },
 }));
@@ -39,14 +41,16 @@ vi.mock("@/lib/creator.functions", () => ({
   creatorPaymentPortal: mocks.portal,
   saveCreatorOffer: vi.fn(),
   setCreatorVideoAudience: vi.fn(),
-  getCreatorVideo: vi.fn(),
+  getCreatorVideo: mocks.video,
 }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: PropsWithChildren) => <a href="/account">{children}</a>,
 }));
-vi.mock("./OnDemandPlayer", () => ({ OnDemandPlayer: () => null }));
+vi.mock("./OnDemandPlayer", () => ({
+  OnDemandPlayer: ({ initialUrl }: { initialUrl: string }) => <span aria-label="Playback grant">{initialUrl}</span>,
+}));
 vi.mock("./CreatorTierWizard", () => ({ CreatorTierWizard: () => null }));
-import { CreatorMembership, MemberSubscriptions } from "./CreatorMembership";
+import { CreatorMembership, CreatorVideos, MemberSubscriptions } from "./CreatorMembership";
 
 const legacy = {
   trainerId: "coach",
@@ -111,6 +115,7 @@ beforeEach(() => {
   mocks.auth.mockImplementation(async () => ({
     data: { user: { id: mocks.viewer } },
   }));
+  mocks.releases.mockResolvedValue({ data: [], error: null });
   mocks.offer.mockResolvedValue({ data: legacy, error: null });
   mocks.tiers.mockResolvedValue({ data: tiers, error: null });
   mocks.enabled.mockResolvedValue(true);
@@ -245,4 +250,43 @@ it("retries subscription fetch and serializes cancellation before refreshing pai
     await screen.findByText(/Renewal cancelled; paid access continues/),
   ).toBeVisible();
   expect(screen.getByText(/Paid access active/)).toBeVisible();
+});
+
+
+const release = {
+  id: "video-fixture", title: "Trainer fixture", minutes: 25,
+  level: "Beginner", category: "Strength", equipment: "", audience: "subscribers",
+  isPublic: false,
+};
+
+it("recovers a failed release list and hides a completed playback grant after an account switch", async () => {
+  mocks.releases.mockResolvedValueOnce({ data: null, error: new Error("offline") });
+  mocks.releases.mockResolvedValueOnce({ data: [release], error: null });
+  let finish!: (value: { url: string; expiresAt: number }) => void;
+  mocks.video.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+  const view = <CreatorVideos trainerId="coach" />;
+  const ui = renderInQuery(view);
+  expect(screen.getByRole("status")).toHaveTextContent("Loading video releases");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not load video releases");
+  fireEvent.click(screen.getByRole("button", { name: "Retry video releases" }));
+  const play = await screen.findByRole("button", { name: "Play subscriber workout" });
+  fireEvent.click(play);
+  fireEvent.click(play);
+  await waitFor(() => expect(mocks.video).toHaveBeenCalledExactlyOnceWith({
+    data: { videoId: "video-fixture", owner: "member" },
+  }));
+  mocks.viewer = "other-member";
+  ui.update(<CreatorVideos trainerId="coach" />);
+  expect(await screen.findByText("No video releases yet.")).toBeVisible();
+  await act(async () => finish({ url: "private-grant", expiresAt: Date.now() + 60000 }));
+  expect(screen.queryByLabelText("Playback grant")).toBeNull();
+});
+
+it("defaults signed-out visitors to sign-in instead of offering a playback action", async () => {
+  mocks.viewer = "";
+  mocks.releases.mockResolvedValueOnce({ data: [release], error: null });
+  renderInQuery(<CreatorVideos trainerId="coach" />);
+  expect(await screen.findByRole("link", { name: "Sign in to check access" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Play subscriber workout" })).toBeNull();
+  expect(mocks.video).not.toHaveBeenCalled();
 });

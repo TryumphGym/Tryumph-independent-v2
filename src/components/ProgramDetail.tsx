@@ -156,12 +156,12 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
     }
   };
   const play = async (stepId: string) => {
-    if (!edition) return;
+    if (!edition || !me) return;
     const request = generation.current;
     await action(async () => {
       if (enrollment?.state === "active")
         await updateProgramProgress({
-          data: { editionId: edition.id, stepId },
+          data: { owner: me, editionId: edition.id, stepId },
         });
       if (request === generation.current) setPlayer(stepId);
     });
@@ -406,7 +406,7 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
               disabled={busy || program.blocked}
               onClick={() =>
                 void action(async () => {
-                  await enrollFitnessProgram({ data: { id } });
+                  await enrollFitnessProgram({ data: { id, owner: me! } });
                   await load();
                 })
               }
@@ -425,8 +425,9 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
                 }
                 onClick={() =>
                   void action(async () => {
-                    const r = await buyFitnessProgram({ data: { id } });
-                    window.location.assign(r.url);
+                    const request = generation.current;
+                    const r = await buyFitnessProgram({ data: { id, owner: me! } });
+                    if (request === generation.current) window.location.assign(r.url);
                   })
                 }
               >
@@ -544,8 +545,9 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
                 .flatMap((w) => w.days.flatMap((d) => d.workouts))
                 .find((s) => s.id === player);
               const saved = progress.find((r) => r.step_id === player);
-              return step ? (
+              return step && me ? (
                 <ProgramStepPlayer
+                  owner={me}
                   key={`${edition.id}:${step.id}`}
                   recordProgress={enrollment?.state === "active" && !expired}
                   editionId={edition.id}
@@ -610,6 +612,7 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
                             void action(async () => {
                               await updateProgramProgress({
                                 data: {
+                                  owner: me!,
                                   editionId: edition.id,
                                   stepId: step.id,
                                   completed,

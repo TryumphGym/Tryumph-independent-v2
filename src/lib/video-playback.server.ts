@@ -34,14 +34,22 @@ export async function signVideoPath(
       .join("");
     return `https://iframe.mediadelivery.net/embed/${match[1]}/${match[2]}?token=${token}&expires=${expires}&autoplay=true`;
   }
+  const url = await signBoundedMediaObject("videos", path, expiry);
+  if (!url) throw new Error("Unable to open this workout");
+  return url;
+}
+
+export async function signBoundedMediaObject(
+  bucket: "videos" | "program-demonstrations",
+  path: string,
+  deadline: number,
+) {
   const baseUrl = runtimeEnv("SUPABASE_URL");
-  const ttl = Math.floor((expiry - Date.now()) / 1000) - 3;
-  if (!baseUrl || ttl < 1) throw new Error("Unable to open this workout");
-  const signed = await supabaseAdmin.storage
-    .from("videos")
-    .createSignedUrl(path, ttl);
-  if (signed.error || !signed.data?.signedUrl ||
-    !isBoundedStorageGrant(signed.data.signedUrl, baseUrl, "videos", path, expiry))
-    throw new Error("Unable to open this workout");
-  return signed.data.signedUrl;
+  const ttl = Math.floor((deadline - Date.now()) / 1000) - 3;
+  if (!baseUrl || ttl < 1) return null;
+  const signed = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, ttl);
+  const url = signed.data?.signedUrl;
+  return !signed.error && url && isBoundedStorageGrant(url, baseUrl, bucket, path, deadline)
+    ? url
+    : null;
 }

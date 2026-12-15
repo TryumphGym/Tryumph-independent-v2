@@ -52,6 +52,11 @@ vi.mock("./video-playback.server", () => ({
 vi.mock("./program-media.server", () => ({ signProgramPath: f.protectedSign }));
 import { getVideoUrl } from "./videos.functions";
 import { getCreatorVideo } from "./creator.functions";
+import {
+  buyFitnessProgram, checkpointProgramStep, enrollFitnessProgram, getProgramVideo,
+  reportProgramUsage, updateProgramProgress,
+} from "./programs.functions";
+import { setResponseHeader } from "@tanstack/react-start/server";
 beforeEach(() => {
   f.filters = [];
   f.getUser.mockReset();
@@ -102,7 +107,7 @@ it("creator issuance honors the paused catalog before granting playback", async 
   };
   await expect(
     getCreatorVideo({
-      data: { videoId: "11111111-1111-4111-8111-111111111111" },
+      data: { videoId: "11111111-1111-4111-8111-111111111111", owner: "member" },
       context: { userId: "member" },
     } as Parameters<typeof getCreatorVideo>[0]),
   ).rejects.toThrow("not available");
@@ -126,9 +131,28 @@ it("creator issuance refuses when the registered viewer and authorized viewer di
   };
   await expect(
     getCreatorVideo({
-      data: { videoId: "11111111-1111-4111-8111-111111111111" },
+      data: { videoId: "11111111-1111-4111-8111-111111111111", owner: "member" },
       context: { userId: "member" },
     } as Parameters<typeof getCreatorVideo>[0]),
   ).rejects.toThrow("Free account registration required");
+  expect(f.protectedSign).not.toHaveBeenCalled();
+});
+
+
+it("rejects replay from a stale viewer before issuing media, claiming usage or changing enrollment", async () => {
+  const fixture = "11111111-1111-4111-8111-111111111111";
+  const data = {
+    id: fixture, videoId: fixture, editionId: fixture, stepId: fixture,
+    owner: "another-member", elapsedSeconds: 1, seconds: 1,
+  };
+  const rpc = vi.fn();
+  const context = { userId: "member", supabase: { rpc } };
+  for (const handler of [getCreatorVideo, getProgramVideo, enrollFitnessProgram,
+    updateProgramProgress, checkpointProgramStep, reportProgramUsage, buyFitnessProgram]) {
+    await expect(handler({ data, context } as never)).rejects.toThrow("account changed");
+  }
+  expect(setResponseHeader).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+  expect(rpc).not.toHaveBeenCalled();
+  expect(f.authorize).not.toHaveBeenCalled();
   expect(f.protectedSign).not.toHaveBeenCalled();
 });

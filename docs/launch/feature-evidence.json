@@ -6485,7 +6485,7 @@
     "implementation": "Partially implemented",
     "frontend": "Private PDF review and owned progress galleries are present behind gates.",
     "backend": "Independent reviewer checks and private buckets verified. Protected playback and scan acceptance need gated windows. Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
-    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed.",
+    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed. Program demonstration and reviewer preview grants now validate the exact configured Storage origin, object and expiry before returning a URL.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish authorized media provider, scanning and entitlement acceptance."
@@ -6905,7 +6905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account, community, programs and private coaching distinguish public and signed-in workflows. Wallet balances and ledger require the current account, while public pricing links to sign-in.",
     "backend": "User-specific records use account-scoped requests and RLS. Live reservation, attendance-token preparation, class roster, class changes, and wallet checkout reject an intent addressed to another account before the operation. 0217 and shared middleware reject signed anonymous sessions at account-bound entry points.",
-    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity.",
+    "local": "Isolated middleware and database checks distinguish registered and anonymous signed identities. Desktop and mobile Chromium verify public wallet pricing and sign-in. Server-handler tests assert no privileged reads, mutations or payment calls on mismatched identity. Program and creator playback, enrollment, checkpoint and checkout reject stale viewer intent before privileged reads or writes.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Finish the remaining per-surface public/authenticated matrix."
@@ -7112,13 +7112,13 @@
   },
   "Protected playback": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Protected player follows scoped signed access and the recording review lifecycle.",
-    "backend": "Provider output, entitlement, and access issuance remain gated. Private previews require the active expected account. Storage grants are checked against the configured origin, exact object and expiration; browser responses are private and no-store.",
-    "local": "Source reviewed Local forged-grant, role isolation and stale-preview regressions passed.",
+    "implementation": "Fully implemented",
+    "frontend": "Trainer recordings enter independent review. Approved public releases use the public player. Subscriber recordings use the member player, which closes at grant expiry and drops the player when the account changes.",
+    "backend": "Recording import keeps subscriber media in the protected library. Public playback verifies approved release eligibility. Subscriber grants require entitlement and the expected viewer, use a separate signing key, expire no later than the entitlement, and are returned no-store. Delivery remains gated.",
+    "local": "Recording import verifies pending review and subscriber scope. Playback tests cover denied guests and stale owners, scoped signing, timer safe expiry and account-switch isolation.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify private provider play, expiry and foreign denial under separately approved provider windows."
+    "remaining": "Verify private delivery and denial across the authorized Bunny iframe, playlist and segments in a separately approved hosted window."
   },
   "Content scheduling": {
     "origin": "Existing",

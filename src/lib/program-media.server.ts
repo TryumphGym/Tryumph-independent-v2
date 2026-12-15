@@ -1,6 +1,6 @@
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { signVideoPath, videoGrantExpiresAt } from "./video-playback.server";
+import { signBoundedMediaObject, signVideoPath, videoGrantExpiresAt } from "./video-playback.server";
 import { assertWorkoutPlaybackAllowed } from "./workout-registration.server";
 
 export function assertProgramMediaReady() {
@@ -82,15 +82,10 @@ export async function programPlayback(
   if (video.access_scope !== "public") assertProgramMediaReady();
   let imageUrl: string | null = null;
   if (video.image_path) {
-    const now = Date.now();
-    const image = await supabaseAdmin.storage
-      .from("program-demonstrations")
-      .createSignedUrl(
-        video.image_path,
-        Math.floor((videoGrantExpiresAt(300, deadline) - now) / 1000),
-      );
-    if (image.error) throw new Error("Approved image unavailable");
-    imageUrl = image.data.signedUrl;
+    imageUrl = await signBoundedMediaObject(
+      "program-demonstrations", video.image_path, videoGrantExpiresAt(300, deadline),
+    );
+    if (!imageUrl) throw new Error("Approved image unavailable");
   }
   videoGrantExpiresAt(seconds, deadline);
   const usage = await supabaseAdmin.rpc("start_program_usage", {

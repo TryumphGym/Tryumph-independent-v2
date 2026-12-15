@@ -6,6 +6,7 @@ const f = vi.hoisted(() => ({
   single: vi.fn(),
   getUser: vi.fn(),
   profile: vi.fn(),
+  signStorage: vi.fn(),
 }));
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => ({
@@ -18,6 +19,7 @@ vi.mock("./runtime-env.server", () => ({
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     rpc: f.rpc,
+    storage: { from: () => ({ createSignedUrl: f.signStorage }) },
     auth: { getUser: f.getUser },
     from: () => {
       const b = {
@@ -39,12 +41,14 @@ import { signVideoPath } from "./video-playback.server";
 const guid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 beforeEach(() => {
   f.env = {
+    SUPABASE_URL: "https://qa-storage.example.invalid",
     BUNNY_STREAM_LIBRARY_ID: "123",
     BUNNY_STREAM_TOKEN_KEY: "public-fixture-key",
     BUNNY_PROGRAM_LIBRARY_ID: "999",
     BUNNY_PROGRAM_TOKEN_KEY: "protected-fixture-key",
   };
   f.rpc.mockReset();
+  f.signStorage.mockReset();
   f.single.mockReset();
   f.getUser.mockReset();
   f.profile.mockReset();
@@ -321,3 +325,35 @@ it("verifies the registered player identity before issuing a bounded program gra
     "start_program_usage",
   ]);
 });
+
+
+it.each(["valid", "foreign origin", "wrong path", "late expiry"] as const)(
+  "handles a %s demonstration image grant before recording program usage",
+  async (scenario) => {
+    const path = "trainer/demo image.png";
+    const deadline = Date.now() + 60000;
+    f.rpc.mockResolvedValueOnce({ data: [{
+      ...programAccessFixture().data[0], image_path: path,
+      access_expires_at: new Date(deadline).toISOString(),
+    }], error: null }).mockResolvedValueOnce({ data: "usage", error: null });
+    f.single.mockResolvedValueOnce({ data: { id: guid, title: "Demo", minutes: 20 }, error: null });
+    const origin = scenario === "foreign origin" ? "https://foreign.example.invalid" : f.env.SUPABASE_URL;
+    const grantPath = scenario === "wrong path" ? "trainer/foreign.png" : "trainer/demo%20image.png";
+    const expiry = Math.floor(Date.now() / 1000) + (scenario === "late expiry" ? 90 : 45);
+    const body = Buffer.from(JSON.stringify({ exp: expiry })).toString("base64url");
+    const signedUrl = `${origin}/storage/v1/object/sign/program-demonstrations/${grantPath}?token=test.${body}.test`;
+    f.signStorage.mockResolvedValueOnce({ data: { signedUrl }, error: null });
+
+    if (scenario === "valid") {
+      expect((await programPlayback("member", "edition", "step")).imageUrl).toBe(signedUrl);
+      expect(f.rpc).toHaveBeenLastCalledWith("start_program_usage", {
+        p_user: "member", p_edition: "edition", p_step: "step",
+      });
+    } else {
+      await expect(programPlayback("member", "edition", "step")).rejects.toThrow("Approved image unavailable");
+      expect(f.rpc).toHaveBeenCalledTimes(1);
+    }
+    expect(f.signStorage).toHaveBeenCalledWith(path, expect.any(Number));
+    expect(f.signStorage.mock.calls[0]?.[1]).toBeLessThan(60);
+  },
+);

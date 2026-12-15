@@ -84,6 +84,7 @@ describe("member variation selection and a synchronized step clock", () => {
   it("switches approved media without restarting elapsed time or changing the original duration", async () => {
     render(
       <ProgramStepPlayer
+        owner="member-fixture"
         editionId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
         step={step}
         onClose={() => {}}
@@ -110,6 +111,7 @@ describe("member variation selection and a synchronized step clock", () => {
     );
     expect(f.video).toHaveBeenLastCalledWith({
       data: {
+        owner: "member-fixture",
         editionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         stepId: step.id,
         variationId: step.variations[0]!.id,
@@ -119,6 +121,7 @@ describe("member variation selection and a synchronized step clock", () => {
   it("keeps pause/resume synchronized through a variation change and restores a checkpoint", async () => {
     render(
       <ProgramStepPlayer
+        owner="member-fixture"
         editionId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
         step={step}
         initialElapsed={20}
@@ -155,6 +158,7 @@ describe("member variation selection and a synchronized step clock", () => {
   it("stops at the target and does not invent a completed workout record", async () => {
     render(
       <ProgramStepPlayer
+        owner="member-fixture"
         editionId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
         step={step}
         onClose={() => {}}
@@ -211,6 +215,7 @@ it("changes nested demonstrations and work/rest phases without progress polling 
   };
   render(
     <ProgramStepPlayer
+        owner="member-fixture"
       editionId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
       step={rich}
       onClose={() => {}}
@@ -233,4 +238,16 @@ it("changes nested demonstrations and work/rest phases without progress polling 
   await flush();
   expect(screen.getByText(/Rest \/ recovery · Recovery/)).toBeInTheDocument();
   expect(screen.getByTestId("program-step-timer")).toHaveTextContent("0:30");
+});
+
+it("replaces an existing credential when the same video's entitlement deadline shortens", async () => {
+  const video = { id: step.video_id, title: "Approved", minutes: 20, breaks: [], break_seconds: 0 };
+  f.video.mockResolvedValueOnce({ url: "original-grant", expiresAt: Date.now() + 900000, video });
+  f.video.mockResolvedValueOnce({ url: "shortened-grant", expiresAt: Date.now() + 30000, video });
+  render(<ProgramStepPlayer owner="member-fixture" editionId="edition" step={step} onClose={() => {}} />);
+  await flush();
+  expect(screen.getByTestId("demo-media")).toHaveTextContent("original-grant");
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: step.variations![0].id } });
+  await flush();
+  expect(screen.getByTestId("demo-media")).toHaveTextContent("shortened-grant");
 });

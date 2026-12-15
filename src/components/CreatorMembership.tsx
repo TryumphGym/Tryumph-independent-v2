@@ -645,30 +645,40 @@ function CreatorVideosForViewer({
   trainerId: string;
   me: string | null;
 }) {
-  const [videos, setVideos] = useState<CreatorWorkout[]>([]),
-    [media, setMedia] = useState<Awaited<
-      ReturnType<typeof getCreatorVideo>
-    > | null>(null),
-    [error, setError] = useState("");
+  const playback = useMembershipAction(me);
+  const [media, setMedia] = useState<Awaited<ReturnType<typeof getCreatorVideo>> | null>(null);
+  const { setError } = playback;
   useEffect(() => {
-    let active = true;
-    setVideos([]);
-    setMedia(null);
-    void supabase
-      .rpc("creator_workouts", { p_trainer: trainerId })
-      .then((r) => {
-        if (active && !r.error)
-          setVideos(r.data as unknown as CreatorWorkout[]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [trainerId, me]);
+    if (!media) return;
+    const timer = window.setTimeout(() => {
+      setMedia(null);
+      setError("Workout access expired. Select Play to check access again.");
+    }, Math.max(0, media.expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [media, setError]);
+  const releases = useQuery({
+    queryKey: ["trainer-profile-releases", me, trainerId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.rpc("creator_workouts", { p_trainer: trainerId }).abortSignal(signal);
+      if (result.error || !Array.isArray(result.data)) throw new Error("Video releases unavailable");
+      return result.data as unknown as CreatorWorkout[];
+    },
+  });
+
   return (
-    <section className="my-5 space-y-3">
-      {videos.length > 0 && (
-        <h2 className="text-xl font-bold">Trainer video releases</h2>
+    <section className="my-5 space-y-3" aria-label="Trainer video releases">
+      <h2 className="text-xl font-bold">Trainer video releases</h2>
+      {releases.isPending && <p role="status">Loading video releases…</p>}
+      {releases.isError && (
+        <div className="space-y-2">
+          <p role="alert">Could not load video releases.</p>
+          <button className="btn btn-outline" type="button" disabled={releases.isFetching}
+            onClick={() => void releases.refetch()}>Retry video releases</button>
+        </div>
       )}
+      {releases.isSuccess && !releases.data.length && <p>No video releases yet.</p>}
       {media && (
         <OnDemandPlayer
           video={media.video}
@@ -677,7 +687,7 @@ function CreatorVideosForViewer({
         />
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {videos.map((v) => (
+        {releases.isSuccess && releases.data.map((v) => (
           <article className="card space-y-2 p-4" key={v.id}>
             <h3 className="font-bold">{v.title}</h3>
             <p>
@@ -706,22 +716,20 @@ function CreatorVideosForViewer({
               >
                 Play free workout
               </Link>
-            ) : (
-              <button
-                className="btn btn-outline"
-                onClick={() =>
-                  void getCreatorVideo({ data: { videoId: v.id } })
-                    .then(setMedia)
-                    .catch((e) => setError(msg(e)))
-                }
-              >
+            ) : me ? (
+              <button className="btn btn-outline" type="button" disabled={playback.busy}
+                onClick={() => void playback.run(async () => {
+                  const video = await getCreatorVideo({ data: { videoId: v.id, owner: me } });
+                  if (await playback.assertViewer()) setMedia(video);
+                })}>
                 Play subscriber workout
               </button>
-            )}
+            ) : <Link to="/account" className="btn btn-outline">Sign in to check access</Link>}
           </article>
         ))}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {playback.busy && <p role="status">Checking workout access…</p>}
+      {playback.error && <p role="alert">{playback.error}</p>}
     </section>
   );
 }

@@ -5,6 +5,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { programDraftSchema } from "./programs";
 import type { Json } from "@/integrations/supabase/types";
 const id = z.string().uuid();
+function requireExpectedViewer(owner: string, userId: string) {
+  if (owner !== userId) throw new Error("Your account changed. Open the program again.");
+}
 export const saveFitnessProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
@@ -41,8 +44,9 @@ export const setFitnessProgramVisibility = createServerFn({ method: "POST" })
   });
 export const enrollFitnessProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id }).parse(d))
+  .inputValidator((d) => z.object({ id, owner: id }).parse(d))
   .handler(async ({ data, context }) => {
+    requireExpectedViewer(data.owner, context.userId);
     const r = await context.supabase.rpc("enroll_fitness_program", {
       p_id: data.id,
     });
@@ -53,10 +57,11 @@ export const updateProgramProgress = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ editionId: id, stepId: id, completed: z.boolean().optional() })
+      .object({ owner: id, editionId: id, stepId: id, completed: z.boolean().optional() })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    requireExpectedViewer(data.owner, context.userId);
     const r = await context.supabase.rpc("set_program_progress", {
       p_edition: data.editionId,
       p_step: data.stepId,
@@ -69,10 +74,12 @@ export const getProgramVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ editionId: id, stepId: id, variationId: id.optional() })
+      .object({ owner: id, editionId: id, stepId: id, variationId: id.optional() })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    requireExpectedViewer(data.owner, context.userId);
     const { programPlayback } = await import("./program-media.server");
     return programPlayback(
       context.userId,
@@ -83,8 +90,9 @@ export const getProgramVideo = createServerFn({ method: "POST" })
   });
 export const buyFitnessProgram = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id }).parse(d))
+  .inputValidator((d) => z.object({ id, owner: id }).parse(d))
   .handler(async ({ data, context }) => {
+    requireExpectedViewer(data.owner, context.userId);
     const { createProgramCheckout } = await import("./program-payments.server");
     return createProgramCheckout(context.userId, data.id);
   });
@@ -244,6 +252,7 @@ export const checkpointProgramStep = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        owner: id,
         editionId: id,
         stepId: id,
         elapsedSeconds: z.number().int().min(0).max(18000),
@@ -252,6 +261,7 @@ export const checkpointProgramStep = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    requireExpectedViewer(data.owner, context.userId);
     const r = await context.supabase.rpc("checkpoint_program_step", {
       p_edition: data.editionId,
       p_step: data.stepId,
@@ -280,13 +290,10 @@ export const previewProgramImage = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (image.error) throw new Error("Image access denied");
-    const { supabaseAdmin } =
-      await import("@/integrations/supabase/client.server");
-    const r = await supabaseAdmin.storage
-      .from("program-demonstrations")
-      .createSignedUrl(image.data.object_path, 300);
-    if (r.error) throw new Error("Image preview unavailable");
-    return r.data.signedUrl;
+    const { signBoundedMediaObject, videoGrantExpiresAt } = await import("./video-playback.server");
+    const url = await signBoundedMediaObject("program-demonstrations", image.data.object_path, videoGrantExpiresAt(300));
+    if (!url) throw new Error("Image preview unavailable");
+    return url;
   });
 export const registerProgramImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -317,9 +324,10 @@ export const reviewProgramImage = createServerFn({ method: "POST" })
 export const reportProgramUsage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ id, seconds: z.number().int().min(0).max(18000) }).parse(d),
+    z.object({ id, owner: id, seconds: z.number().int().min(0).max(18000) }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    requireExpectedViewer(data.owner, context.userId);
     const r = await context.supabase.rpc("report_program_usage", {
       p_id: data.id,
       p_seconds: data.seconds,
