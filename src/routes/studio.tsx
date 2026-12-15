@@ -40,7 +40,7 @@ import {
   LegacyTrainerProgramManager,
 } from "@/components/TrainerLaunchTools";
 import { isExpired, isCurrentVerified, type CredentialRecord } from "@/lib/cpr";
-import { SessionJoinButton } from "@/components/SessionJoin";
+import { TrainerCalendar } from "@/components/TrainerCalendar";
 import { useQuery } from "@tanstack/react-query";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { Lock, ShieldCheck } from "lucide-react";
@@ -50,7 +50,6 @@ import {
   CATEGORIES,
   EQUIPMENT,
   FRIENDLY,
-  TRAINING_TIMES,
   encodeEquipment,
 } from "@/lib/data";
 import { validateBreaks, BREAK_LENGTHS, parseBreaks } from "@/lib/adBreaks";
@@ -69,7 +68,6 @@ import {
 } from "@/components/CoachCredentials";
 import { useCloudMenu, useShares, shareCode } from "@/lib/menus";
 import { useUserId } from "@/lib/community";
-import type { BusyRow } from "@/lib/availability";
 import { supabase } from "@/integrations/supabase/client";
 import { FITNESS_GOALS, goalsOf } from "@/lib/fitness-goals";
 import { isLaunchWorkout } from "@/lib/launch";
@@ -266,7 +264,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
         <>
           {subnav([{id:"schedule",label:"Schedule & overview"},{id:"calendar",label:"Calendar"},{id:"sessions",label:"Clients & reservations"},{id:"classes",label:"Manage live classes"},{id:"recordings",label:"Recordings"},{id:"subscriber",label:"Subscriber lives"}], "schedule")}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="schedule" && !creationUnavailable && <Overview me={me} />}
-          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="calendar" && <CalendarTab />}
+          {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="calendar" && <TrainerCalendar owner={me} />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="sessions" && <MemberSessions trainer />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="classes" && <ClassManager />}
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="recordings" && <RecordingManager />}
@@ -322,7 +320,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
       {tab === "Bookings & Clients" && (
         <>
           {subnav([{id:"calendar",label:"Calendar & availability"},{id:"clients",label:"Client sessions"}], "calendar")}
-          {activeView(["calendar","clients"],"calendar")==="calendar" && <CalendarTab />}
+          {activeView(["calendar","clients"],"calendar")==="calendar" && <TrainerCalendar owner={me} />}
           {activeView(["calendar","clients"],"calendar")==="clients" && <MemberSessions trainer />}
         </>
       )}
@@ -816,246 +814,6 @@ function Payouts() {
 }
 
 const toSecs = parseBreaks;
-
-function CalendarTab() {
-  const { s, setExtra, uid } = useStore();
-  const me = useUserId();
-  const [month, setMonth] = useState(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
-  });
-  const [label, setLabel] = useState("");
-  const [date, setDate] = useState("");
-  const [slot, setSlot] = useState("ALL");
-  const [booked, setBooked] = useState<BusyRow[]>([]);
-  const blocks = s.extra.trainer.blocks;
-  // Whatever is blocked here is what the 1-on-1 booking widget on your profile refuses to sell.
-  const publish = (day: string, time: string, source: string) => {
-    if (me)
-      void supabase
-        .from("trainer_busy")
-        .upsert({ trainer_id: me, day, time, source })
-        .then(() => {});
-  };
-  const unpublish = (day: string, time: string) => {
-    if (me)
-      void supabase
-        .from("trainer_busy")
-        .delete()
-        .eq("trainer_id", me)
-        .eq("day", day)
-        .eq("time", time)
-        .then(() => {});
-  };
-  const loadBooked = () => {
-    if (me)
-      void supabase
-        .from("trainer_busy")
-        .select("day, time, source")
-        .eq("trainer_id", me)
-        .eq("source", "booked")
-        .then(({ data }) => setBooked((data ?? []) as BusyRow[]));
-  };
-  useEffect(() => {
-    if (!me) return;
-    blocks.forEach((b) =>
-      publish(b.date, b.time ?? "ALL", b.kind === "live" ? "live" : "personal"),
-    );
-    loadBooked();
-  }, [me]);
-  const oneOnOnes = booked.map((b) => ({
-    id: `${b.day}-${b.time}`,
-    date: b.day,
-    label: b.time === "ALL" ? "1-on-1 booked" : `1-on-1 ${b.time}`,
-    kind: "oneonone" as const,
-  }));
-  const all = [...blocks, ...oneOnOnes];
-  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const lead = month.getDay();
-  const iso = (d: number) =>
-    `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  const color = {
-    live: "bg-primary/20 text-primary",
-    oneonone: "bg-accent/20 text-accent",
-    personal: "bg-secondary text-muted-foreground",
-  };
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          className="btn btn-ghost"
-          onClick={() =>
-            setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-          }
-        >
-          ←
-        </button>
-        <p className="font-display text-xl font-bold">
-          {month.toLocaleString("en-US", { month: "long", year: "numeric" })}
-        </p>
-        <button
-          className="btn btn-ghost"
-          onClick={() =>
-            setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-          }
-        >
-          →
-        </button>
-        <div className="ml-auto flex flex-wrap gap-2">
-          <input
-            type="date"
-            className="field w-auto"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-          <select
-            className="field w-auto"
-            value={slot}
-            onChange={(e) => setSlot(e.target.value)}
-            aria-label="Time to block"
-          >
-            <option value="ALL">All day</option>
-            {TRAINING_TIMES.map((x) => (
-              <option key={x} value={x}>
-                {x}
-              </option>
-            ))}
-          </select>
-          <input
-            className="field w-auto"
-            placeholder="Personal time (e.g. School pickup)"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-          />
-          <button
-            className="btn btn-primary"
-            disabled={!date}
-            onClick={() => {
-              const time = slot;
-              setExtra((x) => ({
-                ...x,
-                trainer: {
-                  ...x.trainer,
-                  blocks: [
-                    ...x.trainer.blocks,
-                    {
-                      id: uid(),
-                      date,
-                      label: `${label || "Unavailable"}${time === "ALL" ? "" : ` ${time}`}`,
-                      kind: "personal",
-                      time: time === "ALL" ? undefined : time,
-                    },
-                  ],
-                },
-              }));
-              publish(date, time, "personal");
-              setLabel("");
-              toast.success("Blocked — clients can't book 1-on-1s then");
-            }}
-          >
-            Block time
-          </button>
-          <button className="btn btn-ghost" onClick={loadBooked}>
-            Refresh
-          </button>
-        </div>
-      </div>
-      <div className="flex gap-3 text-xs">
-        <span className={`rounded px-2 py-0.5 ${color.live}`}>Live class</span>
-        <span className={`rounded px-2 py-0.5 ${color.oneonone}`}>
-          1-on-1 booked by a client
-        </span>
-        <span className={`rounded px-2 py-0.5 ${color.personal}`}>
-          Personal / blocked
-        </span>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Booked 1-on-1s and blocked time both come from your cloud calendar, so a
-        client can't pay for a slot you've already taken.
-      </p>
-      {me &&
-        booked.filter(
-          (b) =>
-            b.time !== "ALL" && b.day >= new Date().toISOString().slice(0, 10),
-        ).length > 0 && (
-          <div className="card space-y-2 p-4">
-            <p className="font-semibold">Upcoming 1-on-1 sessions</p>
-            {booked
-              .filter(
-                (b) =>
-                  b.time !== "ALL" &&
-                  b.day >= new Date().toISOString().slice(0, 10),
-              )
-              .sort((a, b) =>
-                `${a.day}${a.time}`.localeCompare(`${b.day}${b.time}`),
-              )
-              .map((b) => (
-                <div
-                  key={`${b.day}-${b.time}`}
-                  className="flex flex-wrap items-center justify-between gap-2 text-sm"
-                >
-                  <span>
-                    {b.day} at {b.time}
-                  </span>
-                  <SessionJoinButton
-                    trainerId={me}
-                    date={b.day}
-                    time={b.time}
-                    title="1-on-1 session"
-                    hostName={s.name}
-                    isTrainer
-                  />
-                </div>
-              ))}
-          </div>
-        )}
-      <div className="grid grid-cols-7 gap-1 text-xs">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-          <p key={d} className="p-1 text-center text-muted-foreground">
-            {d}
-          </p>
-        ))}
-        {Array.from({ length: lead }).map((_, i) => (
-          <div key={`l${i}`} />
-        ))}
-        {Array.from({ length: days }).map((_, i) => {
-          const d = i + 1;
-          const items = all.filter((b) => b.date === iso(d));
-          return (
-            <div key={d} className="card min-h-20 p-1.5">
-              <p className="font-semibold">{d}</p>
-              {items.map((b) => (
-                <button
-                  key={b.id}
-                  title={
-                    b.kind === "oneonone"
-                      ? "Booked by a client — remove it from the client's side"
-                      : "Click to remove"
-                  }
-                  onClick={() => {
-                    if (b.kind === "oneonone") return;
-                    const blk = blocks.find((y) => y.id === b.id);
-                    setExtra((x) => ({
-                      ...x,
-                      trainer: {
-                        ...x.trainer,
-                        blocks: x.trainer.blocks.filter((y) => y.id !== b.id),
-                      },
-                    }));
-                    unpublish(b.date, blk?.time ?? "ALL");
-                  }}
-                  className={`mt-1 block w-full truncate rounded px-1 text-left ${color[b.kind]}`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function Uploads() {
   const [ownedVideos,setOwnedVideos]=useState<TrainerVideo[]>([]);

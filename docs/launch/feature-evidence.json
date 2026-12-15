@@ -2893,7 +2893,7 @@
   "Horizontal overflow": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Responsive layout and mobile navigation across member and public discovery screens",
+    "frontend": "Responsive layout and mobile navigation across member and public discovery screens Studio calendar actions use a wrapping list and an optional, keyboard-scrollable month grid.",
     "backend": "Shared responsive components with route-specific layout",
     "local": "Playwright viewport checks and prior hosted Account and Trybes cases",
     "hosted": "Pending hosted acceptance",
@@ -2915,7 +2915,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell supports bypass navigation and Escape-to-dismiss with focus restoration in the mobile menu. A mobile menu link moves focus to the destination main landmark and Home uses exact active matching.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed. Desktop and compact primary navigation focus the destination after keyboard activation. Tablet sign-in preserves keyboard focus and fits the viewport.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Four desktop and mobile Chromium checks passed for the account retry and keyboard navigation flows. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Native compact selectors in Founder HQ and Studio retain focus when switching sections by arrow key. Desktop selections still focus the new section heading. Desktop and mobile Chromium checks passed. Desktop and compact primary navigation focus the destination after keyboard activation. Tablet sign-in preserves keyboard focus and fits the viewport. Private session dialogs use the shared focus trap and restore keyboard focus after leaving.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -7865,7 +7865,7 @@
     "implementation": "Partially implemented",
     "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states.",
     "backend": "Credential and class management reads are scoped to the current trainer. Trainer APIs bind class operations and private rosters to the active expected owner.",
-    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch.",
+    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch. Trainer calendar component and SQL tests verify server-confirmed availability, failed writes, stale account denial and preservation of pending private reservations. Existing labels are read only for confirmed rows.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete the remaining provider-dependent creator workflows and hosted acceptance."

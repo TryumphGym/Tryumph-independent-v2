@@ -1,6 +1,7 @@
 import { ClientOnly } from "@tanstack/react-router";
 import { Video } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
@@ -57,36 +58,30 @@ export function SessionJoinButton({
         ? "open"
         : "ended"
       : baseWindow;
-  if (inRoom) {
+  if (w === "open" || inRoom) {
+    const loading = <p role="status" className="text-muted-foreground">Loading the room…</p>;
     return (
-      <div className="fixed inset-0 z-50 overflow-auto bg-background p-4">
-        <ClientOnly
-          fallback={<p className="text-muted-foreground">Loading the room…</p>}
-        >
-          <Suspense
-            fallback={
-              <p className="text-muted-foreground">Loading the room…</p>
-            }
-          >
-            <LiveRoom
-              roomId={sessionRoomId(trainerId, date, time)}
-              title={title}
-              hostName={hostName}
-              isHost={isTrainer}
-              onLeave={() => setInRoom(false)}
-            />
-          </Suspense>
-        </ClientOnly>
-      </div>
+      <Dialog open={inRoom} onOpenChange={setInRoom}>
+        <DialogTrigger asChild>
+          <button type="button" className="btn btn-primary">
+            <Video className="h-4 w-4" aria-hidden="true" />
+            Join video session
+          </button>
+        </DialogTrigger>
+        <DialogContent className="max-h-[calc(100dvh-1rem)] w-[calc(100%_-_1rem)] max-w-5xl overflow-y-auto pt-10"
+          onPointerDownOutside={(event) => event.preventDefault()}>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className="sr-only">Private session with {hostName}.</DialogDescription>
+          <ClientOnly fallback={loading}>
+            <Suspense fallback={loading}>
+              <LiveRoom roomId={sessionRoomId(trainerId, date, time)} title={title}
+                hostName={hostName} isHost={isTrainer} onLeave={() => setInRoom(false)} />
+            </Suspense>
+          </ClientOnly>
+        </DialogContent>
+      </Dialog>
     );
   }
-  if (w === "open")
-    return (
-      <button className="btn btn-primary" onClick={() => setInRoom(true)}>
-        <Video className="h-4 w-4" />
-        Join video session
-      </button>
-    );
   return (
     <span className="text-xs text-muted-foreground">
       {w === "early"
