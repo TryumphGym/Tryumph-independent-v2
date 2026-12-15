@@ -1,6 +1,6 @@
 import {FounderSupportDeliveryQueue} from "./FounderSupportDeliveryQueue";
 import {FounderMemberAcquisition} from "./FounderMemberAcquisition";
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   CalendarDays,
   ClipboardList,
@@ -26,31 +26,19 @@ import { WorkspaceJumpNav } from "./WorkspaceJumpNav";
 
 type Snapshot = Awaited<ReturnType<typeof getFounderHQSnapshot>>;
 
-export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: string) => void }) {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export function FounderHQ({ owner, onOpenSection }: { owner: string; onOpenSection?: (destination: string) => void }) {
+  return <FounderOverview key={owner} owner={owner} onOpenSection={onOpenSection} />;
+}
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      setSnapshot(await getFounderHQSnapshot());
-    } catch (cause) {
-      setSnapshot(null);
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to load the founder overview",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+function FounderOverview({ owner, onOpenSection }: { owner: string; onOpenSection: ((destination: string) => void) | undefined }) {
+  const overview = useQuery<Snapshot>({
+    queryKey: ["founder-overview", owner],
+    gcTime: 0,
+    retry: false,
+    queryFn: ({ signal }) => getFounderHQSnapshot({ data: { owner }, signal }),
+  });
+  const snapshot = overview.isSuccess ? overview.data : null;
+  const loading = overview.isFetching;
 
   const reviews = snapshot
     ? [
@@ -124,17 +112,18 @@ export function FounderHQ({ onOpenSection }: { onOpenSection?: (destination: str
         <button
           className="btn btn-outline"
           disabled={loading}
-          onClick={() => void refresh()}
+          type="button"
+          onClick={() => void overview.refetch()}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          {loading ? "Checking…" : "Refresh"}
+          {loading ? "Checking…" : overview.isError ? "Retry overview" : "Refresh"}
         </button>
       </div>
 
-      {error && (
-        <div role="alert" className="rounded-lg border p-3 text-sm">
-          {error}
-        </div>
+      {overview.isError && (
+        <p role="alert" className="rounded-lg border p-3 text-sm">
+          Could not load the owner overview. Verify that you are using the founder account, then try again.
+        </p>
       )}
       {loading && !snapshot && (
         <p role="status" className="text-sm text-muted-foreground">

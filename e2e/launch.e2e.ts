@@ -78,6 +78,10 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   let certificationsUnavailable = true;
   let calendarUnavailable = true;
   let playlist = "Fixture Strength Series";
+  let programUnavailable = true;
+  let orderUnavailable = true;
+  let programWorkoutAdded = false;
+  const program = { id: "a1980000-0000-4000-8000-000000000013", title: "Synthetic ordered program", description: "", published: false };
   const workout = {
     id: "a1980000-0000-4000-8000-000000000012", user_id: id,
     title: "Synthetic strength workout", category: "Strength", level: "Beginner",
@@ -109,6 +113,23 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
       }
       return route.fulfill({ headers, json: [{ ...workout, playlist }] });
     }
+    if (pathname === "/rest/v1/trainer_programs" && new URL(route.request().url()).searchParams.get("builder_version") === "eq.1") {
+      expect(new URL(route.request().url()).searchParams.get("trainer_id")).toBe(`eq.${id}`);
+      return programUnavailable
+        ? route.fulfill({ headers, status: 503, json: { message: "Synthetic catalog failure" } })
+        : route.fulfill({ headers, json: [program] });
+    }
+    if (pathname === "/rest/v1/trainer_program_workouts") {
+      expect(new URL(route.request().url()).searchParams.get("program_id")).toBe(`eq.${program.id}`);
+      return orderUnavailable
+        ? route.fulfill({ headers, status: 503, json: { message: "Synthetic program order failure" } })
+        : route.fulfill({ headers, json: programWorkoutAdded ? [{ video_id: workout.id, position: 1 }] : [] });
+    }
+    if (pathname === "/rest/v1/rpc/save_program_workouts") {
+      expect(route.request().postDataJSON()).toEqual({ p_program_id: program.id, p_video_ids: [workout.id] });
+      programWorkoutAdded = true;
+      return route.fulfill({ headers, json: null });
+    }
     if (pathname === "/rest/v1/trainer_busy") {
       expect(route.request().method()).toBe("GET");
       const day = new URL(route.request().url()).searchParams.get("day")?.slice(4);
@@ -127,9 +148,16 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await page.getByRole("link", { name: "Manage existing classes" }).click();
   await expect(page.getByRole("heading", { name: "Your live classes" })).toBeVisible();
   await expect(page.getByText("No scheduled classes yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Schedule & overview" }).click();
+  await page.goto("/studio?section=content-library&view=playlists");
+  await expect(page.getByRole("heading", { name: "Your library (1)" })).toBeVisible();
+  await expect(page.getByText("Synthetic strength workout", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload a workout", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Rename playlist/ })).toHaveCount(0);
+  await page.goto("/studio?section=live-studio&view=schedule");
+  const retryCredentials = page.getByRole("button", { name: "Retry certifications", exact: true });
+  await expect(retryCredentials).toBeVisible();
   certificationsUnavailable = false;
-  await page.getByRole("button", { name: "Retry certifications", exact: true }).click();
+  await retryCredentials.click();
   await expect(page.getByRole("heading", { name: "Schedule a live class" })).toBeVisible();
   await expect(page.getByText("We couldn’t check your credentials.")).toBeVisible();
   await expect(page.getByText("Current verified credentials are required to host.")).toHaveCount(0);
@@ -163,7 +191,9 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await expect(monthGrid).toBeFocused();
   await page.getByRole("button", { name: "Upload workout", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: "Your library (1)" })).toBeVisible();
-  await page.getByText("Organize workout playlists", { exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Playlists", exact: true }).press("Enter");
+  await expect(page).toHaveURL(/view=playlists/);
+  await expect(page.getByRole("heading", { name: "Upload a workout", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Rename playlist Fixture Strength Series" }).press("Enter");
   const rename = page.getByRole("textbox", { name: "New name for Fixture Strength Series" });
   await expect(rename).toBeFocused();
@@ -171,7 +201,59 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await page.getByRole("button", { name: "Save playlist name" }).press("Enter");
   await expect(page.getByRole("button", { name: "Rename playlist Updated Strength Series" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your library (1)" })).toBeFocused();
+  await page.goto("/studio?section=programs&view=legacy");
+  const programPanel = page.getByRole("region", { name: "Ordered workout programs" });
+  await expect(programPanel.getByRole("alert")).toContainText("Could not load your workout programs.");
+  await expect(programPanel.getByText("No ordered workout programs yet.")).toHaveCount(0);
+  programUnavailable = false;
+  await programPanel.getByRole("button", { name: "Retry workout programs" }).press("Enter");
+  await programPanel.getByLabel("Choose program").selectOption(program.id);
+  await expect(programPanel.getByText("Could not load the workout order.", { exact: false })).toBeVisible();
+  await expect(programPanel.getByRole("button", { name: "Add selected workouts" })).toHaveCount(0);
+  orderUnavailable = false;
+  await programPanel.getByRole("button", { name: "Retry workout order" }).press("Enter");
+  await expect(programPanel.getByText("No workouts have been added.")).toBeVisible();
+  await programPanel.getByText("Add approved workouts", { exact: true }).press("Enter");
+  await programPanel.getByRole("checkbox", { name: workout.title }).check();
+  await programPanel.getByRole("button", { name: "Add selected workouts" }).press("Enter");
+  await expect(programPanel.getByText("Program workouts updated.")).toBeVisible();
+  await expect(programPanel.getByRole("button", { name: `Remove ${workout.title}` })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+});
+
+test("signed-in member sees private account navigation without Studio or Founder HQ access", async ({ context, page }) => {
+  const id = "a1980000-0000-4000-8000-000000000021";
+  const expiry = Math.floor(Date.now() / 1000) + 3_600;
+  const user = { id, aud: "authenticated", role: "authenticated", email: "synthetic@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const token = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ sub: id, exp: expiry, role: "authenticated" })).toString("base64url"),
+    "local-fixture",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
+  });
+  const reads: string[] = [];
+  await context.route("http://127.0.0.1:43179/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    reads.push(pathname);
+    if (pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic Member", role: "member" } });
+    if (pathname === "/rest/v1/rpc/has_role") return route.fulfill({ headers, json: false });
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/account");
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+  await expect(page.getByText("Jump to an account section", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await page.goto("/studio?section=content-library&view=playlists");
+  await expect(page.getByText("Sign in with a trainer account", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your library/ })).toHaveCount(0);
+  await page.goto("/admin?section=reviews");
+  await expect(page.getByRole("heading", { name: "Admins only" })).toBeVisible();
+  expect(reads).not.toContain("/rest/v1/trainer_videos");
+  expect(reads).not.toContain("/rest/v1/certifications");
 });
 
 test("anonymous visitors cannot open founder tools", async ({ page }) => {

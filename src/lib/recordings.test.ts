@@ -9,12 +9,15 @@ const state = vi.hoisted(() => ({
     object_key: "live-recordings/session/video.mp4",
     bunny_guid: "bunny-guid",
     import_status: "pending",
+    import_lease_until: "2026-12-01T00:00:00Z",
     trainer_video_id: null as string | null,
   },
   claimed: true,
   storedGuid: "bunny-guid" as string | null,
   claimCount: 0,
   objectExists: true,
+  allocationSaved: true,
+  collision: false,
   subscriber: false,
   protectedVerified: true,
   tables: [] as string[],
@@ -32,10 +35,18 @@ vi.mock("@/integrations/supabase/client.server", () => ({
     },
     from: (table: string) => {
       state.tables.push(table);
+      let update: Record<string, unknown> | undefined;
       const b = {
         select: () => b,
         eq: () => b,
-        maybeSingle: async () => ({ data: state.recording, error: null }),
+        neq: () => b,
+        is: () => b,
+        maybeSingle: async () => {
+          if (!update) return { data: state.recording, error: null };
+          if ("bunny_guid" in update && !state.allocationSaved) return { data: null, error: new Error("lost write") };
+          if (typeof update["import_status"] === "string") state.recording.import_status = update["import_status"];
+          return { data: { egress_id: state.recording.egress_id }, error: null };
+        },
         single: async () => ({
           data:
             table === "live_sessions"
@@ -46,7 +57,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
                   level: "Beginner",
                   minutes: 45,
                 }
-              : { id: "stable-id" },
+              : { ...state.inserted, id: "stable-id", ...(state.collision ? { user_id: "other" } : {}) },
           error: null,
         }),
         upsert: async (value: Record<string, unknown>) => {
@@ -54,7 +65,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
           if (table === "trainer_videos") state.inserted = value;
           return { error: null };
         },
-        update: () => b,
+        update: (values: Record<string, unknown>) => { update = values; return b; },
         then: (resolve: (result: unknown) => void) => resolve({ error: null }),
       };
       return b;
@@ -81,6 +92,8 @@ beforeEach(() => {
   state.claimed = true;
   state.claimCount = 0;
   state.objectExists = true;
+  state.allocationSaved = true;
+  state.collision = false;
   state.storedGuid = "bunny-guid";
   state.recording.bunny_guid = "bunny-guid";
   state.subscriber = false;
@@ -177,4 +190,33 @@ it("does not create a Bunny asset when the private source object is missing", as
   await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("R2 recording object not found");
   expect(fetch).not.toHaveBeenCalled();
   expect(state.mutations).toEqual([]);
+});
+
+it("holds an ambiguous provider allocation and never creates a duplicate on retry", async () => {
+  state.recording.bunny_guid = "";
+  state.storedGuid = null;
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("response lost after provider accepted"));
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("allocation could not be confirmed");
+  expect(state.recording.import_status).toBe("importing");
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("needs provider confirmation");
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.objectContaining({ method: "POST" }));
+  expect(state.claimCount).toBe(1);
+  expect(state.inserted).toBeNull();
+});
+
+it("holds a confirmed Bunny allocation if writing its ID failed and never uploads to an unbound asset", async () => {
+  state.recording.bunny_guid = "";
+  state.storedGuid = null;
+  state.allocationSaved = false;
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ guid: "663d0000-0000-4000-8000-000000000022" }));
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("allocation could not be confirmed");
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("needs provider confirmation");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(state.inserted).toBeNull();
+});
+
+it("does not bind a completed recording to a conflicting trainer video", async () => {
+  state.collision = true;
+  await expect(finishRecordedClass("EG_test", "trainer")).rejects.toThrow("Unable to submit recording for approval");
+  expect(state.recording.import_status).not.toBe("ready");
 });

@@ -5659,7 +5659,7 @@ export type Database = {
         Returns: Database["public"]["Tables"]["posts"]["Row"][]
       }
       read_spotlight_placement: { Args: { p_campaign: string; p_trainer: string | null }; Returns: Json }
-      save_spotlight_draft_for_account: { Args: { p_owner:string; p_type:string; p_target:string; p_package:string; p_budget:number; p_tags:string[]; p_id?:string; p_cancel?:boolean }; Returns:string };
+      save_spotlight_draft_for_account: { Args: { p_owner:string; p_type:string; p_target:string; p_package:string; p_budget:number; p_tags:string[]; p_id?:string; p_cancel?:boolean; p_updated_at?:string }; Returns:string };
       save_spotlight_draft: {
         Args: {
           p_type: string;

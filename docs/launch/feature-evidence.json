@@ -2262,13 +2262,13 @@
   },
   "Spotlight": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio content, approval statuses, protected release and promotion controls",
-    "backend": "Publication and entitlements guarded server-side; Spotlight drafts cannot activate",
-    "local": "Creator Studio regression and source review",
+    "implementation": "Fully implemented",
+    "frontend": "Studio supports eligible content selection, test-package planning, draft creation, edit and cancellation, independent eligibility feedback, and campaign delivery history. Founder HQ handles eligibility review and scheduling separately.",
+    "backend": "Migration 0224 binds edits and cancellation to the owner and current draft revision, preserving newer review decisions. Existing independent scheduling, delivery and payment gates remain in force.",
+    "local": "Spotlight component, authorization and isolated PostgreSQL tests cover unavailable content, recovery from stale revisions, ownership, review, cancellation and gate-off campaign delivery.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete content workflow, including hosted moderation and provider-dependent eligibility."
+    "remaining": "Hosted trainer-to-Founder moderation and synthetic delivery acceptance. Paid Spotlight fulfillment and terms remain separate requirements."
   },
   "Replacing approved media must trigger appropriate renewed approval": {
     "origin": "Existing",
@@ -2895,7 +2895,7 @@
     "implementation": "Partially implemented",
     "frontend": "Responsive layout and mobile navigation across member and public discovery screens Studio calendar actions use a wrapping list and an optional, keyboard-scrollable month grid.",
     "backend": "Shared responsive components with route-specific layout",
-    "local": "Playwright viewport checks and prior hosted Account and Trybes cases A synthetic desktop and mobile friend conversation verifies unbroken messages stay within the scrollable thread and the page.",
+    "local": "Playwright viewport checks and prior hosted Account and Trybes cases A synthetic desktop and mobile friend conversation verifies unbroken messages stay within the scrollable thread and the page. The shared trainer, member and HQ route checks cover compact navigation and the ordered program controls at phone and desktop sizes.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Verify the remaining authenticated and provider-dependent screens."
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry. Studio's ordered-program controls identify the selected record and name reorder actions by workout. Trainer, member and admin deep links have local keyboard coverage.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Cross-route keyboard, contrast and assistive-technology acceptance."
@@ -4595,7 +4595,7 @@
     "implementation": "Partially implemented",
     "frontend": "Protected program player and recording management controls",
     "backend": "Existing private library and provider service roles; isolated QA recording route remains blocked",
-    "local": "Unsigned Bunny denial and recording import mocks",
+    "local": "Unsigned Bunny denial and recording import mocks Mocked provider regressions verify that a lost response or failed provider-ID write holds allocation without making a duplicate request. A conflicting trainer video cannot be marked ready.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Bunny protected playback window and a dedicated QA recording path before approval."
@@ -5775,7 +5775,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs displays loading and recoverable catalog error feedback; existing account and creator panels have individual states Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Studio calendar reports confirmed write failures, and the program and membership desks can retry unavailable data.",
     "backend": "Catalog errors are captured and a retry issues a fresh request",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds. Conversation queries now distinguish read failure from an empty chat and provide a retry. Trybe sends retain the draft after a failed attempt. Synthetic desktop and mobile Trybes tests also exercise independent friends and requests retry before opening the conversation.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations provide inline read retry and distinguish queued, paused and unconfirmed refunds. Conversation queries now distinguish read failure from an empty chat and provide a retry. Trybe sends retain the draft after a failed attempt. Synthetic desktop and mobile Trybes tests also exercise independent friends and requests retry before opening the conversation. Studio offers independent retries for ordered-program catalog and order reads. Spotlight conflicts identify the required reload, and unresolved Bunny allocation explains when to contact support.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7315,7 +7315,7 @@
     "implementation": "Partially implemented",
     "frontend": "Programs, On Demand, Studio reports and education show progress or recoverable error states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Live Studio separates credential checks, retryable verification failure, and confirmed ineligibility. Program and membership administration and the Studio calendar announce reads and retries.",
     "backend": "Abortable or identity-scoped queries are implemented on several key routes.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records. Trybe and trainer inboxes announce scoped conversation loading. Trainer contacts distinguish loading from an empty inbox. Trybe friends and friend requests announce their own loading and confirmed-empty states.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Account and Founder HQ section navigation focuses the active section; Studio and Account expose owner-scoped loading and retry states. Founder payment operations now announce an in-flight read and distinguish successfully empty queues from unavailable records. Trybe and trainer inboxes announce scoped conversation loading. Trainer contacts distinguish loading from an empty inbox. Trybe friends and friend requests announce their own loading and confirmed-empty states. Ordered program catalog and workout order announce progress independently. Founder HQ cancels stale account reads.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."
@@ -7452,13 +7452,13 @@
   },
   "Migration and rollback risks": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
+    "implementation": "Fully implemented",
     "frontend": "Existing v1 Express onboarding remains the verified sandbox flow; Accounts v2 candidate is gate-off.",
-    "backend": "Independent thin endpoint/secret, journal and account-ID preservation; proposed rollback routes new operations back to reviewed path. Live mode and automatic transfers remain separately gated.",
-    "local": "STRIPE_ACCOUNTS_V2_PLAN.md and Accounts v2 SDK transport, webhook, signature, journal and gate regressions.",
+    "backend": "Default-off Accounts v2 candidate intake uses a separate secret, event namespace and observation journal. Existing account IDs, snapshot routing and financial ledgers remain independent.",
+    "local": "Pinned SDK contract and isolated lifecycle and ledger tests. A route-level rollback rehearsal confirms a closed candidate consumes no request body or ledger state while a correctly signed Endive snapshot is still claimed and completed by the established endpoint.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Separate approved sandbox parity covering old and new IDs, onboarding, capabilities and transfer/reversal/payout; prove routing rollback. No production activation without approval."
+    "remaining": "Separate sandbox approval for recipient eligibility, old and new account onboarding parity, transfer/reversal/bank payout and a rehearsed routing rollback before any live cutover."
   },
   "Do not assume an unverified migration is safe or necessary": {
     "origin": "Existing",
@@ -7862,13 +7862,13 @@
   },
   "Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses": {
     "origin": "Existing",
-    "implementation": "Partially implemented",
-    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states. Stripe onboarding returns directly to Earnings & Payouts. Account-scoped reads share one query across Studio analytics and earnings, and status and setup errors have recovery states.",
-    "backend": "Credential and class management reads are scoped to the current trainer. Trainer APIs bind class operations and private rosters to the active expected owner.",
-    "local": "Desktop and mobile Chromium cover credential read failure, creation gating, existing class access and retry. Component tests cover class and roster read recovery and trainer switch. Trainer calendar component and SQL tests verify server-confirmed availability, failed writes, stale account denial and preservation of pending private reservations. Existing labels are read only for confirmed rows. Desktop and mobile fixtures verify a keyboard-only playlist rename, owner-bound write, focus restoration and preservation of the open organization panel after refresh.",
+    "implementation": "Fully implemented",
+    "frontend": "Studio groups publishing, bookings, verification, earnings and analytics in role-specific navigation. Profile and credential reads can be retried. When credentials cannot be verified, creation stays paused and trainers can still manage existing classes. Classroom picker and class management show loading, empty and error states. Stripe onboarding returns directly to Earnings & Payouts. Account-scoped reads share one query across Studio analytics and earnings, and status and setup errors have recovery states. The workout library remains readable during credential verification failures. Playlists open the actual workout organization tools, and ordered programs have their own Studio destination and recovery controls.",
+    "backend": "Credential, class, calendar, workout, playlist and ordered-program reads and writes use the current trainer. Ordered-program workouts cannot be changed with an unavailable or stale read. Existing credential and provider restrictions are enforced.",
+    "local": "Desktop and mobile trainer journeys verify restricted creation, read-only library access, keyboard playlist renaming, calendar and roster recovery, and an ordered program that recovers from separate catalog and workout-order errors before adding a workout.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Complete the remaining provider-dependent creator workflows and hosted acceptance."
+    "remaining": "Hosted end-to-end Studio role matrix and separately gated provider operations."
   },
   "Custom thumbnails": {
     "origin": "Existing",
@@ -7885,7 +7885,7 @@
     "implementation": "Partially implemented",
     "frontend": "Dashboard, catalog, analytics and Studio include route-specific empty states. Workout, program, trainer and live directory results share accessible status, retry and reset controls. HQ queues distinguish rejected reads from confirmed empty results and provide retry. Studio program engagement separates loading, malformed or failed responses, and confirmed empty data. Program and membership review panels and calendar show empty states only after a confirmed read.",
     "backend": "Fetch state and authorization differ by surface.",
-    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Founder operational earnings, disputes, refund and private booking queues display their own empty state after successful load.",
+    "local": "Focused directory tests and eight desktop/mobile Chromium cases. Hosted Programs recovery evidence preserved. HQ status and isolated browser recovery verified. Program engagement retry and trainer-switch component regression passed. Founder operational earnings, disputes, refund and private booking queues display their own empty state after successful load. Ordered-program screens and Spotlight reports distinguish a successful empty read from a failed or restricted read.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete remaining authenticated, restricted and provider-dependent surfaces and their hosted acceptance."

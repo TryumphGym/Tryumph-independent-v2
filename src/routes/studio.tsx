@@ -190,6 +190,13 @@ function StudioForIdentity({ me }: { me: string | null }) {
   );
   const credentialsPaused = expiredUnreplaced.length > 0;
   const creationUnavailable = !credentials.isSuccess || credentialsPaused;
+  const contentViews = [
+    { id: "workouts", label: "Your videos & uploads" },
+    { id: "visibility", label: "Membership video access" },
+    { id: "comments", label: "Workout discussions" },
+    { id: "playlists", label: "Playlists" },
+  ];
+  const contentView = activeView(contentViews.map((option) => option.id), "workouts");
   const certificationLabel = credentials.isPending ? "Checking certifications…"
     : credentials.isError ? "Certification status unavailable" : undefined;
   return (
@@ -272,20 +279,27 @@ function StudioForIdentity({ me }: { me: string | null }) {
           {activeView(["schedule","calendar","sessions","classes","recordings","subscriber"],"schedule")==="subscriber" && !creationUnavailable && <SubscriberLive />}
         </>
       )}
-      {tab === "Content Library" && !creationUnavailable && (
+      {tab === "Content Library" && (
         <>
-          {subnav([{id:"workouts",label:"Your videos & uploads"},{id:"visibility",label:"Membership video access"},{id:"comments",label:"Workout discussions"},{id:"playlists",label:"Playlists"}], "workouts")}
-          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="workouts" && <Uploads key={me??"signed-out"} />}
-          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="visibility" && <CreatorVideoStudio />}
-          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="comments" && <WorkoutComments />}
-          {activeView(["workouts","visibility","comments","playlists"],"workouts")==="playlists" && <LegacyTrainerProgramManager />}
+          {subnav(contentViews, "workouts")}
+          {(contentView === "workouts" || contentView === "playlists") && (
+            <Uploads key={contentView} playlistsOnly={contentView === "playlists"} editable={!creationUnavailable} />
+          )}
+          {contentView === "visibility" && !creationUnavailable && <CreatorVideoStudio />}
+          {contentView === "comments" && !creationUnavailable && <WorkoutComments />}
         </>
       )}
       {tab === "Programs" && (
         <>
-          {subnav([{id:"builder",label:"Program builder"},{id:"offers",label:"Membership & offers"}], "builder")}
-          {activeView(["builder","offers"],"builder")==="builder" && <TrainerProgramBuilder />}
-          {activeView(["builder","offers"],"builder")==="offers" && <CreatorOfferStudio />}
+          {subnav([{id:"builder",label:"Program builder"},{id:"offers",label:"Membership & offers"},{id:"legacy",label:"Existing workout programs"}], "builder")}
+          {activeView(["builder","offers","legacy"],"builder")==="builder" && <TrainerProgramBuilder />}
+          {activeView(["builder","offers","legacy"],"builder")==="offers" && <CreatorOfferStudio />}
+          {activeView(["builder","offers","legacy"],"builder")==="legacy" && (
+            creationUnavailable ? <section className="card space-y-2 p-5">
+              <p role="status">Certification status must be confirmed before editing ordered workout programs.</p>
+              <Link to="/studio" search={{ section: "settings", view: "credentials" }} className="btn btn-outline">Open certifications</Link>
+            </section> : <LegacyTrainerProgramManager key={me} />
+          )}
         </>
       )}
       {tab === "Trybe & Community" && (
@@ -804,7 +818,7 @@ function Payouts({ owner, returned }: { owner: string; returned?: "retry" | "don
 
 const toSecs = parseBreaks;
 
-function Uploads() {
+function Uploads({ playlistsOnly, editable }: { playlistsOnly: boolean; editable: boolean }) {
   const [ownedVideos,setOwnedVideos]=useState<TrainerVideo[]>([]);
   const me = useUserId();
   const [f, setF] = useState({
@@ -857,7 +871,7 @@ function Uploads() {
   const [progress, setProgress] = useState(0);
   const [playlistName, setPlaylistName] = useState("");
   const [playlistBusy, setPlaylistBusy] = useState(false);
-  const [playlistPanelOpen, setPlaylistPanelOpen] = useState(false);
+  const [playlistPanelOpen, setPlaylistPanelOpen] = useState(playlistsOnly);
   const [renameDraft, setRenameDraft] = useState<{ previous: string; name: string }>();
   const renameButton = useRef<HTMLButtonElement | null>(null);
   const renameInput = useRef<HTMLInputElement>(null);
@@ -909,7 +923,7 @@ function Uploads() {
   const youth = useYouthStatus().status;
   const youthLocked = youth === "pending" || youth === "rejected";
   const publish = async () => {
-    if (!me || !file || uploading.current || activeAccount.current!==me) return;
+    if (!editable || playlistsOnly || !me || !file || uploading.current || activeAccount.current!==me) return;
     if (
       !Number.isInteger(Number(f.minutes)) ||
       Number(f.minutes) < 1 ||
@@ -1073,7 +1087,7 @@ function Uploads() {
   };
   const playlistLock=useRef(false);
   async function mutateLibrary(run:()=>PromiseLike<{error:unknown;data?:unknown}>,message:string){
-    if(!me||activeAccount.current!==me||libraryState!=="ready"||playlistLock.current)return false;
+    if(!editable||!me||activeAccount.current!==me||libraryState!=="ready"||playlistLock.current)return false;
     playlistLock.current=true;setPlaylistBusy(true);
     try{
       const auth=await supabase.auth.getUser();
@@ -1109,8 +1123,8 @@ function Uploads() {
     void mutateLibrary(()=>supabase.from("trainer_videos").delete().eq("user_id",me!).eq("id",v.id).select("id"),"Workout removed from library");
   };
   return (
-    <div className="grid min-w-0 gap-6 xl:grid-cols-2">
-      <section className="card min-w-0 space-y-3 p-4 sm:p-6">
+    <div className={`grid min-w-0 gap-6 ${editable && !playlistsOnly ? "xl:grid-cols-2" : ""}`}>
+      {editable && !playlistsOnly && <section className="card min-w-0 space-y-3 p-4 sm:p-6">
         <h2 className="text-xl font-bold">Upload a workout</h2>
         <label className="block text-sm">
           Video access
@@ -1411,19 +1425,21 @@ function Uploads() {
         >
           {busy ? "Uploading…" : "Upload for review"}
         </button>
-      </section>
+      </section>}
       <section className="card min-w-0 p-4 sm:p-6">
         <h2 ref={libraryHeading} tabIndex={-1} className="text-xl font-bold">Your library {libraryState==="ready"?`(${vids.length})`:""}</h2>
         <button type="button" className="btn btn-outline mt-2" onClick={()=>setLibraryRevision(n=>n+1)}>Refresh workout library</button>
         {libraryState==="loading"&&<p role="status">Loading your workout library…</p>}
         {libraryState==="error"&&<p role="alert">Workout library unavailable. Use Refresh workout library to retry.</p>}
-        {libraryState === "ready" && <details
+        {editable && libraryState === "ready" && <details
           className="mt-4 min-w-0 rounded-lg border p-3 space-y-2"
           open={playlistPanelOpen} onToggle={(event) => setPlaylistPanelOpen(event.currentTarget.open)}
         >
           <summary className="cursor-pointer font-semibold">Organize workout playlists</summary>
           <p className="text-xs text-muted-foreground">
-            Enter a playlist name to use it in the upload form or assign an existing workout from the library.
+            {playlistsOnly
+              ? "Enter a playlist name, then assign a workout to it from the library."
+              : "Enter a playlist name to use it in the upload form or assign an existing workout from the library."}
           </p>
           <div className="flex flex-wrap gap-2">
             <input
@@ -1434,7 +1450,7 @@ function Uploads() {
               value={playlistName}
               onChange={(e) => setPlaylistName(e.target.value)}
             />
-            <button
+            {!playlistsOnly && <button
               type="button"
               className="btn btn-outline"
               disabled={!playlistName.trim() || busy}
@@ -1444,7 +1460,7 @@ function Uploads() {
               }}
             >
               Use for next upload
-            </button>
+            </button>}
           </div>
           {myPlaylists.map((name) => (
             <div key={name} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
@@ -1476,7 +1492,7 @@ function Uploads() {
             </div>
           </form>}
         </details>}
-        {libraryState==="ready"&&vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. Upload a workout for independent review to get started.</p>}
+        {libraryState==="ready"&&vids.length===0&&<p className="mt-3 text-sm text-muted-foreground">No workouts in your library yet. {editable && !playlistsOnly && "Upload a workout for independent review to get started."}</p>}
         {libraryState==="ready"&&<label className="block mt-3">Filter library<select className="field" value={libraryFilter} onChange={e=>setLibraryFilter(e.target.value)}><option value="all">All workouts</option><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="public">Public scope</option><option value="program">Protected scope</option></select></label>}
         {libraryState==="ready"&&vids.length>0&&!visibleVideos.length&&<p>No workouts match this library filter.</p>}
         <ul className="mt-3 space-y-2 text-sm">
@@ -1487,7 +1503,7 @@ function Uploads() {
             >
               <span className="min-w-0 break-words">
                 {v.title}
-                <label className="mt-1 block text-xs">
+                {editable && <label className="mt-1 block text-xs">
                   Playlist{" "}
                   <select
                     className="field mt-1 max-w-56"
@@ -1506,7 +1522,7 @@ function Uploads() {
                       </option>
                     ))}
                   </select>
-                </label>
+                </label>}
                 {goalsOf(v).length > 0 && (
                   <span className="block text-xs text-muted-foreground">
                     {goalsOf(v).join(" · ")}
@@ -1515,15 +1531,17 @@ function Uploads() {
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-3 text-muted-foreground">
                 {v.category} · {v.level} · {v.minutes}m
-                <button type="button" disabled={playlistBusy} className="text-destructive" onClick={() => drop(v)}>
+                {editable && !playlistsOnly && <button type="button" disabled={playlistBusy} className="text-destructive" onClick={() => drop(v)}>
                   Remove
-                </button>
+                </button>}
               </span>
               <div className="basis-full space-y-2">
                 <p className="text-xs">Review status: {v.reviewStatus || "Not available"} · {v.accessScope==="program"?"Protected content":"Public scope (subject to approval)"}</p>
                 {v.reviewNote && <p className="text-xs break-words">Reviewer feedback: {v.reviewNote}</p>}
-                <TrainerWorkoutEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
-                <WorkoutFocusEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
+                {editable && !playlistsOnly && <>
+                  <TrainerWorkoutEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
+                  <WorkoutFocusEditor id={v.id} onSaved={()=>setLibraryRevision(n=>n+1)} />
+                </>}
               </div>
             </li>
           ))}

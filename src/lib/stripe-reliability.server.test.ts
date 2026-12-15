@@ -6,7 +6,7 @@ const f = vi.hoisted(() => ({
   rpc: vi.fn(),
   calls: [] as { name: string; value: unknown }[],
   row: null as Record<string, unknown> | null,
-  trainer: { user_id: "qa-trainer" },
+  trainer: { user_id: "qa-trainer" } as { user_id: string } | null,
   cursor: null as Record<string, unknown> | null,
   earning: null as Record<string, unknown> | null,
   failSave: false,
@@ -108,6 +108,7 @@ import { dispatchPlatformStripeEvent } from "./stripe-platform-events.server";
 import { replayPlatformStripeEvents } from "./stripe-maintenance.server";
 import { Route as PlatformRoute } from "@/routes/api/public/webhooks/stripe";
 import { Route as ConnectRoute } from "@/routes/api/public/webhooks/stripe.connect";
+import { Route as ConnectV2Route } from "@/routes/api/public/webhooks/stripe.connect-v2";
 
 const event = {
   id: "evt_test",
@@ -123,6 +124,7 @@ beforeEach(() => {
   f.cursor = null;
   f.failSave = false;
   f.earning = null;
+  f.trainer = { user_id: "qa-trainer" };
 });
 
 it("matches Stripe's 2026-11-18 snapshot version and protects QA from live credentials", () => {
@@ -434,4 +436,39 @@ it("skips unexpected events in direct dispatch and scheduled replay before touch
   expect(f.rpc).toHaveBeenCalledExactlyOnceWith("claim_stripe_event", {
     p_id: "evt_allowed",
   });
+});
+
+it("keeps the signed snapshot route working when candidate Connect intake is closed", async () => {
+  const candidatePost = (ConnectV2Route.options.server!.handlers as {
+    POST(input: { request: Request }): Promise<Response>;
+  }).POST;
+  const snapshotPost = (ConnectRoute.options.server!.handlers as {
+    POST(input: { request: Request }): Promise<Response>;
+  }).POST;
+  const origin = "https://tryumph-qa.mackenzie-anne-ryan.workers.dev";
+  const candidate = new Request(`${origin}/api/public/webhooks/stripe/connect-v2`, {
+    method: "POST", body: '{"id":"evt_candidate_closed"}',
+  });
+  expect((await candidatePost({ request: candidate })).status).toBe(404);
+  expect(candidate.bodyUsed).toBe(false);
+  expect(f.rpc).not.toHaveBeenCalled();
+  expect(f.calls).toEqual([]);
+
+  // A signed capability event for an unlinked synthetic account is acknowledged
+  // by the snapshot route without calling a provider or financial ledger.
+  f.trainer = null;
+  f.rpc.mockResolvedValueOnce({ data: "snapshot-lease", error: null });
+  const stripe = new Stripe("sk_test_fixture");
+  const payload = JSON.stringify({
+    ...ignoredEvent("capability.updated", "acct_fixture"), id: "evt_snapshot_after_close",
+  });
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload, secret: "whsec_connect_fixture",
+  });
+  const snapshot = new Request(`${origin}/api/public/webhooks/stripe/connect`, {
+    method: "POST", body: payload, headers: { "stripe-signature": signature },
+  });
+  expect((await snapshotPost({ request: snapshot })).status).toBe(200);
+  expect(f.rpc).toHaveBeenCalledExactlyOnceWith("claim_stripe_event", { p_id: "evt_snapshot_after_close" });
+  expect(f.calls.map((call) => call.name)).toEqual(["stripe_event_processing"]);
 });

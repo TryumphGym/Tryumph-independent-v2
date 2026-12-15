@@ -22,6 +22,8 @@ function SpotlightForOwner({me}:{me:string}) {
     >([]);
   const [loading,setLoading]=useState(true);
   const [reportId, setReportId] = useState("");
+  const [draftFeedback, setDraftFeedback] = useState<{ message: string; error: boolean }>();
+  const [staleDraft, setStaleDraft] = useState(false);
   const [reloadKey,setReloadKey]=useState(0);
   const lock=useRef(false);
   const load = async () => {
@@ -58,7 +60,13 @@ function SpotlightForOwner({me}:{me:string}) {
     ]);
     setPackages(p.data ?? []);
     setCampaigns(c.data ?? []);
+    if (selected) {
+      const latest = c.data?.find((campaign) => campaign.id === selected && campaign.status === "draft");
+      if (!latest) setSelected("");
+      setTags(latest?.tags ?? []);
+    }
     setReloadKey(v=>v+1);
+    setStaleDraft(false);
     } catch {
       setError("Spotlight planning unavailable");
     } finally {
@@ -70,6 +78,39 @@ function SpotlightForOwner({me}:{me:string}) {
   }, [me]);
   const current = campaigns.find((c) => c.id === selected);
   const reportingCampaign = campaigns.find((c) => c.id === reportId);
+  const canSave = !busy && !loading && !error && !staleDraft && packages.length > 0;
+  function draftFailure(failure: unknown, message = "Could not save the draft. Check eligibility and try again.") {
+    if (failure && typeof failure === "object" && "code" in failure && failure.code === "40001") {
+      setStaleDraft(true);
+      setDraftFeedback({ message: "This draft changed. Reload campaigns to review the latest version before editing or cancelling it.", error: true });
+    } else {
+      setDraftFeedback({ message, error: true });
+    }
+  }
+  async function cancelDraft() {
+    if (!current || lock.current || busy || loading || error || staleDraft ||
+      !window.confirm("Cancel this draft? No payment or placement exists.")) return;
+    lock.current = true;
+    setBusy(true);
+    setDraftFeedback(undefined);
+    try {
+      const result = await supabase.rpc("save_spotlight_draft_for_account", {
+        p_owner: me, p_type: current.target_type, p_target: current.target_id,
+        p_package: current.package_id, p_budget: current.budget_cents,
+        p_tags: current.tags, p_id: current.id, p_cancel: true, p_updated_at: current.updated_at,
+      });
+      if (result.error) throw result.error;
+      setSelected("");
+      setTags([]);
+      await load();
+      setDraftFeedback({ message: "Draft cancelled. No payment was made.", error: false });
+    } catch (failure) {
+      draftFailure(failure, "Could not cancel the draft. Reload campaigns and try again.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   const unavailableTarget = !!current && !targets.some(t=>t.id===current.target_id&&t.type===current.target_type);
   const unavailablePackage = !!current && !packages.some(p=>p.id===current.package_id);
   return (
@@ -85,14 +126,20 @@ function SpotlightForOwner({me}:{me:string}) {
       </p>
       {loading&&<p role="status">Loading campaign drafts…</p>}
       {error && <p role="alert">{error} <button type="button" className="underline" onClick={()=>void load()}>Retry</button></p>}
-      <div className="flex flex-wrap gap-3">
+      {draftFeedback && <p role={draftFeedback.error ? "alert" : "status"}>{draftFeedback.message}</p>}
+      {staleDraft && <button type="button" className="btn btn-outline" disabled={loading}
+        onClick={() => { setDraftFeedback(undefined); void load(); }}>Reload campaigns</button>}
+      <details className="card min-w-0 p-4">
+        <summary className="cursor-pointer font-semibold">Test package prices</summary>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {packages.map((p) => (
           <div key={p.id} className="card p-4">
             {p.days} days · ${(p.price_cents / 100).toFixed(2)}
             <p className="text-xs">Configurable test price · not for sale</p>
           </div>
         ))}
-      </div>
+        </div>
+      </details>
       {!loading&&!error&&!campaigns.some(c=>c.status==="draft")&&<p>No campaign drafts yet. Create one below without making a payment.</p>}
       {!loading&&!error&&packages.length===0&&<p role="status">No test packages are configured. Draft creation is unavailable.</p>}
       {(unavailableTarget||unavailablePackage)&&<p role="status">This draft has unavailable content or a package. Choose an eligible replacement before saving, or cancel the draft.</p>}
@@ -101,7 +148,9 @@ function SpotlightForOwner({me}:{me:string}) {
         <select
           className="field"
           value={selected}
+          disabled={busy || loading || !!error || staleDraft}
           onChange={(e) => {
+            setDraftFeedback(undefined);
             setSelected(e.target.value);
             setTags(campaigns.find((c) => c.id === e.target.value)?.tags ?? []);
           }}
@@ -122,8 +171,9 @@ function SpotlightForOwner({me}:{me:string}) {
         key={`${selected}:${reloadKey}`}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!me||lock.current||loading||error||packages.length===0) return;
+          if (lock.current || !canSave || (selected && !current)) return;
           lock.current=true;
+          setDraftFeedback(undefined);
           const f = new FormData(e.currentTarget);
           setBusy(true);
           try {
@@ -136,20 +186,16 @@ function SpotlightForOwner({me}:{me:string}) {
               p_package: String(f.get("package")),
               p_budget: Math.round(Number(f.get("budget")) * 100),
               p_tags: tags,
-              ...(selected ? { p_id: selected } : {}),
-              p_cancel: f.has("cancel"),
+              ...(current ? { p_id: current.id, p_updated_at: current.updated_at } : {}),
+              p_cancel: false,
             });
             if (r.error) throw r.error;
             await load();
             setSelected("");
             setTags([]);
-            toast.success(
-              "Campaign draft saved. No payment or placement was created.",
-            );
-          } catch (e) {
-            toast.error(
-              e instanceof Error ? e.message : "Unable to save draft",
-            );
+            setDraftFeedback({ message: "Campaign draft saved. No payment or placement was created.", error: false });
+          } catch (failure) {
+            draftFailure(failure);
           } finally {
             lock.current=false;
             setBusy(false);
@@ -157,7 +203,7 @@ function SpotlightForOwner({me}:{me:string}) {
         }}
         className="card p-5 space-y-3"
       >
-        <fieldset disabled={busy||loading||!!error||packages.length===0} className="grid gap-3">
+        <fieldset disabled={!canSave} className="grid min-w-0 gap-3">
           <label>
             Promote
             <select
@@ -232,9 +278,13 @@ function SpotlightForOwner({me}:{me:string}) {
           <button className="btn btn-primary">Save draft — no charge</button>
         </fieldset>
       </form>
-      {current&&<button type="button" className="btn btn-outline" disabled={busy||loading||!!error} onClick={async()=>{if(lock.current||loading||error||!window.confirm("Cancel this draft? No payment or placement exists."))return;lock.current=true;setBusy(true);try{const r=await supabase.rpc("save_spotlight_draft_for_account",{p_owner:me,p_type:current.target_type,p_target:current.target_id,p_package:current.package_id,p_budget:current.budget_cents,p_tags:current.tags,p_id:current.id,p_cancel:true});if(r.error)throw r.error;setSelected("");setTags([]);await load();toast.success("Draft cancelled. No payment was made.");}catch{toast.error("Could not cancel draft. Refresh and retry.");}finally{lock.current=false;setBusy(false);}}}>Cancel selected draft</button>}
+      {current && <button type="button" className="btn btn-outline"
+        disabled={busy || loading || !!error || staleDraft} onClick={() => void cancelDraft()}>
+        Cancel selected draft
+      </button>}
       <h3 className="text-xl font-bold">Campaign performance</h3>
-      {campaigns.length > 0 && (
+      {!loading && !error && campaigns.length === 0 && <p>No campaigns to report yet.</p>}
+      {!loading && !error && campaigns.length > 0 && (
         <label className="block">Campaign delivery history
           <select className="field" value={reportId} onChange={(event) => setReportId(event.target.value)}>
             <option value="">Select a campaign</option>
@@ -244,7 +294,7 @@ function SpotlightForOwner({me}:{me:string}) {
           </select>
         </label>
       )}
-      {reportingCampaign && <SpotlightCampaignDelivery key={reportingCampaign.id} owner={me}
+      {!loading && !error && reportingCampaign && <SpotlightCampaignDelivery key={reportingCampaign.id} owner={me}
         campaignId={reportingCampaign.id} reviewedAt={reportingCampaign.updated_at} />}
     </section>
   );

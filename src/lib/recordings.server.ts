@@ -30,6 +30,8 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
     return { videoId: priorRecording.trainer_video_id };
   if (priorRecording.status !== "completed")
     throw new Error("Recording is not ready to import");
+  if (priorRecording.import_status === "importing" && !priorRecording.bunny_guid)
+    throw new Error("An earlier recording import needs provider confirmation. Contact support before retrying.");
   const sourceSession = await supabaseAdmin
     .from("live_sessions")
     .select("session_type")
@@ -64,6 +66,10 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
     recording.object_key.includes("..")
   )
     throw new Error("Recording is not ready to import");
+  if (recording.import_status === "importing" && !recording.bunny_guid)
+    throw new Error("An earlier recording import needs provider confirmation. Contact support before retrying.");
+  const lease = recording.import_lease_until;
+  if (!lease) throw new Error("Recording import lease unavailable");
   const source = await recordingsBucket().get(recording.object_key);
   if (!source) throw new Error("R2 recording object not found");
   let guid: string | null = recording.bunny_guid;
@@ -73,32 +79,51 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
       .select("title")
       .eq("id", recording.session_id)
       .single();
-    const response = await fetch(
-      `https://video.bunnycdn.com/library/${libraryId}/videos`,
-      {
-        method: "POST",
-        headers: { AccessKey: apiKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: session?.title ?? "Recorded Tryumph class",
-        }),
-      },
-    );
-    const result = (await response.json()) as { guid?: string };
-    if (!response.ok || !result.guid)
-      throw new Error("Failed to initialize Bunny import");
-    guid = result.guid;
-    const { error: saveError } = await supabaseAdmin
+    // Bunny's create endpoint does not give us a durable idempotency key.
+    // Reserve the allocation before sending a request whose response can be lost.
+    const allocation = await supabaseAdmin.from("live_recordings")
+      .update({ import_status: "importing", updated_at: new Date().toISOString() })
+      .eq("egress_id", egressId).eq("import_lease_until", lease)
+      .neq("import_status", "importing").is("bunny_guid", null)
+      .select("egress_id").maybeSingle();
+    if (allocation.error || allocation.data?.egress_id !== egressId)
+      throw new Error("Recording import allocation could not be confirmed.");
+    let allocated: string | undefined;
+    try {
+      const response = await fetch(
+        `https://video.bunnycdn.com/library/${libraryId}/videos`,
+        {
+          method: "POST",
+          headers: { AccessKey: apiKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ title: session?.title ?? "Recorded Tryumph class" }),
+        },
+      );
+      if (response.ok) {
+        const result = (await response.json()) as { guid?: unknown };
+        if (typeof result.guid === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(result.guid))
+          allocated = result.guid;
+      }
+    } catch {
+      // An interrupted response cannot tell us whether the provider created it.
+    }
+    if (!allocated)
+      throw new Error("Bunny allocation could not be confirmed. Contact support before retrying.");
+    guid = allocated;
+    const saved = await supabaseAdmin
       .from("live_recordings")
       .update({
         bunny_guid: guid,
         import_status: "importing",
         updated_at: new Date().toISOString(),
       })
-      .eq("egress_id", egressId);
-    if (saveError) throw new Error(saveError.message);
+      .eq("egress_id", egressId).eq("import_lease_until", lease)
+      .eq("import_status", "importing").is("bunny_guid", null)
+      .select("egress_id").maybeSingle();
+    if (saved.error || saved.data?.egress_id !== egressId)
+      throw new Error("Bunny allocation could not be confirmed. Contact support before retrying.");
   }
   const uploaded = await fetch(
-    `https://video.bunnycdn.com/library/${libraryId}/videos/${guid}`,
+    `https://video.bunnycdn.com/library/${libraryId}/videos/${encodeURIComponent(guid)}`,
     {
       method: "PUT",
       headers: { AccessKey: apiKey, "Content-Type": "video/mp4" },
@@ -162,11 +187,13 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
   if (videoError) throw videoError;
   const existing = await supabaseAdmin
     .from("trainer_videos")
-    .select("id")
+    .select("id,user_id,path,access_scope")
     .eq("id", stableVideoId)
     .single();
   const video = existing.data;
-  if (existing.error || !video)
+  if (existing.error || !video || video.user_id !== recording.trainer_id ||
+      video.path !== `bunny:${libraryId}:${guid}` ||
+      video.access_scope !== (protectedRecording ? "program" : "public"))
     throw new Error(
       existing.error?.message ?? "Unable to submit recording for approval",
     );
@@ -181,7 +208,7 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
     );
     if (visibility.error) throw visibility.error;
   }
-  const { error: markError } = await supabaseAdmin
+  const marked = await supabaseAdmin
     .from("live_recordings")
     .update({
       trainer_video_id: video.id,
@@ -189,7 +216,9 @@ export async function finishRecordedClass(egressId: string, expectedTrainer?: st
       import_lease_until: null,
       updated_at: new Date().toISOString(),
     })
-    .eq("egress_id", egressId);
-  if (markError) throw new Error(markError.message);
+    .eq("egress_id", egressId).eq("import_lease_until", lease)
+    .select("egress_id").maybeSingle();
+  if (marked.error || marked.data?.egress_id !== egressId)
+    throw new Error("Could not confirm the recording import. Check its status before retrying.");
   return { videoId: video.id };
 }

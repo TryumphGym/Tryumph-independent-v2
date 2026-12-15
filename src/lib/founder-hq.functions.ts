@@ -47,10 +47,11 @@ const memberActivitySchema = z.object({
  */
 export const getFounderHQSnapshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator(z.object({ owner: z.uuid() }))
+  .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     const { requireFounderAccess } = await import("./founder-access.server");
-    await requireFounderAccess(context.userId, context.userId, context.supabase);
+    await requireFounderAccess(data.owner, context.userId, context.supabase);
 
     const { parseLaunchReadiness } = await import("./launch-readiness-summary");
     const { default: tracker } = await import("../../docs/launch/FEATURE_COMPLETION_TRACKER.md?raw");

@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useUserId} from "@/lib/community";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import {
   safeExternalUrl,
   validStoreItem,
   type StoreItem,
-  type Program,
 } from "@/lib/launch-features";
 
 export function TrainerStoreManager() {
@@ -110,232 +108,205 @@ function StoreManagerForOwner({owner}:{owner:string}) {
 }
 
 export function LegacyTrainerProgramManager() {
-  const [me, setMe] = useState<string | null>(null),
-    [programs, setPrograms] = useState<Program[]>([]),
-    [videos, setVideos] = useState<{ id: string; title: string }[]>([]);
-  const [title, setTitle] = useState(""),
-    [selected, setSelected] = useState(""),
-    [chosen, setChosen] = useState<string[]>([]);
-  const [ordered, setOrdered] = useState<
-    { video_id: string; position: number }[]
-  >([]);
-  const load = async (id: string) => {
-    const [p, v] = await Promise.all([
-      supabase
-        .from("trainer_programs")
-        .select("*")
-        .eq("trainer_id", id)
-        .eq("builder_version", 1),
-      supabase
-        .from("trainer_videos")
-        .select("id,title")
-        .eq("user_id", id)
-        .eq("review_status", "approved"),
-    ]);
-    setPrograms((p.data ?? []) as Program[]);
-    setVideos(v.data ?? []);
-  };
+  const owner = useUserId();
+  return owner ? <LegacyProgramsForOwner key={owner} owner={owner} /> :
+    <p role="status">Sign in as a trainer to manage existing programs.</p>;
+}
+
+function LegacyProgramsForOwner({ owner }: { owner: string }) {
+  const [title, setTitle] = useState("");
+  const [selected, setSelected] = useState("");
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
+  const lock = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => {
-      const id = data.user?.id ?? null;
-      setMe(id);
-      if (id) void load(id);
-    });
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
-  const loadOrder = async (id: string) => {
-    const { data, error } = await supabase
-      .from("trainer_program_workouts")
-      .select("video_id,position")
-      .eq("program_id", id)
-      .order("position");
-    if (error) toast.error(error.message);
-    else setOrdered(data ?? []);
-  };
-  const create = async () => {
-    if (!me || !title.trim()) return;
-    const { error } = await supabase.from("trainer_programs").insert({
-      trainer_id: me,
-      title: title.trim(),
-      description: "",
-      published: false,
-    });
-    if (error) toast.error(error.message);
-    else {
-      setTitle("");
-      void load(me);
+
+  const catalog = useQuery({
+    queryKey: ["owned-legacy-programs", owner],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const [programs, videos] = await Promise.all([
+        supabase.from("trainer_programs").select("id,title,description,published")
+          .eq("trainer_id", owner).eq("builder_version", 1).order("title").abortSignal(signal),
+        supabase.from("trainer_videos").select("id,title").eq("user_id", owner)
+          .eq("review_status", "approved").order("title").abortSignal(signal),
+      ]);
+      if (programs.error || videos.error) throw new Error("Could not load programs");
+      return { programs: programs.data, videos: videos.data };
+    },
+  });
+  const current = catalog.isSuccess ? catalog.data.programs.find((entry) => entry.id === selected) : undefined;
+  const workouts = useQuery({
+    queryKey: ["owned-legacy-program-order", owner, current?.id],
+    enabled: !!current,
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      if (!current) throw new Error("Select a program first");
+      const result = await supabase.from("trainer_program_workouts").select("video_id,position")
+        .eq("program_id", current.id).order("position").abortSignal(signal);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+  });
+
+  async function mutate(
+    operation: () => Promise<void>, success: string, refresh: () => Promise<unknown>,
+  ) {
+    if (lock.current || !catalog.isSuccess) return;
+    lock.current = true;
+    setBusy(true);
+    setFeedback(undefined);
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || data.user?.id !== owner || !mounted.current) throw new Error("Account changed");
+      await operation();
+      await refresh();
+      if (mounted.current) setFeedback({ text: success, error: false });
+    } catch {
+      if (mounted.current) setFeedback({ text: "Could not confirm the program change. Check the latest program details and try again.", error: true });
+    } finally {
+      lock.current = false;
+      if (mounted.current) setBusy(false);
     }
-  };
-  const add = async () => {
-    if (!selected) return;
-    const ids = [...new Set([...ordered.map((x) => x.video_id), ...chosen])];
-    const result = await supabase.rpc("save_program_workouts", {
-      p_program_id: selected,
-      p_video_ids: ids,
-    });
-    if (result.error) toast.error(result.error.message);
-    else {
-      setChosen([]);
-      void loadOrder(selected);
-    }
-  };
-  const removeWorkout = async (id: string) => {
-    const result = await supabase.rpc("save_program_workouts", {
-      p_program_id: selected,
-      p_video_ids: ordered
-        .filter((x) => x.video_id !== id)
-        .map((x) => x.video_id),
-    });
-    if (result.error) toast.error(result.error.message);
-    else void loadOrder(selected);
-  };
-  const move = async (index: number, delta: number) => {
-    if (!selected) return;
-    const next = [...ordered];
-    const other = index + delta;
+  }
+  const order = workouts.isSuccess ? workouts.data : [];
+  const used = new Set(order.map((row) => row.video_id));
+  const available = catalog.isSuccess ? catalog.data.videos.filter((video) => !used.has(video.id)) : [];
+  function saveOrder(ids: string[], reorder = false) {
+    if (!current || !workouts.isSuccess || workouts.isFetching) return;
+    const programId = current.id;
+    void mutate(async () => {
+      const result = await supabase.rpc(reorder ? "reorder_program_workouts" : "save_program_workouts",
+        { p_program_id: programId, p_video_ids: ids });
+      if (result.error) throw result.error;
+      if (mounted.current) setChosen([]);
+    }, "Program workouts updated.", workouts.refetch);
+  }
+  function move(index: number, direction: number) {
+    const next = order.map((row) => row.video_id);
+    const other = index + direction;
     if (other < 0 || other >= next.length) return;
     [next[index], next[other]] = [next[other]!, next[index]!];
-    const { error } = await supabase.rpc("reorder_program_workouts", {
-      p_program_id: selected,
-      p_video_ids: next.map((x) => x.video_id),
-    });
-    if (error) toast.error(error.message);
-    else void loadOrder(selected);
-  };
-  const publish = async (p: Program) => {
-    const { error } = await supabase
-      .from("trainer_programs")
-      .update({ published: !p.published })
-      .eq("id", p.id)
-      .eq("trainer_id", me!);
-    if (error) toast.error(error.message);
-    else if (me) void load(me);
-  };
+    saveOrder(next, true);
+  }
+  function updateDetails(values: { description?: string; published?: boolean }, success: string) {
+    if (!current) return;
+    const programId = current.id;
+    void mutate(async () => {
+      const result = await supabase.from("trainer_programs").update(values).eq("trainer_id", owner)
+        .eq("builder_version", 1).eq("id", programId).select("id").single();
+      if (result.error || result.data?.id !== programId) throw new Error("Program unavailable");
+    }, success, catalog.refetch);
+  }
+
   return (
-    <section className="card space-y-3 p-6">
+    <section className="card min-w-0 space-y-4 p-4 sm:p-6" aria-label="Ordered workout programs">
       <h2 className="text-xl font-bold">Ordered workout programs</h2>
-      <p className="text-sm text-muted-foreground">
-        Build a program from your approved videos. Workouts are added in the
-        order you select them.
-      </p>
-      <div className="flex gap-2">
-        <input
-          className="field flex-1"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Program name"
-        />
-        <button className="btn btn-primary" onClick={() => void create()}>
-          Create
-        </button>
-      </div>
-      <select
-        className="field"
-        value={selected}
-        onChange={(e) => {
-          setSelected(e.target.value);
-          setChosen([]);
-          setOrdered([]);
-          if (e.target.value) void loadOrder(e.target.value);
-        }}
-      >
-        <option value="">Choose program</option>
-        {programs.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.title}
-          </option>
-        ))}
-      </select>
-      {selected && (
-        <>
-          <div className="space-y-2">
-            {videos.map((v) => (
-              <label key={v.id} className="flex gap-2">
-                <input
-                  type="checkbox"
-                  checked={chosen.includes(v.id)}
-                  onChange={(e) =>
-                    setChosen((old) =>
-                      e.target.checked
-                        ? [...old, v.id]
-                        : old.filter((x) => x !== v.id),
-                    )
-                  }
-                />
-                {v.title}
-              </label>
-            ))}
-          </div>
-          <button className="btn btn-outline" onClick={() => void add()}>
-            Add selected in order
-          </button>
-          <ol className="space-y-2">
-            {ordered.map((row, index) => (
-              <li
-                key={row.video_id}
-                className="flex items-center gap-2 rounded-md border p-2"
-              >
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => void removeWorkout(row.video_id)}
-                >
-                  Remove
+      {catalog.isPending && <p role="status">Loading your workout programs…</p>}
+      {catalog.isError && <div role="alert" className="space-y-2">
+        <p>Could not load your workout programs.</p>
+        <button type="button" className="btn btn-outline" disabled={catalog.isFetching}
+          onClick={() => void catalog.refetch()}>Retry workout programs</button>
+      </div>}
+      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
+      {catalog.isSuccess && <>
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          if (!title.trim()) return;
+          void mutate(async () => {
+            const result = await supabase.from("trainer_programs").insert({
+              trainer_id: owner, title: title.trim(), description: "", published: false,
+            }).select("id").single();
+            if (result.error || !result.data?.id) throw new Error("Program unavailable");
+            if (mounted.current) {
+              setTitle("");
+              setSelected(result.data.id);
+              setChosen([]);
+            }
+          }, "Workout program created.", catalog.refetch);
+        }}>
+          <label className="min-w-0 grow">Program name
+            <input className="field" value={title} onChange={(event) => setTitle(event.target.value)} required />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy || !title.trim()}>Create draft</button>
+        </form>
+        {!catalog.data.programs.length ? <p>No ordered workout programs yet.</p> :
+          <label className="block">Choose program
+            <select className="field" value={current?.id ?? ""} disabled={busy} onChange={(event) => {
+              setSelected(event.target.value);
+              setChosen([]);
+              setFeedback(undefined);
+            }}>
+              <option value="">Select a program</option>
+              {catalog.data.programs.map((program) => <option key={program.id} value={program.id}>{program.title}</option>)}
+            </select>
+          </label>}
+        {current && <>
+          <form key={`${current.id}:${current.description}`} className="space-y-2" onSubmit={(event) => {
+            event.preventDefault();
+            const description = String(new FormData(event.currentTarget).get("description") ?? "");
+            if (description !== current.description) updateDetails({ description }, "Program description saved.");
+          }}>
+            <label className="block">Description
+              <textarea className="field" name="description" defaultValue={current.description} />
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="submit" className="btn btn-outline" disabled={busy}>Save description</button>
+              <button type="button" className="btn btn-outline" disabled={busy}
+                onClick={() => updateDetails({ published: !current.published }, current.published ? "Program unpublished." : "Program published.")}>
+                {current.published ? "Unpublish" : "Publish"}
+              </button>
+              <p>{current.published ? "Published" : "Draft"}</p>
+            </div>
+          </form>
+          {workouts.isPending && <p role="status">Loading the program workout order…</p>}
+          {workouts.isError && <div role="alert" className="space-y-2">
+            <p>Could not load the workout order. Workout changes are paused.</p>
+            <button type="button" className="btn btn-outline" disabled={workouts.isFetching}
+              onClick={() => void workouts.refetch()}>Retry workout order</button>
+          </div>}
+          {workouts.isSuccess && <fieldset className="min-w-0 space-y-3" disabled={busy || workouts.isFetching}>
+            <legend className="font-semibold">Program workouts</legend>
+            {order.length === 0 && <p>No workouts have been added.</p>}
+            <ol className="space-y-2">
+              {order.map((row, index) => {
+                const name = catalog.data.videos.find((video) => video.id === row.video_id)?.title ?? "Unavailable workout";
+                return <li key={row.video_id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border p-2">
+                  <span className="min-w-0 grow break-words">{index + 1}. {name}</span>
+                  <button type="button" className="btn btn-ghost" aria-label={`Move ${name} up`}
+                    disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
+                  <button type="button" className="btn btn-ghost" aria-label={`Move ${name} down`}
+                    disabled={index === order.length - 1} onClick={() => move(index, 1)}>↓</button>
+                  <button type="button" className="btn btn-ghost" aria-label={`Remove ${name}`}
+                    onClick={() => saveOrder(order.filter((item) => item.video_id !== row.video_id).map((item) => item.video_id))}>Remove</button>
+                </li>;
+              })}
+            </ol>
+            {available.length ? <details className="rounded-lg border p-3">
+              <summary className="cursor-pointer font-semibold">Add approved workouts</summary>
+              <div className="mt-2 space-y-2">
+                {available.map((video) => <label key={video.id} className="flex min-w-0 gap-2">
+                  <input type="checkbox" checked={chosen.includes(video.id)}
+                    onChange={(event) => setChosen(event.target.checked
+                      ? [...chosen, video.id] : chosen.filter((id) => id !== video.id))} />
+                  <span className="min-w-0 break-words">{video.title}</span>
+                </label>)}
+                <button type="button" className="btn btn-outline" disabled={!chosen.length}
+                  onClick={() => saveOrder([...used, ...chosen.filter((id) => available.some((video) => video.id === id))])}>
+                  Add selected workouts
                 </button>
-                <span className="flex-1">
-                  {index + 1}.{" "}
-                  {videos.find((v) => v.id === row.video_id)?.title ??
-                    "Workout"}
-                </span>
-                <button
-                  disabled={index === 0}
-                  className="btn btn-ghost"
-                  onClick={() => void move(index, -1)}
-                  aria-label="Move up"
-                >
-                  ↑
-                </button>
-                <button
-                  disabled={index === ordered.length - 1}
-                  className="btn btn-ghost"
-                  onClick={() => void move(index, 1)}
-                  aria-label="Move down"
-                >
-                  ↓
-                </button>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-      <ul>
-        {programs.map((p) => (
-          <li key={p.id} className="flex justify-between gap-3 py-2">
-            <span>
-              {p.title}
-              <textarea
-                className="field"
-                aria-label={`Description for ${p.title}`}
-                defaultValue={p.description}
-                onBlur={(e) => {
-                  void supabase
-                    .from("trainer_programs")
-                    .update({ description: e.target.value })
-                    .eq("id", p.id)
-                    .then((r) => {
-                      if (r.error) toast.error(r.error.message);
-                    });
-                }}
-              />{" "}
-              · {p.published ? "Published" : "Draft"}
-            </span>
-            <button
-              className="text-primary underline"
-              onClick={() => void publish(p)}
-            >
-              {p.published ? "Unpublish" : "Publish"}
-            </button>
-          </li>
-        ))}
-      </ul>
+              </div>
+            </details> : <p>No additional approved workouts are available.</p>}
+          </fieldset>}
+        </>}
+      </>}
     </section>
   );
 }

@@ -283,7 +283,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
   const pendingVideos = reviewVideos.filter((video) => video.review_status === "pending");
   return (
     <HQNavigation active={hqTab} onSelect={(section) => void navigate({ search: { section } })}>
-      {hqTab === "overview" && <FounderHQ onOpenSection={(destination) => {
+      {hqTab === "overview" && me && <FounderHQ owner={me} onOpenSection={(destination) => {
         const search = hqTargetSearch(destination);
         if (search) void navigate({ search });
       }} />}

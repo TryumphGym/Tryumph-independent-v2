@@ -576,23 +576,23 @@ describe("business tools and privacy", () => {
     const id = (
       await as(
         trainer,
-        "SELECT save_spotlight_draft('profile',$1,$2,500,ARRAY['strength']) id",
+        "SELECT save_spotlight_draft_for_account($1,'profile',$1,$2,500,ARRAY['strength']) id",
         [trainer, pkg],
       )
     )[0]!["id"];
     await expect(
-      as(member, "SELECT save_spotlight_draft('profile',$1,$2,500,'{}')", [
+      as(member, "SELECT save_spotlight_draft_for_account($1,'profile',$1,$2,500,'{}')", [
         member,
         pkg,
       ]),
     ).rejects.toThrow("Verified");
     await expect(
-      as(other, "SELECT save_spotlight_draft('profile',$1,$2,500,'{}',$3)", [
+      as(other, "SELECT save_spotlight_draft_for_account($1,'profile',$1,$2,500,'{}',$3)", [
         other,
         pkg,
         id,
       ]),
-    ).rejects.toThrow("Editable");
+    ).rejects.toThrow("Draft changed or is unavailable");
     expect(
       await as(other, "SELECT count(*)::int n FROM spotlight_campaigns"),
     ).toEqual([{ n: 0 }]);
@@ -1245,9 +1245,17 @@ it("restricts Spotlight workout drafts to currently discoverable owned content a
  await expect(as(other,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'])",[trainer,video,pkg])).rejects.toThrow(/Expected trainer account/);
  await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['postpartum'])",[trainer,video,pkg])).rejects.toThrow(/eligible/);
  await expect(as(admin,"UPDATE spotlight_campaigns SET budget_cents=999 WHERE id=$1",[draft])).rejects.toThrow(/permission denied/);
+ const revision=(await q("SELECT updated_at::text AS revision FROM spotlight_campaigns WHERE id=$1",[draft]))[0]!["revision"];
+ await as(admin,"UPDATE spotlight_campaigns SET admin_eligible=true WHERE id=$1",[draft]);
+ const freshRevision=(await q("SELECT updated_at::text AS revision FROM spotlight_campaigns WHERE id=$1",[draft]))[0]!["revision"];
+ const write="SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4,$5,$6)";
+ await expect(as(trainer,write,[trainer,video,pkg,draft,false,revision])).rejects.toThrow(/Draft changed/);
+ await expect(as(trainer,write,[trainer,video,pkg,draft,true,revision])).rejects.toThrow(/Draft changed/);
+ await expect(as(trainer,"SELECT save_spotlight_draft('workout',$1,$2,500,ARRAY['strength'],$3,true)",[video,pkg,draft])).rejects.toThrow(/permission denied/);
+ expect(await q("SELECT status,admin_eligible FROM spotlight_campaigns WHERE id=$1",[draft])).toEqual([{status:"draft",admin_eligible:true}]);
  await q("UPDATE certifications SET expires=((now() AT TIME ZONE 'America/Chicago')::date-1)::text WHERE user_id=$1",[trainer]);
- await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4)",[trainer,video,pkg,draft])).rejects.toThrow(/eligible/);
- await as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4,true)",[trainer,video,pkg,draft]);
+ await expect(as(trainer,write,[trainer,video,pkg,draft,false,freshRevision])).rejects.toThrow(/eligible/);
+ await as(trainer,write,[trainer,video,pkg,draft,true,freshRevision]);
  expect(await q("SELECT status,admin_eligible FROM spotlight_campaigns WHERE id=$1",[draft])).toEqual([{status:"cancelled",admin_eligible:false}]);
  expect(await q("SELECT count(*)::int AS n FROM trainer_earnings")).toEqual([{n:0}]);
 });

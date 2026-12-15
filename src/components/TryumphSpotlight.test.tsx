@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SpotlightAdmin, TryumphSpotlight } from "./TryumphSpotlight";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ vi.mock("@/integrations/supabase/client",()=>({supabase:{
 }}));
 
 const pkg={id:"package",days:7,price_cents:500};
-const oldDraft={id:"draft",status:"draft",target_type:"workout",target_id:"removed",package_id:"old",budget_cents:500,tags:[],admin_eligible:false,admin_note:""};
+const oldDraft={id:"draft",status:"draft",updated_at:"2026-12-01T00:00:00Z",target_type:"workout",target_id:"removed",package_id:"old",budget_cents:500,tags:[],admin_eligible:false,admin_note:""};
 function data(table:string,packages:unknown[]=[pkg],drafts:unknown[]=[]){
   return {data:table==="spotlight_packages"?packages:table==="spotlight_campaigns"?drafts:[],error:null};
 }
@@ -67,9 +67,32 @@ describe("Spotlight draft recovery",()=>{
     fireEvent.change(target,{target:{value:"profile:owner"}});
     fireEvent.change(pack,{target:{value:"package"}});
     fireEvent.click(screen.getByRole("button",{name:"Save draft — no charge"}));
-    await waitFor(()=>expect(api.rpc).toHaveBeenCalledWith("save_spotlight_draft_for_account",expect.objectContaining({p_owner:"owner",p_type:"profile",p_target:"owner",p_package:"package",p_id:"draft",p_cancel:false})));
+    await waitFor(()=>expect(api.rpc).toHaveBeenCalledWith("save_spotlight_draft_for_account",expect.objectContaining({p_owner:"owner",p_type:"profile",p_target:"owner",p_package:"package",p_id:"draft",p_cancel:false,p_updated_at:oldDraft.updated_at})));
     expect(api.rpc).toHaveBeenCalledTimes(1);
   });
+  it("reloads a winning revision after a stale edit before allowing a second write", async () => {
+    const fresh = { ...oldDraft, target_type: "profile", target_id: "owner", package_id: "package" };
+    let current = fresh;
+    api.read.mockImplementation((table: string) => data(table, [pkg], [current]));
+    api.rpc.mockImplementationOnce(async () => {
+      current = { ...fresh, updated_at: "2026-12-01T00:01:00Z", budget_cents: 900 };
+      return { error: { code: "40001" } };
+    });
+    render(<TryumphSpotlight />);
+    const list = await screen.findByRole("combobox", { name: "Campaign draft" });
+    await within(list).findByRole("option", { name: /My trainer profile/ });
+    fireEvent.change(list, { target: { value: "draft" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save draft — no charge" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This draft changed");
+    expect(screen.getByRole("button", { name: "Cancel selected draft" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Reload campaigns" }));
+    await waitFor(() => expect(screen.getByRole("spinbutton", { name: "Maximum draft budget (USD)" })).toHaveValue(9));
+    fireEvent.click(screen.getByRole("button", { name: "Save draft — no charge" }));
+    await waitFor(() => expect(api.rpc).toHaveBeenLastCalledWith(
+      "save_spotlight_draft_for_account", expect.objectContaining({ p_updated_at: current.updated_at, p_budget: 900 }),
+    ));
+  });
+
 });
 
 describe("Spotlight administration recovery",()=>{
