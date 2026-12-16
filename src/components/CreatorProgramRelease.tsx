@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import {supabase} from "@/integrations/supabase/client";
+const unconfirmedChange = "Could not confirm the schedule change. Refresh and verify the current state before retrying.";
 type Release={edition_id:string;scheduled_at:string;state:string};
 type Props={owner:string;program:string;edition:string;published:boolean;blocked:boolean};
 export function CreatorProgramRelease(props:Props){
@@ -26,6 +27,7 @@ function Planner({owner,program,edition,published,blocked}:Props){
    if(r.error)throw r.error;
    setRelease(r.data?.[0]??null);
    setNeedsRefresh(false);
+   setNotice(currentNotice=>currentNotice===unconfirmedChange?"":currentNotice);
   }).catch(()=>{if(current)setError("Release schedule unavailable.");}).finally(()=>{if(current)setLoading(false);});
   return()=>{current=false;};
  },[open,owner,program,edition,published,blocked,attempt]);
@@ -38,10 +40,12 @@ function Planner({owner,program,edition,published,blocked}:Props){
   }
   lock.current=true;setBusy(true);setNotice("");
   try{
-   const result=await supabase.rpc("set_creator_program_release",{p_owner:owner,p_program:program,p_edition:edition,p_at:cancel?null:when.toISOString()});
+   const result=await supabase.rpc("set_creator_program_release",{p_owner:owner,p_program:program,p_edition:edition,p_at:cancel?null:when.toISOString(),
+    ...(cancel && release ? {p_expected_at:release.scheduled_at} : {}),
+   });
    if(result.error)throw result.error;
    if(active.current){setNotice(cancel?"Scheduled release cancelled.":"Scheduled release saved for this exact approved edition.");setDate("");setAttempt(n=>n+1);}
-  }catch{if(active.current){setNeedsRefresh(true);setNotice("Could not confirm the schedule change. Refresh and verify the current state before retrying.");}}
+  }catch{if(active.current){setNeedsRefresh(true);setNotice(unconfirmedChange);}}
   finally{lock.current=false;if(active.current)setBusy(false);}
  }
  return <details className="card p-4" onToggle={e=>setOpen(e.currentTarget.open)}>
@@ -60,7 +64,7 @@ function Planner({owner,program,edition,published,blocked}:Props){
     {release?.state==="scheduled"&&release.edition_id===edition&&<button className="btn btn-outline" type="button" disabled={busy||needsRefresh} onClick={()=>void save(true)}>Cancel scheduled release</button>}
     <button className="btn btn-ghost" type="button" disabled={busy} onClick={()=>setAttempt(n=>n+1)}>Refresh release status</button>
    </>}
-   {notice&&<p role="status">{notice}</p>}
+   {notice&&<p role={needsRefresh?"alert":"status"}>{notice}</p>}
   </section>}
  </details>;
 }

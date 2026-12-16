@@ -4510,7 +4510,7 @@ export type Database = {
         Returns: undefined;
       };
       claim_categorized_contact_delivery: { Args: { p_request: string; p_requester_hash: string; p_payload_hash: string; p_topic: string }; Returns: string };
-      set_creator_program_release: { Args: { p_owner:string; p_program:string; p_edition:string|null; p_at:string|null }; Returns:undefined };
+      set_creator_program_release: { Args: { p_owner:string; p_program:string; p_edition:string|null; p_at:string|null; p_expected_at?:string }; Returns:undefined };
       my_creator_program_release: { Args: { p_owner:string; p_program:string }; Returns:{edition_id:string;scheduled_at:string;state:string}[] };
       publish_next_creator_program_release: { Args: Record<never,never>; Returns:boolean };
       my_creator_content_schedule: { Args: { p_owner: string; p_from: string; p_until: string }; Returns: { kind:string; item_id:string; title:string; scheduled_for:string; state:string }[] };

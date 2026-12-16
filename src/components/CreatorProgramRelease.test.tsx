@@ -28,7 +28,7 @@ it("loads only when opened, saves the exact edition and offers cancellation for 
  expect(rpc).toHaveBeenCalledWith("set_creator_program_release",{p_owner:props.owner,p_program:props.program,p_edition:props.edition,p_at:new Date(local).toISOString()});
  fireEvent.click(screen.getByRole("button",{name:"Cancel scheduled release"}));
  await waitFor(()=>expect(screen.getByText(/Latest release:.*cancelled/)).toBeInTheDocument());
- expect(rpc).toHaveBeenCalledWith("set_creator_program_release",{p_owner:props.owner,p_program:props.program,p_edition:props.edition,p_at:null});
+ expect(rpc).toHaveBeenCalledWith("set_creator_program_release",{p_owner:props.owner,p_program:props.program,p_edition:props.edition,p_at:null,p_expected_at:when.toISOString()});
 });
 it("does not allow scheduled publication of already published or blocked programs",async()=>{
  rpc.mockResolvedValue({data:[],error:null});

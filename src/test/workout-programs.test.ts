@@ -191,7 +191,17 @@ describe("workout program creation, moderation, enrollment and immutable purchas
     await expect(actor(trainer,"SELECT publish_next_creator_program_release()")).rejects.toThrow(/permission denied/);
     expect(await owner("SELECT publish_next_creator_program_release() AS processed")).toEqual([{processed:false}]);
     expect(await actor(member,"SELECT id FROM discoverable_programs WHERE id=$1",[p.id])).toEqual([]);
-    await actor(trainer,"SELECT set_creator_program_release($1,$2,$3,NULL)",[trainer,p.id,p.edition]);
+    const release = await actor<{ scheduled_at: string }>(
+      trainer, "SELECT scheduled_at::text AS scheduled_at FROM my_creator_program_release($1,$2)", [trainer,p.id],
+    );
+    const cancel = "SELECT set_creator_program_release($1,$2,$3,NULL,$4)";
+    await expect(actor(trainer, cancel, [trainer,p.id,p.edition,"2020-01-01T00:00:00Z"]))
+      .rejects.toThrow("Release schedule changed");
+    await expect(actor(trainer, cancel, [trainer,p.id,publicVideo,release[0]!.scheduled_at]))
+      .rejects.toThrow("Release schedule changed");
+    expect(await actor(trainer, "SELECT state FROM my_creator_program_release($1,$2)", [trainer,p.id]))
+      .toEqual([{ state:"scheduled" }]);
+    await actor(trainer,cancel,[trainer,p.id,p.edition,release[0]!.scheduled_at]);
     expect(await actor(trainer,status,[trainer,p.id])).toEqual([{state:"cancelled"}]);
     await actor(trainer,save,[trainer,p.id,p.edition]);
     await owner("UPDATE creator_program_release_jobs SET scheduled_at=now()-interval '1 minute' WHERE program_id=$1",[p.id]);
