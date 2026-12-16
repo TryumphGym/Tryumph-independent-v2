@@ -30,12 +30,17 @@ function DeletionRequest({accountId}:{accountId:string}) {
       return result.data;
     },
     onSettled: () => { lock.current=false; },
+    onError: async () => {
+      // The request is idempotent, and a lost response can still leave a receipt.
+      await receipt.refetch();
+    },
     onSuccess: async () => {
       setConfirmation("");
       await receipt.refetch();
     },
   });
 
+  const received = request.isSuccess || !!receipt.data;
   return (
     <details className="card mb-6 p-5">
       <summary className="cursor-pointer font-semibold">
@@ -45,14 +50,16 @@ function DeletionRequest({accountId}:{accountId:string}) {
         Request a review to delete your account. Some transaction, safety, or
         compliance records may need to be retained.
       </p>
-      {request.isSuccess || receipt.data ? (
+      {received ? (
         <div className="space-y-2 text-sm">
           <p role="status">
             {receipt.data?.review_state === "reviewing"
               ? "Your deletion request is being reviewed."
               : receipt.data?.review_state === "on_hold"
                 ? "Your deletion request is on hold while Tryumph reviews the next steps."
-                : "Your deletion request was received and is awaiting review."}
+                : receipt.data
+                  ? "Your deletion request was received and is awaiting review."
+                  : "Your deletion request was received."}
           </p>
           {receipt.data && (
             <p className="break-all text-muted-foreground">
@@ -62,23 +69,13 @@ function DeletionRequest({accountId}:{accountId:string}) {
         </div>
       ) : receipt.isPending ? (
         <p role="status">Checking for an existing request…</p>
-      ) : receipt.isError ? (
-        <p role="alert">
-          Could not check your request status.{" "}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => void receipt.refetch()}
-          >
-            Retry
-          </button>
-        </p>
-      ) : (
+      ) : receipt.isError ? null : (
         <form
           className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
-            if (confirmation === "DELETE" && !request.isPending && !lock.current) {
+            if (confirmation === "DELETE" && receipt.isSuccess && !receipt.isFetching &&
+              !receipt.data && !request.isPending && !lock.current) {
               lock.current=true;
               request.mutate();
             }
@@ -97,14 +94,21 @@ function DeletionRequest({accountId}:{accountId:string}) {
           <button
             type="submit"
             className="btn btn-outline"
-            disabled={confirmation !== "DELETE" || request.isPending}
+            disabled={confirmation !== "DELETE" || request.isPending || receipt.isFetching}
           >
             {request.isPending ? "Submitting…" : "Request account deletion"}
           </button>
           {request.isError && (
-            <p role="alert">Could not submit your request. Please try again.</p>
+            <p role="alert">Your request could not be confirmed. No receipt was found. You can retry.</p>
           )}
         </form>
+      )}
+      {receipt.isError && (
+        <p role="alert">
+          Could not check your request status.{" "}
+          <button type="button" className="underline" disabled={receipt.isFetching || request.isPending}
+            onClick={() => void receipt.refetch()}>Retry status check</button>
+        </p>
       )}
     </details>
   );

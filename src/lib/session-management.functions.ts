@@ -63,9 +63,10 @@ export const manageClass = createServerFn({ method: "POST" })
 export const cancelPrivateSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ checkoutId: z.string().min(3).max(200) }).parse(d),
+    z.object({ owner: z.uuid(), checkoutId: z.string().min(3).max(200) }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin.rpc("cancel_private_session", {
@@ -74,7 +75,7 @@ export const cancelPrivateSession = createServerFn({ method: "POST" })
     });
     if (result.error) throw result.error;
     const { closePrivateRooms } = await import("./maintenance.server");
-    await closePrivateRooms();
+    await closePrivateRooms().catch((error) => console.error("Private room closure queued for retry", error));
     // Refund delivery is durable. A provider outage must not make a persisted cancellation look failed.
     const { processRefundJobs } = await import("./refunds.server");
     await processRefundJobs().catch((error) =>

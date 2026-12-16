@@ -304,12 +304,18 @@ test("signed-in member sees private account navigation without Studio or Founder
     access_token: token, refresh_token: "local-fixture", expires_at: expiry, user,
   });
   const reads: string[] = [];
+  let privateSessionsUnavailable = true;
   await context.route("http://127.0.0.1:43179/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const headers = { "access-control-allow-origin": "*" };
     reads.push(pathname);
     if (pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
     if (pathname === "/rest/v1/profiles") return route.fulfill({ headers, json: { id, name: "Synthetic Member", role: "member" } });
+    if (pathname === "/rest/v1/private_session_access") {
+      expect(new URL(route.request().url()).searchParams.get("member_id")).toBe(`eq.${id}`);
+      if (privateSessionsUnavailable)
+        return route.fulfill({ headers, status: 503, json: { message: "Synthetic failure" } });
+    }
     if (pathname === "/rest/v1/rpc/has_role") return route.fulfill({ headers, json: false });
     return route.fulfill({ headers, json: [] });
   });
@@ -317,6 +323,11 @@ test("signed-in member sees private account navigation without Studio or Founder
   await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
   await expect(page.getByText("Jump to an account section", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await expect(page.getByText("Could not load private sessions and reschedule requests.")).toBeVisible();
+  await expect(page.getByText("No confirmed sessions yet.")).toHaveCount(0);
+  privateSessionsUnavailable = false;
+  await page.getByRole("button", { name: "Retry private sessions" }).press("Enter");
+  await expect(page.getByText("No confirmed sessions yet.")).toBeVisible();
   const studio = await context.newPage();
   const studioRoleRead = studio.waitForResponse((response) => {
     const url = new URL(response.url());
