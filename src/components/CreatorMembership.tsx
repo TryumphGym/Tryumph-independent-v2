@@ -521,33 +521,25 @@ export function CreatorVideoStudio() {
 }
 function VideoStudioForOwner({me}:{me:string}){
   const action=useMembershipAction(me);
-  const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
-  const [videos, setVideos] = useState<
-      { id: string; title: string; review_status: string }[]
-    >([]),
-    [selected, setSelected] = useState(""),
-    [audience, setAudience] = useState<"public" | "subscribers" | "early">(
-      "subscribers",
-    ),
-    [date, setDate] = useState(""),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    setVideos([]);setLoading(true);setFailed(false);
-    if (me)
-      void supabase
-        .from("trainer_videos")
-        .select("id,title,review_status")
-        .eq("user_id", me)
-        .eq("access_scope", "program")
-        .then((r) => {
-          if(!active)return;
-          setLoading(false);if(r.error||!r.data)setFailed(true);else setVideos(r.data);
-        });
-    return () => {
-      active = false;
-    };
-  }, [me,attempt]);
+  const library = useQuery({
+    queryKey: ["creator-protected-release-library", me],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.from("trainer_videos")
+        .select("id,title,review_status,user_id")
+        .eq("user_id", me).eq("access_scope", "program")
+        .order("title").order("id").abortSignal(signal);
+      if (result.error || !Array.isArray(result.data) || result.data.some((row) => row.user_id !== me))
+        throw new Error("Protected library unavailable");
+      return result.data;
+    },
+  });
+  const videos = library.isSuccess ? library.data : [];
+  const [selected, setSelected] = useState("");
+  const [audience, setAudience] = useState<"public" | "subscribers" | "early">("subscribers");
+  const [date, setDate] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   return (
     <section className="card my-5 space-y-3 p-5">
       <h2 className="text-xl font-bold">Subscriber-first video releases</h2>
@@ -556,77 +548,86 @@ function VideoStudioForOwner({me}:{me:string}){
         for approval; rejected or suspended content never releases. Scheduling
         runs from server time, even when your browser is closed.
       </p>
-      {loading&&<p role="status">Loading protected videos…</p>}
-      {failed&&<p role="alert">Protected library unavailable. <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
-      {!loading&&!failed&&!videos.length&&<p>No protected videos yet. Upload a protected workout first.</p>}
-      <fieldset disabled={loading||failed||action.busy} className="space-y-3">
-      <label className="block">
-        Protected video
-        <select
-          className="field"
-          value={selected}
-          onChange={(e) => setSelected(e.target.value)}
-        >
-          <option value="">Select a video</option>
-          {videos.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.title} · {v.review_status}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block">
-        Release mode
-        <select
-          className="field"
-          value={audience}
-          onChange={(e) => setAudience(e.target.value as typeof audience)}
-        >
-          <option value="subscribers">
-            Subscribers Only indefinitely / cancel public release
-          </option>
-          <option value="early">Subscribers First, then Public</option>
-          <option value="public">Public immediately after approval</option>
-        </select>
-      </label>
-      {audience === "early" && (
-        <label className="block">
-          Public release in your local time (
-          {Intl.DateTimeFormat().resolvedOptions().timeZone})
-          <input
-            className="field"
-            type="datetime-local"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </label>
+      {library.isPending && <p role="status">Loading protected videos…</p>}
+      {library.isError && <p role="alert">Protected library unavailable.{" "}
+        <button type="button" className="underline" disabled={library.isFetching}
+          onClick={() => void library.refetch()}>Retry protected library</button>
+      </p>}
+      {library.isSuccess && videos.length === 0 && (
+        <div className="space-y-2">
+          <p>No protected videos yet. Upload a protected workout first.</p>
+          <Link to="/studio" search={{ section: "content-library", view: "workouts" }}
+            className="btn btn-outline">Open workout uploads</Link>
+        </div>
       )}
-      <button
-        className="btn btn-primary"
-        type="button"
-        disabled={!videos.some(v=>v.id===selected) || (audience === "early" && (!date||!Number.isFinite(Date.parse(date))||Date.parse(date)<=Date.now()))}
-        onClick={() => {
-          setError("");
-          void action.run(async()=>{
-          await setCreatorVideoAudience({
-            data: {
-              owner:me,
-              videoId: selected,
-              audience,
-              ...(audience === "early"
-                ? { publicAt: new Date(date).toISOString() }
-                : {}),
-            },
-          });
-          setError("Release settings saved. Previously public content may already have been copied.");
-          });
-        }}
-      >
-        Save / reschedule release
-      </button>
-      </fieldset>
-      {action.error&&<p role="alert">{action.error}</p>}
-      {error && <p role="status">{error}</p>}
+      {videos.length > 0 && (
+        <fieldset disabled={library.isFetching || action.busy} className="space-y-3">
+          <label className="block">
+            Protected video
+            <select
+              className="field"
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+            >
+              <option value="">Select a video</option>
+              {videos.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.title} · {v.review_status}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            Release mode
+            <select
+              className="field"
+              value={audience}
+              onChange={(e) => setAudience(e.target.value as typeof audience)}
+            >
+              <option value="subscribers">
+                Subscribers Only indefinitely / cancel public release
+              </option>
+              <option value="early">Subscribers First, then Public</option>
+              <option value="public">Public immediately after approval</option>
+            </select>
+          </label>
+          {audience === "early" && (
+            <label className="block">
+              Public release in your local time (
+              {Intl.DateTimeFormat().resolvedOptions().timeZone})
+              <input
+                className="field"
+                type="datetime-local"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </label>
+          )}
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={!videos.some(v=>v.id===selected) || (audience === "early" && (!date||!Number.isFinite(Date.parse(date))||Date.parse(date)<=Date.now()))}
+            onClick={() => {
+              setConfirmation("");
+              void action.run(async () => {
+                await setCreatorVideoAudience({
+                  data: {
+                    owner: me,
+                    videoId: selected,
+                    audience,
+                    ...(audience === "early" ? { publicAt: new Date(date).toISOString() } : {}),
+                  },
+                });
+                setConfirmation("Release settings saved. Previously public content may already have been copied.");
+              });
+            }}
+          >
+            Save / reschedule release
+          </button>
+        </fieldset>
+      )}
+      {action.error && <p role="alert">{action.error}</p>}
+      {confirmation && <p role="status">{confirmation}</p>}
     </section>
   );
 }

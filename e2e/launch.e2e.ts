@@ -79,6 +79,7 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   let calendarUnavailable = true;
   let playlist = "Fixture Strength Series";
   let programUnavailable = true;
+  let protectedRead: "unavailable" | "foreign" | "empty" = "unavailable";
   let orderUnavailable = true;
   let programWorkoutAdded = false;
   const program = { id: "a1980000-0000-4000-8000-000000000013", title: "Synthetic ordered program", description: "", published: false };
@@ -104,6 +105,15 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
     }
     if (pathname === "/rest/v1/rpc/trainer_is_eligible") return route.fulfill({ headers, json: true });
     if (pathname === "/rest/v1/trainer_videos") {
+      const filters = new URL(route.request().url()).searchParams;
+      if (filters.get("access_scope") === "eq.program" && filters.get("select") === "id,title,review_status,user_id") {
+        expect(filters.get("user_id")).toBe(`eq.${id}`);
+        if (protectedRead === "unavailable")
+          return route.fulfill({ headers, status: 503, json: { message: "Synthetic library failure" } });
+        return route.fulfill({ headers, json: protectedRead === "foreign"
+          ? [{ ...workout, title: "Foreign hidden workout", user_id: "a1980000-0000-4000-8000-000000000099" }]
+          : [] });
+      }
       if (route.request().method() === "PATCH") {
         const url = new URL(route.request().url());
         expect(url.searchParams.get("user_id")).toBe(`eq.${id}`);
@@ -218,6 +228,24 @@ test("Studio distinguishes a failed live credential check from ineligibility", a
   await programPanel.getByRole("button", { name: "Add selected workouts" }).press("Enter");
   await expect(programPanel.getByText("Program workouts updated.")).toBeVisible();
   await expect(programPanel.getByRole("button", { name: `Remove ${workout.title}` })).toBeVisible();
+  await page.goto("/studio?section=content-library&view=visibility");
+  const retryLibrary = page.getByRole("button", { name: "Retry protected library" });
+  await expect(retryLibrary).toBeVisible();
+  await expect(page.getByText("No protected videos yet.", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Protected video" })).toHaveCount(0);
+  protectedRead = "foreign";
+  const rejected = page.waitForResponse((response) =>
+    new URL(response.url()).searchParams.get("select") === "id,title,review_status,user_id" && response.ok(),
+  );
+  await retryLibrary.press("Enter");
+  await rejected;
+  await expect(retryLibrary).toBeEnabled();
+  await expect(page.getByText("Foreign hidden workout")).toHaveCount(0);
+  protectedRead = "empty";
+  await retryLibrary.press("Enter");
+  await expect(page.getByText("No protected videos yet.", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Open workout uploads" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Upload a workout", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 });
 
