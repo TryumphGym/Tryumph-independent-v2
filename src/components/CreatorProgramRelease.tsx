@@ -10,7 +10,8 @@ function Planner({owner,program,edition,published,blocked}:Props){
  const [release,setRelease]=useState<Release|null>(null);
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
- const [loading,setLoading]=useState(false);
+ const [loading,setLoading]=useState(true);
+ const [needsRefresh,setNeedsRefresh]=useState(false);
  const [busy,setBusy]=useState(false);
  const [date,setDate]=useState("");
  const [attempt,setAttempt]=useState(0);
@@ -24,11 +25,13 @@ function Planner({owner,program,edition,published,blocked}:Props){
    if(!current)return;
    if(r.error)throw r.error;
    setRelease(r.data?.[0]??null);
+   setNeedsRefresh(false);
   }).catch(()=>{if(current)setError("Release schedule unavailable.");}).finally(()=>{if(current)setLoading(false);});
   return()=>{current=false;};
  },[open,owner,program,edition,published,blocked,attempt]);
  async function save(cancel:boolean){
-  if(lock.current||loading||!!error||(!cancel&&(published||blocked)))return;
+  if(lock.current||loading||!!error||needsRefresh||(!cancel&&(published||blocked)))return;
+  if(cancel&&(release?.state!=="scheduled"||release.edition_id!==edition))return;
   const when=new Date(date);
   if(!cancel&&(!Number.isFinite(when.getTime())||when.getTime()<Date.now()+5*60000||when.getTime()>Date.now()+90*86400000)){
    setNotice("Choose a release between 5 minutes and 90 days from now.");return;
@@ -38,23 +41,23 @@ function Planner({owner,program,edition,published,blocked}:Props){
    const result=await supabase.rpc("set_creator_program_release",{p_owner:owner,p_program:program,p_edition:edition,p_at:cancel?null:when.toISOString()});
    if(result.error)throw result.error;
    if(active.current){setNotice(cancel?"Scheduled release cancelled.":"Scheduled release saved for this exact approved edition.");setDate("");setAttempt(n=>n+1);}
-  }catch{if(active.current)setNotice("Could not confirm the schedule change. Refresh and verify the current state before retrying.");}
+  }catch{if(active.current){setNeedsRefresh(true);setNotice("Could not confirm the schedule change. Refresh and verify the current state before retrying.");}}
   finally{lock.current=false;if(active.current)setBusy(false);}
  }
  return <details className="card p-4" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary className="cursor-pointer font-semibold">Schedule approved program release</summary>
-  {open&&<section className="space-y-3 mt-3" aria-label="Approved program release schedule">
+  {open&&<section className="mt-3 min-w-0 space-y-3" aria-label="Approved program release schedule">
    <p className="text-sm">Schedule an exact approved, unpublished edition using your device time zone. This does not submit a new draft or approve content. The release is processed by the separately enabled maintenance scheduler; changes to publication or moderation invalidate old schedules. Existing member entitlements and prices are unchanged.</p>
    {loading&&<p role="status">Checking release schedule…</p>}
    {error&&<p role="alert">{error} <button type="button" className="underline" onClick={()=>setAttempt(n=>n+1)}>Retry release schedule</button></p>}
    {!loading&&!error&&<>
     {release?<p>Latest release: {new Date(release.scheduled_at).toLocaleString()} · {release.state}</p>:<p>No release scheduled.</p>}
     {(published||blocked)&&<p className="text-sm">Unpublish the approved edition first. Blocked programs cannot be scheduled.</p>}
-    <fieldset disabled={busy||published||blocked} className="space-y-2">
-     <label className="block">Scheduled release time (local)<input className="field" type="datetime-local" value={date} onChange={e=>setDate(e.target.value)}/></label>
+    <fieldset disabled={busy||published||blocked||needsRefresh} className="min-w-0 space-y-2">
+     <label className="block">Scheduled release time (local)<input className="field min-w-0" type="datetime-local" value={date} onChange={e=>setDate(e.target.value)}/></label>
      <button type="button" className="btn btn-primary" disabled={!date} onClick={()=>void save(false)}>Save scheduled release</button>
     </fieldset>
-    {release?.state==="scheduled"&&<button className="btn btn-outline" type="button" disabled={busy} onClick={()=>void save(true)}>Cancel scheduled release</button>}
+    {release?.state==="scheduled"&&release.edition_id===edition&&<button className="btn btn-outline" type="button" disabled={busy||needsRefresh} onClick={()=>void save(true)}>Cancel scheduled release</button>}
     <button className="btn btn-ghost" type="button" disabled={busy} onClick={()=>setAttempt(n=>n+1)}>Refresh release status</button>
    </>}
    {notice&&<p role="status">{notice}</p>}

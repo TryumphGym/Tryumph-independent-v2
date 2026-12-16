@@ -65,7 +65,7 @@ it("hides moderation tools for the next account and denies a stale action when t
   fireEvent.click(screen.getByText("Discussion actions"));
   fireEvent.change(screen.getByLabelText("Moderation reason"), { target: { value: "Synthetic rule" } });
   fixture.user.mockResolvedValueOnce({ data: { user: { id: "owner-b" } }, error: null });
-  fireEvent.click(screen.getByRole("button", { name: "Hide", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: /^Hide$/ }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not complete"));
   expect(fixture.write).not.toHaveBeenCalled();
   fixture.owner = "owner-b";

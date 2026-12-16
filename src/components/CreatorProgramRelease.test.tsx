@@ -37,3 +37,25 @@ it("does not allow scheduled publication of already published or blocked program
  expect(screen.getByRole("button",{name:"Save scheduled release"})).toBeDisabled();
  expect(screen.getByLabelText("Scheduled release time (local)")).toBeDisabled();
 });
+
+it("requires a fresh read after an unconfirmed change and does not cancel a schedule for a different edition", async () => {
+  const when = new Date(Date.now() + 86400000);
+  const local = new Date(when.getTime() - when.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  rpc.mockResolvedValueOnce({ data: [], error: null });
+  rpc.mockResolvedValueOnce({ data: null, error: new Error("response lost") });
+  rpc.mockResolvedValueOnce({
+    data: [{ edition_id: "edition-b", scheduled_at: when.toISOString(), state: "scheduled" }],
+    error: null,
+  });
+  render(<CreatorProgramRelease {...props} />);
+  expand();
+  await screen.findByText("No release scheduled.");
+  fireEvent.change(screen.getByLabelText("Scheduled release time (local)"), { target: { value: local } });
+  fireEvent.click(screen.getByRole("button", { name: "Save scheduled release" }));
+  await screen.findByText(/Could not confirm the schedule change/);
+  expect(screen.getByRole("button", { name: "Save scheduled release" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Refresh release status" }));
+  await screen.findByText(/Latest release:.*scheduled/);
+  expect(screen.queryByRole("button", { name: "Cancel scheduled release" })).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Scheduled release time (local)")).toHaveValue(local);
+});
