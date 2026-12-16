@@ -3,11 +3,9 @@ import {QueryClient,QueryClientProvider} from "@tanstack/react-query";
 import {act,cleanup,fireEvent,render,screen} from "@testing-library/react";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {RecordingManager} from "./RecordingManager";
-import {toast} from "sonner";
 const api=vi.hoisted(()=>({owner:"first",fetch:vi.fn(),retry:vi.fn()}));
 vi.mock("@/lib/community",()=>({useUserId:()=>api.owner}));
 vi.mock("@/lib/recordings.functions",()=>({retryRecordingImport:api.retry}));
-vi.mock("sonner",()=>({toast:{success:vi.fn(),error:vi.fn()}}));
 vi.mock("@/integrations/supabase/client",()=>({supabase:{from:()=>{
  let owner="";const b={select:()=>b,eq:(_key:string,id:string)=>{owner=id;return b;},order:()=>b,abortSignal:()=>api.fetch(owner)};return b;
 }}}));
@@ -53,7 +51,46 @@ it("does not refresh or announce another account's completed import",async()=>{
  api.owner="second";ui.rerender(view());
  expect(await screen.findByText("No class recordings yet.")).toBeInTheDocument();
  await act(async()=>finish());
- expect(toast.success).not.toHaveBeenCalled();
- expect(toast.error).not.toHaveBeenCalled();
+ expect(screen.queryByText("Recording submitted for review.")).not.toBeInTheDocument();
  expect(api.fetch.mock.calls).toEqual([["first"],["second"]]);
+});
+
+it("confirms a committed review submission even when the import response is lost", async () => {
+  api.fetch.mockResolvedValueOnce({ data: [row], error: null })
+    .mockResolvedValueOnce({ data: [{ ...row, import_status: "ready" }], error: null });
+  api.retry.mockRejectedValue(new Error("Synthetic response lost"));
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><RecordingManager /></QueryClientProvider>);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Retry import" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("Recording submitted for review.");
+  expect(screen.queryByRole("button", { name: "Retry import" })).not.toBeInTheDocument();
+  expect(api.retry).toHaveBeenCalledOnce();
+});
+
+it("requires a current status before permitting another import", async () => {
+  api.fetch.mockResolvedValueOnce({ data: [row], error: null })
+    .mockResolvedValueOnce({ data: null, error: new Error("Synthetic status read failure") })
+    .mockResolvedValueOnce({ data: [{ ...row, import_status: "ready" }], error: null });
+  api.retry.mockResolvedValue({ videoId: "fixture-review" });
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><RecordingManager /></QueryClientProvider>);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Retry import" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Retry recordings" }));
+  expect(await screen.findByText(/Submitted for review/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Retry import" })).not.toBeInTheDocument();
+  expect(api.retry).toHaveBeenCalledOnce();
+});
+
+it("retains the support instruction for an unresolved provider allocation", async () => {
+  const hold = "Bunny allocation could not be confirmed. Contact support before retrying.";
+  api.fetch.mockResolvedValue({ data: [{ ...row, import_status: "importing" }], error: null });
+  api.retry.mockRejectedValue(new Error(hold));
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><RecordingManager /></QueryClientProvider>);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Retry import" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(hold);
+  expect(api.retry).toHaveBeenCalledOnce();
 });
