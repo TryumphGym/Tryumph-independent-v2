@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Coins } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -29,10 +29,10 @@ function Wallet() {
 }
 
 function WalletForAccount({ owner }: { owner: string | null }) {
-  const { s } = useStore();
-  const accountReady = owner !== null && s.signedIn && s.accountId === owner;
+  const { s, profileStatus, retryProfile } = useStore();
+  const accountReady = owner !== null && s.signedIn && s.accountId === owner && profileStatus === "ready";
   const [busy, setBusy] = useState(false);
-  const navigate = useNavigate();
+  const [checkoutError, setCheckoutError] = useState<"session" | "checkout">();
   const locked = useRef(false);
   const mounted = useRef(false);
   const popup = useRef<Window | null>(null);
@@ -56,6 +56,7 @@ function WalletForAccount({ owner }: { owner: string | null }) {
     if (!accountReady || locked.current) return;
     locked.current = true;
     setBusy(true);
+    setCheckoutError(undefined);
     const tab = window.self !== window.top ? window.open("", "_blank") : null;
     popup.current = tab;
     try {
@@ -72,14 +73,7 @@ function WalletForAccount({ owner }: { owner: string | null }) {
       tab?.close();
       if (!mounted.current) return;
       const msg = e instanceof Error ? e.message : "";
-      if (/auth|unauthor|401|sign/i.test(msg))
-        toast.error("Your session expired — please sign in again.", {
-          action: {
-            label: "Sign in",
-            onClick: () => navigate({ to: "/account" }),
-          },
-        });
-      else toast.error("Couldn't start checkout. Please try again.");
+      setCheckoutError(/auth|unauthor|401|sign/i.test(msg) ? "session" : "checkout");
     } finally {
       popup.current = null;
       locked.current = false;
@@ -99,7 +93,12 @@ function WalletForAccount({ owner }: { owner: string | null }) {
           {accountReady ? <>
             <p className="mt-4 font-display text-5xl font-extrabold">{s.tokens}</p>
             <p>tokens · ${s.tokens * TOKEN_PRICE} value</p>
-          </> : owner ? <p role="status">Loading your wallet…</p> : (
+          </> : owner && profileStatus === "error" ? (
+            <div className="mt-4 space-y-2">
+              <p role="alert">Could not load your wallet.</p>
+              <button type="button" className="btn btn-outline" onClick={retryProfile}>Retry wallet</button>
+            </div>
+          ) : owner ? <p role="status">Loading your wallet…</p> : (
             <p className="mt-4">Sign in to see your balance.</p>
           )}
         </div>
@@ -112,6 +111,7 @@ function WalletForAccount({ owner }: { owner: string | null }) {
                 type="button"
                 className="btn btn-primary mt-4 w-full"
                 disabled={!accountReady || busy}
+                aria-label={`Buy ${n} token${n === 1 ? "" : "s"} for $${n * TOKEN_PRICE}`}
                 onClick={() => buy(n)}
               >
                 ${n * TOKEN_PRICE}
@@ -124,11 +124,16 @@ function WalletForAccount({ owner }: { owner: string | null }) {
             </div>
           ))}
           <p className="text-xs text-muted-foreground sm:col-span-3">
-            Secure checkout by Stripe. Tokens are added to your wallet as soon
-            as payment completes.
+            Stripe processes checkout. Tokens are added after the server verifies payment.
           </p>
         </div>
       </div>
+      {busy && <p className="mt-4" role="status">Opening secure checkout…</p>}
+      {checkoutError === "session" && <div className="mt-4">
+        <p role="alert">Your session expired. Sign in again to open checkout.</p>
+        <Link className="underline" to="/account">Sign in</Link>
+      </div>}
+      {checkoutError === "checkout" && <p className="mt-4" role="alert">Could not open checkout. Choose a token amount to try again.</p>}
       {accountReady && <><h2 className="mb-3 mt-10 text-xl font-bold">History</h2>
       <div className="card divide-y">
         {s.ledger.length === 0 && (

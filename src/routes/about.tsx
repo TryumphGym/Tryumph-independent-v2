@@ -100,7 +100,7 @@ function About() {
       <section className="card grid gap-5 p-6 sm:grid-cols-[100px_1fr]">
         <div
           className="grid h-24 w-24 place-items-center rounded-full bg-secondary text-3xl font-bold"
-          aria-label="Founder photo placeholder"
+          aria-hidden="true"
         >
           MR
         </div>
@@ -112,8 +112,7 @@ function About() {
             options.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Founder photo coming later. No fitness certifications or clinical
-            qualifications are implied.
+            Her role is developing the platform and supporting the Tryumph community.
           </p>
         </div>
       </section>

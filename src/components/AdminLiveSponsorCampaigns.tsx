@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { AdminQueueStatus } from "./AdminQueueStatus";
 import {
   listLiveSponsorConfiguration,
   saveLiveSponsorConfiguration,
@@ -8,14 +9,17 @@ import {
 type Inventory = Awaited<ReturnType<typeof listLiveSponsorConfiguration>>;
 type Campaign = Inventory["campaigns"][number];
 
-export function AdminLiveSponsorCampaigns() {
+export function AdminLiveSponsorCampaigns({ owner }: { owner: string }) {
   const [inventory, setInventory] = useState<Inventory>();
   const [selection, setSelection] = useState("");
   const [status, setStatus] = useState("");
   const [reload, setReload] = useState(0);
+  const [saved, setSaved] = useState(false);
   useEffect(() => {
     let current = true;
-    listLiveSponsorConfiguration()
+    setInventory(undefined);
+    setStatus("");
+    listLiveSponsorConfiguration({ data: { owner } })
       .then((data) => {
         if (current) setInventory(data);
       })
@@ -28,7 +32,7 @@ export function AdminLiveSponsorCampaigns() {
     return () => {
       current = false;
     };
-  }, [reload]);
+  }, [owner, reload]);
   const selected = inventory?.campaigns.find((row) => row.id === selection);
   return (
     <section
@@ -42,13 +46,14 @@ export function AdminLiveSponsorCampaigns() {
         Reuse existing sponsorship creatives. Live placement has its own
         approval, eligibility, schedule and limits.
       </p>
+      {saved && <p role="status">Live placement configuration saved.</p>}
       {inventory ? (
         <label className="block">
           <span className="block">Sponsor creative</span>
           <select
             className="input w-full"
             value={selection}
-            onChange={(event) => setSelection(event.target.value)}
+            onChange={(event) => { setSaved(false); setSelection(event.target.value); }}
           >
             <option value="">
               {inventory.campaigns.length
@@ -62,40 +67,34 @@ export function AdminLiveSponsorCampaigns() {
             ))}
           </select>
         </label>
-      ) : status ? (
-        <button
-          className="btn btn-outline"
-          type="button"
-          onClick={() => {
-            setStatus("");
-            setReload((value) => value + 1);
-          }}
-        >
-          Retry
-        </button>
-      ) : (
-        <p role="status">Loading sponsorship inventory…</p>
-      )}
+      ) : <AdminQueueStatus
+        state={status ? "error" : "loading"}
+        label="live sponsorship inventory"
+        retry={() => { setStatus(""); setReload((value) => value + 1); }}
+      />}
       {selected && inventory && (
         <ConfigurationForm
           key={selected.id}
+          owner={owner}
           campaign={selected}
           previous={inventory.configurations.find(
             (row) => row.campaign_id === selected.id,
           )}
-          reload={() => setReload((value) => value + 1)}
+          reload={() => { setSaved(true); setReload((value) => value + 1); }}
         />
       )}
-      <p role="status">{status}</p>
+
     </section>
   );
 }
 
 function ConfigurationForm({
+  owner,
   campaign,
   previous,
   reload,
 }: {
+  owner: string;
   campaign: Campaign;
   previous: Inventory["configurations"][number] | undefined;
   reload: () => void;
@@ -120,6 +119,7 @@ function ConfigurationForm({
         throw new Error("Choose a campaign scope.");
       await saveLiveSponsorConfiguration({
         data: {
+          owner,
           campaignId: campaign.id,
           creative: {
             title: campaign.title,
@@ -146,7 +146,6 @@ function ConfigurationForm({
           },
         },
       });
-      setStatus("Live placement configuration saved.");
       reload();
     } catch (error) {
       setStatus(
@@ -302,7 +301,8 @@ function ConfigurationForm({
       <button className="btn" type="submit" disabled={busy}>
         {busy ? "Saving…" : "Save live placement"}
       </button>
-      <p role="status">{status}</p>
+      {busy && <p role="status">Saving live placement…</p>}
+      {status && <p role="alert">{status}</p>}
     </form>
   );
 }

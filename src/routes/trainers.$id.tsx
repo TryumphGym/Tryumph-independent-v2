@@ -70,10 +70,17 @@ function TrainerProfileContent({ id, viewer }: { id: string; viewer: string | nu
       </Link>
       {loading && <p role="status" className="card p-8">Loading trainer…</p>}
       {error && (
-        <div className="card p-8" role="alert">Unable to load this profile right now. <button type="button" className="btn btn-outline" onClick={() => setAttempt(n => n + 1)}>Retry profile</button></div>
+        <section className="card space-y-3 p-6">
+          <h1 className="text-2xl font-bold">Trainer profile unavailable</h1>
+          <p role="alert">Unable to load this profile right now.</p>
+          <button type="button" className="btn btn-outline" onClick={() => setAttempt(n => n + 1)}>Retry profile</button>
+        </section>
       )}
       {!loading && !error && !trainer && (
-        <p className="card p-8">Trainer not found or not currently verified.</p>
+        <section className="card space-y-3 p-6">
+          <h1 className="text-2xl font-bold">Trainer profile unavailable</h1>
+          <p>Trainer not found or not currently verified.</p>
+        </section>
       )}
       {!loading && !error && trainer?.id === id && accountReady && viewer !== trainer.id && (
           <TrainerProfileVisit key={trainer.id} trainerId={trainer.id} />

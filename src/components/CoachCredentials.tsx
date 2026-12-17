@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useUserId } from "@/lib/community";
+import { AdminQueueStatus } from "./AdminQueueStatus";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,9 +37,13 @@ export function RolePicker() {
   ); */
 }
 
-export function CertManager({
-  onCount,
-}: { onCount?: (count: number) => void } = {}) {
+export function CertManager({ onCount }: { onCount?: (count: number) => void } = {}) {
+  const owner = useUserId();
+  if (!owner) return <p>Sign in to manage your credentials.</p>;
+  return <CredentialWorkspace key={owner} owner={owner} onCount={onCount} />;
+}
+
+function CredentialWorkspace({ owner, onCount }: { owner: string; onCount: ((count: number) => void) | undefined }) {
   const { s } = useStore();
   const [c, setC] = useState({
     name: "",
@@ -47,29 +54,29 @@ export function CertManager({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [renewing, setRenewing] = useState<string | null>(null);
-  const [records, setRecords] = useState<CredentialRecord[]>([]);
-  const reload = async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
-      setRecords([]);
-      return;
-    }
-    const { data, error } = await supabase
-      .from("certifications")
-      .select(
-        "id,name,credential_id,issuing_organization,expires,status,document_path,verified_at,verified_by",
-      )
-      .eq("user_id", auth.user.id)
-      .order("created_at", { ascending: false });
-    if (error) toast.error("Could not load certifications");
-    else {
-      setRecords((data ?? []) as CredentialRecord[]);
-      onCount?.(data?.length ?? 0);
-    }
-  };
+  const lock = useRef(false);
+  const mounted = useRef(true);
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean }>();
   useEffect(() => {
-    void reload();
-  }, [s.signedIn]);
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const credentials = useQuery({
+    queryKey: ["owner-credentials", owner], retry: false, gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabase.from("certifications")
+        .select("id,name,credential_id,issuing_organization,expires,status,document_path,verified_at,verified_by")
+        .eq("user_id", owner).order("created_at", { ascending: false }).abortSignal(signal);
+      if (error || !Array.isArray(data)) throw new Error("Credentials unavailable");
+      return data;
+    },
+  });
+  const confirmedCount = credentials.isSuccess ? credentials.data.length : undefined;
+  const records = credentials.isSuccess ? credentials.data : [];
+  const state = credentials.isFetching || credentials.isPending ? "loading" : credentials.isError ? "error" : "ready";
+  useEffect(() => {
+    if (confirmedCount !== undefined) onCount?.(confirmedCount);
+  }, [confirmedCount, onCount]);
   const beginRenewal = (r: CredentialRecord) => {
     setRenewing(r.id ?? null);
     setC({
@@ -79,33 +86,30 @@ export function CertManager({
       expires: "",
     });
     setFile(null);
-    document
-      .getElementById("credential-form")
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("credential-form")?.focus();
   };
   const submit = async () => {
-    if (!c.name.trim() || !c.expires || !file || busy) return;
+    if (!c.name.trim() || !c.expires || !file || lock.current ||
+      !credentials.isSuccess || credentials.isFetching) return;
     if (c.expires < new Date().toISOString().slice(0, 10)) {
-      toast.error("The credential expiration date must be in the future.");
+      setFeedback({ message: "The credential expiration date must be in the future.", error: true });
       return;
     }
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
-      toast.error("Sign in to submit certifications.");
+    const extensions: Record<string, string> = {
+      "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+    };
+    if (!extensions[file.type] || file.size > 10 * 1024 * 1024) {
+      setFeedback({ message: "Upload a PDF or image under 10 MB.", error: true });
       return;
     }
-    if (
-      !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(
-        file.type,
-      ) ||
-      file.size > 10 * 1024 * 1024
-    ) {
-      toast.error("Upload a PDF or image under 10 MB.");
-      return;
-    }
+    lock.current = true;
     setBusy(true);
-    const path = `${auth.user.id}/${crypto.randomUUID()}.${({ "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as Record<string, string>)[file.type]}`;
+    setFeedback(undefined);
+    const path = `${owner}/${crypto.randomUUID()}.${extensions[file.type]}`;
     try {
+      const auth = await supabase.auth.getUser();
+      if (!mounted.current) return;
+      if (auth.error || auth.data.user?.id !== owner) throw new Error("Account changed");
       const upload = await supabase.storage
         .from("trainer-certificates")
         .upload(path, file, { contentType: file.type, upsert: false });
@@ -114,7 +118,7 @@ export function CertManager({
       const { error } = await supabase
         .from("certifications")
         .insert({
-          user_id: auth.user.id,
+          user_id: owner,
           trainer_name: s.name,
           name: c.name.trim(),
           issuing_organization: c.issuingOrganization.trim(),
@@ -127,6 +131,7 @@ export function CertManager({
         await supabase.storage.from("trainer-certificates").remove([path]);
         throw error;
       }
+      if (!mounted.current) return;
       setC({
         name: "",
         issuingOrganization: "",
@@ -139,14 +144,16 @@ export function CertManager({
         "trainer-cert-file",
       ) as HTMLInputElement | null;
       if (picker) picker.value = "";
-      await reload();
-      toast.success("Credential submitted for admin review");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Credential submission failed",
-      );
+      setFeedback({ message: "Credential submitted for admin review.", error: false });
+      await credentials.refetch();
+    } catch {
+      if (mounted.current) setFeedback({
+        message: "Could not confirm submission. Check your credentials before retrying.",
+        error: true,
+      });
     } finally {
-      setBusy(false);
+      lock.current = false;
+      if (mounted.current) setBusy(false);
     }
   };
   return (
@@ -157,6 +164,9 @@ export function CertManager({
           Current, admin-verified CPR certification is required for Verified Pro
           status. Expiring credentials are flagged within 30 days.
         </p>
+      </div>
+      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
+      <AdminQueueStatus state={state} label="your credentials" retry={() => void credentials.refetch()}>
         <p
           className={`mt-2 text-sm font-medium ${hasVerifiedCpr(records) ? "text-success" : "text-warning"}`}
         >
@@ -164,7 +174,7 @@ export function CertManager({
             ? "CPR/AED requirement met"
             : "CPR/AED verification required — upload a current CPR/AED certificate below"}
         </p>
-      </div>
+      {records.length === 0 && <p>No credentials submitted yet.</p>}
       <ul className="space-y-3 text-sm">
         {records.map((r) => (
           <li key={r.id} className="rounded-lg border border-border p-3">
@@ -206,6 +216,7 @@ export function CertManager({
       </ul>
       <div
         id="credential-form"
+        tabIndex={-1}
         className="space-y-2 rounded-lg bg-secondary p-3"
       >
         <p className="font-semibold">
@@ -263,6 +274,7 @@ export function CertManager({
         </label>
         <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             className="btn btn-primary"
             disabled={!c.name.trim() || !c.expires || !file || busy}
             onClick={submit}
@@ -292,6 +304,7 @@ export function CertManager({
           )}
         </div>
       </div>
+      </AdminQueueStatus>
     </div>
   );
 }

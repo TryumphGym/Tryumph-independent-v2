@@ -345,8 +345,8 @@ function AdminAccountScope({ me }: { me: string | null }) {
         <>
           <details className="card min-w-0 space-y-3 p-4">
             <summary className="cursor-pointer font-semibold">Manage sponsor campaigns</summary>
-            <AdminSponsorCampaigns />
-            <AdminLiveSponsorCampaigns />
+            {me && <AdminSponsorCampaigns key={me} owner={me} />}
+            {me && <AdminLiveSponsorCampaigns key={me} owner={me} />}
           </details>
         </>
       )}
@@ -358,7 +358,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
       {hqTab === "safety" && <div id="hq-safety" tabIndex={-1} className="scroll-mt-24" aria-label="Safety reports"><AdminSafetyCenter /></div>}
       {hqTab === "creators" && me && <><ProgramAdmin owner={me} /><CreatorAdmin owner={me} /><details className="card min-w-0 space-y-3 p-4">
         <summary className="cursor-pointer font-semibold">Manage creator resources</summary>
-        <CreatorResourcesAdmin />
+        <CreatorResourcesAdmin key={me} owner={me} />
       </details><CreatorPriceBounds key={me} owner={me} /></>}
       {hqTab === "growth" && <details className="card min-w-0 space-y-3 p-4">
         <summary className="cursor-pointer font-semibold">Manage Spotlight drafts</summary>

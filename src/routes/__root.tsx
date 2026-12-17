@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportRuntimeError } from "../lib/runtime-reporting";
@@ -16,65 +16,72 @@ import { Toaster } from "sonner";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 
+function RouteRecovery({ title, children, insideShell = false }: {
+  title: string; children: ReactNode; insideShell?: boolean;
+}) {
+  const Container = insideShell ? "div" : "main";
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  return (
+    <Container className="flex min-h-[60vh] items-center justify-center bg-background px-4">
+      <section aria-labelledby="route-recovery-title" className="max-w-md space-y-4 text-center">
+        <h1 id="route-recovery-title" ref={heading} tabIndex={-1} className="text-2xl font-bold text-foreground">
+          {title}
+        </h1>
+        {children}
+      </section>
+    </Container>
+  );
+}
+
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">
-          Page not found
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
+    <RouteRecovery title="Page not found" insideShell>
+      <p className="text-muted-foreground">This page may have moved. Return home to find workouts, programs or trainers.</p>
+      <Link to="/" className="btn btn-primary">Go home</Link>
+    </RouteRecovery>
   );
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const [retrying, setRetrying] = useState(false);
+  const [retryFailed, setRetryFailed] = useState(false);
+  const retryLock = useRef(false);
   useEffect(() => {
     reportRuntimeError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
+  async function retry() {
+    if (retryLock.current) return;
+    retryLock.current = true;
+    setRetrying(true);
+    setRetryFailed(false);
+    try {
+      await router.invalidate();
+      reset();
+    } catch {
+      setRetryFailed(true);
+    } finally {
+      retryLock.current = false;
+      setRetrying(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back
-          home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
+    <RouteRecovery title="This page didn't load">
+      <p className="text-muted-foreground">Try loading the page again or return home.</p>
+      {retrying && <p role="status">Trying again…</p>}
+      {retryFailed && <p role="alert">Still unable to load this page. Try again or go home.</p>}
+      <div className="flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={() => void retry()} disabled={retrying} className="btn btn-primary">
+          Try again
+        </button>
+        <Link to="/" className="btn btn-outline">Go home</Link>
       </div>
-    </div>
+    </RouteRecovery>
   );
 }
 

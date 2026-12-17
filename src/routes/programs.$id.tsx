@@ -16,8 +16,7 @@ function Page() {
       </Link>
       {payment === "received" && (
         <p className="card p-4" role="status">
-          Thank you. Access appears only after server payment verification.
-          Refresh below if your payment is still processing.
+          Returned from checkout. Access appears after the server verifies your payment.
         </p>
       )}
       <ProgramDetail id={id} />

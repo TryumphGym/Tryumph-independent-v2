@@ -145,7 +145,9 @@ for (const [role, paths] of Object.entries(rolePaths)) {
         if (path.includes("section=growth")) {
           await expect(page.getByRole("button", { name: "Add sponsor campaign" })).toHaveCount(0);
           await page.getByText("Manage sponsor campaigns", { exact: true }).press("Enter");
-          await expect(page.getByRole("button", { name: "Add sponsor campaign" })).toBeVisible();
+          const campaigns = page.getByRole("region", { name: "Water-break sponsor campaigns" });
+          await expect(campaigns.getByRole("button", { name: "Retry sponsor campaigns" })).toBeVisible();
+          await expect(campaigns.getByRole("button", { name: "Add sponsor campaign" })).toHaveCount(0);
 
         }
       } else if (role === "member" && path === "/account") {

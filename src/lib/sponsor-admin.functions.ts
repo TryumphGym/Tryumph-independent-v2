@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 const campaignSchema = z.object({
+  owner: z.uuid(),
   id: z.string().uuid().optional(),
   title: z.string().trim().min(2).max(120),
   creativeUrl: z.string().url().startsWith("https://"),
@@ -20,7 +21,9 @@ async function requireAdmin(userId: string) {
 }
 export const listSponsorCampaigns = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: z.uuid() }).parse(d))
+  .handler(async ({ context, data: request }) => {
+    if (request.owner !== context.userId) throw new Error("Your account changed. Reopen Sponsor campaigns.");
     await requireAdmin(context.userId);
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
@@ -38,6 +41,7 @@ export const saveSponsorCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => campaignSchema.parse(d))
   .handler(async ({ context, data }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Reopen Sponsor campaigns.");
     await requireAdmin(context.userId);
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");

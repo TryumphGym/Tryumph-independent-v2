@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const scope = z.enum(["platform", "class", "trainer", "category"]);
 const input = z.object({
+  owner: z.uuid(),
   campaignId: z.string().uuid(),
   creative: z.object({
     title: z.string(),
@@ -43,7 +44,9 @@ async function founderDatabase(userId: string) {
 
 export const listLiveSponsorConfiguration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ owner: z.uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Reopen Live sponsorship.");
     const db = await founderDatabase(context.userId);
     const [campaigns, config] = await Promise.all([
       db
@@ -70,6 +73,7 @@ export const saveLiveSponsorConfiguration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((value) => input.parse(value))
   .handler(async ({ context, data }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Reopen Live sponsorship.");
     const db = await founderDatabase(context.userId);
     const { error } = await db.rpc("save_live_sponsor_campaign", {
       p_campaign: data.campaignId,

@@ -1,28 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { parseCreatorPriceBounds } from "@/lib/creators";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Json, Tables } from "@/integrations/supabase/types";
-export function CreatorResourcesAdmin() {
-  const [kind, setKind] = useState<"school" | "perks">("school"),
-    [tutorials, setTutorials] = useState<Tables<"school_tutorials">[]>([]),
-    [perks, setPerks] = useState<Tables<"creator_perks">[]>([]),
-    [selected, setSelected] = useState(""),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const load = async () => {
-    const [t, p] = await Promise.all([
-      supabase.from("school_tutorials").select("*").order("title"),
-      supabase.from("creator_perks").select("*").order("partner"),
-    ]);
-    setTutorials(t.data ?? []);
-    setPerks(p.data ?? []);
-    setError(t.error || p.error ? "Could not load creator resources" : "");
-  };
+import { AdminQueueStatus } from "./AdminQueueStatus";
+import type { Json } from "@/integrations/supabase/types";
+export function CreatorResourcesAdmin({ owner }: { owner: string }) {
+  const [kind, setKind] = useState<"school" | "perks">("school");
+  const [selected, setSelected] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean }>();
+  const lock = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    void load();
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
+  const resources = useQuery({
+    queryKey: ["admin-creator-resources", owner], retry: false, gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const [tutorials, perks] = await Promise.all([
+        supabase.from("school_tutorials").select("*").order("title").abortSignal(signal),
+        supabase.from("creator_perks").select("*").order("partner").abortSignal(signal),
+      ]);
+      if (tutorials.error || perks.error || !Array.isArray(tutorials.data) || !Array.isArray(perks.data))
+        throw new Error("Creator resources unavailable");
+      return { tutorials: tutorials.data, perks: perks.data };
+    },
+  });
+  const { tutorials, perks } = resources.data ?? { tutorials: [], perks: [] };
+  const state = resources.isFetching || resources.isPending ? "loading" : resources.isError ? "error" : "ready";
   const tutorial = tutorials.find((t) => t.id === selected),
     perk = perks.find((t) => t.id === selected);
   return (
@@ -34,10 +40,13 @@ export function CreatorResourcesAdmin() {
         Only administrators can save these resources. Verify partner terms and
         tutorial accuracy before publishing. Unfinished tutorials stay drafts.
       </p>
+      {feedback && <p role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
+      <AdminQueueStatus state={state} label="creator resources" retry={() => void resources.refetch()}>
       <label>
         Resource type
         <select
           className="field"
+          disabled={busy}
           value={kind}
           onChange={(e) => {
             setKind(e.target.value as "school" | "perks");
@@ -52,6 +61,7 @@ export function CreatorResourcesAdmin() {
         Edit resource
         <select
           className="field"
+          disabled={busy}
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
         >
@@ -69,16 +79,20 @@ export function CreatorResourcesAdmin() {
               ))}
         </select>
       </label>
-      {error && <p role="alert">{error}</p>}
       <form
         key={`${kind}:${selected}`}
         className="grid gap-3"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (lock.current || resources.isFetching || !resources.isSuccess) return;
           const f = new FormData(e.currentTarget),
             v = (k: string) => String(f.get(k) ?? "");
+          lock.current = true;
           setBusy(true);
+          setFeedback(undefined);
           try {
+            const auth = await supabase.auth.getUser();
+            if (auth.error || auth.data.user?.id !== owner || !mounted.current) throw new Error("Account changed");
             if (kind === "school") {
               const screenshots = v("screenshots")
                 .split("\n")
@@ -127,14 +141,18 @@ export function CreatorResourcesAdmin() {
                 : await supabase.from("creator_perks").insert(row);
               if (r.error) throw r.error;
             }
-            await load();
-            toast.success("Resource saved");
-          } catch (e) {
-            toast.error(
-              e instanceof Error ? e.message : "Resource could not be saved",
-            );
+            if (mounted.current) {
+              setFeedback({ message: "Resource saved.", error: false });
+              await resources.refetch();
+            }
+          } catch {
+            if (mounted.current) setFeedback({
+              message: "Could not confirm the resource save. Check the current resource before retrying.",
+              error: true,
+            });
           } finally {
-            setBusy(false);
+            lock.current = false;
+            if (mounted.current) setBusy(false);
           }
         }}
       >
@@ -272,6 +290,7 @@ export function CreatorResourcesAdmin() {
           <button className="btn btn-primary">Save resource</button>
         </fieldset>
       </form>
+      </AdminQueueStatus>
     </section>
   );
 }

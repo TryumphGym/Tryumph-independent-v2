@@ -1482,3 +1482,90 @@ test("program discovery distinguishes free, paid and member-only listings when f
   await expect(page.getByRole("button",{name:"My program library"})).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
+
+test("missing routes give keyboard users a way home", async ({ page }) => {
+  await page.goto("/missing-launch-fixture");
+  const heading = page.getByRole("heading", { name: "Page not found", exact: true });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  const main = page.getByRole("main");
+  await expect(main).toHaveCount(1);
+  await expect(main).toMatchAriaSnapshot(`
+    - region "Page not found":
+      - heading "Page not found" [level=1]
+      - paragraph: This page may have moved. Return home to find workouts, programs or trainers.
+      - link "Go home"
+  `);
+  await page.getByRole("link", { name: "Go home", exact: true }).press("Enter");
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("trainer and program details distinguish loading, failure and unavailable access", async ({ page }) => {
+  const id = "a1980000-0000-4000-8000-000000000091";
+  const headers = { "access-control-allow-origin": "*" };
+  let settleTrainer!: () => void;
+  const firstTrainer = new Promise<void>((resolve) => { settleTrainer = resolve; });
+  let trainerCalls = 0;
+  await page.route("**/api/public/trainers", async (route) => {
+    if (++trainerCalls === 1) {
+      await firstTrainer;
+      return route.fulfill({ status: 503, json: {} });
+    }
+    return route.fulfill({ json: { trainers: [] } });
+  });
+  await page.goto(`/trainers/${id}`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("status").filter({ hasText: "Loading trainer" })).toBeVisible();
+  settleTrainer();
+  await expect(page.getByRole("alert").filter({ hasText: "Unable to load this profile" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry profile" }).press("Enter");
+  await expect(page.getByText("Trainer not found or not currently verified.")).toBeVisible();
+
+  let programCalls = 0;
+  await page.route("http://127.0.0.1:43179/rest/v1/trainer_programs?**", (route) =>
+    ++programCalls === 1
+      ? route.fulfill({ headers, status: 400, json: { message: "Synthetic read failure" } })
+      : route.fulfill({ headers, json: [] }),
+  );
+  await page.goto(`/programs/${id}?payment=received`);
+  await expect(page.getByRole("alert").filter({ hasText: "could not load this program" })).toBeVisible();
+  await expect(page.getByText("Returned from checkout. Access appears after the server verifies your payment.")).toBeVisible();
+  await page.getByRole("button", { name: "Retry program" }).press("Enter");
+  await expect(page.getByText("This program is unavailable, unpublished, or restricted to existing members.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /enroll|buy|download|purchase/i })).toHaveCount(0);
+});
+
+test("wallet recovers a failed owner profile read without presenting a balance or opening checkout", async ({ page, context }) => {
+  const id = "a1980000-0000-4000-8000-000000000092";
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  const user = { id, aud: "authenticated", role: "authenticated", email: "wallet@qa.invalid", app_metadata: {}, user_metadata: {} };
+  const accessToken = [
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url"),
+    Buffer.from(JSON.stringify({ exp, sub: id, role: "authenticated" })).toString("base64url"),
+    "synthetic-wallet",
+  ].join(".");
+  await context.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), {
+    access_token: accessToken, refresh_token: "synthetic-wallet", expires_at: exp, user,
+  });
+  let ready = false;
+  await page.route("http://127.0.0.1:43179/**", (route) => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*" };
+    if (url.pathname === "/auth/v1/user") return route.fulfill({ headers, json: user });
+    if (url.pathname === "/rest/v1/profiles" && url.searchParams.get("select") === "*") {
+      expect(url.searchParams.get("id")).toBe(`eq.${id}`);
+      return ready
+        ? route.fulfill({ headers, json: { id, role: "member", name: "Synthetic member", tokens: 3, ledger: [] } })
+        : route.fulfill({ headers, status: 400, json: { message: "Synthetic wallet read failure" } });
+    }
+    return route.fulfill({ headers, json: [] });
+  });
+  await page.goto("/wallet");
+  const purchase = page.getByRole("button", { name: "Buy 1 token for $5", exact: true });
+  await expect(page.getByRole("alert").filter({ hasText: "Could not load your wallet" })).toBeVisible();
+  await expect(purchase).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "History" })).toHaveCount(0);
+  ready = true;
+  await page.getByRole("button", { name: "Retry wallet" }).press("Enter");
+  await expect(page.getByText("tokens · $15 value")).toBeVisible();
+  await expect(purchase).toBeEnabled();
+});

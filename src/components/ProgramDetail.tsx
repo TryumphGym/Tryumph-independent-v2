@@ -174,19 +174,20 @@ function ProgramDetailForViewer({ id, me }: { id: string; me: string | null }) {
     );
   if (error)
     return (
-      <div className="card p-6" role="alert">
-        {error}
-        <button className="btn btn-ghost" onClick={() => void load()}>
-          Retry
+      <section className="card space-y-3 p-6">
+        <h1 className="text-2xl font-bold">Program unavailable</h1>
+        <p role="alert">{error}</p>
+        <button type="button" className="btn btn-outline" onClick={() => void load()}>
+          Retry program
         </button>
-      </div>
+      </section>
     );
   if (!program)
     return (
-      <p className="card p-6">
-        This program is unavailable, unpublished, or restricted to existing
-        members.
-      </p>
+      <section className="card space-y-3 p-6">
+        <h1 className="text-2xl font-bold">Program unavailable</h1>
+        <p>This program is unavailable, unpublished, or restricted to existing members.</p>
+      </section>
     );
   if (!program.current_edition && !doc)
     return (
