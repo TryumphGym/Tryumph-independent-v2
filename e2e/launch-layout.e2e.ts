@@ -65,6 +65,12 @@ for (const [role, paths] of Object.entries(rolePaths)) {
   test(`launch routes fit narrow, tablet and desktop widths for ${role}`, async ({ page, context, baseURL }) => {
     test.setTimeout(240_000);
     let validBounds = false;
+    const duplicateKeys: string[] = [];
+    if (role === "admin") page.on("console", (message) => {
+      if (message.type() === "error" && message.text().includes("two children with the same key")) {
+        duplicateKeys.push(new URL(page.url()).pathname + new URL(page.url()).search);
+      }
+    });
     const user = {
       id: userId, aud: "authenticated", role: "authenticated", email: "layout@qa.invalid",
       app_metadata: {}, user_metadata: {},
@@ -180,5 +186,6 @@ for (const [role, paths] of Object.entries(rolePaths)) {
         await expect(page.getByRole("textbox", { name: "Credential review notes" })).toBeVisible();
       }
     }
+    expect(duplicateKeys, "HQ sections have unique owner-scoped component keys").toEqual([]);
   });
 }

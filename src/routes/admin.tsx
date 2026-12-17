@@ -346,8 +346,8 @@ function AdminAccountScope({ me }: { me: string | null }) {
         <>
           <details className="card min-w-0 space-y-3 p-4">
             <summary className="cursor-pointer font-semibold">Manage sponsor campaigns</summary>
-            {me && <AdminSponsorCampaigns key={me} owner={me} />}
-            {me && <AdminLiveSponsorCampaigns key={me} owner={me} />}
+            {me && <AdminSponsorCampaigns key={`creative-sponsors:${me}`} owner={me} />}
+            {me && <AdminLiveSponsorCampaigns key={`live-sponsors:${me}`} owner={me} />}
           </details>
         </>
       )}
