@@ -8,6 +8,7 @@ export const saveCreatorOffer = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        owner: uuid,
         title: z.string().trim().min(1).max(120),
         description: z.string().max(3000),
         priceCents: z.number().int().min(50).max(1000000),
@@ -16,6 +17,7 @@ export const saveCreatorOffer = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    if (data.owner !== context.userId) throw new Error("Your account changed. Open memberships again.");
     if (data.enabled) {
       const { checkCreatorConnect } = await import("./creator-payments.server");
       await checkCreatorConnect(context.userId);

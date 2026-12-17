@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUserId } from "@/lib/community";
 import {
   MEMBERSHIP_POLICY,
+  parseCreatorPriceBounds,
   type CreatorOffer,
   type CreatorMembershipTier,
   type CreatorWorkout,
@@ -382,7 +383,9 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
     }),
     [enabled, setEnabled] = useState(false),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [attempt, setAttempt] = useState(0);
+  const lock = useRef(false);
   const load = () => {
     if (me) void getCreatorDashboard({ data: { owner: me } })
       .then(setData)
@@ -403,12 +406,8 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
       ])
         .then(([r, bounds]) => {
           if (!active) return;
-          if (bounds.error) throw new Error("Monthly price bounds unavailable");
-          const limits = bounds.data as unknown as {
-            minimum: number;
-            maximum: number;
-            recommended: number;
-          };
+          const limits = parseCreatorPriceBounds(bounds.data);
+          if (bounds.error || !limits) throw new Error("Monthly price bounds unavailable");
           setLimits(limits);
           setPrice((limits.recommended / 100).toFixed(2));
           setData(r);
@@ -425,7 +424,7 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
     return () => {
       active = false;
     };
-  }, [me]);
+  }, [me, attempt]);
   return (
     <>
       <CreatorTierWizard />
@@ -444,72 +443,86 @@ function CreatorOfferForViewer({ me }: { me: string | null }) {
           {(data.feesCents / 100).toFixed(2)} actual processing fees
         </p>
       )}
-      <form
-        className="space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setBusy(true);
-          void saveCreatorOffer({
-            data: {
-              title,
-              description,
-              priceCents: Math.round(Number(price) * 100),
-              enabled,
-            },
-          })
-            .then(() => {
-              setError("");
-              load();
-            })
-            .catch((e) => setError(msg(e)))
-            .finally(() => setBusy(false));
-        }}
-      >
-        <label className="block">
-          Membership title
-          <input
-            className="field"
-            required
-            maxLength={120}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
-        <label className="block">
-          What subscribers receive
-          <textarea
-            className="field"
-            maxLength={3000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </label>
-        <label className="block">
-          Monthly price (USD) — ${(limits.recommended / 100).toFixed(2)}{" "}
-          recommended, your choice
-          <input
-            className="field"
-            required
-            type="number"
-            min={limits.minimum / 100}
-            max={limits.maximum / 100}
-            step={0.01}
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-          />
-        </label>
-        <label className="flex gap-2">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
-          />
-          Enable this paid offering after verification and payout setup
-        </label>
-        <button className="btn btn-primary" disabled={busy}>
-          Save membership offer
+      {!data && !error && me && <p role="status">Loading legacy membership settings…</p>}
+      {!data && error && (
+        <button type="button" className="btn btn-outline" onClick={() => setAttempt((value) => value + 1)}>
+          Retry membership settings
         </button>
-      </form>
+      )}
+      {data && me && (
+        <details className="space-y-3">
+          <summary className="cursor-pointer font-medium">Edit legacy offer</summary>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (lock.current || !data) return;
+              lock.current = true;
+              setBusy(true);
+              void saveCreatorOffer({
+                data: {
+                  owner: me,
+                  title,
+                  description,
+                  priceCents: Math.round(Number(price) * 100),
+                  enabled,
+                },
+              })
+                .then(() => {
+                  setError("");
+                  load();
+                })
+                .catch((e) => setError(msg(e)))
+                .finally(() => { lock.current = false; setBusy(false); });
+            }}
+          >
+            <label className="block">
+              Membership title
+              <input
+                className="field"
+                required
+                maxLength={120}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              What subscribers receive
+              <textarea
+                className="field"
+                maxLength={3000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              Monthly price (USD) — ${(limits.recommended / 100).toFixed(2)}{" "}
+              recommended, your choice
+              <input
+                className="field"
+                required
+                type="number"
+                min={limits.minimum / 100}
+                max={limits.maximum / 100}
+                step={0.01}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </label>
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={enabled}
+                onChange={(e) => setEnabled(e.target.checked)}
+              />
+              Enable this paid offering after verification and payout setup
+            </label>
+            <button className="btn btn-primary" disabled={busy}>
+              Save membership offer
+            </button>
+          </form>
+        </details>
+      )}
       {error && <p role="alert">{error}</p>}
     </section>
     </>

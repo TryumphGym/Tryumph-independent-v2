@@ -92,7 +92,8 @@ function Welcome() {
   if (!s.signedIn)
     return (
       <div className="card mx-auto max-w-md p-8 text-center">
-        <p>Create an account first.</p>
+        <h1 className="text-2xl font-bold">Set up your profile</h1>
+        <p className="mt-2 text-muted-foreground">Sign in or create an account to get started.</p>
         <Link to="/account" className="btn btn-primary mt-4">
           Go to account
         </Link>

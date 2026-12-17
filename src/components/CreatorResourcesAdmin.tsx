@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { parseCreatorPriceBounds } from "@/lib/creators";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
@@ -273,58 +275,85 @@ export function CreatorResourcesAdmin() {
     </section>
   );
 }
-export function CreatorPriceBounds() {
-  const [limits, setLimits] = useState({
-      minimum: 50,
-      maximum: 1000000,
-      recommended: 2999,
-    }),
-    [error, setError] = useState("");
+export function CreatorPriceBounds({ owner }: { owner: string }) {
+  const saving = useRef(false);
+  const mounted = useRef(true);
   useEffect(() => {
-    void supabase.rpc("creator_price_limits").then((r) => {
-      if (r.error) setError("Price bounds unavailable");
-      else setLimits(r.data as unknown as typeof limits);
-    });
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; failed?: true }>();
+  const bounds = useQuery({
+    queryKey: ["creator-price-admin", owner], retry: false, gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.rpc("creator_price_limits").abortSignal(signal);
+      const limits = parseCreatorPriceBounds(result.data);
+      if (result.error || !limits) throw new Error("Price bounds unavailable");
+      return limits;
+    },
+  });
   return (
-    <form
-      className="card p-5 space-y-3"
-      key={JSON.stringify(limits)}
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
-        const r = await supabase.rpc("configure_creator_prices", {
-          p_min: Math.round(Number(f.get("minimum")) * 100),
-          p_max: Math.round(Number(f.get("maximum")) * 100),
-          p_recommended: Math.round(Number(f.get("recommended")) * 100),
-        });
-        if (r.error) setError(r.error.message);
-        else {
-          setError("");
-          toast.success(
-            "Monthly offer bounds saved. Existing subscription prices are preserved.",
-          );
-        }
-      }}
-    >
+    <section className="card min-w-0 space-y-3 p-5" aria-label="Monthly offer price bounds">
       <h2 className="text-xl font-bold">Monthly offer price bounds</h2>
-      {error && <p role="alert">{error}</p>}
-      {(["minimum", "maximum", "recommended"] as const).map((key) => (
-        <label key={key} className="block">
-          {key} (USD)
-          <input
-            className="field"
-            name={key}
-            type="number"
-            min="0.50"
-            max="10000"
-            step="0.01"
-            defaultValue={limits[key] / 100}
-            required
-          />
-        </label>
-      ))}
-      <button className="btn btn-outline">Save bounds</button>
-    </form>
+      {bounds.isPending && <p role="status">Loading monthly price bounds…</p>}
+      {bounds.isError && <p role="alert">Could not load current price bounds.{" "}
+        <button type="button" className="underline" disabled={bounds.isFetching || busy}
+          onClick={() => void bounds.refetch()}>Retry price bounds</button>
+      </p>}
+      {feedback && <p role={feedback.failed ? "alert" : "status"}>{feedback.message}</p>}
+      {bounds.isSuccess && <details className="space-y-3">
+        <summary className="cursor-pointer font-medium">Edit monthly price bounds</summary>
+        <form className="space-y-3" key={JSON.stringify(bounds.data)} onSubmit={async (event) => {
+          event.preventDefault();
+          if (saving.current || bounds.isFetching) return;
+          const fields = new FormData(event.currentTarget);
+          const limits = parseCreatorPriceBounds(Object.fromEntries(
+            ["minimum", "maximum", "recommended"].map((key) => [key, Math.round(Number(fields.get(key)) * 100)]),
+          ));
+          if (!limits) {
+            setFeedback({ message: "The recommended price must be between the minimum and maximum.", failed: true });
+            return;
+          }
+          saving.current = true;
+          setBusy(true);
+          setFeedback(undefined);
+          try {
+            const auth = await supabase.auth.getUser();
+            if (auth.error || auth.data.user?.id !== owner || !mounted.current) throw new Error("Account changed");
+            const result = await supabase.rpc("configure_creator_prices", {
+              p_min: limits.minimum,
+              p_max: limits.maximum,
+              p_recommended: limits.recommended,
+            });
+            if (result.error) throw result.error;
+            if (!mounted.current) return;
+            const updated = await bounds.refetch();
+            if (!updated.isSuccess || updated.data.minimum !== limits.minimum ||
+              updated.data.maximum !== limits.maximum || updated.data.recommended !== limits.recommended)
+              throw new Error("Saved values changed or unavailable");
+            setFeedback({ message: "Monthly offer bounds saved. Existing subscription prices are preserved." });
+          } catch {
+            if (!mounted.current) return;
+            await bounds.refetch();
+            setFeedback({ message: "Could not confirm the new price bounds. Review current values before retrying.", failed: true });
+          } finally {
+            saving.current = false;
+            if (mounted.current) setBusy(false);
+          }
+        }}>
+          <fieldset className="min-w-0 space-y-3" disabled={busy || bounds.isFetching}>
+            {(["minimum", "maximum", "recommended"] as const).map((key) => (
+              <label key={key} className="block">
+                {key} (USD)
+                <input className="field" name={key} type="number" min="0.50" max="10000"
+                  step="0.01" defaultValue={bounds.data[key] / 100} required />
+              </label>
+            ))}
+            <button type="submit" className="btn btn-outline">Save bounds</button>
+          </fieldset>
+        </form>
+      </details>}
+    </section>
   );
 }

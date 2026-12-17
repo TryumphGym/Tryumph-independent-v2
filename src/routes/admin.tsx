@@ -343,15 +343,27 @@ function AdminAccountScope({ me }: { me: string | null }) {
       )}
       {hqTab === "growth" && (
         <>
-          <AdminSponsorCampaigns />
-          <AdminLiveSponsorCampaigns />
+          <details className="card min-w-0 space-y-3 p-4">
+            <summary className="cursor-pointer font-semibold">Manage sponsor campaigns</summary>
+            <AdminSponsorCampaigns />
+            <AdminLiveSponsorCampaigns />
+          </details>
         </>
       )}
       {hqTab === "operations" && <div id="hq-operations" tabIndex={-1} className="scroll-mt-24" aria-label="Payments and operations">{me && <AdminOperations owner={me} />}</div>}
-      {hqTab === "growth" && me && <AdminAnnouncements key={me} owner={me} />}
+      {hqTab === "growth" && me && <details className="card min-w-0 space-y-3 p-4">
+        <summary className="cursor-pointer font-semibold">Publish an announcement</summary>
+        <AdminAnnouncements key={me} owner={me} />
+      </details>}
       {hqTab === "safety" && <div id="hq-safety" tabIndex={-1} className="scroll-mt-24" aria-label="Safety reports"><AdminSafetyCenter /></div>}
-      {hqTab === "creators" && me && <><ProgramAdmin owner={me} /><CreatorAdmin owner={me} /><CreatorResourcesAdmin /><CreatorPriceBounds /></>}
-      {hqTab === "growth" && <SpotlightAdmin />}
+      {hqTab === "creators" && me && <><ProgramAdmin owner={me} /><CreatorAdmin owner={me} /><details className="card min-w-0 space-y-3 p-4">
+        <summary className="cursor-pointer font-semibold">Manage creator resources</summary>
+        <CreatorResourcesAdmin />
+      </details><CreatorPriceBounds key={me} owner={me} /></>}
+      {hqTab === "growth" && <details className="card min-w-0 space-y-3 p-4">
+        <summary className="cursor-pointer font-semibold">Manage Spotlight drafts</summary>
+        <SpotlightAdmin />
+      </details>}
       {hqTab === "safety" && <CommunitySafetyAdmin />}
       {hqTab === "reviews" && me && <MemberEducationDesk key={me} userId={me} editorView />}
       {hqTab === "reviews" && LAUNCH.youth && (
@@ -424,53 +436,37 @@ function AdminAccountScope({ me }: { me: string | null }) {
         <AdminQueueStatus state={queues.videos} label="video approvals" retry={load}>
         {!pendingVideos.length && <p>No videos are waiting for review.</p>}
         {pendingVideos.map((v) => (
-            <div
-              key={v.id}
-              className="flex flex-wrap items-center gap-3 border-b border-border py-3 text-sm"
-            >
-              <div className="flex-1">
-                <p className="font-semibold">{v.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  Trainer {v.user_id}
+          <article key={v.id} className="min-w-0 space-y-2 border-b border-border py-3 text-sm [overflow-wrap:anywhere]">
+            <h3 className="font-semibold">{v.title}</h3>
+            <p className="text-xs text-muted-foreground">Trainer {v.user_id}</p>
+            {v.intensity && <p>Trainer-reported intensity: {v.intensity}</p>}
+            <details className="space-y-3">
+              <summary className="cursor-pointer font-medium">Review workout video</summary>
+              {v.modification_notes && (
+                <p className="whitespace-pre-wrap">
+                  <strong>Workout modifications</strong>{" "}{v.modification_notes}
                 </p>
-                {v.intensity && (
-                  <p className="text-sm">
-                    Trainer-reported intensity: {v.intensity}
-                  </p>
-                )}
-                {v.modification_notes && (
-                  <p className="whitespace-pre-wrap text-sm">
-                    <strong>Workout modifications</strong>{" "}
-                    {v.modification_notes}
-                  </p>
-                )}
-              </div>
+              )}
               <PrivateVideoPreview id={v.id} />
-              <textarea
-                className="field"
-                placeholder="Review notes"
-                value={notes[v.id] ?? ""}
-                onChange={(e) =>
-                  setNotes((old) => ({ ...old, [v.id]: e.target.value }))
-                }
-              />
-              <button
-                className="btn btn-primary"
-                onClick={() => void reviewVideo(v.id, "approved")}
-              >
-                Approve
-              </button>
-              <button
-                className="btn btn-ghost"
-                onClick={() => void reviewVideo(v.id, "rejected")}
-              >
-                Reject
-              </button>
-            </div>
-          ))}
-        {!reviewVideos.some((v) => v.review_status === "pending") && (
-          <p className="text-sm text-muted-foreground">No pending videos.</p>
-        )}
+              <label className="block">
+                Review notes
+                <textarea
+                  className="field"
+                  value={notes[v.id] ?? ""}
+                  onChange={(e) => setNotes((old) => ({ ...old, [v.id]: e.target.value }))}
+                />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary" onClick={() => void reviewVideo(v.id, "approved")}>
+                  Approve
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => void reviewVideo(v.id, "rejected")}>
+                  Reject
+                </button>
+              </div>
+            </details>
+          </article>
+        ))}
         </AdminQueueStatus>
       </section>
       )}
@@ -485,66 +481,53 @@ function AdminAccountScope({ me }: { me: string | null }) {
       <AdminQueueStatus state={queues.certifications} label="certifications" retry={load}>
       <div className="space-y-3">
         {rows.map((r) => (
-          <div
-            key={r.id}
-            className="card flex flex-wrap items-center gap-4 p-4"
-          >
-            <div className="flex-1">
-              <p className="font-semibold">
-                {r.trainer_name || "Trainer"} — {r.name}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                ID {r.credential_id || "—"} · expires {r.expires || "—"}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2 text-xs">
+          <article key={r.id} className="card min-w-0 space-y-3 p-4 [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-semibold">{r.trainer_name || "Trainer"} — {r.name}</h3>
+                <p className="text-sm text-muted-foreground">
+                  ID {r.credential_id || "—"} · expires {r.expires || "—"}
+                </p>
+              </div>
+              <span className="chip">{r.status}</span>
+            </div>
+            <details className="space-y-3">
+              <summary className="cursor-pointer font-medium">Review credential</summary>
+              <div className="flex flex-wrap gap-2 text-xs">
                 <span className="text-muted-foreground">Check registry:</span>
                 {REGISTRIES.map(([label, url]) => (
-                  <a
-                    key={label}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="chip hover:text-primary"
-                  >
+                  <a key={label} href={url} target="_blank" rel="noreferrer" className="chip hover:text-primary">
                     {label}
                   </a>
                 ))}
               </div>
-            </div>
-            <textarea
-              className="field"
-              placeholder="Credential review notes"
-              value={notes[r.id] ?? ""}
-              onChange={(e) =>
-                setNotes((old) => ({ ...old, [r.id]: e.target.value }))
-              }
-            />
-            {(r.document_path || (r.note.includes("/") ? r.note : "")) && (
-              <button
-                className="btn btn-ghost"
-                onClick={() => void openDocument(r.document_path || r.note)}
-              >
-                View document
-              </button>
-            )}
-            <span className="chip">{r.status}</span>
-            {r.status === "pending" && (
-              <>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => decide(r.id, "verified")}
-                >
-                  Verify
+              {(r.document_path || (r.note.includes("/") ? r.note : "")) && (
+                <button type="button" className="btn btn-ghost" onClick={() => void openDocument(r.document_path || r.note)}>
+                  View document
                 </button>
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => decide(r.id, "rejected")}
-                >
-                  Reject
-                </button>
-              </>
-            )}
-          </div>
+              )}
+              {r.status === "pending" && (
+                <>
+                  <label className="block">
+                    Credential review notes
+                    <textarea
+                      className="field"
+                      value={notes[r.id] ?? ""}
+                      onChange={(e) => setNotes((old) => ({ ...old, [r.id]: e.target.value }))}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-primary" onClick={() => void decide(r.id, "verified")}>
+                      Verify
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={() => void decide(r.id, "rejected")}>
+                      Reject
+                    </button>
+                  </div>
+                </>
+              )}
+            </details>
+          </article>
         ))}
         {rows.length === 0 && (
           <p className="text-muted-foreground">

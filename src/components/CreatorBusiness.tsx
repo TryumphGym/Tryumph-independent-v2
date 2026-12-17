@@ -718,40 +718,27 @@ export function SubscriberLive() {
   );
 }
 export function CreatorPerks() {
-  const me = useUserId(),
-    [items, setItems] = useState<Tables<"creator_perks">[]>([]),
-    [certs, setCerts] = useState<Tables<"certifications">[]>([]),
-    [error, setError] = useState(""),
-    [ready, setReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setReady(false);
-    if (me)
-      void Promise.all([
-        supabase
-          .from("creator_perks")
-          .select("*")
-          .eq("published", true)
-          .order("category"),
-        supabase
-          .from("certifications")
-          .select("*")
-          .eq("user_id", me)
-          .eq("status", "verified"),
-      ]).then(([p, c]) => {
-        if (active) {
-          setError(
-            p.error || c.error ? "Cannot load perks and credentials" : "",
-          );
-          setItems(p.data ?? []);
-          setCerts(c.data ?? []);
-          setReady(true);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [me]);
+  const owner = useUserId();
+  return owner ? <CreatorPerksForOwner key={owner} owner={owner} /> : <p>Sign in to see Creator Perks.</p>;
+}
+
+function CreatorPerksForOwner({ owner }: { owner: string }) {
+  const perks = useQuery({
+    queryKey: ["creator-perks", owner], retry: false, gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const [offers, credentials] = await Promise.all([
+        supabase.from("creator_perks").select("*").eq("published", true)
+          .order("category").abortSignal(signal),
+        supabase.from("certifications").select("*").eq("user_id", owner)
+          .eq("status", "verified").abortSignal(signal),
+      ]);
+      if (offers.error || credentials.error || !Array.isArray(offers.data) || !Array.isArray(credentials.data))
+        throw new Error("Creator Perks unavailable");
+      return { items: offers.data, certs: credentials.data };
+    },
+  });
+  const items = perks.isSuccess ? perks.data.items : [];
+  const certs = perks.isSuccess ? perks.data.certs : [];
   return (
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">Creator Perks</h2>
@@ -759,8 +746,12 @@ export function CreatorPerks() {
         Real partner benefits for verified trainers. Offers are subject to
         eligibility and expiration; no active discounts are assumed.
       </p>
-      {error && <p role="alert">{error}</p>}
-      {ready && !items.length && (
+      {perks.isPending && <p role="status">Loading perks and credentials…</p>}
+      {perks.isError && <p role="alert">Could not load perks and credentials.{" "}
+        <button type="button" className="underline" disabled={perks.isFetching}
+          onClick={() => void perks.refetch()}>Retry Creator Perks</button>
+      </p>}
+      {perks.isSuccess && items.length === 0 && (
         <p>No published partner offers are available to your account.</p>
       )}
       {certs
@@ -833,30 +824,23 @@ export function CreatorPerks() {
   );
 }
 export function TryumphSchool({ trainerView = false }: { trainerView?: boolean } = {}) {
-  const me = useUserId(),
-    [items, setItems] = useState<Tables<"school_tutorials">[]>([]),
-    [search, setSearch] = useState(""),
-    [error, setError] = useState(""),
-    [ready, setReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void supabase
-      .from("school_tutorials")
-      .select("*")
-      .eq("published", true)
-      .order("category")
-      .order("title")
-      .then((r) => {
-        if (active) {
-          setError(r.error ? "Tutorials unavailable" : "");
-          setItems(r.data ?? []);
-          setReady(true);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [me]);
+  const viewer = useUserId();
+  return <SchoolForViewer key={viewer ?? "public"} viewer={viewer} trainerView={trainerView} />;
+}
+
+function SchoolForViewer({ viewer, trainerView }: { viewer: string | null; trainerView: boolean }) {
+  const Heading = trainerView ? "h2" : "h1";
+  const [search, setSearch] = useState("");
+  const tutorials = useQuery({
+    queryKey: ["published-school-tutorials", viewer], retry: false, gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const result = await supabase.from("school_tutorials").select("*").eq("published", true)
+        .order("category").order("title").abortSignal(signal);
+      if (result.error || !Array.isArray(result.data)) throw new Error("Tutorials unavailable");
+      return result.data;
+    },
+  });
+  const items = tutorials.isSuccess ? tutorials.data : [];
   const welcome = trainerView ? trainerWelcomeMatch(search) : null;
   const hasWelcomeMatch = Boolean(welcome && (welcome.introMatches || welcome.guides.length));
   const visible = items.filter((t) =>
@@ -866,7 +850,7 @@ export function TryumphSchool({ trainerView = false }: { trainerView?: boolean }
   );
   return (
     <section className="space-y-4">
-      <h2 className="text-2xl font-bold">Tryumph School</h2>
+      <Heading className="text-2xl font-bold">Tryumph School</Heading>
       <label>
         Search tutorials
         <input
@@ -876,12 +860,14 @@ export function TryumphSchool({ trainerView = false }: { trainerView?: boolean }
           type="search"
         />
       </label>
-      {error && <p role="alert">{error}</p>}
+      {tutorials.isPending && <p role="status">Loading published tutorials…</p>}
+      {tutorials.isError && <p role="alert">Could not load published tutorials.{" "}
+        <button type="button" className="underline" disabled={tutorials.isFetching}
+          onClick={() => void tutorials.refetch()}>Retry tutorials</button>
+      </p>}
       {trainerView && <TrainerWelcomeGuides search={search} />}
-      {ready && !visible.length && !hasWelcomeMatch && (
-        <p>
-          No published tutorials match yet. Unfinished guides stay unpublished.
-        </p>
+      {tutorials.isSuccess && !visible.length && !hasWelcomeMatch && (
+        <p>{search.trim() ? "No published tutorials match your search." : "No published tutorials yet."}</p>
       )}
       {visible.map((t) => (
         <details key={t.id} className="card p-5">

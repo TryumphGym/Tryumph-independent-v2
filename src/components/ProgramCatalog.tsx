@@ -34,7 +34,9 @@ export function ProgramCatalog({trainerId,initialTrainer}:{trainerId?: string | 
 function ProgramCatalogForAccount({me,trainerId,initialTrainer}:{me:string|null;trainerId?: string | undefined;initialTrainer?: string | undefined}) {
   const [view,setView]=useState<"browse"|"library">("browse");
   return <section className="space-y-4" aria-label="Programs marketplace">
-    <h2 className="text-2xl font-bold">{trainerId?"Trainer programs":"Discover Programs"}</h2>
+    {trainerId
+      ? <h2 className="text-2xl font-bold">Trainer programs</h2>
+      : <h1 className="text-2xl font-bold">Discover Programs</h1>}
     {!trainerId&&<nav className="flex flex-wrap gap-2" aria-label="Program sections">
       <button type="button" className={`chip ${view==="browse"?"chip-active":""}`} aria-pressed={view==="browse"} onClick={()=>setView("browse")}>Discover programs</button>
       {me&&<button type="button" className={`chip ${view==="library"?"chip-active":""}`} aria-pressed={view==="library"} onClick={()=>setView("library")}>My program library</button>}

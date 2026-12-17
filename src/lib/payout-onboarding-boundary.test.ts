@@ -77,3 +77,18 @@ it("uses the canonical mapping if another request linked an account during setup
   );
   expect(mock.link).toHaveBeenCalledWith(expect.objectContaining({ account: "acct_canonical" }));
 });
+
+it("allows retrying an unavailable Account Link without replacing a mature v1 account", async () => {
+  mock.link.mockRejectedValueOnce(new Error("Synthetic Account Link failure"));
+
+  await expect(startPayoutOnboarding(request)).rejects.toThrow("Synthetic Account Link failure");
+  await expect(startPayoutOnboarding(request)).resolves.toEqual({
+    url: "https://connect.stripe.com/setup/s/fixture",
+  });
+
+  expect(mock.create).not.toHaveBeenCalled();
+  expect(mock.link.mock.calls.map(([options]) => options.account)).toEqual([
+    "acct_existing",
+    "acct_existing",
+  ]);
+});
