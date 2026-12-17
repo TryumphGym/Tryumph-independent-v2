@@ -35,6 +35,10 @@ test("anonymous visitors can switch from signup to sign in", async ({
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const google = page.getByRole("button", { name: "Continue with Google" });
   await expect(google).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Your name" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Email", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Member", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/Create and confirm your account by email/)).toBeVisible();
   await page.getByRole("checkbox", { name: "I confirm that I am 18 or older." }).check();
   await expect(google).toHaveCount(0);
@@ -439,8 +443,8 @@ test("a verified recovery callback enables only its own password update", async 
   await page.goto(`/account#${callback}`);
   const button = page.getByRole("button", { name: "Update password" });
   await expect(button).toBeEnabled();
-  await page.getByPlaceholder("New password (8+ characters)").fill("Local-fixture-only");
-  await page.getByPlaceholder("Confirm new password").fill("Local-fixture-only");
+  await page.getByLabel("New password", { exact: true }).fill("Local-fixture-only");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("Local-fixture-only");
   await button.click();
   await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   expect(passwordUpdates).toBe(1);

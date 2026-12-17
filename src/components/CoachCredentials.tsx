@@ -220,12 +220,14 @@ export function CertManager({
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             className="field"
+            aria-label="Credential name"
             placeholder="Credential name (e.g. CPR/AED)"
             value={c.name}
             onChange={(e) => setC({ ...c, name: e.target.value })}
           />
           <input
             className="field"
+            aria-label="Issuing organization"
             placeholder="Issuing organization"
             value={c.issuingOrganization}
             onChange={(e) =>
@@ -234,6 +236,7 @@ export function CertManager({
           />
           <input
             className="field"
+            aria-label="Credential ID"
             placeholder="Credential ID"
             value={c.credentialId}
             onChange={(e) => setC({ ...c, credentialId: e.target.value })}

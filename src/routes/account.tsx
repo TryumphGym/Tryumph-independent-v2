@@ -260,6 +260,7 @@ function Account() {
                   type="email"
                   autoComplete="email"
                   required
+                  aria-label="Email address"
                   placeholder="Email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -289,6 +290,7 @@ function Account() {
                   autoComplete="new-password"
                   required
                   minLength={8}
+                  aria-label="New password"
                   placeholder="New password (8+ characters)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -298,6 +300,7 @@ function Account() {
                   type="password"
                   autoComplete="new-password"
                   required
+                  aria-label="Confirm new password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -407,6 +410,7 @@ function Account() {
             {isSignup && (
               <input
                 className="field"
+                aria-label="Your name"
                 placeholder="Your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -415,6 +419,7 @@ function Account() {
             <input
               className="field"
               type="email"
+              aria-label="Email"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -422,6 +427,7 @@ function Account() {
             <input
               className="field"
               type="password"
+              aria-label="Password"
               placeholder={isSignup ? "Password (6+ characters)" : "Password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -433,6 +439,7 @@ function Account() {
                     type="button"
                     key={r}
                     className={`chip flex-1 ${role === r ? "chip-active" : ""}`}
+                    aria-pressed={role === r}
                     onClick={() => setRole(r)}
                   >
                     {r === "member" ? "Member" : "Trainer"}
@@ -990,6 +997,7 @@ function SignedInAccount() {
                 <input
                   type="number"
                   className="field"
+                  aria-label={`Weight (${weightLabel(units)})`}
                   placeholder={weightLabel(units)}
                   value={w}
                   onChange={(e) => setW(e.target.value)}

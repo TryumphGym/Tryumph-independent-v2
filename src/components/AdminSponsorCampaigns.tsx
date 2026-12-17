@@ -82,6 +82,7 @@ export function AdminSponsorCampaigns() {
       </p>
       <input
         className="field"
+        aria-label="Sponsor name"
         placeholder="Sponsor name"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -89,6 +90,7 @@ export function AdminSponsorCampaigns() {
       <input
         className="field"
         type="url"
+        aria-label="Sponsor creative URL"
         placeholder="https://cdn.example.com/creative.mp4"
         value={creativeUrl}
         onChange={(e) => setCreativeUrl(e.target.value)}
@@ -96,11 +98,13 @@ export function AdminSponsorCampaigns() {
       <input
         className="field"
         type="url"
+        aria-label="Sponsor destination URL"
         placeholder="https://sponsor.example.com/"
         value={destinationUrl}
         onChange={(e) => setDestinationUrl(e.target.value)}
       />
       <select
+        aria-label="Creative type"
         className="field"
         value={creativeType}
         onChange={(e) => setCreativeType(e.target.value as "image" | "video")}
@@ -119,9 +123,9 @@ export function AdminSponsorCampaigns() {
         {rows.map((c) => (
           <li
             key={c.id}
-            className="flex items-center gap-3 rounded border p-2 text-sm"
+            className="flex flex-wrap items-center gap-3 rounded border p-2 text-sm"
           >
-            <span className="flex-1">
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               {c.title} · {c.creative_type} · {c.active ? "Active" : "Inactive"}
             </span>
             <button className="btn btn-outline" onClick={() => void toggle(c)}>

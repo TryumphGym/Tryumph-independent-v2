@@ -421,6 +421,7 @@ export function AdminSafetyCenter() {
               )}
               <textarea
                 className="field mt-2"
+                aria-label="Private review notes"
                 placeholder="Private review notes"
                 value={note[r.id] ?? r.review_note ?? ""}
                 onChange={(e) =>
