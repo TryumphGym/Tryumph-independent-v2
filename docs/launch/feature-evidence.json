@@ -7975,7 +7975,7 @@
     "implementation": "Partially implemented",
     "frontend": "Existing product areas expose working subflows, but gated and partial features remain.",
     "backend": "Provider, financial, education and moderation wiring has separate readiness statuses.",
-    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder. Added usable scoped trainer author and insurance workflows, and a read-only Founder HQ retention report.",
+    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder. Added usable scoped trainer author and insurance workflows, and a read-only Founder HQ retention report. Desktop and mobile Chromium verified independent Founder HQ sponsorship desk rendering without duplicate account keys.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete hosted cross-role route acceptance and unresolved paid Spotlight, recordings, media, educational and account-deletion product flows. Existing gates intentionally hold these release paths closed."

@@ -4,18 +4,19 @@ This is a separate proposed rollout. The [original QA pin](QA_ROLLOUT_CANDIDATE.
 
 | Item | Pin or evidence |
 | --- | --- |
-| Application | `e567fcea049d7658dbb88b11b86dfdeb4e7e2d66` on `chatgpt/qa-feature-integration` |
-| QA branch | `28734fefc77e8bc229a0e33df9ba98474119a0aa` was an ancestor with zero QA-only and 77 candidate-only commits. Recheck both refs. |
+| Application | `ce44c9cec412e9d9d37d3a498cebcf989de2c3b6` on `chatgpt/qa-feature-integration` |
+| QA branch | `28734fefc77e8bc229a0e33df9ba98474119a0aa` was an ancestor with zero QA-only and 79 candidate-only commits. Recheck both refs. |
 | Target Worker | Existing `tryumph-qa`, last recorded version `12f2d133-81d1-4e40-be47-556b2c8dc101`, app `15367b898b63348c5c7a81c137420ccd1c9d2dda`. |
 | Target database | Existing `nrnivekaxbmkkpvyuwyp`, last recorded migration `0126`. Confirm the current ledger, schema, privileges, RLS and private buckets by read-only inspection when available. |
 | Ordered increment | `0228` qualified education authorship, `0229` retention preview, `0230` trainer insurance evidence, `0231` live sponsor receipts. [File hashes](QA_POLICY_FOUNDATIONS_MIGRATIONS.sha256) |
 | Full source delta | 102 added migrations relative to the last recorded QA application. Sorted path-and-hash manifest digest `2d4ebca8e53749aeb3a136cf47dd99c4be6e92efba57aaac4cf52971e1b28ec2`. Hosted ledger reconciliation determines the actual apply list. |
-| Local Worker entrypoint | SHA-256 `6224d5afcf44661864be426c85c9892dbede259de73c048efa7fd14615583973` |
+| Local Worker entrypoint | SHA-256 `c16e8c837c36a1d80f8bc9555c436ec002fefbc6897f2449ec64d159c3c704dc` |
 | Local loopback Wrangler configuration | SHA-256 `d98b815a355cc9ac2016d3169a5dded60075130d6f523450435c8302aee02b5e` |
-| Local distribution manifest | SHA-256 `9c7a466ddf26d6d8e4b1599d60b695fe6f31a875fff55bd71c4070a166f4fb12` |
-| Consolidated validation | [GitHub Actions run 50159473027](https://github.com/TryumphGym/Tryumph-independent-v2/actions/runs/50159473027) |
+| Local distribution manifest | SHA-256 `209649d88b943afe24a6ba034f0da4e4aec7cd3d990ddcabaddc2cd4ea101f67` |
+| Policy foundation validation at `e567fce` | [GitHub Actions run 50159473027](https://github.com/TryumphGym/Tryumph-independent-v2/actions/runs/50159473027) |
+| Exact revised candidate validation | [GitHub Actions run 50160296059](https://github.com/TryumphGym/Tryumph-independent-v2/actions/runs/50160296059). Require success before hosted approval. |
 
-The local loopback bundle and Wrangler dry run are verified. The local hashes identify isolated test artifacts. Hosted QA artifact and configuration hashes still require the preflight below.
+The first policy foundation application proof was pinned at `e567fce`. This revised proposal incorporates a browser-proven fix for duplicate component keys in the two Founder HQ sponsorship desks. Migration hashes are unchanged. The local loopback bundle and Wrangler dry run are verified for the revised pin. The local hashes identify isolated test artifacts. Hosted QA artifact and configuration hashes still require the preflight below.
 
 ## Hosted preflight and sequence
 
@@ -47,6 +48,6 @@ Use a desktop keyboard with NVDA on Windows or VoiceOver on macOS, and a physica
 
 ## Approval wording after hosted preflight
 
-> I approve the gate-off QA-only rollout of application commit `e567fcea049d7658dbb88b11b86dfdeb4e7e2d66` to existing Worker `tryumph-qa` and database `nrnivekaxbmkkpvyuwyp`, using the exact hosted artifact, configuration and ordered pending migration hashes and safe fallback identities in the completed preflight. I approve only the synthetic cross-role and device acceptance and registered fixture cleanup in this packet. Stop on drift, unsafe fallback, unavailable verified backup or capacity, unexpected data or target, approval-bound gate changes, spending or any provider or financial effect.
+> I approve the gate-off QA-only rollout of application commit `ce44c9cec412e9d9d37d3a498cebcf989de2c3b6` to existing Worker `tryumph-qa` and database `nrnivekaxbmkkpvyuwyp`, using the exact hosted artifact, configuration and ordered pending migration hashes and safe fallback identities in the completed preflight. I approve only the synthetic cross-role and device acceptance and registered fixture cleanup in this packet. Stop on drift, unsafe fallback, unavailable verified backup or capacity, unexpected data or target, approval-bound gate changes, spending or any provider or financial effect.
 
 The [founder decision record](FOUNDER_DECISIONS.md#option-a-decisions-recorded-december-17-2026), [requirement-level residuals](FOUNDER_EXTERNAL_ACCEPTANCE.md) and [bounded provider packets](PROVIDER_ACCEPTANCE_APPROVALS.md) govern later authorizations. No release or scope change is proposed here.
