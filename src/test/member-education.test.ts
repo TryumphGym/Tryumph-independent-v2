@@ -7,6 +7,7 @@ const editor = "11111111-1111-4111-8111-111111111111";
 const qualified = "22222222-2222-4222-8222-222222222222";
 const learner = "33333333-3333-4333-8333-333333333333";
 const clinician = "44444444-4444-4444-8444-444444444444";
+const trainer = "55555555-5555-4555-8555-555555555555";
 let db: PGlite;
 
 async function withRole<T extends object>(
@@ -39,13 +40,13 @@ async function withRole<T extends object>(
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  for (const id of [editor, qualified, learner, clinician]) {
+  for (const id of [editor, qualified, learner, clinician, trainer]) {
     await db.query(
       "INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES($1,$2,$3)",
       [
         id,
         `${id}@fixture.invalid`,
-        { requested_role: "member", name: "Synthetic actor" },
+        { requested_role: id === trainer ? "trainer" : "member", name: "Synthetic actor" },
       ],
     );
   }
@@ -123,7 +124,7 @@ function library(actor: string | null = learner, topic = "consistency") {
 }
 async function desk(actor: string) {
   const result = await withRole<{
-    value: { editor: boolean; reviewer: boolean; items: unknown[] };
+    value: { editor: boolean; reviewer: boolean; author_scopes: string[]; items: unknown[] };
   }>(actor, "SELECT read_member_education_desk() value");
   return result[0]!.value;
 }
@@ -136,6 +137,7 @@ it("keeps drafts private and publishes an exact revision only after independent,
   expect(await desk(learner)).toEqual({
     editor: false,
     reviewer: false,
+    author_scopes: [],
     items: [],
   });
   expect((await desk(qualified)).items).toHaveLength(1); // Both are fixture admins.
@@ -260,5 +262,29 @@ it("clears changes-requested or approved state on content revision", async () =>
   await expect(publish(editor, third)).rejects.toThrow(
     "Current qualified approval",
   );
+  expect(await library()).toEqual([]);
+});
+
+it("scopes trainer authorship separately from review and holds revoked drafts and publications", async () => {
+  const attest = "SELECT attest_member_education_author($1,'fitness_education','Synthetic qualification',now()+interval '1 day') value";
+  await expect(withRole(trainer, attest, [trainer])).rejects.toThrow(/permission denied/);
+  await expect(withRole("service_role", attest, [learner])).rejects.toThrow("trainer account");
+  await expect(draft({ author: trainer })).rejects.toThrow("appropriately qualified trainer");
+  const [author] = await withRole<{ value: string }>("service_role", attest, [trainer]);
+  await qualify(qualified, "fitness_education");
+  expect(await desk(trainer)).toMatchObject({ editor: false, reviewer: false, author_scopes: ["fitness_education"] });
+  await expect(draft({ author: trainer, scope: "clinical_education" })).rejects.toThrow("appropriately qualified trainer");
+  const published = await draft({ author: trainer });
+  const queued = await draft({ author: trainer });
+  expect((await desk(trainer)).items).toHaveLength(2);
+  expect((await desk(learner)).items).toEqual([]);
+  await expect(review(trainer, published)).rejects.toThrow("Independent review");
+  await review(qualified, published);
+  await review(qualified, queued);
+  await expect(publish(trainer, published)).rejects.toThrow("Editor access required");
+  await publish(editor, published);
+  expect(await library()).toHaveLength(1);
+  await withRole("service_role", "SELECT revoke_member_education_author($1)", [author!.value]);
+  await expect(publish(editor, queued)).rejects.toThrow("Current trainer authorship qualification");
   expect(await library()).toEqual([]);
 });

@@ -4,7 +4,9 @@ The approved January 1 scope is the full product. The free-core column below des
 
 The proposed authorizations cost $0 in new spending. Existing allowance must be verified before use, including remaining trial credits and expiration. Pricing, insurance premiums, legal fees and capacity after a trial are unverified. If a step requires a purchase, upgrade, auto-recharge or live payment, stop and bring back the actual quote and decision. Engineering handles fixture setup, evidence, reconciliation and cleanup. Provider keys and personal information stay out of the packet.
 
-## Session 1 — Authorize only the QA checks you want to run
+The December 17 Option A directions are recorded in [the founder decision record](FOUNDER_DECISIONS.md#option-a-decisions-recorded-december-17-2026). This packet now tracks the remaining professional and operational approvals. A policy direction alone does not authorize a hosted test.
+
+## Session 1 — Approve bounded QA checks
 
 ### A. Verify video privacy and recording
 
@@ -62,7 +64,7 @@ The proposed authorizations cost $0 in new spending. Existing allowance must be 
 
 **Decision in plain English.** Decide what sponsors and trainers are paying for and how verified receipts become advertising revenue.
 
-**Recommendation.** Keep ad delivery and paid Spotlight off until the commercial terms and privacy review are approved. Keep Spotlight drafting available to eligible trainers. Preserve 100% Tryumph for Spotlight, and preserve the existing approved community and other revenue rules. Decide live water-break sponsorship policy explicitly, including fees, revenue attribution and reversals. The proposed 50/50 split for live sponsorship remains a proposal. Alternatives are a later paid launch window or an expressly approved limited sponsored pilot with reviewed contracts and only synthetic QA evidence before release.
+**Recommendation.** Keep ad delivery and paid Spotlight off until the commercial terms and privacy review are approved. Keep Spotlight drafting available to eligible trainers. Preserve 100% Tryumph for Spotlight, and preserve the existing approved community and other revenue rules. Apply the approved 50/50 live sponsorship split after applicable fees and before hosting. Review provider fee attribution, eligible evidence and reversals before connecting any provider or payment path. Alternatives are a later paid launch window or an expressly approved limited sponsored pilot with reviewed contracts and only synthetic QA evidence before release.
 
 **Costs and risks.** Contract or privacy review may have an unquoted fee. Real payment processing, creative delivery and refunds could incur costs after approval. Risks are recognizing an impression as money, paying the wrong party, privacy leakage and committing to unapproved delivery or cancellation terms.
 
@@ -70,7 +72,7 @@ The proposed authorizations cost $0 in new spending. Existing allowance must be 
 
 | Requirement | Exact acceptance still needed |
 | --- | --- |
-| `F15-bc0c63d012` Live water-break sponsor settlement | Approve the separate live sponsor settlement policy. Verify actual proceeds, fees, eligibility, idempotency and reconciliation against a signed synthetic receipt. Preserve separation from live admission, including reversal or correction behavior. |
+| `F15-bc0c63d012` Live water-break sponsor settlement | Use the approved separate live sponsor split. Approve provider terms and fee attribution, then verify actual proceeds, fees, eligibility, idempotency and reconciliation against a signed synthetic receipt. Preserve separation from live admission, including reversal or correction behavior. |
 | `F24-66bda4142a` Paid Spotlight fulfillment | Approve prices, inventory, cancellation/refund, attribution and fulfillment terms. Prove paid campaign purchase, delivery, eligibility, conversion records and expiry in an approved test window. |
 | `F24-88588ca33c` Spotlight allocation | Confirm recognized paid Spotlight proceeds are attributed entirely to Tryumph. Verify negative and replay cases and prove no trainer earning or transfer is created. |
 | `F27-ee6a0a64a4` Spotlight compensation | Verify the same 100% Tryumph rule in financial reconciliation, including fees, refunds/reversals and durable reporting when the approved paid flow exists. |
@@ -97,7 +99,7 @@ The proposed authorizations cost $0 in new spending. Existing allowance must be 
 
 ### F. Decide trainer insurance
 
-**Decision in plain English.** Decide when insurance is needed for each trainer activity, what proof counts, and what happens if coverage expires.
+**Decision in plain English.** The insurance direction is approved. Have a qualified reviewer establish which policies and proof qualify and when enforcement begins.
 
 **Recommendation.** Have a qualified insurance adviser or broker and any necessary jurisdictional counsel confirm actual coverage and requirements. Approve the policy before enforcement. Alternatives are a reviewed limitation of trainer activities or holding affected trainer-hosted offerings until the decision. Existing trainer verification remains in effect.
 
@@ -109,7 +111,7 @@ The proposed authorizations cost $0 in new spending. Existing allowance must be 
 
 ### G. Approve retention and account deletion disposition
 
-**Decision in plain English.** Decide what to keep, for how long, and how to fulfill a verified deletion request while preserving required records and any holds.
+**Decision in plain English.** Review the approved proposed retention windows and sign off on applicable obligations, holds, exceptions and how verified deletion is fulfilled.
 
 **Recommendation.** Approve the record-class matrix with a qualified privacy and legal reviewer. Continue confirmed request intake and reviewed case holds. Rehearse the gated fulfillment on synthetic fixtures after approval, with clear accountability and manual recovery. Alternatives are qualified approval for a documented manual process on a narrow release, or hold account collection until the process can meet applicable obligations. Do not authorize indefinite holds or destructive automation as a default.
 
@@ -126,4 +128,4 @@ The proposed authorizations cost $0 in new spending. Existing allowance must be 
 
 ## Reply options
 
-Approve only the decision groups you want to advance. Engineering can prepare the exact synthetic identities, windows, target hashes and stop conditions for A–C after gate-off QA preflight. D–G need the named policy or qualified reviewer decisions before restricted activation. An optional free-core contingency needs a separate explicit scope decision and the core blockers identified above still apply.
+Approve only the decision groups you want to advance. Engineering can prepare the exact synthetic identities, windows, target hashes and stop conditions for A–C after gate-off QA preflight. D–G need the remaining commercial terms, professional decisions or evidence before restricted activation. An optional free-core contingency needs a separate explicit scope decision and the core blockers identified above still apply.

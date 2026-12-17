@@ -89,7 +89,7 @@ it("saves a founder schedule tied to the exact reviewed draft and renders measur
     await screen.findByText(/6 offers · 4 visible impressions · 2 opens/),
   ).toBeVisible();
   fireEvent.click(
-    screen.getByRole("button", { name: "Save placement schedule" }),
+    screen.getByRole("button", { name: "Save complimentary placement schedule" }),
   );
   await waitFor(() =>
     expect(api.save).toHaveBeenCalledExactlyOnceWith({

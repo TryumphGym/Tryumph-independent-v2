@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  getLiveSponsorReport,
-  saveLiveSponsorDraftShare,
-} from "@/lib/live-sponsor-report.functions";
+import { getLiveSponsorReport } from "@/lib/live-sponsor-report.functions";
 
 type Report = Awaited<ReturnType<typeof getLiveSponsorReport>>;
 
@@ -10,9 +7,6 @@ export function LiveSponsorReport({ view }: { view: "trainer" | "founder" }) {
   const [report, setReport] = useState<Report>();
   const [request, setRequest] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [share, setShare] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
     let current = true;
@@ -20,8 +14,6 @@ export function LiveSponsorReport({ view }: { view: "trainer" | "founder" }) {
       .then((result) => {
         if (!current) return;
         setReport(result);
-        if (result.trainerShareBps !== null)
-          setShare(String(result.trainerShareBps / 100));
       })
       .catch(() => {
         if (current) setFailed(true);
@@ -35,8 +27,7 @@ export function LiveSponsorReport({ view }: { view: "trainer" | "founder" }) {
     <section className="card space-y-3 p-5">
       <h3 className="text-lg font-bold">Live sponsorships</h3>
       <p className="text-sm text-muted-foreground">
-        Last 30 days. Sponsorship revenue and trainer earnings are unavailable
-        while settlement is disabled.
+        Delivery in the last 30 days. Sponsorship receipt reconciliation is separate from live admission and payout balances.
       </p>
       {failed ? (
         <>
@@ -89,57 +80,22 @@ export function LiveSponsorReport({ view }: { view: "trainer" | "founder" }) {
               ))}
             </ul>
           )}
-          {report.trainerShareBps !== null && (
-            <form
-              className="space-y-2 border-t pt-3"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                if (saving) return;
-                const trainerShareBps = Math.round(Number(share) * 100);
-                setSaving(true);
-                setFeedback("");
-                try {
-                  await saveLiveSponsorDraftShare({
-                    data: { trainerShareBps },
-                  });
-                  setFeedback("Draft saved.");
-                } catch {
-                  setFeedback("Could not save the draft. Please try again.");
-                } finally {
-                  setSaving(false);
-                }
-              }}
-            >
-              <p className="font-semibold">Draft live sponsorship split</p>
-              <p className="text-sm text-muted-foreground">
-                Proposed split applies after transaction fees and before hosting
-                costs. Founder approval and separate settlement work are still
-                required.
-              </p>
-              <label className="block text-sm">
-                Trainer share (%)
-                <input
-                  className="input ml-2 w-24"
-                  aria-label="Trainer share (%)"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                  required
-                  value={share}
-                  onChange={(event) => setShare(event.target.value)}
-                />
-              </label>
-              <button
-                type="submit"
-                className="btn btn-outline"
-                disabled={saving}
-              >
-                {saving ? "Saving…" : "Save draft"}
-              </button>
-              {feedback && <p role="status">{feedback}</p>}
-            </form>
-          )}
+          <section className="space-y-2 border-t pt-3" aria-label="Live sponsorship reconciliation">
+            <h4 className="font-semibold">Receipt reconciliation</h4>
+            <p className="text-sm text-muted-foreground">
+              The trainer and Tryumph each receive 50% after applicable transaction fees and before hosting costs.
+              Reconciliation does not trigger transfers or payouts.
+            </p>
+            {report.reconciliation.receipts === 0 ? <p>No verified receipts recorded.</p> : (
+              <dl className="grid gap-2 sm:grid-cols-2">
+                <div><dt>Verified receipts</dt><dd>{report.reconciliation.receipts}</dd></div>
+                <div><dt>Gross proceeds</dt><dd>${(report.reconciliation.grossCents / 100).toFixed(2)}</dd></div>
+                <div><dt>Verified fees</dt><dd>${(report.reconciliation.feeCents / 100).toFixed(2)}</dd></div>
+                <div><dt>Trainer allocation</dt><dd>${(report.reconciliation.trainerCents / 100).toFixed(2)}</dd></div>
+                {view === "founder" && <div><dt>Tryumph allocation</dt><dd>${(report.reconciliation.platformCents / 100).toFixed(2)}</dd></div>}
+              </dl>
+            )}
+          </section>
         </>
       )}
     </section>

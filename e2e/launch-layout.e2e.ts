@@ -94,6 +94,10 @@ for (const [role, paths] of Object.entries(rolePaths)) {
           return reply(validBounds ? { minimum: 50, recommended: 2999, maximum: 1000000 } : []);
         case "/rest/v1/rpc/configure_creator_prices":
           throw new Error("Layout acceptance must not save pricing changes");
+        case "/rest/v1/rpc/read_member_education_desk":
+          return reply({ editor: role === "admin", reviewer: false,
+            author_scopes: role === "trainer" ? ["fitness_education"] : [], items: [] });
+        case "/rest/v1/trainer_insurance_evidence": return reply([]);
         case "/rest/v1/rpc/has_role": return reply(role === "admin");
         case "/rest/v1/rpc/trainer_is_eligible": return reply(role === "trainer");
         case "/rest/v1/certifications":
@@ -118,6 +122,21 @@ for (const [role, paths] of Object.entries(rolePaths)) {
       await expect(page.getByRole("main")).toBeVisible();
       if (role === "trainer") {
         await expect(page.getByRole("combobox", { name: "Go to section" })).toBeVisible();
+        if (path.includes("view=credentials")) {
+          await page.getByText("Professional liability insurance", { exact: true }).press("Enter");
+          const insurance = page.getByRole("region", { name: "My insurance evidence" });
+          await expect(insurance.getByText("No insurance evidence submitted yet.")).toBeVisible();
+          await expect(insurance.getByLabel("Private policy document")).toBeVisible();
+        }
+        if (path.includes("section=tryumph-school")) {
+          const desk = page.getByRole("region", { name: "Fitness education review" });
+          await desk.getByRole("button", { name: "Open reviewer workspace" }).press("Enter");
+          await desk.getByRole("button", { name: "Create resource draft" }).press("Enter");
+          await expect(desk.getByLabel("Resource title")).toBeVisible();
+          await expect(desk.getByRole("combobox", { name: "Required review scope" })).toHaveValue("fitness_education");
+          await expect(desk.getByRole("option", { name: "Clinical education" })).toHaveCount(0);
+          await expect(desk.getByRole("button", { name: /publish/i })).toHaveCount(0);
+        }
       } else if (role === "admin") {
         await expect(page.getByRole("combobox", { name: "HQ section" })).toBeVisible();
         if (path.includes("section=reviews")) {
@@ -128,6 +147,8 @@ for (const [role, paths] of Object.entries(rolePaths)) {
           await expect(queue.getByRole("textbox", { name: "Review notes" })).toBeVisible();
           await page.getByText("Review credential", { exact: true }).press("Enter");
           await expect(page.getByRole("textbox", { name: "Credential review notes" })).toBeVisible();
+          await page.getByText("Review trainer insurance", { exact: true }).press("Enter");
+          await expect(page.getByText("No insurance evidence is waiting for review.")).toBeVisible();
         }
         if (path.includes("section=creators")) {
           const pricing = page.getByRole("region", { name: "Monthly offer price bounds" });

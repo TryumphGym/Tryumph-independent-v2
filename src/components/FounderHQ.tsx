@@ -10,6 +10,7 @@ import {
   Video,
 } from "lucide-react";
 import { getFounderHQSnapshot } from "@/lib/founder-hq.functions";
+import { FounderRetentionReview } from "./FounderRetentionReview";
 import { FounderDeletionReview } from "./FounderDeletionReview";
 import { FounderLaunchReadiness } from "./FounderLaunchReadiness";
 import { FounderReconciledStreams } from "./FounderReconciledStreams";
@@ -344,7 +345,7 @@ function FounderOverview({ owner, onOpenSection }: { owner: string; onOpenSectio
           <LiveSponsorReport view="founder" />
           <FounderOperatingRecords />
           </div>
-          <div id="hq-overview-deletion" tabIndex={-1} className="scroll-m-4"><FounderDeletionReview /></div>
+          <div id="hq-overview-deletion" tabIndex={-1} className="scroll-m-4"><FounderDeletionReview /><FounderRetentionReview owner={owner} /></div>
           <p className="text-xs text-muted-foreground">
             Last checked: {new Date(snapshot.fetchedAt).toLocaleString()}.
             Deployment health, outreach, scheduled social posts, and external

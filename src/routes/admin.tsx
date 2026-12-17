@@ -1,3 +1,4 @@
+import { TrainerInsuranceEvidence } from "@/components/TrainerInsuranceEvidence";
 import { PrivilegedMfaChallenge } from "@/components/PrivilegedMfaChallenge";
 import { AdminQueueStatus, type AdminQueueState } from "@/components/AdminQueueStatus";
 import { SpotlightAdmin } from "@/components/TryumphSpotlight";
@@ -365,6 +366,7 @@ function AdminAccountScope({ me }: { me: string | null }) {
         <SpotlightAdmin />
       </details>}
       {hqTab === "safety" && <CommunitySafetyAdmin />}
+      {hqTab === "reviews" && me && <TrainerInsuranceEvidence owner={me} review />}
       {hqTab === "reviews" && me && <MemberEducationDesk key={me} userId={me} editorView />}
       {hqTab === "reviews" && LAUNCH.youth && (
         <section className="card space-y-3 p-5">

@@ -14,8 +14,8 @@ const topics = {
 type Topic = keyof typeof topics;
 const topicList = Object.entries(topics);
 
-function TopicOptions() {
-  return topicList.map(([value, label]) => (
+function TopicOptions({ allowCore = true }: { allowCore?: boolean } = {}) {
+  return topicList.filter(([value]) => allowCore || value !== "core_observations").map(([value, label]) => (
     <option key={value} value={value}>
       {label}
     </option>
@@ -124,6 +124,7 @@ const deskItem = z.object({
 const desk = z.object({
   editor: z.boolean(),
   reviewer: z.boolean(),
+  author_scopes: z.array(z.enum(["fitness_education", "clinical_education"])).optional(),
   items: z.array(deskItem),
 });
 type DeskItem = z.infer<typeof deskItem>;
@@ -170,6 +171,10 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
     },
   });
   const availableDesk = query.isSuccess ? query.data : undefined;
+  const scopes = availableDesk?.author_scopes ?? (availableDesk?.editor ? ["fitness_education", "clinical_education"] : []);
+  const canAuthor = scopes.length > 0;
+  const fitnessScope = scopes.includes("fitness_education");
+  const clinicalScope = scopes.includes("clinical_education");
   const mutation = useMutation({
     mutationFn: async (operation: Mutation) => {
       const auth = await supabase.auth.getUser();
@@ -212,12 +217,12 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
   });
   function openDraft(item?: DeskItem) {
     setEditing(item?.id ?? null);
-    setDraft(item ?? emptyDraft);
+    setDraft(item ?? { ...emptyDraft, review_scope: fitnessScope ? "fitness_education" : "clinical_education" });
     setSourceText(item?.sources.join("\n") ?? "");
     mutation.reset();
   }
   function save(submit: boolean) {
-    if (editing === undefined) return;
+    if (!canAuthor || editing === undefined || mutation.isPending) return;
     mutation.mutate({
       action: "save",
       id: editing,
@@ -265,10 +270,10 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
           </button>
         </div>
       )}
-      {show && availableDesk && !(availableDesk.editor || availableDesk.reviewer) && (
-        <p>Review access requires verified qualifications.</p>
+      {show && availableDesk && !(canAuthor || availableDesk.reviewer) && (
+        <p>Contribution and review access require verified qualifications in the relevant scope.</p>
       )}
-      {show && availableDesk?.editor && editing === undefined && (
+      {show && canAuthor && editing === undefined && (
         <button
           type="button"
           className="btn btn-outline"
@@ -277,7 +282,7 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
           Create resource draft
         </button>
       )}
-      {show && availableDesk?.editor && editing !== undefined && (
+      {show && canAuthor && editing !== undefined && (
         <form
           className="space-y-2"
           onSubmit={(event) => {
@@ -297,7 +302,7 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
                 })
               }
             >
-              <TopicOptions />
+              <TopicOptions allowCore={clinicalScope} />
             </select>
           </label>
           <label className="block">
@@ -318,8 +323,8 @@ function EducationDeskForAccount({ userId, editorView }: { userId: string; edito
                 })
               }
             >
-              <option value="fitness_education">Fitness education</option>
-              <option value="clinical_education">Clinical education</option>
+              {fitnessScope && <option value="fitness_education">Fitness education</option>}
+              {clinicalScope && <option value="clinical_education">Clinical education</option>}
             </select>
           </label>
           <label className="block">

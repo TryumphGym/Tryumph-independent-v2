@@ -694,10 +694,10 @@
     "implementation": "Partially implemented",
     "frontend": "Partial",
     "backend": "Partial",
-    "local": "Locally verified in part A repeatable isolated PostgreSQL restore test checks private data, retained RLS and bucket privacy in a separate copy.",
+    "local": "Locally verified in part A repeatable isolated PostgreSQL restore test checks private data, retained RLS and bucket privacy in a separate copy. Offline manifest checker verifies migration hashes, private bytes and metadata, access probes and a financial digest in synthetic fixtures.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Approve and perform the hosted database and private Storage restore drill on an independently validated target. The local drill does not use hosted backups."
+    "remaining": "Approve and perform the hosted database and private Storage restore drill on an independently validated target. Verify daily backup and expiration evidence."
   },
   "Public Trybes": {
     "origin": "Existing, expanded",
@@ -2685,10 +2685,10 @@
     "implementation": "Partially implemented",
     "frontend": "Studio reporting shows recent activity",
     "backend": "Demand-event cleanup exists; recording and wider analytics retention require separate verification",
-    "local": "Demand retention regression",
+    "local": "Demand retention regression Migration 0229 previews aggregate candidates and held cases with no purge or deletion.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Unified record-class retention and provider evidence."
+    "remaining": "Complete legal and technical review of record classes, holds, exceptions and backup schedule. Verify the hosted inventory before requesting separate enforcement approval."
   },
   "Workout views": {
     "origin": "Existing",
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry. Studio's ordered-program controls identify the selected record and name reorder actions by workout. Trainer, member and admin deep links have local keyboard coverage. The launch screen form audit added names to account, credential, sponsor and safety controls. Signup exposes its selected role, and desktop and mobile Chromium exercise signup and verified password recovery by accessible name. Full assistive-technology acceptance remains pending. Added a single main landmark and focused heading on the missing-route page, a verified browser accessibility-tree snapshot, named wallet actions, focus on credential renewal, and persistent alert/status semantics. Focused desktop/mobile keyboard, role-tree and contrast checks passed.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry. Studio's ordered-program controls identify the selected record and name reorder actions by workout. Trainer, member and admin deep links have local keyboard coverage. The launch screen form audit added names to account, credential, sponsor and safety controls. Signup exposes its selected role, and desktop and mobile Chromium exercise signup and verified password recovery by accessible name. Full assistive-technology acceptance remains pending. Added a single main landmark and focused heading on the missing-route page, a verified browser accessibility-tree snapshot, named wallet actions, focus on credential renewal, and persistent alert/status semantics. Focused desktop/mobile keyboard, role-tree and contrast checks passed. Added named, keyboard-operable trainer insurance, independent review and scoped trainer educational author controls.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete independent screen-reader journeys with the release configuration on representative desktop and mobile devices, including provider-dependent controls. Browser accessibility-tree checks are locally verified."
@@ -6045,10 +6045,10 @@
     "implementation": "Partially implemented",
     "frontend": "Account has a member-controlled education topic browser. Admin has draft, review and publication controls.",
     "backend": "0117 requires independent qualification-scoped review and a separate publisher. No educational content seeded.",
-    "local": "Isolated education lifecycle and authorization regression Reviewer workspace rejects malformed responses, retries without closing the Approvals route, and clears drafts on account switch.",
+    "local": "Isolated education lifecycle and authorization regression Reviewer workspace rejects malformed responses, retries without closing the Approvals route, and clears drafts on account switch. Migration 0228 verifies qualified trainer submission, independent review, separate publication and revocation.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted desktop editor and independent mobile reviewer, member visibility, and withdrawal verified. Real qualified subject content remains open."
+    "remaining": "Supply approved real content and verify goal-context visibility and withdrawal with qualified authors and reviewers."
   },
   "Optional front, side and back views": {
     "origin": "Existing",
@@ -7095,10 +7095,10 @@
     "implementation": "Partially implemented",
     "frontend": "Spotlight displays planning configuration and campaign drafts.",
     "backend": "Paid checkout/fulfillment is not active.",
-    "local": "Source reviewed",
+    "local": "Source reviewed The existing complimentary scheduling path is explicitly labeled separately from paid packages.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Verify recognition and allocation when the separately approved commercial flow is available."
+    "remaining": "Approve commercial terms and prove paid net allocation, refunds and idempotency with no trainer earnings or transfers."
   },
   "Appropriate program schedules": {
     "origin": "Existing",
@@ -7198,7 +7198,7 @@
     "local": "Master specification and existing credential eligibility reviewed",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Final insurance requirements, affordability, implementation, qualified review and founder approval remain open under the separate assessment requirement."
+    "remaining": "Private evidence and review foundation implemented. Final coverage, affordability, qualified review and enforcement still require separate approval."
   },
   "Support requests": {
     "origin": "Existing",
@@ -7235,10 +7235,10 @@
     "implementation": "Partially implemented",
     "frontend": "Member education offers these topics for voluntary browsing.",
     "backend": "0117 requires independent scoped approval and source links.",
-    "local": "Source reviewed",
+    "local": "Source reviewed Migration 0228 exercises current fitness and clinical scope attestations and denies self-review and self-publication for trainer submissions.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Qualified authorship and actual reviewed educational material remain open."
+    "remaining": "Qualified reviewers must approve actual sourced material for the required topics. Obtain separate publication authorization."
   },
   "Eligible workout ad revenue attribution": {
     "origin": "Existing",
@@ -7603,12 +7603,12 @@
   "Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Existing credential onboarding and terms mention applicable insurance without requiring a new insurance document.",
-    "backend": "Current credential eligibility is independent of unsettled insurance policy.",
-    "local": "Trainer eligibility source and external terms/waiver review packet.",
+    "frontend": "Private Trainer Studio submission and renewal reminders with an independent administrator review queue.",
+    "backend": "Migration 0230 uses the existing private certificate bucket and preserves current trainer eligibility.",
+    "local": "Trainer eligibility source and external terms/waiver review packet. Migration 0230 tests private object authorization, role separation, idempotency, expiry checks and unchanged eligibility.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Founder and qualified reviewer settle coverage, jurisdictions, affordability, evidence, expiration, exceptions and effective date before enforcement."
+    "remaining": "Obtain qualified insurance and legal review of coverage, affordability, jurisdictions, evidence, exceptions and effective date. Verify the workflow in QA before approving any enforcement."
   },
   "Do not invent credential requirements or legal obligations": {
     "origin": "Existing",
@@ -7975,7 +7975,7 @@
     "implementation": "Partially implemented",
     "frontend": "Existing product areas expose working subflows, but gated and partial features remain.",
     "backend": "Provider, financial, education and moderation wiring has separate readiness statuses.",
-    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder.",
+    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder. Added usable scoped trainer author and insurance workflows, and a read-only Founder HQ retention report.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete hosted cross-role route acceptance and unresolved paid Spotlight, recordings, media, educational and account-deletion product flows. Existing gates intentionally hold these release paths closed."
@@ -8143,11 +8143,11 @@
   "Live sponsorship revenue reconciliation uses verified proceeds and a founder-approved revenue policy separately from live admission": {
     "origin": "Newly requested",
     "implementation": "Partial",
-    "frontend": "Partial",
-    "backend": "Partial",
-    "local": "Partially verified",
+    "frontend": "Scoped reports show reconciled live sponsorship amounts separately from admission and payout.",
+    "backend": "Private, service-only revisioned receipt ledger with the approved 50/50 net split and no provider ingestion or settlement.",
+    "local": "Partially verified Migration 0231 tests scoped receipt revisions, replay, conflicting evidence, opt-in and the fixed split without admission or earnings changes.",
     "hosted": "Not hosted verified",
     "release": "Pending release",
-    "remaining": "Draft policy only. Verified sponsor proceeds, fee attribution, reconciliation and settlement remain pending founder approval and implementation."
+    "remaining": "Approve contract-specific fee attribution and revenue recognition. Verify signed synthetic receipts, delivery, reconciliation and reversals before provider wiring or settlement."
   }
 }

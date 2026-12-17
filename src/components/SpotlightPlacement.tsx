@@ -283,12 +283,11 @@ export function SpotlightCampaignDelivery({
               Eligible for gated directory delivery
             </label>
             <button className="btn btn-outline sm:col-span-2">
-              Save placement schedule
+              Save complimentary placement schedule
             </button>
           </fieldset>
           <p className="text-sm">
-            Delivery requires separate site activation. No payment or package
-            inventory is used.
+            This placement is complimentary. Delivery requires separate site activation, and paid packages stay disabled.
           </p>
         </form>
       )}

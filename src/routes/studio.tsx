@@ -1,3 +1,5 @@
+import { TrainerInsuranceEvidence } from "@/components/TrainerInsuranceEvidence";
+import { MemberEducationDesk } from "@/components/MemberEducation";
 import { LIVE_ROOM_EARLY_MINUTES, liveRoomIsOpen } from "@/lib/live-room-window";
 import { TrainerLiveSponsorshipPreference } from "@/components/TrainerLiveSponsorshipPreference";
 import { LiveSponsorReport } from "@/components/LiveSponsorReport";
@@ -254,6 +256,7 @@ function StudioForIdentity({ me }: { me: string | null }) {
           {activeView(["profile","credentials","preferences"],"profile")==="credentials" && (
             <div className="card space-y-6 p-6">
               <RolePicker /><CertManager />
+              <TrainerInsuranceEvidence owner={me} />
               <p className="text-xs text-muted-foreground">Update your training and CPR/AED proof whenever it changes. Expiring credentials can pause new uploads and hosting.</p>
             </div>
           )}
@@ -341,7 +344,10 @@ function StudioForIdentity({ me }: { me: string | null }) {
       )}
       {tab === "Earnings & Payouts" && <Payouts owner={me} returned={payouts} />}
       {tab === "Creator Perks" && <CreatorPerks />}
-      {tab === "Tryumph School" && <TryumphSchool trainerView />}
+      {tab === "Tryumph School" && <>
+        <TryumphSchool trainerView />
+        <MemberEducationDesk userId={me} />
+      </>}
       {tab === "Marketing & Spotlight" && <TryumphSpotlight />}
       {creationUnavailable && (tab === "Content Library" || (tab === "Live Studio" &&
         ["schedule", "subscriber"].includes(activeView(["schedule","calendar","sessions","classes","recordings","subscriber"], "schedule")))) && (
