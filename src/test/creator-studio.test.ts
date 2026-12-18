@@ -1293,5 +1293,11 @@ it("runs a fixture tier against the normal receipt and entitlement rules while p
   expect(await q("SELECT amount FROM claim_creator_payout($1)",[receipt!["id"]])).toEqual([]);
   await q("SELECT adjust_creator_receipt($1,1499,'','open')",[receipt!["id"]]);
   expect(await q(access,[member,trainer])).toEqual([{ access: false }]);
+  await q(`SELECT record_creator_invoice($1,'in_qa_future','pi_qa_future',1499,101,0,
+    now()+interval '29 days',now()+interval '59 days',now()+interval '29 days')`,[order]);
+  expect(await q(access,[member,trainer])).toEqual([{ access: false }]);
+  const atClock = "SELECT qa_membership_access_at($1,$2,now()+interval '30 days') AS access";
+  expect(await q(atClock,[order,member])).toEqual([{ access: true }]);
+  expect(await q(atClock,[order,other])).toEqual([{ access: false }]);
   expect(await q("SELECT enabled FROM creator_commerce")).toEqual([{ enabled: false }]);
 });

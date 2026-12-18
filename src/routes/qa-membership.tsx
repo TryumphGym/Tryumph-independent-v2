@@ -69,7 +69,7 @@ function Fixture({ owner }: { owner: string }) {
       {data.order?.cancellable && (confirm ? <div className="flex flex-wrap gap-2">
         <button ref={confirmCancel} type="button" className="btn btn-outline" disabled={busy} onClick={() => void request("cancel")}>Confirm cancellation at period end</button>
         <button type="button" className="btn btn-outline" onClick={() => { restoreFocus.current = true; setConfirm(false); }}>Keep membership</button>
-      </div> : <button type="button" className="btn btn-outline" onClick={() => setConfirm(true)}>Cancel future renewals</button>)}
+      </div> : <button ref={cancel} type="button" className="btn btn-outline" onClick={() => setConfirm(true)}>Cancel future renewals</button>)}
       {data.receipts.length > 0 && <ul aria-label="Synthetic receipts">
         {data.receipts.map((row) => <li key={row.id}>Period ends {row.period_end.slice(0, 10)} · gross {row.price_cents}¢ · fees {row.fee_cents}¢ · refunded {row.refunded_cents}¢ · Tryumph share {row.commission_bps / 100}%</li>)}
       </ul>}
