@@ -181,7 +181,10 @@ export const reviewSpotlightDraft = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     if (data.owner !== context.userId) throw new Error("Account changed");
-    const result = await context.supabase.from("spotlight_campaigns").update({
+    const { requireFounderAccess } = await import("./founder-access.server");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.from("spotlight_campaigns").update({
       admin_eligible: data.eligible, admin_note: data.note, updated_at: new Date().toISOString(),
     }).eq("id", data.campaignId).eq("status", "draft").eq("updated_at", data.updatedAt).select("id");
     if (result.error || result.data.length !== 1)

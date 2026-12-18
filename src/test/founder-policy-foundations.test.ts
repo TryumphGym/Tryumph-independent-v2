@@ -146,7 +146,8 @@ it("limits deletion inventory to the exact case revision and returns counts with
   expect((await db.query("SELECT count(*)::int AS count FROM member_workout_log")).rows).toEqual([{ count: 2 }]);
 });
 
-it("removes direct Spotlight price mutation privileges from all browser admins", async () => {
+it("removes direct Spotlight pricing and eligibility mutation privileges from all browser admins", async () => {
   await expect(actor(editor,"UPDATE spotlight_packages SET price_cents=500 WHERE days=7")).rejects.toThrow(/permission denied/);
+  await expect(actor(editor,"UPDATE spotlight_campaigns SET admin_eligible=true")).rejects.toThrow(/permission denied/);
   expect(await actor(editor,"SELECT days FROM spotlight_packages WHERE days=7")).toEqual([{ days: 7 }]);
 });

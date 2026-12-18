@@ -136,11 +136,12 @@ it("does not review a cancelled campaign and rejects a stale draft update",async
 });
 
 
-it("keeps moderators able to review draft eligibility without exposing founder price or placement mutation controls", async () => {
+it("lets moderators read draft eligibility while all commercial controls remain founder-only", async () => {
   api.read.mockImplementation((table: string) => data(table, [pkg], [oldDraft]));
   api.manager.mockResolvedValue(false);
   render(<SpotlightAdmin />);
-  expect(await screen.findByRole("button", { name: "Save eligibility" })).toBeVisible();
+  expect(await screen.findByText(/Eligibility pending/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Save eligibility" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Save test package" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Manage placement" })).toBeNull();
   expect(api.update).not.toHaveBeenCalled();

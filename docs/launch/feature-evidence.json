@@ -7095,7 +7095,7 @@
     "implementation": "Partially implemented",
     "frontend": "Spotlight displays planning configuration and campaign drafts.",
     "backend": "Paid checkout/fulfillment is not active.",
-    "local": "Source reviewed The existing complimentary scheduling path is explicitly labeled separately from paid packages. Founder-only package configuration now also rejects direct authenticated database updates. Ordinary moderators retain eligibility review without price, inventory or scheduling controls.",
+    "local": "Source reviewed The existing complimentary scheduling path is explicitly labeled separately from paid packages. Founder-only package configuration now also rejects direct authenticated database updates. Ordinary moderators can read eligibility. Price, inventory, eligibility and scheduling mutations require Founder HQ.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approve commercial terms and prove paid net allocation, refunds and idempotency with no trainer earnings or transfers."

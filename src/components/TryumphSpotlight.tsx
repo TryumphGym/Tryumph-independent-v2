@@ -352,7 +352,7 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
       {loading && <p role="status">Loading Spotlight administration…</p>}
       {error && <p role="alert">{error} <button type="button" className="underline" disabled={busy || loading} onClick={() => void load()}>Retry administration</button></p>}
       {!loading && !error && items.length === 0 && <p role="status">No test packages configured.</p>}
-      {!loading && !error && !canManage && <p>Only Founder HQ can edit package pricing and inventory.</p>}
+      {!loading && !error && !canManage && <p>Only Founder HQ can change pricing, inventory, eligibility and placement.</p>}
       {!loading && !error && canManage && items.map((p) => (
         <form
           key={`${p.id}:${p.updated_at}`}
@@ -426,11 +426,11 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
       {!loading && !error && campaigns.length === 0 && <p role="status">No campaigns awaiting review.</p>}
       {!loading && !error && campaigns.map((c) => (
         <div key={`${c.id}:${c.updated_at}`} className="space-y-3">
-        <form
+        {canManage ? <form
           className="rounded border p-3 space-y-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (lock.current || loading || error) return;
+            if (!canManage || lock.current || loading || error) return;
             lock.current = true;
             const f = new FormData(e.currentTarget);
             setBusy(true);
@@ -474,7 +474,9 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
           <button className="btn btn-outline" disabled={busy || loading || !!error}>
             Save eligibility
           </button>
-        </form>
+        </form> : <p className="rounded border p-3">
+          {c.target_type} · {c.admin_eligible ? "Marked eligible" : "Eligibility pending"}
+        </p>}
         {canManage && <button type="button" className="btn btn-outline" aria-expanded={placementCampaign === c.id}
           onClick={() => setPlacementCampaign(placementCampaign === c.id ? undefined : c.id)}>
           {placementCampaign === c.id ? "Hide placement" : "Manage placement"}
