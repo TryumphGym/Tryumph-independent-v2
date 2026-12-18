@@ -20,6 +20,8 @@ import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as OnDemandRouteImport } from './routes/on-demand'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QaAttendanceRouteImport } from './routes/qa-attendance'
+import { Route as QaMembershipRouteImport } from './routes/qa-membership'
+import { Route as QaRecordingRouteImport } from './routes/qa-recording'
 import { Route as SchoolRouteImport } from './routes/school'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as StudioRouteImport } from './routes/studio'
@@ -94,6 +96,16 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const QaAttendanceRoute = QaAttendanceRouteImport.update({
   id: '/qa-attendance',
   path: '/qa-attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QaMembershipRoute = QaMembershipRouteImport.update({
+  id: '/qa-membership',
+  path: '/qa-membership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QaRecordingRoute = QaRecordingRouteImport.update({
+  id: '/qa-recording',
+  path: '/qa-recording',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchoolRoute = SchoolRouteImport.update({
@@ -213,6 +225,8 @@ export interface FileRoutesByFullPath {
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
   '/qa-attendance': typeof QaAttendanceRoute
+  '/qa-membership': typeof QaMembershipRoute
+  '/qa-recording': typeof QaRecordingRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -246,6 +260,8 @@ export interface FileRoutesByTo {
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
   '/qa-attendance': typeof QaAttendanceRoute
+  '/qa-membership': typeof QaMembershipRoute
+  '/qa-recording': typeof QaRecordingRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -280,6 +296,8 @@ export interface FileRoutesById {
   '/on-demand': typeof OnDemandRoute
   '/privacy': typeof PrivacyRoute
   '/qa-attendance': typeof QaAttendanceRoute
+  '/qa-membership': typeof QaMembershipRoute
+  '/qa-recording': typeof QaRecordingRoute
   '/school': typeof SchoolRoute
   '/shop': typeof ShopRoute
   '/studio': typeof StudioRoute
@@ -315,6 +333,8 @@ export interface FileRouteTypes {
     | '/on-demand'
     | '/privacy'
     | '/qa-attendance'
+    | '/qa-membership'
+    | '/qa-recording'
     | '/school'
     | '/shop'
     | '/studio'
@@ -348,6 +368,8 @@ export interface FileRouteTypes {
     | '/on-demand'
     | '/privacy'
     | '/qa-attendance'
+    | '/qa-membership'
+    | '/qa-recording'
     | '/school'
     | '/shop'
     | '/studio'
@@ -381,6 +403,8 @@ export interface FileRouteTypes {
     | '/on-demand'
     | '/privacy'
     | '/qa-attendance'
+    | '/qa-membership'
+    | '/qa-recording'
     | '/school'
     | '/shop'
     | '/studio'
@@ -415,6 +439,8 @@ export interface RootRouteChildren {
   OnDemandRoute: typeof OnDemandRoute
   PrivacyRoute: typeof PrivacyRoute
   QaAttendanceRoute: typeof QaAttendanceRoute
+  QaMembershipRoute: typeof QaMembershipRoute
+  QaRecordingRoute: typeof QaRecordingRoute
   SchoolRoute: typeof SchoolRoute
   ShopRoute: typeof ShopRoute
   StudioRoute: typeof StudioRoute
@@ -512,6 +538,20 @@ declare module '@tanstack/react-router' {
       path: '/qa-attendance'
       fullPath: '/qa-attendance'
       preLoaderRoute: typeof QaAttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qa-membership': {
+      id: '/qa-membership'
+      path: '/qa-membership'
+      fullPath: '/qa-membership'
+      preLoaderRoute: typeof QaMembershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/qa-recording': {
+      id: '/qa-recording'
+      path: '/qa-recording'
+      fullPath: '/qa-recording'
+      preLoaderRoute: typeof QaRecordingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/school': {
@@ -686,6 +726,8 @@ const rootRouteChildren: RootRouteChildren = {
   OnDemandRoute: OnDemandRoute,
   PrivacyRoute: PrivacyRoute,
   QaAttendanceRoute: QaAttendanceRoute,
+  QaMembershipRoute: QaMembershipRoute,
+  QaRecordingRoute: QaRecordingRoute,
   SchoolRoute: SchoolRoute,
   ShopRoute: ShopRoute,
   StudioRoute: StudioRoute,

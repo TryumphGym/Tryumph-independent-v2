@@ -3,6 +3,8 @@ import {
   recoverStripeRefund,
 } from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { QA_DATABASE, QA_ORIGIN } from "./qa-fixture-scope.server";
 import { qaTransferDispatchPaused } from "./stripe-client.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -11,7 +13,7 @@ import { programStripe } from "./program-payments.server";
 import { intentFee } from "./private-payments.server";
 import { executeConnectOperation } from "./native-commerce.server";
 import type { Tables } from "@/integrations/supabase/types";
-type Order = Tables<"creator_orders">;
+type Order = Tables<"creator_orders"> & { qa_fixture_id?: string | null };
 const idOf = (v: string | { id: string } | null | undefined) =>
   typeof v === "string" ? v : v?.id;
 const optional = <T>(r: { data: T; error: unknown }): T => {
@@ -57,8 +59,33 @@ export async function createCreatorCheckout(
     throw new Error(
       "Optional memberships await sandbox configuration and owner activation",
     );
-  await checkCreatorConnect(trainer, stripe);
-  const begin = async () =>
+  return checkoutCreatorOrder(user, trainer, stripe, tier);
+}
+
+export async function createQaCreatorCheckout(user: string, stripe?: Stripe) {
+  const { readQaMembershipFixture } = await import("./qa-membership.server");
+  const fixture = await readQaMembershipFixture(user);
+  if (!fixture) throw new Error("QA membership fixture is closed");
+  return checkoutCreatorOrder(user, fixture.trainer, stripe ?? programStripe(),
+    { tierNo: fixture.tier, revision: fixture.revision }, fixture);
+}
+
+async function checkoutCreatorOrder(
+  user: string, trainer: string, stripe: Stripe, tier?: { tierNo: number; revision: number },
+  fixture?: import("./qa-membership.server").QaMembershipFixture,
+) {
+  let scopedOrder: Order | undefined;
+  if (fixture) {
+    const orders = checked(await (db as unknown as SupabaseClient).rpc("begin_qa_creator_tier_order", {
+      p_user: user, p_trainer: trainer, p_tier: fixture.tier, p_revision: fixture.revision, p_fixture: fixture.id,
+    })) as Order[];
+    scopedOrder = orders[0];
+    if (!scopedOrder || scopedOrder.qa_fixture_id !== fixture.id || scopedOrder.destination !== fixture.destination)
+      throw new Error("QA membership order identity mismatch");
+  }
+  const destination = await checkCreatorConnect(trainer, stripe);
+  if (fixture && destination !== fixture.destination) throw new Error("QA payout account changed");
+  const begin = async (): Promise<Order | undefined> => fixture ? scopedOrder :
     checked(
       tier
         ? await db.rpc("begin_creator_tier_order", {
@@ -85,6 +112,8 @@ export async function createCreatorCheckout(
   let order = requirePending(await begin());
   if (order.checkout_id) {
     const previous = await stripe.checkout.sessions.retrieve(order.checkout_id);
+    if (fixture && (previous.livemode !== false || previous.metadata?.["qaFixture"] !== fixture.id ||
+      !previous.id.startsWith("cs_test_"))) throw new Error("QA membership checkout identity mismatch");
     if (previous.status === "open" && previous.url) {
       if (!matchesSelection(order.revision))
         throw new Error(
@@ -96,6 +125,7 @@ export async function createCreatorCheckout(
       throw new Error(
         "Existing checkout requires confirmation; do not start another charge",
       );
+    if (fixture) throw new Error("QA checkout expired. Close this fixture before creating another.");
     const sub = idOf(previous.subscription);
     if (sub)
       await stripe.subscriptions.cancel(sub, {
@@ -129,6 +159,16 @@ export async function createCreatorCheckout(
       .eq("user_id", user)
       .maybeSingle(),
   )?.customer_id;
+  if (fixture) {
+    const candidate = await stripe.customers.retrieve(fixture.customer);
+    if ((customer && customer !== fixture.customer) || candidate.deleted ||
+      candidate.id !== fixture.customer || candidate.livemode !== false ||
+      candidate.metadata["creator_user"] !== user || !candidate.test_clock)
+      throw new Error("QA membership requires its mapped sandbox test-clock customer");
+    if (!customer)
+      optional(await db.from("creator_customers").insert({ user_id: user, customer_id: candidate.id }));
+    customer = candidate.id;
+  }
   if (!customer) {
     const c = await stripe.customers.create(
       { metadata: { creator_user: user } },
@@ -184,6 +224,7 @@ export async function createCreatorCheckout(
     orderId: order.id,
     userId: user,
     trainerId: trainer,
+    ...(fixture ? { qaFixture: fixture.id } : {}),
   };
   const session = await stripe.checkout.sessions.create(
     {
@@ -203,11 +244,13 @@ export async function createCreatorCheckout(
       metadata,
       subscription_data: { metadata },
       expires_at: Math.floor(Date.parse(order.expires_at) / 1000),
-      success_url: `${appOrigin()}/trybes?t=coach-${trainer}&membership=received`,
-      cancel_url: `${appOrigin()}/trybes?t=coach-${trainer}`,
+      success_url: fixture ? `${QA_ORIGIN}/qa-membership?checkout=received` : `${appOrigin()}/trybes?t=coach-${trainer}&membership=received`,
+      cancel_url: fixture ? `${QA_ORIGIN}/qa-membership` : `${appOrigin()}/trybes?t=coach-${trainer}`,
     },
     { idempotencyKey: `creator-checkout:${order.id}` },
   );
+  if (fixture && (session.livemode !== false || !session.id.startsWith("cs_test_")))
+    throw new Error("Invalid Stripe sandbox session");
   if (!session.url) throw new Error("Checkout unavailable");
   optional(
     await db.rpc("attach_creator_subscription", {
@@ -224,7 +267,7 @@ export async function createCreatorCheckout(
 async function boundSubscription(stripe: Stripe, input: string) {
   const sub = await stripe.subscriptions.retrieve(input);
   if (sub.metadata["type"] !== "trybe_membership") return null;
-  const o = checked(
+  const o: Order = checked(
     await db
       .from("creator_orders")
       .select("*")
@@ -235,7 +278,10 @@ async function boundSubscription(stripe: Stripe, input: string) {
     o.user_id !== sub.metadata["userId"] ||
     o.trainer_id !== sub.metadata["trainerId"] ||
     idOf(sub.customer) !== o.customer_id ||
-    (o.subscription_id && o.subscription_id !== sub.id)
+    (o.subscription_id && o.subscription_id !== sub.id) ||
+    (o.qa_fixture_id ?? undefined) !== sub.metadata["qaFixture"] ||
+    (o.qa_fixture_id && (sub.livemode !== false || runtimeEnv("APP_ORIGIN") !== QA_ORIGIN ||
+      runtimeEnv("SUPABASE_URL") !== QA_DATABASE || runtimeEnv("STRIPE_EXPECTED_MODE") !== "test"))
   )
     throw new Error("Subscription identity mismatch");
   const price = checked(
@@ -425,10 +471,9 @@ export async function handleCreatorBillingEvent(
       const eligible = checked(
         await db.rpc("creator_can_sell", { p_trainer: b.order.trainer_id }),
       );
-      const readyOffer = await creatorOrderOfferActive(
-        b.order.trainer_id,
-        b.order.revision,
-      );
+      const readyOffer = b.order.qa_fixture_id
+        ? checked(await (db as unknown as SupabaseClient).rpc("qa_membership_offer_active", { p_order: b.order.id })) === true
+        : await creatorOrderOfferActive(b.order.trainer_id, b.order.revision);
       let ready = eligible && readyOffer && !b.order.renewal_stop_requested;
       if (ready) {
         try {

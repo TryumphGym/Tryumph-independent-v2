@@ -116,7 +116,7 @@ def render():
         "",
         "Unassessed origin means the existing versus new distinction is still being reconciled with branch history. Unassessed does not mean not started.",
         "",
-        "[Master specification](MASTER_PRODUCT_REQUIREMENTS.md) · [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md)",
+        "[Master specification](MASTER_PRODUCT_REQUIREMENTS.md) · [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md) · [Separate software status of partial requirements](PARTIAL_IMPLEMENTATION_STATUS.md)",
         "",
     ]
     lines += [

@@ -6,6 +6,7 @@ import {
   recordQaLiveKitAttendance,
   usesQaLiveKitIsolation,
 } from "@/lib/qa-livekit.server";
+import { QA_RECORDING_PREFIX } from "@/lib/qa-recording-room";
 import { QA_LIVEKIT_ROOM } from "@/lib/qa-livekit-room";
 import { runtimeEnv } from "@/lib/runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -31,6 +32,18 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
           );
         } catch {
           return new Response("Invalid signature", { status: 401 });
+        }
+        if (event.egressInfo?.roomName.startsWith(QA_RECORDING_PREFIX) ||
+            event.room?.name.startsWith(QA_RECORDING_PREFIX)) {
+          if (event.event === "egress_ended" && event.egressInfo && usesQaLiveKitIsolation()) {
+            try {
+              const { acceptQaRecordingCompletion } = await import("@/lib/qa-recording.server");
+              await acceptQaRecordingCompletion(event.egressInfo);
+            } catch {
+              return new Response("Retry QA recording confirmation", { status: 503 });
+            }
+          }
+          return new Response("ok");
         }
         if (usesQaLiveKitIsolation()) {
           if (

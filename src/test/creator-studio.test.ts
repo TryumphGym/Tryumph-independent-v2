@@ -1260,3 +1260,38 @@ it("restricts Spotlight workout drafts to currently discoverable owned content a
  expect(await q("SELECT status,admin_eligible FROM spotlight_campaigns WHERE id=$1",[draft])).toEqual([{status:"cancelled",admin_eligible:false}]);
  expect(await q("SELECT count(*)::int AS n FROM trainer_earnings")).toEqual([{n:0}]);
 });
+
+it("runs a fixture tier against the normal receipt and entitlement rules while public checkout and payouts stay closed", async () => {
+  const fixture = "153e3852-7ce8-4581-a426-9bb82d4f4522";
+  await draftTier(2, 1499, 4);
+  const [prepared] = await as("service_role",`SELECT prepare_qa_membership_fixture($1,$2,$3,2::smallint,
+    'cus_QAMembership',now()-interval '1 minute',now()+interval '45 minutes') revision`,[fixture,member,trainer]);
+  const revision = prepared!["revision"];
+  const args = [member, trainer, revision, fixture];
+  const open = "SELECT id,qa_fixture_id,price_cents,commission_bps FROM begin_qa_creator_tier_order($1,$2,2::smallint,$3,$4)";
+  await expect(as(member,open,args)).rejects.toThrow(/permission denied/);
+  await expect(as("service_role",open,[other,...args.slice(1)])).rejects.toThrow(/fixture is closed/);
+  await expect(as("service_role","SELECT begin_creator_tier_order($1,$2,2::smallint,$3)",args.slice(0,3)))
+    .rejects.toThrow(/checkout disabled/);
+  const result = await as("service_role",open,args);
+  expect(result).toMatchObject([{ qa_fixture_id: fixture, price_cents: 1499, commission_bps: 2000 }]);
+  expect(await as("service_role",open,args)).toEqual(result);
+  const order = result[0]!["id"];
+  const access = "SELECT creator_has_access($1,$2) AS access";
+  await q("SELECT attach_creator_subscription($1,'cs_test_qa','sub_qa','cus_QAMembership','incomplete',false)", [order]);
+  expect(await q(access,[member,trainer])).toEqual([{ access: false }]);
+  await q(`SELECT record_creator_invoice($1,'in_qa_first','pi_qa_first',1499,101,0,
+    now()-interval '31 days',now()-interval '1 day',now()-interval '31 days')`,[order]);
+  const renewal = `SELECT record_creator_invoice($1,'in_qa_renewal','pi_qa_renewal',1499,101,0,
+    now()-interval '1 day',now()+interval '29 days',now()-interval '1 day') AS id`;
+  const [receipt] = await q(renewal,[order]);
+  expect(await q(renewal,[order])).toEqual([receipt]);
+  expect(await q(access,[member,trainer])).toEqual([{ access: true }]);
+  expect(await q(access,[other,trainer])).toEqual([{ access: false }]);
+  await q("SELECT attach_creator_subscription($1,'cs_test_qa','sub_qa','cus_QAMembership','past_due',true)",[order]);
+  expect(await q(access,[member,trainer])).toEqual([{ access: true }]);
+  expect(await q("SELECT amount FROM claim_creator_payout($1)",[receipt!["id"]])).toEqual([]);
+  await q("SELECT adjust_creator_receipt($1,1499,'','open')",[receipt!["id"]]);
+  expect(await q(access,[member,trainer])).toEqual([{ access: false }]);
+  expect(await q("SELECT enabled FROM creator_commerce")).toEqual([{ enabled: false }]);
+});

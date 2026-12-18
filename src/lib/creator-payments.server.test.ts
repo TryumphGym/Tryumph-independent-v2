@@ -55,6 +55,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 import {
   createCreatorCheckout,
+  createQaCreatorCheckout,
   settleCreatorInvoice,
   handleCreatorBillingEvent,
   cancelCreatorMembership,
@@ -64,6 +65,7 @@ import {
 const user = "11111111-1111-4111-8111-111111111111",
   trainer = "22222222-2222-4222-8222-222222222222",
   id = "33333333-3333-4333-8333-333333333333";
+const qaFixture = "93f80000-0000-4000-8000-000000000033";
 const order = {
   id,
   user_id: user,
@@ -128,7 +130,7 @@ function stripe() {
         capabilities: { transfers: "active" },
       }),
     },
-    customers: { create: vi.fn().mockResolvedValue({ id: "cus_member" }) },
+    customers: { create: vi.fn().mockResolvedValue({ id: "cus_member" }), retrieve: vi.fn() },
     prices: { create: vi.fn().mockResolvedValue({ id: "price_month" }) },
     checkout: {
       sessions: {
@@ -506,4 +508,39 @@ describe("server-authoritative recurring membership provider orchestration", () 
       adjustCreatorCharge(provider(s), charge as unknown as Stripe.Charge),
     ).rejects.toThrow("mismatch");
   });
+});
+
+
+it("creates only a test-clock fixture checkout with public sales off and rejects live or unregistered identities", async () => {
+  f.env = {
+    APP_ORIGIN: "https://tryumph-qa.mackenzie-anne-ryan.workers.dev",
+    SUPABASE_URL: "https://nrnivekaxbmkkpvyuwyp.supabase.co",
+    CREATOR_MEMBERSHIPS_ENABLED: "false", STRIPE_EXPECTED_MODE: "test", STRIPE_SECRET_KEY: "sk_test_fixture",
+    STRIPE_AUTO_RECONCILE_TRANSFERS: "false", STRIPE_RECONCILIATION_ENABLED: "false",
+    LIVEKIT_QA_ATTENDANCE_ONLY: "true", QA_MEMBERSHIP_CHECKOUT_ENABLED: "true", QA_MEMBERSHIP_FIXTURE_ID: qaFixture,
+  };
+  f.rows["qa_membership_fixtures"] = {
+    id: qaFixture, buyer: user, trainer, tier: 2, revision: -2, destination: "acct_verified", customer: "cus_member",
+    opens_at: new Date(Date.now()-1000).toISOString(), closes_at: new Date(Date.now()+46*60000).toISOString(),
+  };
+  f.rows["creator_orders"] = { ...order, state: "pending", revision: -2, checkout_id: null, subscription_id: null, qa_fixture_id: qaFixture };
+  f.rpc.mockResolvedValueOnce({ data: [f.rows["creator_orders"]], error: null });
+  const s = stripe();
+  s.customers.retrieve.mockResolvedValue({
+    id: "cus_member", livemode: false, metadata: { creator_user: user }, test_clock: "clock_fixture",
+  });
+  s.checkout.sessions.create.mockResolvedValue({ id: "cs_test_member", url: "https://checkout.stripe.com/test", livemode: false } as never);
+  await expect(createQaCreatorCheckout(user, provider(s))).resolves.toEqual({ url: "https://checkout.stripe.com/test" });
+  expect(f.rpc).toHaveBeenCalledWith("begin_qa_creator_tier_order", { p_fixture: qaFixture, p_user: user, p_trainer: trainer, p_revision: -2, p_tier: 2 });
+  expect(s.checkout.sessions.create).toHaveBeenCalledWith(expect.objectContaining({
+    metadata: expect.objectContaining({ qaFixture, orderId: id }),
+    subscription_data: { metadata: expect.objectContaining({ qaFixture }) },
+  }), { idempotencyKey: `creator-checkout:${id}` });
+  expect(s.customers.create).not.toHaveBeenCalled();
+  f.env["STRIPE_SECRET_KEY"] = "sk_live_fixture";
+  await expect(createQaCreatorCheckout(user,provider(s))).rejects.toThrow("mode");
+  f.env["STRIPE_SECRET_KEY"] = "sk_test_fixture";
+  f.env["APP_ORIGIN"] = "https://tryumphgym.com";
+  await expect(createQaCreatorCheckout(user,provider(s))).rejects.toThrow("closed");
+  expect(s.checkout.sessions.create).toHaveBeenCalledTimes(1);
 });

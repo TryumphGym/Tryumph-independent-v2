@@ -3,6 +3,8 @@ import { finishRecordedClass } from "./lib/recordings.server";
 export default {
   fetch: server.fetch,
   async scheduled() {
+    const { maintainQaRecordingDeadline } = await import("./lib/qa-recording.server");
+    await maintainQaRecordingDeadline().catch(() => console.error("QA room shutdown will retry"));
     const { runMaintenance } = await import("./lib/maintenance.server");
     await runMaintenance();
   },

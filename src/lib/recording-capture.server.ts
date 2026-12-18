@@ -2,7 +2,7 @@ import type { EgressInfo, EncodedFileOutput } from "livekit-server-sdk";
 import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { runtimeEnv } from "./runtime-env.server";
 
-function matchesTrainerRecording(
+export function matchesTrainerRecording(
   recording: EgressInfo,
   roomName: string,
   identity: string,

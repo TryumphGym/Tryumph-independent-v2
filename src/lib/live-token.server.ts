@@ -7,12 +7,17 @@ import {
 import { authorizeLiveRoom } from "./live-access.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { classroomCamerasEnabled } from "./classroom-camera.server";
+import { QA_RECORDING_ROOM } from "./qa-recording-room";
 import { classroomChatEnabled } from "./live-class-chat.server";
 export async function issueLiveRoomToken(
   userId: string,
   room: string,
   name: string,
 ) {
+  if (room === QA_RECORDING_ROOM) {
+    const { issueQaRecordingToken } = await import("./qa-recording.server");
+    return issueQaRecordingToken(userId, name);
+  }
   const qa = usesQaLiveKitIsolation();
   const scoped = qa ? qaSandboxPaymentRoom(room, userId) : null;
   if (qa && !scoped)
