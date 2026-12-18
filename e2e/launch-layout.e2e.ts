@@ -106,7 +106,8 @@ for (const [role, paths] of Object.entries(rolePaths)) {
             author_scopes: role === "trainer" ? ["fitness_education"] : [], items: [] });
         case "/rest/v1/trainer_insurance_evidence": {
           if (role !== "trainer") return reply([]);
-          if (++insuranceReads === 1) return route.fulfill({ headers, status: 503, json: { message: "Synthetic read failure" } });
+          // PostgREST retries 503 internally. Use an error returned to the screen.
+          if (++insuranceReads === 1) return route.fulfill({ headers, status: 500, json: { message: "Synthetic read failure" } });
           return reply([{
             id: userId, issuer: "Synthetic insurance evidence", expires_on: "2099-01-01",
             status: "rejected", review_note: "Please supply the updated synthetic document.",

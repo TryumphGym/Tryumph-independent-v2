@@ -59,3 +59,18 @@ it("requires the isolated QA owner and verified admin role before reading parity
   await expect(getStripeConnectParity(request)).rejects.toThrow("isolated QA");
   expect(mock.privileged).toHaveBeenCalledTimes(1);
 });
+
+it("requires the designated active founder for Spotlight pricing and eligibility without touching commerce", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
+  const other = "different-admin";
+  for (const action of [updateSpotlightTestPackage, reviewSpotlightDraft]) {
+    await expect(action({ context: { userId: other, supabase: { rpc } }, data: { owner: other } } as never))
+      .rejects.toThrow("Founder-only access");
+  }
+  expect(rpc).not.toHaveBeenCalled();
+  rpc.mockImplementation(async (name: string) => ({ data: name === "has_role", error: null }));
+  await expect(reviewSpotlightDraft({ context: { userId: owner, supabase: { rpc } }, data: { owner } } as never))
+    .rejects.toThrow("Founder-only access");
+  expect(rpc).toHaveBeenCalledWith("account_can_act", { p_id: owner, p_content: false });
+  expect(mock.privileged).not.toHaveBeenCalled();
+});
