@@ -32,9 +32,9 @@ async function as(user: string | null, sql: string, args: unknown[] = []) {
   await db.exec("SAVEPOINT actor");
   try {
     await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [
-      user ?? "",
+      user === "service_role" ? "" : user ?? "",
     ]);
-    await db.exec(user ? "SET ROLE authenticated" : "SET ROLE anon");
+    await db.exec(user === "service_role" ? "SET ROLE service_role" : user ? "SET ROLE authenticated" : "SET ROLE anon");
     const r = await db.query<Record<string, unknown>>(sql, args);
     await db.exec("RESET ROLE;RELEASE SAVEPOINT actor");
     return r.rows;
@@ -1246,7 +1246,8 @@ it("restricts Spotlight workout drafts to currently discoverable owned content a
  await expect(as(trainer,"SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['postpartum'])",[trainer,video,pkg])).rejects.toThrow(/eligible/);
  await expect(as(admin,"UPDATE spotlight_campaigns SET budget_cents=999 WHERE id=$1",[draft])).rejects.toThrow(/permission denied/);
  const revision=(await q("SELECT updated_at::text AS revision FROM spotlight_campaigns WHERE id=$1",[draft]))[0]!["revision"];
- await as(admin,"UPDATE spotlight_campaigns SET admin_eligible=true WHERE id=$1",[draft]);
+ await expect(as(admin,"UPDATE spotlight_campaigns SET admin_eligible=true WHERE id=$1",[draft])).rejects.toThrow(/permission denied/);
+ expect(await as("service_role","UPDATE spotlight_campaigns SET admin_eligible=true WHERE id=$1 AND status='draft' AND updated_at=$2 RETURNING id",[draft,revision])).toEqual([{id:draft}]);
  const freshRevision=(await q("SELECT updated_at::text AS revision FROM spotlight_campaigns WHERE id=$1",[draft]))[0]!["revision"];
  const write="SELECT save_spotlight_draft_for_account($1,'workout',$2,$3,500,ARRAY['strength'],$4,$5,$6)";
  await expect(as(trainer,write,[trainer,video,pkg,draft,false,revision])).rejects.toThrow(/Draft changed/);
