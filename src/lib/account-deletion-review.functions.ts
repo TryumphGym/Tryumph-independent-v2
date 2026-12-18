@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -95,4 +96,24 @@ export const reviewAccountDeletion = createServerFn({ method: "POST" })
         "Unable to save review status. Refresh the case and retry.",
       );
     return result.data;
+  });
+
+export const previewAccountDeletionInventory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ owner: z.uuid(), id: z.uuid(), revision: z.number().int().nonnegative() }))
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { requireFounderAccess } = await import("./founder-access.server");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await (supabaseAdmin as unknown as SupabaseClient).rpc("preview_deletion_case_inventory", {
+      p_actor: context.userId, p_case: data.id, p_revision: data.revision,
+    });
+    if (result.error) throw new Error("The case inventory could not be confirmed");
+    const count = z.number().int().safe().nonnegative();
+    return z.object({
+      linked: z.boolean(), onHold: z.boolean(), fitnessGoals: count, progressEntries: count,
+      manualWorkouts: count, knownPrivateObjects: count, authoredPosts: count, ownedTrybes: count,
+      privateBookings: count, classPaymentReferences: count,
+    }).parse(result.data);
   });

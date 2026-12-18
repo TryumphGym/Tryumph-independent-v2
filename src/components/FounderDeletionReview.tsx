@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useUserId } from "@/lib/community";
 import {
   listAccountDeletionReviews,
+  previewAccountDeletionInventory,
   reviewAccountDeletion,
 } from "@/lib/account-deletion-review.functions";
 
@@ -25,9 +26,11 @@ type Case = Awaited<
 
 function ReviewCard({
   item,
+  owner,
   refresh,
 }: {
   item: Case;
+  owner: string;
   refresh: () => Promise<unknown>;
 }) {
   const [reason, setReason] = useState<HoldReason | "">("");
@@ -104,8 +107,45 @@ function ReviewCard({
         </div>
       )}
       {error && <p role="alert">{error}</p>}
+      <CaseInventory owner={owner} item={item} />
     </article>
   );
+}
+
+function CaseInventory({ owner, item }: { owner: string; item: Case }) {
+  const [open, setOpen] = useState(false);
+  const inventory = useQuery({
+    queryKey: ["founder-deletion-inventory", owner, item.case_id, item.review_revision],
+    enabled: open, retry: false, gcTime: 0,
+    queryFn: () => previewAccountDeletionInventory({
+      data: { owner, id: item.case_id, revision: item.review_revision },
+    }),
+  });
+  const data = inventory.isSuccess ? inventory.data : undefined;
+  return <details className="rounded border p-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer font-medium">Preview linked records</summary>
+    {open && <>
+      <p className="mt-2">Read-only totals for selected records. Provider copies, backups, holds and full financial or legal disposition require separate review.</p>
+      {inventory.isPending && <p role="status">Checking linked records…</p>}
+      {inventory.isError && <p role="alert">Could not confirm this case inventory.{" "}
+        <button type="button" className="underline" onClick={() => void inventory.refetch()}>Retry inventory</button>
+      </p>}
+      {data && !data.linked && <p>No account linkage is available for this case.</p>}
+      {data?.linked && <>
+        {data.onHold && <p>Case is on hold.</p>}
+        <dl className="grid gap-2 sm:grid-cols-2">
+          <div><dt>Fitness goals</dt><dd>{data.fitnessGoals}</dd></div>
+          <div><dt>Progress entries</dt><dd>{data.progressEntries}</dd></div>
+          <div><dt>Manual workouts</dt><dd>{data.manualWorkouts}</dd></div>
+          <div><dt>Known private files</dt><dd>{data.knownPrivateObjects}</dd></div>
+          <div><dt>Authored posts</dt><dd>{data.authoredPosts}</dd></div>
+          <div><dt>Owned Trybes</dt><dd>{data.ownedTrybes}</dd></div>
+          <div><dt>Private bookings</dt><dd>{data.privateBookings}</dd></div>
+          <div><dt>Class payment references</dt><dd>{data.classPaymentReferences}</dd></div>
+        </dl>
+      </>}
+    </>}
+  </details>;
 }
 
 function ReviewQueue({ userId }: { userId: string }) {
@@ -174,6 +214,7 @@ function ReviewQueue({ userId }: { userId: string }) {
               <ReviewCard
                 key={`${item.case_id}:${item.review_revision}`}
                 item={item}
+                owner={userId}
                 refresh={queue.refetch}
               />
             ))}

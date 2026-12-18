@@ -83,7 +83,7 @@ function ClassManagerForOwner({owner}:{owner:string}) {
     saving.current = true;
     setBusyClass(true);
     try {
-      await manageClass({
+      const result = await manageClass({
         data: {
           id,
           owner,
@@ -95,11 +95,10 @@ function ClassManagerForOwner({owner}:{owner:string}) {
       });
       await load();
       if (!mounted.current) return;
-      toast.success(
-        action === "cancel"
-          ? "Class cancelled; paid bookings are queued for refund"
-          : "Class updated",
-      );
+      const message = action === "cancel"
+        ? "Class cancelled. Any eligible refunds are queued."
+        : action === "end" ? "Class ended." : "Class updated.";
+      toast.success(result.roomShutdownPending ? message + " Room closure is pending." : message);
     } catch (error) {
       if (!mounted.current) return;
       toast.error(

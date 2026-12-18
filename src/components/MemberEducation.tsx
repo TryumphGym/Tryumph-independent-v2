@@ -41,10 +41,31 @@ function Sources({ urls }: { urls: string[] }) {
   );
 }
 
-export function MemberEducation({ userId }: { userId: string }) {
+const topicsByGoal: Partial<Record<string, Topic>> = {
+  "Lose weight": "weight_patterns",
+  "Build muscle & tone": "strength",
+  "Build strength": "strength",
+  "Strengthen core": "core_observations",
+  "Build a habit": "consistency",
+  "Functional fitness": "non_scale_progress",
+  "Endurance": "recovery",
+  "Run a 5K": "recovery",
+  "Run a 10K": "recovery",
+  "Run a half-marathon": "recovery",
+  "Run a marathon": "recovery",
+};
+
+export function MemberEducation({ userId, goals = [] }: { userId: string; goals?: readonly string[] }) {
+  return <MemberEducationForAccount key={userId} userId={userId} goals={goals} />;
+}
+
+function MemberEducationForAccount({ userId, goals }: { userId: string; goals: readonly string[] }) {
   const [topic, setTopic] = useState<Topic | "">("");
+  const suggestions = [...new Set(goals.map((goal) => Object.hasOwn(topicsByGoal, goal) ? topicsByGoal[goal] : undefined))]
+    .filter((item): item is Topic => item !== undefined);
   const query = useQuery({
     queryKey: ["member-education", userId, topic],
+    retry: false,
     enabled: topic !== "",
     gcTime: 0,
     queryFn: async ({ signal }) => {
@@ -61,6 +82,13 @@ export function MemberEducation({ userId }: { userId: string }) {
       aria-label="Learn about fitness progress"
     >
       <h2 className="text-lg font-semibold">Learn about fitness progress</h2>
+      {suggestions.length > 0 && <div className="space-y-2">
+        <p className="text-sm">Topics related to your saved goals</p>
+        <div className="flex flex-wrap gap-2">{suggestions.map((suggestion) => (
+          <button type="button" className="btn btn-outline" key={suggestion}
+            aria-pressed={topic === suggestion} onClick={() => setTopic(suggestion)}>{topics[suggestion]}</button>
+        ))}</div>
+      </div>}
       <label className="block">
         Choose a topic
         <select
@@ -75,19 +103,16 @@ export function MemberEducation({ userId }: { userId: string }) {
         </select>
       </label>
       {topic && query.isPending && <p role="status">Loading resources…</p>}
-      {query.isError && (
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={() => void query.refetch()}
-        >
+      {query.isError && <div className="space-y-2">
+        <p role="alert">Could not load reviewed resources.</p>
+        <button type="button" className="btn btn-outline" onClick={() => void query.refetch()}>
           Retry resources
         </button>
+      </div>}
+      {query.isSuccess && query.data.length === 0 && (
+        <p role="status">No reviewed resources are available for this topic yet.</p>
       )}
-      {query.data?.length === 0 && (
-        <p>No reviewed resources are available for this topic yet.</p>
-      )}
-      {query.data?.map((article) => (
+      {query.isSuccess && query.data.map((article) => (
         <article key={article.id} className="space-y-2 rounded border p-3">
           <h3 className="font-semibold">{article.title}</h3>
           <p className="whitespace-pre-wrap break-words">{article.body}</p>

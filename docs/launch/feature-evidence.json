@@ -694,7 +694,7 @@
     "implementation": "Partially implemented",
     "frontend": "Partial",
     "backend": "Partial",
-    "local": "Locally verified in part A repeatable isolated PostgreSQL restore test checks private data, retained RLS and bucket privacy in a separate copy. Offline manifest checker verifies migration hashes, private bytes and metadata, access probes and a financial digest in synthetic fixtures.",
+    "local": "Locally verified in part A repeatable isolated PostgreSQL restore test checks private data, retained RLS and bucket privacy in a separate copy. Offline manifest checker verifies migration hashes, private bytes and metadata, access probes and a financial digest in synthetic fixtures. The offline verifier can independently stream both synthetic object exports and compare byte lengths and SHA-256 hashes. Tests reject equal-length tampering.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approve and perform the hosted database and private Storage restore drill on an independently validated target. Verify daily backup and expiration evidence."
@@ -1144,7 +1144,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account request and receipt plus Founder HQ review and holds",
     "backend": "Actor-bound intake and audited, revision-safe review actions",
-    "local": "Locally verified An acknowledged or ambiguously completed request can recover an owner-bound receipt after a failed status read, without another submission. Two component regressions cover both paths.",
+    "local": "Locally verified An acknowledged or ambiguously completed request can recover an owner-bound receipt after a failed status read, without another submission. Two component regressions cover both paths. Founder HQ can load a read-only revision-bound inventory for a selected case. Local database tests verify account isolation, selected record counts, minimized output and no data removal.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Desktop intake/replay, founder hold, privacy and outsider checks passed. Mobile verified resume and updated owner status. Exact synthetic fixtures removed. Destructive fulfillment and policy approval remain open."
@@ -2905,7 +2905,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared shell exposes a skip link, labeled navigation and expanded state on its mobile menu. On Demand names the media region and offers a retry after native media failure.",
     "backend": "Approved catalog projects accessibility-related metadata",
-    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry. Studio's ordered-program controls identify the selected record and name reorder actions by workout. Trainer, member and admin deep links have local keyboard coverage. The launch screen form audit added names to account, credential, sponsor and safety controls. Signup exposes its selected role, and desktop and mobile Chromium exercise signup and verified password recovery by accessible name. Full assistive-technology acceptance remains pending. Added a single main landmark and focused heading on the missing-route page, a verified browser accessibility-tree snapshot, named wallet actions, focus on credential renewal, and persistent alert/status semantics. Focused desktop/mobile keyboard, role-tree and contrast checks passed. Added named, keyboard-operable trainer insurance, independent review and scoped trainer educational author controls.",
+    "local": "Focused desktop and mobile keyboard checks and player regression tests passed. Forced-colors focus, selected controls and gradient fallbacks verified in desktop and mobile Chromium. Live classrooms announce reconnect, keep Leave room available, expose a sign-in action for guests, and preserve retry without reissuing a token mid-reconnect. Trybe and trainer conversations identify the selected contact, expose a named keyboard-scrollable thread, and offer a keyboard-operable retry. Studio's ordered-program controls identify the selected record and name reorder actions by workout. Trainer, member and admin deep links have local keyboard coverage. The launch screen form audit added names to account, credential, sponsor and safety controls. Signup exposes its selected role, and desktop and mobile Chromium exercise signup and verified password recovery by accessible name. Full assistive-technology acceptance remains pending. Added a single main landmark and focused heading on the missing-route page, a verified browser accessibility-tree snapshot, named wallet actions, focus on credential renewal, and persistent alert/status semantics. Focused desktop/mobile keyboard, role-tree and contrast checks passed. Added named, keyboard-operable trainer insurance, independent review and scoped trainer educational author controls. The new qualification and insurance recovery controls expose accessible field names, statuses, confirmed revocation and keyboard-operable retry. Physical device screen-reader testing remains open.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete independent screen-reader journeys with the release configuration on representative desktop and mobile devices, including provider-dependent controls. Browser accessibility-tree checks are locally verified."
@@ -6045,7 +6045,7 @@
     "implementation": "Partially implemented",
     "frontend": "Account has a member-controlled education topic browser. Admin has draft, review and publication controls.",
     "backend": "0117 requires independent qualification-scoped review and a separate publisher. No educational content seeded.",
-    "local": "Isolated education lifecycle and authorization regression Reviewer workspace rejects malformed responses, retries without closing the Approvals route, and clears drafts on account switch. Migration 0228 verifies qualified trainer submission, independent review, separate publication and revocation.",
+    "local": "Isolated education lifecycle and authorization regression Reviewer workspace rejects malformed responses, retries without closing the Approvals route, and clears drafts on account switch. Migration 0228 verifies qualified trainer submission, independent review, separate publication and revocation. Member Account offers goal-related topic shortcuts using saved goal labels client-side, then requests only the selected topic. Founder HQ can record and revoke verified trainer/reviewer qualifications through a private, audited desk. Local tests cover scope, replay, role and account-switch isolation.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Supply approved real content and verify goal-context visibility and withdrawal with qualified authors and reviewers."
@@ -7095,7 +7095,7 @@
     "implementation": "Partially implemented",
     "frontend": "Spotlight displays planning configuration and campaign drafts.",
     "backend": "Paid checkout/fulfillment is not active.",
-    "local": "Source reviewed The existing complimentary scheduling path is explicitly labeled separately from paid packages.",
+    "local": "Source reviewed The existing complimentary scheduling path is explicitly labeled separately from paid packages. Founder-only package configuration now also rejects direct authenticated database updates. Ordinary moderators retain eligibility review without price, inventory or scheduling controls.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Approve commercial terms and prove paid net allocation, refunds and idempotency with no trainer earnings or transfers."
@@ -7235,7 +7235,7 @@
     "implementation": "Partially implemented",
     "frontend": "Member education offers these topics for voluntary browsing.",
     "backend": "0117 requires independent scoped approval and source links.",
-    "local": "Source reviewed Migration 0228 exercises current fitness and clinical scope attestations and denies self-review and self-publication for trainer submissions.",
+    "local": "Source reviewed Migration 0228 exercises current fitness and clinical scope attestations and denies self-review and self-publication for trainer submissions. The Founder HQ qualifications desk records independent evidence by role and professional scope. No actual health claims or reviewed copy were added.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Qualified reviewers must approve actual sourced material for the required topics. Obtain separate publication authorization."
@@ -7505,7 +7505,7 @@
     "implementation": "Partially implemented",
     "frontend": "Shared LiveKit project uses QA prefix, synthetic attendance-only room and disabled media controls. During reconnect the classroom stays mounted, announces reconnecting, pauses camera and microphone actions, and suspends sponsorships until the connection is confirmed.",
     "backend": "Signature plus room namespace verified before QA ledger; attendance-only mode bypasses payments, recording and production room events. Token and capture requests are bound to the active expected account and checkout or capture gates remain independent.",
-    "local": "qa-livekit.server.test.ts, live token isolation and current LiveKit QA evidence. Modelled LiveKit provider and browser component tests verify reconnect without a second token request, stale account denial, and the normal retry flow.",
+    "local": "qa-livekit.server.test.ts, live token isolation and current LiveKit QA evidence. Modelled LiveKit provider and browser component tests verify reconnect without a second token request, stale account denial, and the normal retry flow. Class cancellation or end now survives provider shutdown failures. The confirmed class outcome is distinct from pending room closure, and retry avoids duplicate refund dispatch. Mock tests exercise authorization and recovery with the QA isolation guard intact.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
     "remaining": "Separate approval for private and paid live matrix plus trainer-only recording; use existing project within credit allowance."
@@ -7603,9 +7603,9 @@
   "Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it": {
     "origin": "Existing",
     "implementation": "Partially implemented",
-    "frontend": "Private Trainer Studio submission and renewal reminders with an independent administrator review queue.",
+    "frontend": "Private trainer evidence submission, short-lived evidence download, review feedback and renewal reminders with independent administrator review.",
     "backend": "Migration 0230 uses the existing private certificate bucket and preserves current trainer eligibility.",
-    "local": "Trainer eligibility source and external terms/waiver review packet. Migration 0230 tests private object authorization, role separation, idempotency, expiry checks and unchanged eligibility.",
+    "local": "Trainer eligibility source and external terms/waiver review packet. Migration 0230 tests private object authorization, role separation, idempotency, expiry checks and unchanged eligibility. Trainer Studio displays private review feedback and offers a short-lived, authenticated evidence download. Administrator rejection requires visible feedback. Database tests verify independent review, outsider denial and unchanged eligibility.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Obtain qualified insurance and legal review of coverage, affordability, jurisdictions, evidence, exceptions and effective date. Verify the workflow in QA before approving any enforcement."
@@ -7975,7 +7975,7 @@
     "implementation": "Partially implemented",
     "frontend": "Existing product areas expose working subflows, but gated and partial features remain.",
     "backend": "Provider, financial, education and moderation wiring has separate readiness statuses.",
-    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder. Added usable scoped trainer author and insurance workflows, and a read-only Founder HQ retention report. Desktop and mobile Chromium verified independent Founder HQ sponsorship desk rendering without duplicate account keys.",
+    "local": "Source reviewed Missing routes and unavailable program/trainer details now present complete screens with headings and a return path. Wallet, credentials and Founder review screens have ready, failure and retry coverage. The About page presents founder information without a pending image placeholder. Added usable scoped trainer author and insurance workflows, and a read-only Founder HQ retention report. Desktop and mobile Chromium verified independent Founder HQ sponsorship desk rendering without duplicate account keys. Integrated Founder HQ qualification and deletion inventory workspaces, member goal-topic navigation, scoped trainer insurance feedback, and trainer class closure pending-state recovery.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
     "remaining": "Complete hosted cross-role route acceptance and unresolved paid Spotlight, recordings, media, educational and account-deletion product flows. Existing gates intentionally hold these release paths closed."

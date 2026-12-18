@@ -1,16 +1,17 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadTrainerInsuranceEvidence } from "@/lib/trainer-insurance.functions";
 import { AdminQueueStatus } from "./AdminQueueStatus";
 
 const evidence = z.array(z.object({
   id: z.uuid(),
   issuer: z.string(),
   expires_on: z.iso.date(),
-  document_path: z.string(),
   status: z.enum(["pending", "verified", "rejected"]),
+  review_note: z.string().optional(),
 }));
 const db = supabase as unknown as SupabaseClient;
 const bucket = "trainer-certificates";
@@ -28,14 +29,17 @@ function InsuranceDesk({ owner, review }: { owner: string; review: boolean }) {
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const preview = useRef<Window | null>(null);
+  useEffect(() => () => { preview.current?.close(); }, []);
+  const [notes, setNotes] = useState<Record<string, string>>({});
   // Keep the exact uploaded path across an interrupted registration response.
   const pending = useRef<{ file: File; path: string } | null>(null);
   const entries = useQuery({
     queryKey: ["trainer-insurance-evidence", owner, review],
-    retry: false, gcTime: 0,
+    retry: false, gcTime: 0, refetchOnWindowFocus: false,
     queryFn: async ({ signal }) => {
       const query = db.from("trainer_insurance_evidence")
-        .select("id,issuer,expires_on,document_path,status");
+        .select("id,issuer,expires_on,status,review_note");
       const result = await (review ? query.eq("status", "pending") : query.eq("trainer_id", owner))
         .order("submitted_at", { ascending: false }).limit(50).abortSignal(signal);
       if (result.error) throw result.error;
@@ -97,32 +101,55 @@ function InsuranceDesk({ owner, review }: { owner: string; review: boolean }) {
           <p>{row.issuer} · {row.status} · Expires {row.expires_on}</p>
           {!review && row.status === "verified" && remaining < 30 &&
             <p>{remaining < 0 ? "Coverage date passed. Submit updated evidence." : "Renewal is due within 30 days."}</p>}
-          {review && <div className="flex flex-wrap gap-2">
+          {row.review_note && <p className="whitespace-pre-wrap">Reviewer feedback: {row.review_note}</p>}
+          <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-outline" disabled={busy}
               onClick={async () => {
                 if (lock.current) return;
+                const tab = window.open("", "_blank");
+                if (!tab) {
+                  setFeedback({ error: true, text: "Allow a new tab to open the private document." });
+                  return;
+                }
+                tab.opener = null;
+                preview.current?.close();
+                preview.current = tab;
                 lock.current = true;
                 setBusy(true);
                 try {
                   const auth = await supabase.auth.getUser();
                   if (auth.error || auth.data.user?.id !== owner) throw new Error("Account changed");
-                  const grant = await supabase.storage.from(bucket).createSignedUrl(row.document_path, 60);
-                  if (grant.error || !grant.data?.signedUrl) throw new Error("Evidence unavailable");
-                  window.open(grant.data.signedUrl, "_blank", "noopener,noreferrer");
+                  const grant = await downloadTrainerInsuranceEvidence({ data: { owner, id: row.id } });
+                  if (tab.closed) throw new Error("Evidence unavailable");
+                  const stillAuthorized = await supabase.auth.getUser();
+                  if (stillAuthorized.error || stillAuthorized.data.user?.id !== owner || tab.closed)
+                    throw new Error("Account changed");
+                  tab.location.replace(grant);
                 } catch {
+                  tab.close();
                   setFeedback({ error: true, text: "Could not open the private document. Review your session and try again." });
                 } finally {
                   lock.current = false;
                   setBusy(false);
                 }
-              }}>Open private evidence</button>
-            {([true, false] as const).map((approve) => <button key={String(approve)} type="button"
-              className="btn btn-outline" disabled={busy || (approve && remaining < 0)}
-              onClick={() => void action(async () => {
-                const result = await db.rpc("review_trainer_insurance_evidence", { p_owner: owner, p_id: row.id, p_approved: approve });
-                if (result.error) throw result.error;
-              }, approve ? "Evidence verified." : "Evidence rejected.")}>{approve ? "Verify evidence" : "Reject evidence"}</button>)}
-          </div>}
+              }}>Download private evidence</button>
+          </div>
+          {review && <fieldset className="space-y-2" disabled={busy}>
+            <label className="block">Feedback for the trainer
+              <textarea className="field block" maxLength={1000} value={notes[row.id] ?? ""}
+                onChange={(event) => setNotes((current) => ({ ...current, [row.id]: event.target.value }))} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {([true, false] as const).map((approve) => <button key={String(approve)} type="button"
+                className="btn btn-outline" disabled={approve ? remaining < 0 : !(notes[row.id] ?? "").trim()}
+                onClick={() => void action(async () => {
+                  const result = await db.rpc("review_trainer_insurance_evidence_with_feedback", {
+                    p_owner: owner, p_id: row.id, p_approved: approve, p_note: (notes[row.id] ?? "").trim(),
+                  });
+                  if (result.error) throw result.error;
+                }, approve ? "Evidence verified." : "Evidence rejected.")}>{approve ? "Verify evidence" : "Reject evidence"}</button>)}
+            </div>
+          </fieldset>}
         </article>;
       })}
       {!review && <form onSubmit={submit}>

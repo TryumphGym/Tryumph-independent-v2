@@ -65,6 +65,7 @@ for (const [role, paths] of Object.entries(rolePaths)) {
   test(`launch routes fit narrow, tablet and desktop widths for ${role}`, async ({ page, context, baseURL }) => {
     test.setTimeout(240_000);
     let validBounds = false;
+    let insuranceReads = 0;
     const duplicateKeys: string[] = [];
     if (role === "admin") page.on("console", (message) => {
       if (message.type() === "error" && message.text().includes("two children with the same key")) {
@@ -103,7 +104,14 @@ for (const [role, paths] of Object.entries(rolePaths)) {
         case "/rest/v1/rpc/read_member_education_desk":
           return reply({ editor: role === "admin", reviewer: false,
             author_scopes: role === "trainer" ? ["fitness_education"] : [], items: [] });
-        case "/rest/v1/trainer_insurance_evidence": return reply([]);
+        case "/rest/v1/trainer_insurance_evidence": {
+          if (role !== "trainer") return reply([]);
+          if (++insuranceReads === 1) return route.fulfill({ headers, status: 503, json: { message: "Synthetic read failure" } });
+          return reply([{
+            id: userId, issuer: "Synthetic insurance evidence", expires_on: "2099-01-01",
+            status: "rejected", review_note: "Please supply the updated synthetic document.",
+          }]);
+        }
         case "/rest/v1/rpc/has_role": return reply(role === "admin");
         case "/rest/v1/rpc/trainer_is_eligible": return reply(role === "trainer");
         case "/rest/v1/certifications":
@@ -131,7 +139,11 @@ for (const [role, paths] of Object.entries(rolePaths)) {
         if (path.includes("view=credentials")) {
           await page.getByText("Professional liability insurance", { exact: true }).press("Enter");
           const insurance = page.getByRole("region", { name: "My insurance evidence" });
-          await expect(insurance.getByText("No insurance evidence submitted yet.")).toBeVisible();
+          await expect(insurance.getByRole("alert")).toContainText("Could not load insurance evidence");
+          await expect(insurance.getByRole("button", { name: "Download private evidence" })).toHaveCount(0);
+          await insurance.getByRole("button", { name: "Retry insurance evidence" }).press("Enter");
+          await expect(insurance.getByText(/Please supply the updated synthetic document/)).toBeVisible();
+          await expect(insurance.getByRole("button", { name: "Download private evidence" })).toBeEnabled();
           await expect(insurance.getByLabel("Private policy document")).toBeVisible();
         }
         if (path.includes("section=tryumph-school")) {

@@ -701,7 +701,7 @@ function SignedInAccount() {
             <MemberProgressHistory userId={s.accountId} units={units} />
             <MemberCoreObservations userId={s.accountId} />
             <MemberProgressPhotos userId={s.accountId} />
-            <MemberEducation userId={s.accountId} />
+            <MemberEducation userId={s.accountId} goals={s.extra.goals} />
           </div>
           <div id="fitness-calendar" tabIndex={-1} className="scroll-mt-24">
             <MemberFitnessCalendar userId={s.accountId} />

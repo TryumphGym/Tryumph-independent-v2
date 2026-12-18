@@ -1,7 +1,7 @@
 import { describeError } from "./runtime-reporting";
 import { usesQaLiveKitIsolation } from "./qa-livekit.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { stopRecordedClass } from "./recording-control.server";
+import { completeClassShutdown } from "./recording-control.server";
 import { processRefundJobs } from "./refunds.server";
 import { runtimeEnv } from "./runtime-env.server";
 export async function runMaintenance() {
@@ -135,13 +135,13 @@ async function closeRooms() {
       .select("trainer_id")
       .eq("id", job.session_id)
       .single();
-    if (session.error) throw session.error;
-    await stopRecordedClass(job.session_id, session.data.trainer_id);
-    const saved = await supabaseAdmin
-      .from("room_shutdown_jobs")
-      .update({ completed_at: new Date().toISOString() })
-      .eq("session_id", job.session_id);
-    if (saved.error) throw saved.error;
+    if (session.error) {
+      console.error("Could not read queued class shutdown", describeError(session.error));
+      continue;
+    }
+    await completeClassShutdown(job.session_id, session.data.trainer_id).catch((error) => {
+      console.error("Class shutdown remains queued", describeError(error));
+    });
   }
 }
 

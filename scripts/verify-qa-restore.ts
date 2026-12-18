@@ -1,5 +1,7 @@
-import { isAbsolute, resolve } from "node:path";
-import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { constants } from "node:fs";
+import { open, readFile, realpath } from "node:fs/promises";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
@@ -66,8 +68,38 @@ export function verifyQaRestoreManifest(
   return { migrations: sourceMigrations.length, privateObjects: expectedObjects.size };
 }
 
+export async function verifyQaRestoreFiles(manifest: unknown, objectRoot: string) {
+  const parsed = index.passthrough().safeParse(manifest);
+  if (!parsed.success || !isAbsolute(objectRoot)) throw new Error("Invalid private object manifest or root");
+  try {
+    const root = await realpath(objectRoot);
+    for (const object of parsed.data.objects) {
+      const parts = [object.bucket, ...object.key.split("/")];
+      if (parts.some((part) => !part || part === "." || part === ".." || /[\\/]/.test(part)))
+        throw new Error("Invalid object path");
+      const target = await realpath(resolve(root, ...parts));
+      const inside = relative(root, target);
+      if (!inside || inside === ".." || inside.startsWith(".." + sep) || isAbsolute(inside))
+        throw new Error("Object outside supplied root");
+      const handle = await open(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      try {
+        const stat = await handle.stat();
+        if (!stat.isFile() || stat.size !== object.bytes) throw new Error("Unexpected private object size");
+        const hash = createHash("sha256");
+        for await (const chunk of handle.createReadStream({ autoClose: false })) hash.update(chunk);
+        if (hash.digest("hex") !== object.sha256) throw new Error("Unexpected private object hash");
+      } finally {
+        await handle.close();
+      }
+    }
+  } catch {
+    // An operator report never contains private path names or raw file bytes.
+    throw new Error("Private object verification failed");
+  }
+}
+
 async function main() {
-  const [source, target, expectedQaRef, expectedRestoreRef] = process.argv.slice(2);
+  const [source, target, expectedQaRef, expectedRestoreRef, sourceRoot, restoreRoot, ...extra] = process.argv.slice(2);
   if (!source || !target || !expectedQaRef || !expectedRestoreRef || !isAbsolute(source) || !isAbsolute(target)) {
     throw new Error("Pass two absolute local manifest paths, followed by approved QA and disposable target references");
   }
@@ -77,7 +109,17 @@ async function main() {
   } catch {
     throw new Error("Could not read the two local manifest files");
   }
-  process.stdout.write(JSON.stringify(verifyQaRestoreManifest(inputs[0], inputs[1], expectedQaRef, expectedRestoreRef)) + "\n");
+  if (extra.length || Boolean(sourceRoot) !== Boolean(restoreRoot))
+    throw new Error("Supply both absolute private object roots or neither");
+  const summary = verifyQaRestoreManifest(inputs[0], inputs[1], expectedQaRef, expectedRestoreRef);
+  if (sourceRoot && restoreRoot) {
+    const roots = await Promise.all([realpath(sourceRoot), realpath(restoreRoot)]).catch(() => {
+      throw new Error("Could not resolve the two private object roots");
+    });
+    if (roots[0] === roots[1]) throw new Error("Source and restore object roots must be separate");
+    await Promise.all([verifyQaRestoreFiles(inputs[0], sourceRoot), verifyQaRestoreFiles(inputs[1], restoreRoot)]);
+  }
+  process.stdout.write(JSON.stringify({ ...summary, objectBytesVerified: !!sourceRoot }) + "\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

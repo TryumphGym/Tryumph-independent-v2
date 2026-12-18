@@ -1,4 +1,4 @@
-import { reviewSpotlightDraft, updateSpotlightTestPackage } from "@/lib/spotlight-placement.functions";
+import { canManageSpotlightPackages, reviewSpotlightDraft, updateSpotlightTestPackage } from "@/lib/spotlight-placement.functions";
 import { SpotlightCampaignDelivery } from "./SpotlightPlacement";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -305,6 +305,7 @@ export function SpotlightAdmin() {
 }
 
 function SpotlightAdminForAccount({ owner }: { owner: string }) {
+  const [canManage, setCanManage] = useState(false);
   const [placementCampaign, setPlacementCampaign] = useState<string>();
   const [items, setItems] = useState<Tables<"spotlight_packages">[]>([]),
     [campaigns, setCampaigns] = useState<Tables<"spotlight_campaigns">[]>([]),
@@ -316,7 +317,7 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
     setLoading(true);
     setError("");
     try {
-      const [p, c] = await Promise.all([
+      const [p, c, manager] = await Promise.all([
         supabase.from("spotlight_packages").select("*").order("days"),
         supabase
           .from("spotlight_campaigns")
@@ -324,11 +325,14 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
           .eq("status", "draft")
           .order("created_at", { ascending: false })
           .limit(100),
+        canManageSpotlightPackages({ data: { owner } }),
       ]);
       if (p.error || c.error) throw new Error("Spotlight administration unavailable");
+      setCanManage(manager);
       setItems(p.data ?? []);
       setCampaigns((c.data ?? []).filter(campaign => campaign.status === "draft"));
     } catch {
+      setCanManage(false);
       setItems([]);
       setCampaigns([]);
       setError("Spotlight administration unavailable");
@@ -348,13 +352,14 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
       {loading && <p role="status">Loading Spotlight administration…</p>}
       {error && <p role="alert">{error} <button type="button" className="underline" disabled={busy || loading} onClick={() => void load()}>Retry administration</button></p>}
       {!loading && !error && items.length === 0 && <p role="status">No test packages configured.</p>}
-      {!loading && !error && items.map((p) => (
+      {!loading && !error && !canManage && <p>Only Founder HQ can edit package pricing and inventory.</p>}
+      {!loading && !error && canManage && items.map((p) => (
         <form
           key={`${p.id}:${p.updated_at}`}
           className="flex flex-wrap gap-3 rounded border p-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (lock.current || loading || error) return;
+            if (!canManage || lock.current || loading || error) return;
             lock.current = true;
             setBusy(true);
             const f = new FormData(e.currentTarget);
@@ -470,11 +475,11 @@ function SpotlightAdminForAccount({ owner }: { owner: string }) {
             Save eligibility
           </button>
         </form>
-        <button type="button" className="btn btn-outline" aria-expanded={placementCampaign === c.id}
+        {canManage && <button type="button" className="btn btn-outline" aria-expanded={placementCampaign === c.id}
           onClick={() => setPlacementCampaign(placementCampaign === c.id ? undefined : c.id)}>
           {placementCampaign === c.id ? "Hide placement" : "Manage placement"}
-        </button>
-        {placementCampaign === c.id && <SpotlightCampaignDelivery owner={owner}
+        </button>}
+        {canManage && placementCampaign === c.id && <SpotlightCampaignDelivery owner={owner}
           campaignId={c.id} reviewedAt={c.updated_at} founder eligible={c.admin_eligible} />}
         </div>
       ))}

@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SpotlightAdmin, TryumphSpotlight } from "./TryumphSpotlight";
 import { toast } from "sonner";
 
-const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn(),write:vi.fn(), review:vi.fn(), update:vi.fn()}));
+const api=vi.hoisted(()=>({read:vi.fn(),rpc:vi.fn(),write:vi.fn(), review:vi.fn(), update:vi.fn(), manager:vi.fn()}));
 vi.mock("@/lib/community",()=>({useUserId:()=>"owner"}));
 vi.mock("@/lib/spotlight-placement.functions", async (original) => ({
   ...(await original<typeof import("@/lib/spotlight-placement.functions")>()),
+  canManageSpotlightPackages: api.manager,
   reviewSpotlightDraft: api.review,
   updateSpotlightTestPackage: api.update,
 }));
@@ -31,7 +32,7 @@ const oldDraft={id:"draft",status:"draft",updated_at:"2026-12-01T00:00:00Z",targ
 function data(table:string,packages:unknown[]=[pkg],drafts:unknown[]=[]){
   return {data:table==="spotlight_packages"?packages:table==="spotlight_campaigns"?drafts:[],error:null};
 }
-beforeEach(()=>{api.read.mockReset();api.rpc.mockReset();api.write.mockReset();api.review.mockReset();api.update.mockReset();vi.mocked(toast.error).mockClear();api.rpc.mockResolvedValue({data:"draft",error:null});});
+beforeEach(()=>{api.read.mockReset();api.rpc.mockReset();api.write.mockReset();api.review.mockReset();api.update.mockReset();api.manager.mockReset().mockResolvedValue(true);vi.mocked(toast.error).mockClear();api.rpc.mockResolvedValue({data:"draft",error:null});});
 
 describe("Spotlight draft recovery",()=>{
   it("does not permit saving when no packages exist",async()=>{
@@ -132,4 +133,15 @@ it("does not review a cancelled campaign and rejects a stale draft update",async
  expect(await screen.findByText("No campaigns awaiting review.")).toBeInTheDocument();
  expect(toast.error).toHaveBeenCalledWith("Campaign changed or is no longer a draft. Review the refreshed details.");
  expect(api.rpc).not.toHaveBeenCalled();
+});
+
+
+it("keeps moderators able to review draft eligibility without exposing founder price or placement mutation controls", async () => {
+  api.read.mockImplementation((table: string) => data(table, [pkg], [oldDraft]));
+  api.manager.mockResolvedValue(false);
+  render(<SpotlightAdmin />);
+  expect(await screen.findByRole("button", { name: "Save eligibility" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Save test package" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Manage placement" })).toBeNull();
+  expect(api.update).not.toHaveBeenCalled();
 });

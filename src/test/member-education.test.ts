@@ -288,3 +288,27 @@ it("scopes trainer authorship separately from review and holds revoked drafts an
   await expect(publish(editor, queued)).rejects.toThrow("Current trainer authorship qualification");
   expect(await library()).toEqual([]);
 });
+
+it("limits qualification operations to trusted independent administration and audits retries", async () => {
+  const issue = "SELECT manage_education_qualification($1,$2,$3,'attest',$4,NULL,'fitness_education',$5,'2099-01-01') value";
+  const revoke = "SELECT manage_education_qualification($1,$2,'author','revoke',$3,$4,NULL,NULL,NULL) value";
+  const read = "SELECT read_education_qualification_desk($1,$2) value";
+  const request = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const revocation = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const args = [editor, trainer, "author", request, "Synthetic verified record"];
+  await expect(withRole(editor, issue, args)).rejects.toThrow(/permission denied/i);
+  await expect(withRole("service_role", issue, [learner, ...args.slice(1)])).rejects.toThrow(/independent/i);
+  await expect(withRole("service_role", issue, [editor, editor, "reviewer", request, args[4]])).rejects.toThrow(/independent/i);
+  const [first] = await withRole<{ value: string }>("service_role", issue, args);
+  expect(await withRole("service_role", issue, args)).toEqual([first]);
+  await expect(withRole("service_role", issue, [...args.slice(0, 4), "different evidence"])).rejects.toThrow(/matches/i);
+  const [inventory] = await withRole<{ value: { records: { id: string }[] } }>("service_role", read, [editor, trainer]);
+  expect(inventory?.value.records).toMatchObject([{ id: first?.value, kind: "author", revokedAt: null }]);
+  expect(JSON.stringify(inventory)).not.toContain("Synthetic verified record");
+  await expect(withRole(learner, read, [editor, trainer])).rejects.toThrow(/permission denied/i);
+  await expect(withRole("service_role", revoke, [editor, learner, revocation, first?.value])).rejects.toThrow(/unavailable/i);
+  expect(await withRole("service_role", revoke, [editor, trainer, revocation, first?.value])).toEqual([first]);
+  expect(await withRole("service_role", revoke, [editor, trainer, revocation, first?.value])).toEqual([first]);
+  expect((await db.query("SELECT action FROM member_education_qualification_actions ORDER BY action")).rows)
+    .toEqual([{ action: "attest" }, { action: "revoke" }]);
+});

@@ -2,6 +2,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
+const io = vi.hoisted(() => ({ shutdown: vi.fn(), refunds: vi.fn() }));
+vi.mock("./recording-control.server", () => ({ completeClassShutdown: io.shutdown }));
+vi.mock("./refunds.server", () => ({ processRefundJobs: io.refunds }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const builder = {
@@ -25,6 +28,8 @@ const other = "93f80000-0000-4000-8000-000000000003";
 beforeEach(() => {
   database.from.mockReset();
   database.rpc.mockReset();
+  io.shutdown.mockReset();
+  io.refunds.mockReset();
 });
 type Handler = (input: {
   context: { userId: string; supabase: { rpc: ReturnType<typeof vi.fn> } };
@@ -117,4 +122,40 @@ it("combines paid and membership attendance for the rightful trainer without dup
     { id: includedMember, name: "Included name", status: "included with membership", attended: false },
   ]);
   expect(includedFilter).toHaveBeenCalledWith(expect.stringMatching(/^attended_at\.not\.is\.null,hold_until\.gt\./));
+});
+
+it("preserves a confirmed cancellation during a room outage and does not re-dispatch refunds on retry", async () => {
+  let status = "scheduled";
+  const update = vi.fn(({ status: next }: { status: string }) => {
+    const filters: Record<string, string> = {};
+    const builder = {
+      eq: (column: string, value: string) => { filters[column] = value; return builder; },
+      select: () => builder,
+      maybeSingle: async () => {
+        expect(filters).toEqual({ id: sessionId, trainer_id: owner, status });
+        status = next;
+        return { data: { id: sessionId }, error: null };
+      },
+    };
+    return builder;
+  });
+  database.from.mockReturnValue({
+    select: () => ({ eq: () => ({ single: async () => ({
+      data: { trainer_id: owner, status }, error: null,
+    }) }) }),
+    update,
+  });
+  const cancel = manageClass as unknown as (input: {
+    context: { userId: string };
+    data: { id: string; owner: string; action: "cancel" | "end" };
+  }) => Promise<unknown>;
+  io.shutdown.mockRejectedValueOnce(new Error("interrupted")).mockResolvedValueOnce(true);
+  io.refunds.mockResolvedValue({ paused: true });
+  const request = { context: { userId: owner }, data: { owner, id: sessionId, action: "cancel" as const } };
+  await expect(cancel(request)).resolves.toEqual({ ok: true, roomShutdownPending: true });
+  await expect(cancel(request)).resolves.toEqual({ ok: true, roomShutdownPending: false });
+  await expect(cancel({ ...request, data: { ...request.data, action: "end" } })).rejects.toThrow("different final status");
+  expect(update).toHaveBeenCalledExactlyOnceWith({ status: "cancelled" });
+  expect(io.refunds).toHaveBeenCalledTimes(1);
+  expect(io.shutdown).toHaveBeenCalledTimes(2);
 });

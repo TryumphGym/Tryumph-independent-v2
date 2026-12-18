@@ -112,3 +112,41 @@ it("attributes sponsor receipts once, applies the fixed net split and corrects w
   } }]);
   expect((await db.query("SELECT count(*) FROM trainer_earnings")).rows).toEqual(earningsBefore.rows);
 });
+
+it("stores insurance rejection feedback only through independent review and leaves eligibility unchanged", async () => {
+  await db.query("INSERT INTO storage.objects(bucket_id,name) VALUES('trainer-certificates',$1)", [path]);
+  const [item] = await actor(trainer,
+    "SELECT submit_trainer_insurance_evidence($1,'Synthetic insurer',current_date+30,$2) id", [trainer,path]);
+  const id = item?.["id"];
+  const reject = "SELECT review_trainer_insurance_evidence_with_feedback($1,$2,false,$3)";
+  await expect(actor(editor,reject,[editor,id," "])).rejects.toThrow("reason");
+  await expect(actor(trainer,reject,[trainer,id,"Reviewed fixture"])).rejects.toThrow("Administrator");
+  await actor(editor,reject,[editor,id,"  Updated proof required  "]);
+  expect(await actor(trainer,"SELECT status,review_note FROM trainer_insurance_evidence"))
+    .toEqual([{ status: "rejected", review_note: "Updated proof required" }]);
+  expect(await actor(member,"SELECT review_note FROM trainer_insurance_evidence")).toEqual([]);
+  await expect(actor(editor,reject,[editor,id,"Conflicting review"])).rejects.toThrow("pending evidence");
+  expect((await db.query("SELECT trainer_is_eligible($1,false) eligible", [trainer])).rows).toEqual([{ eligible: true }]);
+});
+
+it("limits deletion inventory to the exact case revision and returns counts without changing data", async () => {
+  await db.query("INSERT INTO account_deletion_requests(account_id,case_id) VALUES ($1,$2),($3,$4)", [member,breakId,trainer,slot]);
+  await db.query("INSERT INTO member_workout_log(user_id,id,title) VALUES ($1,$2,'private fixture'),($3,$4,'unrelated fixture')", [member,breakId,trainer,slot]);
+  await db.query("INSERT INTO storage.objects(bucket_id,name) VALUES('trainer-certificates',$1)", [path]);
+  const read = "SELECT preview_deletion_case_inventory($1,$2,$3) value";
+  await expect(actor(editor,read,[editor,breakId,0])).rejects.toThrow(/permission denied/);
+  await expect(actor("service_role",read,[member,breakId,0])).rejects.toThrow("access required");
+  await expect(actor("service_role",read,[editor,breakId,1])).rejects.toThrow("changed");
+  const inventory = await actor("service_role",read,[editor,breakId,0]);
+  expect(inventory).toEqual([{ value: { linked: true, onHold: false, fitnessGoals: 0, progressEntries: 0,
+    manualWorkouts: 1, knownPrivateObjects: 0, authoredPosts: 0, ownedTrybes: 0, privateBookings: 0,
+    classPaymentReferences: 0 } }]);
+  expect(JSON.stringify(inventory)).not.toContain(member);
+  expect(await actor("service_role",read,[editor,slot,0])).toMatchObject([{ value: { knownPrivateObjects: 1 } }]);
+  expect((await db.query("SELECT count(*)::int AS count FROM member_workout_log")).rows).toEqual([{ count: 2 }]);
+});
+
+it("removes direct Spotlight price mutation privileges from all browser admins", async () => {
+  await expect(actor(editor,"UPDATE spotlight_packages SET price_cents=500 WHERE days=7")).rejects.toThrow(/permission denied/);
+  expect(await actor(editor,"SELECT days FROM spotlight_packages WHERE days=7")).toEqual([{ days: 7 }]);
+});

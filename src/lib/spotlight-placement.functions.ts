@@ -136,6 +136,19 @@ export const saveSpotlightPlacement = createServerFn({ method: "POST" })
     return true;
   });
 
+export const canManageSpotlightPackages = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(actor)
+  .handler(async ({ data, context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { runtimeEnv } = await import("./runtime-env.server");
+    if (context.userId !== data.owner || runtimeEnv("PROGRAM_TERMS_OWNER_ID") !== data.owner)
+      return false;
+    const { requireFounderAccess } = await import("./founder-access.server");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
+    return true;
+  });
+
 export const updateSpotlightTestPackage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(actor.extend({
@@ -147,7 +160,10 @@ export const updateSpotlightTestPackage = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     if (data.owner !== context.userId) throw new Error("Account changed");
-    const result = await context.supabase.from("spotlight_packages").update({
+    const { requireFounderAccess } = await import("./founder-access.server");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.from("spotlight_packages").update({
       price_cents: data.priceCents, inventory: data.inventory, available: data.available, updated_at: new Date().toISOString(),
     }).eq("id", data.packageId).eq("updated_at", data.updatedAt).select("id");
     if (result.error || result.data.length !== 1)

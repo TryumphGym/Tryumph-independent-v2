@@ -1,6 +1,10 @@
 // @vitest-environment node
+import { createHash } from "node:crypto";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it } from "vitest";
-import { verifyQaRestoreManifest } from "../../scripts/verify-qa-restore";
+import { verifyQaRestoreFiles, verifyQaRestoreManifest } from "../../scripts/verify-qa-restore";
 
 function fixture() {
   const source = {
@@ -39,4 +43,23 @@ it("requires the distinct approved target, ordered migration chain, exact privat
   const changedFinancial = fixture();
   changedFinancial.target.financialDigest = "f".repeat(64);
   expect(changedFinancial.verify).toThrow("Financial record digest");
+});
+
+it("verifies exported private bytes and rejects a same-length change", async () => {
+  const root = await mkdtemp(join(tmpdir(), "synthetic-restore-"));
+  try {
+    const { source } = fixture();
+    const record = source.objects[0]!;
+    const bytes = Buffer.from("synthetic private object");
+    record.bytes = bytes.length;
+    record.sha256 = createHash("sha256").update(bytes).digest("hex");
+    await mkdir(join(root, record.bucket));
+    const path = join(root, record.bucket, record.key);
+    await writeFile(path, bytes);
+    await expect(verifyQaRestoreFiles(source, root)).resolves.toBeUndefined();
+    await writeFile(path, Buffer.alloc(bytes.length));
+    await expect(verifyQaRestoreFiles(source, root)).rejects.toThrow("Private object verification failed");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

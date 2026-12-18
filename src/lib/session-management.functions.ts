@@ -28,7 +28,7 @@ export const manageClass = createServerFn({ method: "POST" })
     if (row.error || row.data.trainer_id !== context.userId)
       throw new Error("Only the class trainer can manage this class");
     if (data.action === "edit") {
-      if (new Date(row.data.starts_at).getTime() <= Date.now())
+      if (row.data.status !== "scheduled" || new Date(row.data.starts_at).getTime() <= Date.now())
         throw new Error("Only upcoming classes may be edited");
       const saved = await supabaseAdmin
         .from("live_sessions")
@@ -41,24 +41,38 @@ export const manageClass = createServerFn({ method: "POST" })
             ? { recording_enabled: data.recordingEnabled }
             : {}),
         })
-        .eq("id", data.id);
-      if (saved.error) throw saved.error;
+        .eq("id", data.id)
+        .eq("trainer_id", context.userId)
+        .eq("status", "scheduled")
+        .eq("starts_at", row.data.starts_at)
+        .select("id").maybeSingle();
+      if (saved.error || !saved.data) throw new Error("The class changed. Refresh your schedule.");
+      return { ok: true, roomShutdownPending: false };
     } else {
-      const saved = await supabaseAdmin
-        .from("live_sessions")
-        .update({ status: data.action === "cancel" ? "cancelled" : "ended" })
-        .eq("id", data.id);
-      if (saved.error) throw saved.error;
-      const { stopRecordedClass } = await import("./recording-control.server");
-      await stopRecordedClass(data.id, context.userId);
-      if (data.action === "cancel") {
+      const status = data.action === "cancel" ? "cancelled" : "ended";
+      const changed = row.data.status !== status;
+      if (changed) {
+        if (!["scheduled", "live"].includes(row.data.status))
+          throw new Error("This class already has a different final status");
+        const saved = await supabaseAdmin
+          .from("live_sessions")
+          .update({ status })
+          .eq("id", data.id)
+          .eq("trainer_id", context.userId)
+          .eq("status", row.data.status)
+          .select("id").maybeSingle();
+        if (saved.error || !saved.data) throw new Error("The class changed. Refresh your schedule.");
+      }
+      const { completeClassShutdown } = await import("./recording-control.server");
+      const closed = await completeClassShutdown(data.id, context.userId).catch(() => false);
+      if (changed && data.action === "cancel") {
         const { processRefundJobs } = await import("./refunds.server");
         await processRefundJobs().catch(() =>
           console.error("Class cancelled. Refund jobs remain queued for retry."),
         );
       }
+      return { ok: true, roomShutdownPending: !closed };
     }
-    return { ok: true };
   });
 export const cancelPrivateSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
