@@ -2,6 +2,16 @@
 
 Use the existing `tryumph-qa` Worker and QA Supabase project `nrnivekaxbmkkpvyuwyp`. Each packet is independent. Before any activation, capture the exact Worker version, QA resource identities, flag values, private data and financial counts. Stop on drift, unexpected cost, missing isolation or an unexpected write. End each approved window by restoring the agreed gate-off baseline and checking the relevant audit and ledger records. Share evidence without credentials, signed URLs, content bytes or member data.
 
+## Approval batches after gate-off QA
+
+Use one approval per row. Fill in the final Worker version, fixture identities, UTC deadline and verified included allowance before requesting execution authority. The December trial balance is historical. Verify current coverage before treating any provider operation as zero-cost.
+
+| Approval request | Authorized synthetic scope and stop conditions |
+| --- | --- |
+| Video and PDF | One existing clip in Bunny library `831745` and one benign QA PDF. Verify protected playback and token expiry, raw playlist/segment/MP4 denial, exact-byte scan and independent PDF review, authorized view/download and denied outsider access. Open only the two delivery gates in the respective procedures, then close them and clean up that PDF fixture. Stop on unavailable included Bunny capacity, unavailable trusted scanner, or any public exposure. |
+| LiveKit and recording | Two existing synthetic accounts in the isolated attendance room, one simultaneous join and one reconnect. Use a separate recording fixture with one trainer and one observer, one short capture and one private import. Verify trainer-only tracks, signed lifecycle, member denial, idempotency and exact fixture cleanup. Stop if covered credit, private destination, identity or output cannot be verified. No paid rooms or attendance collection. |
+| Stripe sandbox | Verify existing v1 and new v2 account IDs, connected-account capabilities and one bounded thin-event case. In a distinct test-mode fixture window execute only the approved rows and amounts in the payment/attendance matrix below. All public checkout, automatic transfers and scheduled recovery remain off. Any manual payout, transfer or refund simulation must be named in the approved matrix. Stop on a live-mode object, unexpected amount or missing ledger isolation. |
+
 ## Exact preflight and evidence
 
 | Check | Record before an approved window | Evidence after the window |

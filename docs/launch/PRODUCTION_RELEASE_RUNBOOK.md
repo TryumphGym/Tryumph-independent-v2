@@ -1,6 +1,14 @@
 # January 1 production release runbook
 
-Status as of December 4, 2026 Central time. This runbook prepares a full-scope release for approval. The release SHA, production migration ledger, backup references and rollback version must be verified and entered before any production write. Stage 1 candidate `13a7f69bcecca1edbeeebbe64f951ad167d7a440` is a QA review artifact.
+This runbook covers the full product and the proposed free-first fallback. Production deployment remains on hold. Application `297fac67e8054e6733a6f628a58237da9fe93e74` is pinned for the existing QA project. Its QA migration list and artifact cannot be reused for production.
+
+## Production schema baseline
+
+Read-only inspection on December 29 confirmed the existing production project `ptdoswinanmsldyefsjs` is healthy on PostgreSQL 17.12. Its 23-row provider ledger ends at `tryumph_launch_0078_creator_membership_tier_drafts` (version `20261112153441`). The bootstrap ledger records `0054`–`0057`. The provider ledger has no separately named `0077` entry, but both deployed eligibility function bodies match the source `0077` definitions after normalizing whitespace. Reconcile that gap by schema evidence. Production has a private `program-downloads` bucket and six private buckets in total, and is missing the independent PDF review RPC, both private activity tables from `0079`, and the Stripe webhook journal. Do not infer safe old-Worker compatibility from the private bucket setting.
+
+The existing Worker `tryumph-independent-v2` is on deployment `5d093879-b1b8-41fd-aeb4-3f08ef8130a8`, version `56047fe2-0991-4840-8440-a533bf96ae0d` at 100% traffic. Cloudflare reports no source or tag for that version. The recorded bindings include Supabase, Bunny, the recording queue and private object storage. The version metadata alone does not establish the application SHA, provider state or a safe rollback.
+
+Production reconciliation still requires trusted active Worker provenance, catalog/grant comparison, verified backup and an isolated replay from this earlier schema. The QA recovery rehearsal begins at a later schema, so neither its starting ledger nor its pending manifest identifies the production migration set. Review operation ordering at the PDF boundary before proposing either production configuration. [Pinned QA procedure](QA_CONSOLIDATED_ROLLOUT.md) · [Free-first collection and privacy requirements](CONSOLIDATED_FOUNDER_DECISIONS.md#minimum-safe-free-first-configuration)
 
 ## Configuration inventory
 
@@ -19,7 +27,7 @@ Read the candidate's gate matrix for `CREATOR_MEMBERSHIPS_ENABLED`, `PROGRAM_NAT
 
 ## Migration and deployment order
 
-1. Resolve the deployed code provenance, get the current Worker version and source SHA, and inspect the production migration ledger and schema read-only. Compare with the approved candidate manifest and enumerate the exact missing numbered migrations with checksums. Use the latest hosted candidate evidence for the verified QA ledger. Production's starting migration remains unverified. [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md)
+1. Resolve the deployed code provenance and reverify the production Worker, migration ledger and schema read-only against the baseline above. Compare with the approved candidate manifest and enumerate the exact missing numbered migrations with checksums after catalog comparison and isolated replay. [QA rollout evidence](QA_INTEGRATED_CANDIDATE.md)
 2. Run the exact migration list against restored, isolated data. Check catalog policies, private object links, ledger totals, public discovery, provider IDs, role permissions and old-row compatibility. Record the rollback candidate and test its compatibility with the new schema.
 3. Verify backups before approval. Record the database backup or export timestamp, private object inventory, restricted backup location, retention, and restore test results. Database recovery and private object recovery each need evidence. Record recovery time and acceptable data-loss window for review.
 4. Obtain explicit approval for the pinned source SHA, migration list, settings diff, backup references, first release gates and rollback authority. Apply only the verified missing migrations in ascending order. Stop on an unexpected ledger entry, checksum difference, failed postcheck or mismatch in production identity. For the transition to `0084`, keep the PDF and program checkout gates off, deploy the compatible Worker first, then apply `0084` immediately after its preflight. The new preview fails closed before the schema exists. The old Worker bypasses the new preview authorization via service-role Storage, so it is unsuitable as a rollback target once the scan boundary is required.

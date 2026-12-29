@@ -103,23 +103,21 @@ async function main() {
   if (!source || !target || !expectedQaRef || !expectedRestoreRef || !isAbsolute(source) || !isAbsolute(target)) {
     throw new Error("Pass two absolute local manifest paths, followed by approved QA and disposable target references");
   }
+  if (extra.length || !sourceRoot || !restoreRoot || !isAbsolute(sourceRoot) || !isAbsolute(restoreRoot))
+    throw new Error("Supply both absolute private object roots. Manifests alone cannot verify a recovery.");
   let inputs: unknown[];
   try {
     inputs = await Promise.all([source, target].map(async (path) => JSON.parse(await readFile(path, "utf8")) as unknown));
   } catch {
     throw new Error("Could not read the two local manifest files");
   }
-  if (extra.length || Boolean(sourceRoot) !== Boolean(restoreRoot))
-    throw new Error("Supply both absolute private object roots or neither");
   const summary = verifyQaRestoreManifest(inputs[0], inputs[1], expectedQaRef, expectedRestoreRef);
-  if (sourceRoot && restoreRoot) {
-    const roots = await Promise.all([realpath(sourceRoot), realpath(restoreRoot)]).catch(() => {
-      throw new Error("Could not resolve the two private object roots");
-    });
-    if (roots[0] === roots[1]) throw new Error("Source and restore object roots must be separate");
-    await Promise.all([verifyQaRestoreFiles(inputs[0], sourceRoot), verifyQaRestoreFiles(inputs[1], restoreRoot)]);
-  }
-  process.stdout.write(JSON.stringify({ ...summary, objectBytesVerified: !!sourceRoot }) + "\n");
+  const roots = await Promise.all([realpath(sourceRoot), realpath(restoreRoot)]).catch(() => {
+    throw new Error("Could not resolve the two private object roots");
+  });
+  if (roots[0] === roots[1]) throw new Error("Source and restore object roots must be separate");
+  await Promise.all([verifyQaRestoreFiles(inputs[0], roots[0]), verifyQaRestoreFiles(inputs[1], roots[1])]);
+  process.stdout.write(JSON.stringify({ ...summary, objectBytesVerified: true }) + "\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
