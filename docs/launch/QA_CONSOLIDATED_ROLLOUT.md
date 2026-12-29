@@ -1,0 +1,49 @@
+# Consolidated gate-off QA rollout
+
+The isolated QA project is healthy. Read-only preflight confirmed the ledger and Worker identity. **Execution remains on hold until recoverability and the fallback rehearsal are verified.** Approval can be given conditionally. No deployment, migration, restore or fixture writes occurred during preflight.
+
+| Pin | Exact value |
+| --- | --- |
+| Application | `297fac67e8054e6733a6f628a58237da9fe93e74` on `chatgpt/qa-feature-integration` |
+| Branch base | `qa/launch-readiness` at `28734fefc77e8bc229a0e33df9ba98474119a0aa`, an ancestor, with zero QA-only and 87 candidate-only commits at inspection |
+| Target | Existing Worker `tryumph-qa` and Supabase `nrnivekaxbmkkpvyuwyp` |
+| Existing Worker and traffic | Deployment `1e6ab849-3e19-41ae-9eb9-d172d06d0f1d`, version `12f2d133-81d1-4e40-be47-556b2c8dc101`, tag `15367b898b63348c5c7a81c137420ccd1c9d2dda`, 100% traffic, unchanged `*/5 * * * *` schedule |
+| Existing ledger | 57 Supabase ledger rows through source migration `0126_trainer_profile_visits`, with no candidate migration names applied |
+| Pending source files | 109 added files and no modified historical migrations relative to deployed source. In exact order, the [pending manifest](QA_CONSOLIDATED_PENDING_MIGRATIONS.sha256) begins at `0128_creator_membership_metrics` and ends at `0238_qa_recording_harness`. SHA-256 `5e6bc0cc994487935fa7ef4b0bc03c433084e1d3c4908b429317dca3c01902be` |
+| Worker entrypoint SHA-256 | `cb5586002a6b7895198742a721f92ec1e477cbea90b6b222e2062a1baa645d81` |
+| Rendered QA Wrangler config SHA-256 | `760e26f5f8d29f644048fb30a2bb3d06d3ff3cbe189c55d23c7fa965650bc60c` |
+| Sorted distribution manifest SHA-256 | `395d83ca1a1ca55a7cac79e0e82fa8c0eba6f3955834b5a3866d0609b0b1a8cf` |
+| Retained QA archive SHA-256 | `54c0fc37e752f6e0888460b41f4527c48895ed92f52f746ac71903820174091e` for `tryumph-qa-297fac6-dist.tar.gz` |
+| Retained fallback archive SHA-256 | `d69a861ee93848f7ffa1a35f54e894f3271f359585c20e4708b039ff82d1c38a` for `tryumph-qa-15367b8-dist.tar.gz`. Identity verified. Cross-version safety still needs the rehearsal below. |
+| Automated validation | Targeted 38 regression tests passed, ordered isolated PostgreSQL replay passed, QA-bound build and Wrangler dry run passed. [Exact application CI](https://github.com/TryumphGym/Tryumph-independent-v2/actions/runs/52601281523) |
+
+Hosted inspection found one private Storage object, membership commerce off, zero open or renewing membership orders, pending program orders, membership receipts, trainer earnings or recordings. The current private PDF review RPC is available to the service role and denied to browser users. The deletion case table has RLS enabled. The rendered configuration uses the same existing QA plain bindings and public test-mode identifiers. The sole proposed plain-binding change is `STRIPE_NEW_COLLECTION_PAUSED=true`. Existing secret bindings are retained. Both QA fixture gates, provider activation, recordings and fulfillment remain off. The candidate does not add a production queue or R2 binding.
+
+## Exact approval request
+
+> I approve only the gate-off QA rollout of application `297fac67e8054e6733a6f628a58237da9fe93e74` to existing Worker `tryumph-qa` and database `nrnivekaxbmkkpvyuwyp`, using the 109 files and exact artifact and configuration digests in this packet. I approve the new-collection hold and the named synthetic gate-off member, trainer and admin acceptance batch. Before any write, require a proven recoverable QA backup including the existing private object, a compatible isolated rehearsal on the post-migration schema, successful exact CI, and zero new cost. Stop on any identity, data, gate or migration drift. Keep all other restricted gates closed. This does not authorize production, external provider activation, real notifications, transactions or destructive account fulfillment.
+
+## Execution stops and order
+
+1. Verify a recoverable backup of the actual QA database plus its one private Storage object, using a distinct approved target and digest checks. No eligible restore target or backup evidence was confirmed. Confirm existing capacity at $0. Keep the migration and Worker on hold until the evidence is attached.
+2. Rehearse the 109 pending files against an isolated copy of the current **hosted** schema and verify the archived Worker still protects independent PDF review, private media, accounts and provider boundaries against that upgraded copy. Clean replay is useful evidence and cannot substitute for this check. Migrations `0234` and `0236` revoke the old direct Spotlight administrative write paths. Allow a fallback only if its required gate-off workflows and private protections are proven; otherwise require a reviewed forward recovery before any writes.
+3. After approval and the stops clear, verify source, artifact, prior IDs, current ledger and gate values again. Stage/apply only the listed migrations in order with ledger and role checks. Ensure nothing activates a provider or weakens restricted policies. Stop on any unexpected mismatch. From the retained artifact, the reviewed Worker command is:
+
+   ```sh
+   npx wrangler deploy --config dist/server/wrangler.qa-review.json --keep-vars --tag 297fac67e8054e6733a6f628a58237da9fe93e74
+   ```
+
+4. Verify the new version, tag, traffic, approved hold, preserved binding names and five-minute schedule. Run the approved batch below. Compare actual counts to the preflight baseline. Clean up only exactly registered synthetic test fixtures. Deletion testing is intake, hold and inventory only.
+
+## Batched hosted acceptance
+
+Use separately identified synthetic member A, member B, eligible trainer, pending or expired trainer, ordinary administrator, and founder roles. Reuse the 14 staged smoke tests and the already reviewed founder inventory and device checks. With exact QA targets and authorized fixture credentials loaded, run `npm run test:staging -- roles.staging.ts qa-fixtures.staging.ts social.staging.ts`. The social suite creates and removes its named synthetic posts and requests. The QA fixture suite uses the default closed mode. The workflow matrix below adds role actions beyond the automated smoke tests.
+
+| Batch | End-to-end journey and required evidence |
+| --- | --- |
+| Member A, member B, guest | Adult synthetic sign-in, profile, free discovery, workout and calendar state, then Trybe admission, friend acceptance, messaging/privacy and notification preferences. Verify member B and guest cannot read the first member's data. Check expired or denied access and account switching on desktop and mobile. Open a synthetic deletion request and verify receipt across reloads, with no fulfillment. Verify closed payment and protected PDF paths do not issue checkout or signed URLs. |
+| Eligible and ineligible trainers | Sign in and verify role/profile, Studio prerequisites and visibility of an owned synthetic draft. Exercise private education drafting, scope boundaries, credential/insurance failure and retry and valid form focus. Verify expired/unverified trainers cannot publish or host, opted-out trainers have no sponsor placement, and no test reaches recording, checkout or automatic delivery. |
+| Ordinary admin and Founder HQ | Verify ordinary administrative queues and founder-only decisions remain distinct. Check approved synthetic credential and scoped independent content review. Exercise case revision mismatch, hold/resume, limited inventory and actor binding in the founder deletion queue. Test cross-role PDF review, empty and failed reads, Spotlight draft/scheduling ownership, and zero advertising proceeds from impressions or repeated reads. |
+| Devices and gate-off exit | Keyboard and physical screen-reader pass across role sign-in, errors, disclosure, confirmation/cancel, focus restoration, private permission denial and account switching. Verify dormant QA membership and recording actions, unchanged private-object inventory and zero unintended finance, scan, recording, ad, notification or provider activity. Restore the agreed baseline. |
+
+No paid or provider-active run is included. Scope and approval options are in the [consolidated founder decisions](CONSOLIDATED_FOUNDER_DECISIONS.md) and [fixture acceptance entry points](QA_FIXTURE_ACCEPTANCE.md). Earlier QA pins remain unchanged.
