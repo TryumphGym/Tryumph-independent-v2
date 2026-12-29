@@ -3,7 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
+import { requireFounderAccess } from "./founder-access.server";
 
 const casesPerPage = 25;
 const caseStates = ["received", "reviewing", "on_hold"] as const;
@@ -14,33 +14,20 @@ const holdReasons = [
   "financial",
 ] as const;
 
-async function assertOperator(
-  userId: string,
-  supabase: SupabaseClient<Database>,
-) {
-  const { runtimeEnv } = await import("./runtime-env.server");
-  if (runtimeEnv("PROGRAM_TERMS_OWNER_ID") !== userId)
-    throw new Error("Founder-only access required");
-  const role = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "admin",
-  });
-  if (role.error || role.data !== true)
-    throw new Error("Founder-only access required");
-}
-
 export const listAccountDeletionReviews = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
       .object({
+        owner: z.uuid(),
         state: z.enum(caseStates),
         page: z.number().int().nonnegative().max(1_000_000),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertOperator(context.userId, context.supabase);
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const offset = data.page * casesPerPage;
@@ -67,11 +54,13 @@ export const reviewAccountDeletion = createServerFn({ method: "POST" })
     z
       .discriminatedUnion("state", [
         z.object({
+          owner: z.uuid(),
           id: z.uuid(),
           revision: z.number().int().nonnegative(),
           state: z.literal("reviewing"),
         }),
         z.object({
+          owner: z.uuid(),
           id: z.uuid(),
           revision: z.number().int().nonnegative(),
           state: z.literal("on_hold"),
@@ -81,7 +70,8 @@ export const reviewAccountDeletion = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    await assertOperator(context.userId, context.supabase);
+    setResponseHeader("Cache-Control", "private, no-store");
+    await requireFounderAccess(context.userId, data.owner, context.supabase);
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin.rpc("review_account_deletion_case", {
@@ -103,7 +93,6 @@ export const previewAccountDeletionInventory = createServerFn({ method: "POST" }
   .inputValidator(z.object({ owner: z.uuid(), id: z.uuid(), revision: z.number().int().nonnegative() }))
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
-    const { requireFounderAccess } = await import("./founder-access.server");
     await requireFounderAccess(context.userId, data.owner, context.supabase);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result = await (supabaseAdmin as unknown as SupabaseClient).rpc("preview_deletion_case_inventory", {

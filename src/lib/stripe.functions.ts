@@ -1,3 +1,4 @@
+import { requireNewCollection } from "./commerce-hold.server";
 import type Stripe from "stripe";
 import { offersPrivateCoaching } from "./trainer-services";
 import { runtimeEnv } from "./runtime-env.server";
@@ -22,6 +23,7 @@ export const createTokenCheckout = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
+    requireNewCollection();
     const active = await context.supabase.rpc("account_can_act", {
       p_id: context.userId,
       p_content: false,
@@ -71,6 +73,7 @@ export const createBookingCheckout = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
+    requireNewCollection();
     if (context.userId === data.trainerId)
       throw new Error("You cannot book yourself.");
     const { supabaseAdmin } =

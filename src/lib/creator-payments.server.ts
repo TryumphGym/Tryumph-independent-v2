@@ -1,3 +1,4 @@
+import { requireNewCollection } from "./commerce-hold.server";
 import {
   confirmedRefundCents,
   recoverStripeRefund,
@@ -52,14 +53,15 @@ export async function checkCreatorConnect(
 export async function createCreatorCheckout(
   user: string,
   trainer: string,
-  stripe = programStripe(),
+  stripe: Stripe | undefined = undefined,
   tier?: { tierNo: number; revision: number },
 ) {
+  requireNewCollection();
   if (runtimeEnv("CREATOR_MEMBERSHIPS_ENABLED") !== "true")
     throw new Error(
       "Optional memberships await sandbox configuration and owner activation",
     );
-  return checkoutCreatorOrder(user, trainer, stripe, tier);
+  return checkoutCreatorOrder(user, trainer, stripe ?? programStripe(), tier);
 }
 
 export async function createQaCreatorCheckout(user: string, stripe?: Stripe) {

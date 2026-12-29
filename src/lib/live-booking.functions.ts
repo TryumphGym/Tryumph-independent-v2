@@ -1,3 +1,4 @@
+import { requireNewCollection } from "./commerce-hold.server";
 import { createServerFn } from "@tanstack/react-start";
 import { appOrigin } from "./app-origin.server";
 import { z } from "zod";
@@ -77,6 +78,7 @@ export const createLiveClassCheckout = createServerFn({ method: "POST" })
       .eq("status", "paid")
       .maybeSingle();
     if (existing) return { alreadyBooked: true, url: null };
+    requireNewCollection();
     const capacity=await supabaseAdmin.rpc("assert_live_seat_available",{p_user:context.userId,p_session:session.id});
     if(capacity.error)throw new Error(capacity.error.message);
     const key = runtimeEnv("STRIPE_SECRET_KEY");

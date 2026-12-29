@@ -1,3 +1,4 @@
+import { newCollectionPaused } from "./commerce-hold.server";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -100,7 +101,7 @@ export const programCheckoutAvailability = createServerFn({
   method: "GET",
 }).handler(async () => {
   const { runtimeEnv } = await import("./runtime-env.server");
-  if (runtimeEnv("PROGRAM_NATIVE_CHECKOUT_ENABLED") !== "true")
+  if (newCollectionPaused() || runtimeEnv("PROGRAM_NATIVE_CHECKOUT_ENABLED") !== "true")
     return { enabled: false };
   const { supabaseAdmin } =
     await import("@/integrations/supabase/client.server");
@@ -251,7 +252,7 @@ export const getProgramCommercialTerms = createServerFn({ method: "POST" })
     return {
       ...r.data,
       ownerCanApprove: runtimeEnv("PROGRAM_TERMS_OWNER_ID") === context.userId,
-      runtimeEnabled: runtimeEnv("PROGRAM_NATIVE_CHECKOUT_ENABLED") === "true",
+      runtimeEnabled: !newCollectionPaused() && runtimeEnv("PROGRAM_NATIVE_CHECKOUT_ENABLED") === "true",
     };
   });
 

@@ -1,3 +1,4 @@
+import { newCollectionPaused } from "./commerce-hold.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { setResponseHeader } from "@tanstack/react-start/server";
@@ -90,7 +91,7 @@ export const creatorPaymentPortal = createServerFn({ method: "POST" })
 export const creatorCheckoutEnabled = createServerFn({ method: "GET" }).handler(
   async () => {
     const { runtimeEnv } = await import("./runtime-env.server");
-    if (runtimeEnv("CREATOR_MEMBERSHIPS_ENABLED") !== "true") return false;
+    if (newCollectionPaused() || runtimeEnv("CREATOR_MEMBERSHIPS_ENABLED") !== "true") return false;
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const r = await supabaseAdmin

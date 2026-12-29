@@ -159,3 +159,20 @@ it("preserves a confirmed cancellation during a room outage and does not re-disp
   expect(io.refunds).toHaveBeenCalledTimes(1);
   expect(io.shutdown).toHaveBeenCalledTimes(2);
 });
+
+it("pauses new wallet funding and private deposits before database or Stripe work", async () => {
+  const { createBookingCheckout } = await import("./stripe.functions");
+  vi.stubEnv("STRIPE_NEW_COLLECTION_PAUSED", "true");
+  try {
+    const rpc = vi.fn();
+    const request = { data: { owner, trainerId: other, tokens: 1 }, context: { userId: owner, supabase: { rpc } } };
+    for (const action of [createTokenCheckout, createBookingCheckout]) {
+      await expect((action as (args: unknown) => Promise<unknown>)(request))
+        .rejects.toThrow("New paid purchases are currently unavailable");
+    }
+    expect(rpc).not.toHaveBeenCalled();
+    expect(database.from).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

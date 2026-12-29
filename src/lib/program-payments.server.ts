@@ -1,3 +1,4 @@
+import { requireNewCollection } from "./commerce-hold.server";
 import {
   confirmedRefundCents,
   recoverStripeRefund,
@@ -21,12 +22,14 @@ export function programStripe() {
 export async function createProgramCheckout(
   userId: string,
   programId: string,
-  stripe = programStripe(),
+  stripe?: Stripe,
 ) {
+  requireNewCollection();
   if (runtimeEnv("PROGRAM_NATIVE_CHECKOUT_ENABLED") !== "true")
     throw new Error(
       "Paid program checkout awaits owner-approved commercial terms.",
     );
+  stripe ??= programStripe();
   const begun = await db.rpc("begin_program_order", {
     p_user: userId,
     p_program: programId,

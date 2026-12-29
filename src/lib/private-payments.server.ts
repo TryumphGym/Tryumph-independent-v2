@@ -1,3 +1,4 @@
+import { newCollectionPaused } from "./commerce-hold.server";
 import { activeLiveKitParticipantIds } from "./livekit-presence.server";
 import type Stripe from "stripe";
 import { createStripeClient } from "./stripe-client.server";
@@ -105,6 +106,7 @@ export async function advancePrivateAttendance(
     await enablePrivateParticipants(room, b.member_id, b.trainer_id, service);
     return;
   }
+  if (newCollectionPaused()) return;
   const presence = await supabaseAdmin.rpc("record_private_both_present", {
     p_booking: b.checkout_id,
   });

@@ -42,7 +42,7 @@ function ReviewCard({
     setBusy(true);
     setError("");
     try {
-      const base = { id: item.case_id, revision: item.review_revision };
+      const base = { owner, id: item.case_id, revision: item.review_revision };
       await (state === "on_hold" && reason
         ? reviewAccountDeletion({ data: { ...base, state, reason } })
         : reviewAccountDeletion({ data: { ...base, state: "reviewing" } }));
@@ -158,7 +158,7 @@ function ReviewQueue({ userId }: { userId: string }) {
     gcTime: 0,
     retry: false,
     queryFn: ({ signal }) =>
-      listAccountDeletionReviews({ data: { state, page }, signal }),
+      listAccountDeletionReviews({ data: { owner: userId, state, page }, signal }),
   });
 
   return (
