@@ -57,7 +57,11 @@ test("recording route offers a keyboard-operable sign-in action and no controls 
   await page.goto("/qa-recording");
   await expect(page.getByRole("main").getByRole("heading", { name: "QA trainer-only recording" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Check recording fixture" })).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const signIn = page.getByRole("link", { name: "Sign in to the approved QA account" });
-  await signIn.press("Enter");
+  await expect(signIn).toHaveAttribute("href", "/account");
+  await signIn.focus();
+  await expect(signIn).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/account$/);
 });
