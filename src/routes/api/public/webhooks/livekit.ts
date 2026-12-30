@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WebhookReceiver } from "livekit-server-sdk";
 import {
   QA_PAYMENT_ROOM_PREFIX,
   qaSandboxPaymentRoom,
@@ -24,6 +23,9 @@ export const Route = createFileRoute("/api/public/webhooks/livekit")({
         const signature = request.headers.get("Authorization");
         if (!signature)
           return new Response("Missing signature", { status: 401 });
+        // Load the SDK on webhook requests. Eagerly pulling it into the router
+        // chunk creates a circular dependency in the bundled Worker.
+        const { WebhookReceiver } = await import("livekit-server-sdk");
         let event;
         try {
           event = await new WebhookReceiver(key, secret).receive(

@@ -55,3 +55,25 @@ The QA SQL endpoint reports PostgreSQL 17.12, 57 migration ledger rows and one S
 The isolated migration replay confirms that both direct browser updates in the archived `15367b8` Founder HQ Spotlight interface fail with `42501` on the candidate schema. PostgreSQL still restricts independent PDF review to the service role. Keep the Spotlight revocations and review boundary. An archived-Worker redeploy is insufficient as a recovery procedure. A compatible forward recovery must be pinned and rehearsed on the restored hosted copy before any approved QA write. The 109-file list, exact deploy pins and conditional approval are unchanged.
 
 The input for that drill is a QA-only logical export covering application schema and data, the migration ledger, and the Auth and Storage records needed for the restore probes. Export the private object separately. Transfer both through a private channel and keep connection credentials out of the evidence and repository. Restore into an isolated instance with replacement local credentials and no outbound provider configuration. Record comparable database, object and permission results before and after the 109 migrations. A Free plan does not provide downloadable daily backups. [Supabase backup options](https://supabase.com/docs/guides/platform/backups)
+
+### Founder export
+
+The connected Supabase tools can verify the QA ledger and private object metadata. The logical export needs a PostgreSQL client and the existing QA database password, and the private file needs an authenticated Storage download. The export helper runs on the founder's device with Python 3.11+, PostgreSQL 17+ client tools (`psql` and `pg_dump`), and OpenSSL 3 available on PATH.
+
+1. Open Tryumph-QA Storage, choose the private `program-downloads` bucket, open the folder containing its single file, and select **Download** from the file's menu. Save it locally as `qa-program-object.pdf`. Keep the bucket private. [QA Storage](https://supabase.com/dashboard/project/nrnivekaxbmkkpvyuwyp/storage/buckets)
+2. Open the QA project and choose **Connect → Session pooler → View parameters**. Copy the **Host** only and confirm the port is **5432**. Keep the QA database password for the hidden prompt in the next step. [Tryumph-QA](https://supabase.com/dashboard/project/nrnivekaxbmkkpvyuwyp)
+3. Download [the exporter](../../scripts/export-qa-recovery.py) with the repository's raw-file download button. Open a terminal on your device in the folder containing the exporter and downloaded file. Substitute only the Host and run the command below. On Windows use `py -3` in place of `python3`. The helper checks QA identity and inventory, exports over verified TLS and creates an encrypted file using the recipient's public certificate.
+
+   ```sh
+   python3 export-qa-recovery.py --host YOUR_SESSION_POOLER_HOST --object qa-program-object.pdf --output tryumph-qa-recovery.cms
+   ```
+
+4. Attach only `tryumph-qa-recovery.cms` to the recovery conversation. If the uploader requires a general file extension, rename it to `tryumph-qa-recovery.bin` first. The matching private key stays in the restricted workspace. Keep the password, raw database and original object out of the conversation and repository.
+
+### Compiled Worker startup and separate forward recovery
+
+The retained `297fac6` artifact failed a local Workerd startup probe with an undefined base class in a circular LiveKit SDK chunk. The source repair loads the webhook SDK after the request's existing configuration and signature-header checks. The fixed build started and served `/about` and `/admin` with outbound traffic blocked. The approved archive is unchanged and remains on hold. A rebuilt rollout artifact needs its own exact pin and approval.
+
+The baseline 128 files and all 109 pinned pending files replayed on a local PostgreSQL 17.12 database with Supabase Auth and Storage services. Local synthetic Auth tokens established owner access, unrelated-account denial and anonymous denial for private bytes. PostgreSQL's post-migration PDF reviewer and Spotlight permissions passed. The isolated service setup and the clean replay are synthetic evidence. The recovery rehearsal still requires the authentic QA export.
+
+`node scripts/build-qa-forward-recovery.mjs REVIEW_ARCHIVE NEW_LOCAL_DIRECTORY REVIEW_SHA256` creates a separate review-only artifact checked against the supplied SHA-256. The wrapper preserves application authorization and the newer Spotlight and PDF paths, filters runtime bindings to QA Supabase and gate-off settings, rejects drift, pauses scheduled work and returns retriable responses for provider ingress. It addresses regressions involving background work or provider ingress. It depends on the same application bundle for ordinary routes, so app regressions still require a targeted forward fix. The wrapper has no deployment approval.
