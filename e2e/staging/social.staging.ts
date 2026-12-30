@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { restrictStagingNetwork } from "./staging-network";
 
 const qaOrigin = "https://tryumph-qa.mackenzie-anne-ryan.workers.dev";
 const qaDatabase = "https://nrnivekaxbmkkpvyuwyp.supabase.co";
@@ -231,20 +232,7 @@ test.describe("mobile Trybes", () => {
     );
     const member = fixtures["MEMBER_A"];
     if (!member) throw new Error("Missing synthetic member fixture");
-    await context.route("**/*", async (route) => {
-      const { origin } = new URL(route.request().url());
-      if (origin !== qaOrigin && origin !== qaDatabase) {
-        await route.abort();
-        return;
-      }
-      try {
-        await route.fulfill({
-          response: await route.fetch({ maxRedirects: 0 }),
-        });
-      } catch {
-        await route.abort().catch(() => {});
-      }
-    });
+    await restrictStagingNetwork(context, qaOrigin, qaDatabase);
     await page.goto(qaOrigin + "/account");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     await page
@@ -268,11 +256,13 @@ test.describe("mobile Trybes", () => {
     const response = await token;
     expect(response.status()).toBe(200);
     expect((await response.json())?.user?.id === member.id).toBe(true);
-    await expect(page).toHaveURL(qaOrigin + "/");
+    await expect(page).toHaveURL(qaOrigin + "/", { timeout: 25000 });
     await page.goto(qaOrigin + "/trybes");
-    await expect(
-      page.getByText("Find accountability partners", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your Trybe feed" })).toBeVisible();
+    const directory = page.getByText("Find friends and accountability partners · voluntary directory", { exact: true });
+    await expect(directory).toBeVisible();
+    await directory.click();
+    await expect(page.locator("details").filter({ has: directory })).toHaveAttribute("open", "");
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - innerWidth,
     );

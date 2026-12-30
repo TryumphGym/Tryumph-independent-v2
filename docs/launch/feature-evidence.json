@@ -1147,7 +1147,7 @@
     "local": "Locally verified An acknowledged or ambiguously completed request can recover an owner-bound receipt after a failed status read, without another submission. Two component regressions cover both paths. Founder HQ can load a read-only revision-bound inventory for a selected case. Local database tests verify account isolation, selected record counts, minimized output and no data removal. List and review mutations bind the active founder account to the request, reject restricted operators and prevent cached private review responses. Destructive fulfillment stays disabled.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Desktop intake/replay, founder hold, privacy and outsider checks passed. Mobile verified resume and updated owner status. Exact synthetic fixtures removed. Destructive fulfillment and policy approval remain open."
+    "remaining": "Desktop intake/replay, founder hold, privacy and outsider checks passed. Mobile verified resume and updated owner status. On f3c7f1c, a hosted rollback probe verified wrong-account denial, an idempotent receipt, hold and resume, actor and revision checks on inventory, and zero persisted cases. Destructive fulfillment and policy approval remain open."
   },
   "Attendance verification": {
     "origin": "Existing",
@@ -1556,9 +1556,9 @@
     "frontend": "Trybes friend interactions and Account accountability panels",
     "backend": "Consensual relationship RPCs and row-scoped view",
     "local": "Existing friendship and private fitness calendar regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted end-to-end role matrix."
+    "remaining": "On f3c7f1c, signed synthetic accounts verified request visibility, recipient-only acceptance, retry idempotency, outsider denial and cleanup. Release approval pending."
   },
   "Accountability connections": {
     "origin": "Existing",
@@ -1566,9 +1566,9 @@
     "frontend": "Trybes friend interactions and Account accountability panels",
     "backend": "Consensual relationship RPCs and row-scoped view",
     "local": "Existing friendship and private fitness calendar regressions",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted end-to-end role matrix."
+    "remaining": "On f3c7f1c, both accepted friends set their own flags, the outsider could not read them, withdrawal succeeded and the mobile directory opened without overflow. Release approval pending."
   },
   "Member profiles should facilitate fitness-related connections rather than operate as personal social media timelines": {
     "origin": "Existing",
@@ -1606,9 +1606,9 @@
     "frontend": "Account offers separate opt-in biography, earned achievement, public Trybe affiliation, partner calendar/goal summary, scoped coaching and individual photo permissions",
     "backend": "0124, 0149, 0155, 0165, 0169, 0176 and 0177 preserve owner-scoped grants and separate audiences; individual photo grant is exact-version-bound, revocable and audited; block/end removes coaching grants",
     "local": "821/821 regression tests passed at cc260a7 (run 47923309770), including private progress, exact-photo grants, coaching consent, account-bound and friend-discovery tests. Additional integrated cross-role regression authored in e333e35; validation pending.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted scope and audience revocation, timing of media withdrawal, and opt-in sharing gate approval remain open; core observations and photo annotations remain owner-only."
+    "remaining": "On f3c7f1c, a hosted rollback probe verified that active coaching alone granted no goal access, consent allowed only the intended trainer, and revocation blocked the read. Remaining audiences, timing of media withdrawal and opt-in sharing gates await acceptance."
   },
   "Never expose sensitive information simply because another person is a friend, follower, accountability partner, trainer or fellow Trybe member": {
     "origin": "Existing",
@@ -6476,9 +6476,9 @@
     "frontend": "Explicit coaching permissions, partner calendar and authored goal-summary sharing and withdrawal, separately gated photo grants and account-switch cleanup.",
     "backend": "0149 revokes partner summaries alongside calendar shares and invitations on relationship withdrawal or block. Account-bound APIs and exact photo grants preserve private data; revocation remains available even when new photo sharing is disabled.",
     "local": "CI run 49364243555 at 048f933: member-fitness-calendar (10), MemberFitnessCalendar (7), private-photo-grants (1), PrivatePhotoSharing (3), member-progress-photos.functions (8), coaching-progress (2), coaching-multi-goal-consent (2), coaching-consent-and-notices (1), CoachingRelationships (2) all passed; total 1004 regression and 108 browser cases passed.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted candidate goal-summary revocation, calendar and separately approved photo-sharing acceptance remain open; retain existing gates and consent boundaries."
+    "remaining": "On f3c7f1c, a hosted rollback probe verified account-bound coaching consent, goal access and revocation. Partner calendar and goal-summary acceptance and separately approved photo-sharing acceptance remain open."
   },
   "Private media and file access": {
     "origin": "Existing",

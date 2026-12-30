@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { restrictStagingNetwork } from "./staging-network";
 
 const app = "https://tryumph-qa.mackenzie-anne-ryan.workers.dev";
 const database = "https://nrnivekaxbmkkpvyuwyp.supabase.co";
@@ -20,10 +21,7 @@ test("QA fixture routes expose only scoped, approved read state", async ({ page,
   }>;
   const fixture = accounts[mode === "recording" ? "VERIFIED_TRAINER_A" : "MEMBER_A"];
   if (!fixture?.email || !fixture.password || !fixture.id) throw new Error("Use the assigned synthetic fixture");
-  await context.route("**/*", async (route) => {
-    const origin = new URL(route.request().url()).origin;
-    return origin === app || origin === database ? route.continue() : route.abort();
-  });
+  await restrictStagingNetwork(context, app, database);
   await page.goto(app + "/account");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await page.getByRole("button", { name: "Already have an account? Sign in" }).click();
