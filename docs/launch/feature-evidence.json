@@ -255,9 +255,9 @@
     "frontend": "Friends list has a separate opt-in partner flag; partner calendar, invitations, summaries and achievement audience require mutual partnership rather than ordinary friendship",
     "backend": "0056 reciprocal friendships and current mutual partner flags, 0087/0089/0149 separate consent, block checks and revocation; 0160 partner-targeted award shares",
     "local": "launch-completion, member-fitness-calendar and member-earned-tryumph-sharing passed in run 47884595617",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted mutual partner lifecycle. Dedicated standalone partner request inbox is an optional expansion; ordinary friendship confers no partner access."
+    "remaining": "The supplemental hosted probe distinguished accepted friendships from partnerships. One opt-in did not qualify or allow a goal share, both opt-ins qualified, and unilateral withdrawal cut only the affected partnership."
   },
   "Accountability partnerships": {
     "origin": "Existing, expanded",
@@ -1456,9 +1456,9 @@
     "frontend": "Studio and public trainer directory reflect eligibility",
     "backend": "Server eligibility rejects expired requirements",
     "local": "Expired credential and zero-video live-hosting tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+    "remaining": "Expired synthetic trainer reached settings but could not open new upload or live scheduling controls on f3c7f1c. Renewal workflow has a separate acceptance requirement. Final release smoke remains."
   },
   "Do not require verified trainers to upload five on-demand videos before hosting live classes": {
     "origin": "Existing",
@@ -1796,9 +1796,9 @@
     "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
     "backend": "Public trainer endpoint and verified listing projections",
     "local": "Source reviewed plus launch security verification and storefront ownership tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted profile links, availability, and member-only offer checks."
+    "remaining": "Hosted anonymous directory loaded real verified trainer results. Search showed the no-matches state and recovered after clear. Full public profile links, availability and member-only offers remain."
   },
   "Biography": {
     "origin": "Existing",
@@ -1816,9 +1816,9 @@
     "frontend": "Public Trainer profile displays approved disclosure and embedded live, membership and storefront panels",
     "backend": "Public trainer endpoint and verified listing projections",
     "local": "Source reviewed plus launch security verification and storefront ownership tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted profile links, availability, and member-only offer checks."
+    "remaining": "Anonymous QA verified trainer profile on f3c7f1c displayed current independently verified qualifications from the real public directory response, separately from self-described focus. Credential-document access and renewal are separate acceptance cases. Final release smoke remains."
   },
   "Upcoming live classes": {
     "origin": "Existing",
@@ -2476,9 +2476,9 @@
     "frontend": "Founder HQ displays the generated build snapshot, implementation, hosted acceptance, release-ready counts and per-area progress, with unavailable state",
     "backend": "Configured founder-only server function parses and validates aggregate counts against the area inventory; no gate mutation",
     "local": "launch-readiness-summary.test.ts 2/2 passed in run 47897048528; strict typecheck, build, lint and browser jobs passed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted Founder HQ acceptance and deployment-health integration remain separate; this is a build snapshot, not live provider status."
+    "remaining": "Mobile Founder HQ on f3c7f1c displayed separate implementation, hosted acceptance and release-ready values, responded to the milestone selector and expanded per-area evidence. The report is a build snapshot. Release readiness remains pending."
   },
   "Do not fabricate financial or operating metrics": {
     "origin": "Existing",
@@ -3876,9 +3876,9 @@
     "frontend": "Member social tools send and accept in-platform friend requests",
     "backend": "Authorized reciprocal relationship; no address-book import or permission",
     "local": "Launch completion and friendship tests cover acceptance, reciprocal removal and unilateral denial",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted social graph, sharing and blocked-role regression."
+    "remaining": "The pinned gate-off API batch verified private requests, reciprocal acceptance, replay safety, outsider denial and unilateral cleanup. The supplemental hosted message probe verified the accepted relationship allowed a conversation while unaccepted contacts and guests were denied."
   },
   "Do not require access to members' phone contacts or address books": {
     "origin": "Existing",
@@ -3906,9 +3906,9 @@
     "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
     "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
     "local": "Fitness calendar and accountability partnership tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+    "remaining": "One synthetic member had two separately authorized active partners. Revocation removed one partner and its goal scope while the second partner and its own share remained active."
   },
   "Require mutual acceptance": {
     "origin": "Existing",
@@ -3916,9 +3916,9 @@
     "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
     "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
     "local": "Fitness calendar and accountability partnership tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+    "remaining": "The hosted partner directory and goal share RPC rejected a unilateral opt-in and allowed the same request after the second participant opted in. Synthetic state rolled back."
   },
   "Allow either participant to end the partnership without requiring approval from the other": {
     "origin": "Existing",
@@ -3926,9 +3926,9 @@
     "frontend": "Member Accountability settings use discrete partner relationships and optional disclosure controls",
     "backend": "Mutual relation with individual revocation; old permissions do not revive after blocking or re-request",
     "local": "Fitness calendar and accountability partnership tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted cross-role partner setup, ending and multiple-partner isolation."
+    "remaining": "The pinned API batch and supplemental hosted probe exercised withdrawal from both sides. The live partnership entry and affected shared goals were removed without approval from the other participant, and no old grant returned after reactivation."
   },
   "Require mutual acceptance before establishing partnerships or sharing private activities": {
     "origin": "Existing",
@@ -4976,9 +4976,9 @@
     "frontend": "New accounts attest to being at least 18 during email enrollment. Confirmed accounts can use Google sign-in with the same verified email. The enrollment form does not collect date of birth.",
     "backend": "Migration 0219 enforces a boolean age attestation and the trusted email provider before Auth user insertion and profile initialization. New anonymous and direct OAuth registrations fail closed. Existing identities and youth gates are preserved.",
     "local": "Isolated PostgreSQL tests reject direct missing, negative, string and spoofed attestations, anonymous accounts, and OAuth-first registrations; valid enrollment and existing profiles pass. Desktop and mobile Chromium verify the enrollment/sign-in split and existing recovery behavior.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "After separate QA rollout approval, verify hosted confirmation and Google automatic linking for the same verified email, failed direct signups, and continuity for existing Google accounts."
+    "remaining": "QA member and trainer email forms required attestation. Four invalid hosted Auth insert shapes were refused, including new Google identity and anonymous enrollment. Two valid synthetic adult members initialized profiles inside a rollback. Controlled Google linking to an existing verified email and final Auth and email configuration acceptance remain."
   },
   "Public on-demand workouts must be accessible without an account by default": {
     "origin": "Existing",
@@ -5056,9 +5056,9 @@
     "frontend": "Account and Trybes show private tracking and consent-based member interactions",
     "backend": "Per-account and role-scoped audited database operations",
     "local": "Private journal, messaging and coaching tests",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+    "remaining": "Account requirement verified on f3c7f1c. Mobile member opened private tracking with the keyboard. Guest had no tracking workspace. Hosted owner goal and workout reads succeeded and guest and unrelated account access were denied; synthetic records rolled back. Product-area editing and release smoke remain separate."
   },
   "Joining and participating in Trybes": {
     "origin": "Existing",
@@ -5076,9 +5076,9 @@
     "frontend": "Account and Trybes show private tracking and consent-based member interactions",
     "backend": "Per-account and role-scoped audited database operations",
     "local": "Private journal, messaging and coaching tests",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted synthetic identity boundaries recorded. Extend coverage across applicable role and moderation cases."
+    "remaining": "Account requirement verified on f3c7f1c. Guest UI showed no private conversation. Hosted RLS denied guest reads and writes and outsider access or sender spoofing. An accepted friend received a synthetic message and could block subsequent sends. Fixture transaction rolled back. Other messaging workflows retain separate acceptance."
   },
   "Coaching relationships": {
     "origin": "Existing",
@@ -6156,9 +6156,9 @@
     "frontend": "MemberPartnerGoals writes, updates, reads and withdraws a deliberately separate goal summary",
     "backend": "0149 mutual partner checks and permanent share revocation on block or relationship termination",
     "local": "member-fitness-calendar goal sharing and revocation regression passed in CI 47848039662",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted sharing and revocation browser acceptance; no automatic private-goal copying."
+    "remaining": "Hosted owner-authored goal-summary sharing and recipient-only read passed. Another active partner retained only its own share. Withdrawal removed the affected share and rejoining did not restore it. Browser sharing refinement and final release smoke are separate."
   },
   "Check-ins": {
     "origin": "Existing",
@@ -8036,9 +8036,9 @@
     "frontend": "ProgramCatalog separate browse/library, public cards, combined filters, stable paging, sort and optional explicit recommendations",
     "backend": "0145 curated eligible published edition search; approved linked media, current PDF readiness, eligibility, metadata filters and thresholded popularity",
     "local": "workout-programs (34 tests) and ProgramCatalog (4 tests) passed in isolated CI run 47847178535; card and filter rendering reviewed in source",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted desktop/mobile discovery and full filter, card, paging and review-state matrix; external price and unknown duration behavior remain explicitly labeled."
+    "remaining": "Hosted disclosure defaulted to off, accepted an explicitly chosen focus, and clear filters reset the opt-in. Ranking against a varied public catalog and exclusion of private preferences remain separate."
   },
   "Show program cards with trainer, cover image, media format, duration, difficulty, price and access requirements": {
     "origin": "New",
