@@ -74,6 +74,21 @@ The connected Supabase tools can verify the QA ledger and private object metadat
 
 The retained `297fac6` artifact failed a local Workerd startup probe with an undefined base class in a circular LiveKit SDK chunk. The source repair loads the webhook SDK after the request's existing configuration and signature-header checks. The fixed build started and served `/about` and `/admin` with outbound traffic blocked. The approved archive is unchanged and remains on hold. A rebuilt rollout artifact needs its own exact pin and approval.
 
-The baseline 128 files and all 109 pinned pending files replayed on a local PostgreSQL 17.12 database with Supabase Auth and Storage services. Local synthetic Auth tokens established owner access, unrelated-account denial and anonymous denial for private bytes. PostgreSQL's post-migration PDF reviewer and Spotlight permissions passed. The isolated service setup and the clean replay are synthetic evidence. The recovery rehearsal still requires the authentic QA export.
+The baseline 128 files and all 109 pinned pending files replayed on a local PostgreSQL 17.12 database with Supabase Auth and Storage services. PostgreSQL's post-migration PDF reviewer and Spotlight permissions passed. The migrated synthetic database and private file backend were restored separately. With a new local signing key, both identities signed in, the owner retrieved the exact bytes, and the unrelated and anonymous requests were denied. The recovery rehearsal still requires the authentic QA export.
 
 `node scripts/build-qa-forward-recovery.mjs REVIEW_ARCHIVE NEW_LOCAL_DIRECTORY REVIEW_SHA256` creates a separate review-only artifact checked against the supplied SHA-256. The wrapper preserves application authorization and the newer Spotlight and PDF paths, filters runtime bindings to QA Supabase and gate-off settings, rejects drift, pauses scheduled work and returns retriable responses for provider ingress. It addresses regressions involving background work or provider ingress. It depends on the same application bundle for ordinary routes, so app regressions still require a targeted forward fix. The wrapper has no deployment approval.
+
+#### Unapproved startup repair proposal
+
+The two artifacts below used the original QA public build inputs and the same 109-file migration manifest. Both compiled Workers started in isolation with their routes checked and outbound network blocked. Both Wrangler dry runs exited without upload. This proposal does not alter or inherit approval from the pinned rollout.
+
+| Artifact | Proposed identity |
+| --- | --- |
+| Source | `f3c7f1c970ff272d15237873af0218abe2e3c2e0` |
+| QA application archive | `4a21f178679615e178f4b763214ab81ee05632fd7e9ade34716ea39111298d36` |
+| QA application entrypoint | `0f89eb82dc39fcdbefa5f3edfeee13389516baf21ff01ec59d4dc751ec878fae` |
+| QA application configuration | `760e26f5f8d29f644048fb30a2bb3d06d3ff3cbe189c55d23c7fa965650bc60c` |
+| QA forward recovery archive | `3d537c795f7e1cb03a33935d2219d998082f4c14e10496eb652f0d46ac0cf186` |
+| QA forward recovery configuration | `218890e51f2a0adc7da074c4d30d0478b405b7d1e36d17498e55b5b5ea407e99` |
+
+Proceed to a new rollout review only after the actual QA export is restored, the private access and migration checks pass on that copy, and exact source CI completes.
