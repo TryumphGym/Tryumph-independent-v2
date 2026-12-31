@@ -84,11 +84,11 @@ Reply with numbered choices and the requested details, for example **1A, 2A, 3A*
 
 ## 11. Approve final release and physical accessibility acceptance
 
-- **Decision:** Name the reviewer for physical mobile screen-reader checks and later approve the exact comprehensive production release after all scoped evidence and the real restore are ready.
-- **A (recommended):** Use existing devices and a qualified internal reviewer, then approve one exact production artifact, migration set, recovery target and gate matrix after the go/no-go review.
+- **Decision:** Name the reviewer for physical mobile screen-reader checks, approve a least-privilege synthetic ordinary-admin fixture for the role matrix, and later approve the exact comprehensive production release after all scoped evidence and the real restore are ready.
+- **A (recommended):** Use existing devices, the ordinary-admin fixture with time-limited access and a qualified internal reviewer, then approve one exact production artifact, migration set, recovery target and gate matrix after the go/no-go review.
 - **B:** Have an independent accessibility reviewer run the same role matrix and delay production approval until the acceptance evidence and recovery are complete.
 - **Implications:** $0 using existing capacity. External verification needs a quote. The production gate matrix and exact source, artifact, configuration and rollback digests must agree. This decision packet does not authorize production deployment.
-- **Unlocks:** `F31-120ff598d2`, `F31-fe1f9ad1cd` and comprehensive release-readiness sign-off.
+- **Unlocks:** `F31-120ff598d2`, `F31-fe1f9ad1cd`, `F30-f9e0eb8d12`, `F26-36cc9aadac` and comprehensive release-readiness sign-off.
 
 ## 12. Approve the remaining synthetic communication and private-media windows
 
