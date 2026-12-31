@@ -1,6 +1,6 @@
 # Free-first launch readiness
 
-**Evidence readiness is 50 of 277 requirements (18.1%). Technical and operational release are on hold.**
+**Evidence readiness is 57 of 277 requirements (20.6%). Technical and operational release are on hold.**
 
 This proposed release includes adult registration, private account controls, moderated Trybes and messaging, basic trainer onboarding and discovery, and approved free workouts. It requires independent trainer review and verified public playback. The full product scope still applies. “Post-launch enhancement” means outside this proposed release profile and requires founder confirmation before changing the approved launch scope.
 
@@ -16,7 +16,7 @@ This proposed release includes adult registration, private account controls, mod
 
 The denominator is 270 mandatory rows and seven external dependencies that block free-first. Those seven cover Bunny and protected playback, direct CDN denial, backup and restore, compatible rollback, an accountable account deletion workflow, and applicable policy review. Each row appears in one classification. The [row-level scope](FREE_FIRST_REQUIREMENT_SCOPE.tsv) flags inclusion explicitly. Safeguards that apply while a feature is closed remain in scope.
 
-The numerator requires both implementation and full hosted evidence in the canonical [feature tracker](FEATURE_COMPLETION_TRACKER.md). Partial evidence does not count. The stricter comprehensive requirement still governs rows that span free and gated features. Scope or evidence changes regenerate both views. The free-first subset has 270 implemented, 50 with implemented and hosted evidence, and zero release-ready. The percentage measures verified requirement coverage. A failed launch blocker holds release regardless of the score.
+The numerator requires both implementation and full hosted evidence in the canonical [feature tracker](FEATURE_COMPLETION_TRACKER.md). Partial evidence does not count. The stricter comprehensive requirement still governs rows that span free and gated features. Scope or evidence changes regenerate both views. The free-first subset has 270 implemented, 57 with implemented and hosted evidence, and zero release-ready. The percentage measures verified requirement coverage. A failed launch blocker holds release regardless of the score.
 
 ## Evidence and critical path
 

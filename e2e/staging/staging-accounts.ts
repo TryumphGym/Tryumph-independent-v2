@@ -14,21 +14,14 @@ export const accounts = [
 ] as const;
 
 export function stageSettings() {
-  const app = new URL(process.env["TRYUMPH_STAGING_ORIGIN"] ?? "");
-  const supabase = new URL(process.env["TRYUMPH_STAGING_SUPABASE_URL"] ?? "");
-  const production =
-    /(^|\.)(tryumphgym\.com|ptdoswinanmsldyefsjs\.supabase\.co)$/i;
+  const app = new URL("https://tryumph-qa.mackenzie-anne-ryan.workers.dev");
+  const supabase = new URL("https://nrnivekaxbmkkpvyuwyp.supabase.co");
   if (
     process.env["TRYUMPH_ISOLATED_STAGING_CONFIRMED"] !== "yes" ||
-    app.protocol !== "https:" ||
-    supabase.protocol !== "https:" ||
-    app.origin === supabase.origin ||
-    production.test(app.hostname) ||
-    production.test(supabase.hostname)
+    process.env["TRYUMPH_STAGING_ORIGIN"] !== app.origin ||
+    process.env["TRYUMPH_STAGING_SUPABASE_URL"] !== supabase.origin
   ) {
-    throw new Error(
-      "Configure and confirm isolated staging app and Supabase origins.",
-    );
+    throw new Error("Use the exact approved Tryumph QA Worker and Supabase project.");
   }
   return { app, supabase };
 }

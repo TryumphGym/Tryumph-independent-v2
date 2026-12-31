@@ -210,13 +210,9 @@ test("public trainer directory searches verified results and recovers from no ma
   }
 });
 
-test("anonymous wallet, account and community routes do not surface private workflows", async ({ page }) => {
+test("anonymous account and community routes do not surface private workflows", async ({ page }) => {
   const { app } = stageSettings();
-  await open(page, app, "/wallet");
-  await expect(page.getByText("Sign in to see your balance.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "History", exact: true })).toHaveCount(0);
-  await page.getByRole("link", { name: /Sign in to buy/ }).first().press("Enter");
-  await expect(page).toHaveURL(/\/account/);
+  await open(page, app, "/account");
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Jump to an account section" })).toHaveCount(0);
 

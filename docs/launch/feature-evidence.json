@@ -1636,9 +1636,9 @@
     "frontend": "Dedicated labeled search fields in workout, live, trainer, program and member Trybe directories",
     "backend": "Existing authorized catalog queries; Trybe search applies name matching and public or approval admission scope",
     "local": "Integrated run 47890125799 passed; all five directory search controls and request bindings reviewed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted authenticated and anonymous search and mobile accessibility checks."
+    "remaining": "On QA 8761153, each of the workout, live, program, trainer and signed-in member Trybe directories exposed its named mobile search field and reflected entered text in the active filter summary. Catalog relevancy is separately tracked."
   },
   "A limited number of frequently used quick-filter chips": {
     "origin": "Existing",
@@ -1646,9 +1646,9 @@
     "frontend": "Workout, live, trainer, Programs and member Trybe directories share one wrapping accessible chip control with three or four high-use choices; remaining options stay in advanced disclosures",
     "backend": "Chips change the existing catalog-specific filters without broadening eligibility or adding personal telemetry",
     "local": "QuickDiscoveryFilters.test.tsx, TrybeDirectory and ProgramCatalog regressions passed run 47899122660; build, schema/types, lint and isolated browser matrix passed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Additional keyboard/reset browser matrix authored; authenticated hosted visual parity still pending."
+    "remaining": "On QA 8761153 each of five mobile discovery directories displayed three or four quick chips. A keyboard-selected chip updated the selected and active-filter states."
   },
   "Collapsible advanced filters": {
     "origin": "Existing",
@@ -1656,9 +1656,9 @@
     "frontend": "Workout, live and trainer directories use shared focus disclosures; programs have advanced controls; member Trybes have a more-options disclosure",
     "backend": "Controls filter authorized catalog results without granting access",
     "local": "DiscoveryFilters, ProgramCatalog and TrybeDirectory regressions passed run 47892910783; route disclosures reviewed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted keyboard, mobile and authenticated discovery acceptance."
+    "remaining": "On QA 8761153, keyboard Enter opened and closed the actual advanced disclosure on all five discovery directories at a narrow mobile viewport."
   },
   "Visible active filters": {
     "origin": "Existing",
@@ -1666,9 +1666,9 @@
     "frontend": "All five discovery directories render active summaries outside the advanced disclosure, with visible selection labels or counts",
     "backend": "Summaries reflect local explicit controls and do not alter access or collect data",
     "local": "ActiveDiscoveryFilters, ProgramCatalog and TrybeDirectory regressions passed run 47892910783; route bindings reviewed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted acceptance; newer individual focus naming changes await their cumulative CI."
+    "remaining": "On QA 8761153, five discovery surfaces reported two active filters, updated the summary after individual removal, and removed the summary after clearing the filters."
   },
   "Individual filter removal": {
     "origin": "Existing",
@@ -1676,9 +1676,9 @@
     "frontend": "All five directories expose removable selected filters; workout safety choices and individual focus labels no longer require clearing their entire group",
     "backend": "Individual removal updates only the selected control and uses existing authorized catalog searches; paginated directories reset to page one",
     "local": "ActiveDiscoveryFilters, TrybeDirectory and ProgramCatalog regressions and the complete isolated CI run 47893345971 passed",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted keyboard/mobile checks of individual filter removal in each directory."
+    "remaining": "On QA 8761153, keyboard removal of the search chip cleared only the query and kept the selected quick-filter chip active across all five discovery directories."
   },
   "Clear-all functionality": {
     "origin": "Existing",
@@ -1686,9 +1686,9 @@
     "frontend": "Workout, live, trainer, program and member Trybe directories expose shared clear-all actions resetting their supported controls",
     "backend": "Existing catalog boundaries preserved; paginated catalogs return to first page; program recommendations reset",
     "local": "ActiveDiscoveryFilters, ProgramCatalog, TrybeDirectory and isolated browser matrix passed run 47892910783",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted reset checks across all five directories."
+    "remaining": "On QA 8761153, clear-all reset both the query and quick selection on all five directories. Companion hosted cases also reset Live date, workout focus, Programs price bounds and optional recommendations."
   },
   "Useful empty states": {
     "origin": "Existing",
@@ -7906,9 +7906,9 @@
     "frontend": "Member navigation and role workspaces expose the selected section. Trainer Studio and Founder HQ use consistent section heading focus after desktop or compact navigation.",
     "backend": "HQ search parameters scope approved destinations to their sections and restore them with browser history without loading unrelated data.",
     "local": "Unit and isolated desktop/mobile browser tests exercised active selection, heading focus, back navigation, queue deep-link focus and retry.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted role and account-switch navigation acceptance."
+    "remaining": "On QA 8761153, guest, member, trainer and Founder workspaces matched their authorized destinations. Mobile Studio tool selection, private account section focus, Founder HQ keyboard and Back focus, and a same-browser Founder-to-member switch passed."
   },
   "Oversized filter panels": {
     "origin": "Existing",

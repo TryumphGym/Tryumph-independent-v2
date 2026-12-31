@@ -293,12 +293,12 @@ F13-fdebae3038	Discovery, Search And Filtering	Required for gated functionality	
 F13-99cc608eb9	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Trainer discovery
 F13-3f42598528	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Trybes
 F13-923213ea03	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Use a consistent, clean, responsive, mobile-friendly filtering design
-F13-fd65619381	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Prominent search
-F13-108b43129f	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	A limited number of frequently used quick-filter chips
-F13-51073cb158	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Collapsible advanced filters
-F13-63580bd59a	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Visible active filters
-F13-e9e05b9eaa	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Individual filter removal
-F13-e5bcde3313	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Clear-all functionality
+F13-fd65619381	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Prominent search
+F13-108b43129f	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	A limited number of frequently used quick-filter chips
+F13-51073cb158	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Collapsible advanced filters
+F13-63580bd59a	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Visible active filters
+F13-e9e05b9eaa	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Individual filter removal
+F13-e5bcde3313	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Clear-all functionality
 F13-0d80934358	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Useful empty states
 F13-8981a40104	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Appropriate sorting
 F13-cbad04f711	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Avoid oversized filter panels, excessive visible options, horizontal overflow and inconsistent layouts
@@ -796,7 +796,7 @@ F30-dbc29f9280	Security, Privacy, Moderation And Support	External dependency	Yes
 F30-b455dcaa47	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not independently approve legal obligations or claim legal compliance without appropriate verification
 F31-73ffca0b0f	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve Tryumph's branding and encouraging product philosophy
 F31-2f47f3cf93	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Mobile-first responsive design
-F31-11d9152af8	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Consistent navigation
+F31-11d9152af8	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Consistent navigation
 F31-120ff598d2	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	YELLOW	YELLOW	YELLOW	Accessible interface controls
 F31-ad568f9ab0	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Appropriate keyboard navigation
 F31-c667f6cd53	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Readable text and contrast

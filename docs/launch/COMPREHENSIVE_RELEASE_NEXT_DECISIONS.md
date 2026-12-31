@@ -1,6 +1,6 @@
 # Comprehensive release decisions and evidence
 
-The comprehensive target is 815 implemented, 815 hosted-verified and 815 release-ready. Current evidence is 793, 84 and zero respectively. Free-first remains a contingency. The Wallet hold and all other restricted deployment and provider controls are unaffected by this batch.
+The comprehensive target is 815 implemented, 815 hosted-verified and 815 release-ready. Evidence before this candidate rollout was 793, 84 and zero respectively. The current tracker records acceptance after deployment. Free-first remains a contingency. The Wallet hold and all other restricted deployment and provider controls are unaffected by this batch.
 
 ## Verified engineering
 
@@ -9,6 +9,8 @@ The comprehensive target is 815 implemented, 815 hosted-verified and 815 release
 - Paid Spotlight checkout, fulfillment and fee/refund reconciliation still require actual commercial terms. Deletion fulfillment still requires the approved data-class disposition and access-revocation policy. These requirements and gated journeys remain open in the comprehensive tracker.
 
 ## Founder actions and cost limits
+
+Use the [numbered founder decision packet](FOUNDER_DECISION_PACKET.md) for current choices and dashboard instructions.
 
 | Decision | Recommendation and what it unlocks | Maximum newly authorized cost |
 | --- | --- | ---: |
