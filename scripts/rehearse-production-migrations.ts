@@ -6,18 +6,29 @@ import { createPlatformDatabase } from "../src/test/database.ts";
 const application = "f3c7f1c970ff272d15237873af0218abe2e3c2e0";
 const baseline = "0078_creator_membership_tier_drafts.sql";
 const pdfBoundary = "0084_program_pdf_scan_attestations.sql";
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length === 1 && args[0] !== "--without-qa-fixtures"))
+  throw new Error("Usage: rehearse-production-migrations.ts [--without-qa-fixtures]");
+const productionSubset = args.length === 1;
+const qaFixtures = [
+  "0082_qa_livekit_attendance.sql",
+  "0237_qa_membership_checkout.sql",
+  "0238_qa_recording_harness.sql",
+];
 const applicationSources = execFileSync(
   "git", ["ls-tree", "-r", "--name-only", application, "--", "migrations"],
   { encoding: "utf-8" },
 ).trim().split("\n").filter((path) => /^migrations\/\d{4}[a-z]?_[^/]+\.sql$/.test(path)).sort();
-const sources = applicationSources.map((path) => {
-  const bytes = execFileSync("git", ["show", `${application}:${path}`]);
-  return {
-    name: path.slice("migrations/".length),
-    sha256: createHash("sha256").update(bytes).digest("hex"),
-    sql: bytes.toString("utf-8"),
-  };
-});
+const sources = applicationSources
+  .filter((path) => !productionSubset || !qaFixtures.includes(path.slice("migrations/".length)))
+  .map((path) => {
+    const bytes = execFileSync("git", ["show", `${application}:${path}`]);
+    return {
+      name: path.slice("migrations/".length),
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      sql: bytes.toString("utf-8"),
+    };
+  });
 if (!sources.some(({ name }) => name === baseline) || !sources.some(({ name }) => name === pdfBoundary))
   throw new Error("Expected source migration checkpoint is missing.");
 
@@ -57,6 +68,14 @@ try {
     AS closed`);
   if (end.rows[0]?.closed !== true) throw new Error("Commerce or PDF review opened after replay.");
   checkpoints.push("Final database commerce gates closed and PDF review boundary preserved");
+  if (productionSubset) {
+    const fixtureCheck = await db.query<{ absent: boolean }>(`
+      SELECT to_regclass('public.qa_livekit_attendance') IS NULL
+        AND to_regclass('public.qa_membership_fixtures') IS NULL
+        AND to_regclass('public.qa_recording_fixtures') IS NULL AS absent`);
+    if (fixtureCheck.rows[0]?.absent !== true) throw new Error("QA-only fixture relations exist.");
+    checkpoints.push("QA-only attendance, membership and recording relations absent");
+  }
 } finally {
   await db.close();
 }
@@ -67,6 +86,7 @@ console.log(JSON.stringify({
   usage: "Source rehearsal only. Requires production catalog, backup and configuration reconciliation before any rollout.",
   application,
   baseline,
+  ...(productionSubset ? { excludedQaFixtures: qaFixtures } : {}),
   replayed: sources.length,
   sourceAfterBaseline: pending.length,
   checkpoints,

@@ -1,0 +1,816 @@
+ID	Area	Scope	Free-first required	Implementation	Hosted acceptance	Release readiness	Requirement
+F03-cebe088c04	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Audit and implement — Free account registration without requiring payment information
+F03-58be692be4	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Audit and implement — Secure email verification
+F03-e1fb376413	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Audit and implement — Secure password recovery
+F03-a5fdf2c911	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Audit and implement — Session management
+F03-ee9f0d062b	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Audit and implement — Optional guided onboarding with a prominent Skip for Now option
+F03-1f852ddc06	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Audit and implement — Ability to complete or update onboarding preferences later
+F03-6e6fc98ee0	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Audit and implement — Private-by-default fitness information
+F03-a733d3d3c3	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Audit and implement — Adult-only launch, with youth functionality remaining disabled
+F03-8665671c29	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Public on-demand workouts must be accessible without an account by default
+F03-ab132be9a6	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers may choose to require free registration for individual on-demand workouts
+F03-bdee0d5ea3	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Allow guests to browse — Public on-demand workouts
+F03-b928271587	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Allow guests to browse — Public trainer profiles
+F03-771ba56356	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow guests to browse — Public live class listings
+F03-8f494059f4	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow guests to browse — Public program listings
+F03-3efc4b79b7	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Allow guests to browse — Other appropriately public discovery content
+F03-a3bb6678b9	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require an account for — Reserving and attending live classes
+F03-92ab835a34	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require an account for — Accessing programs
+F03-eaef51829d	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require an account for — Purchasing memberships
+F03-247594b6fd	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require an account for — Booking private training
+F03-4cdeddc630	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Require an account for — Saving workouts
+F03-5d55fd3f99	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Require an account for — Personal fitness tracking
+F03-b975ec8f8a	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Require an account for — Joining and participating in Trybes
+F03-e2dcc34d45	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Require an account for — Messaging
+F03-035d61494d	Member Registration, Onboarding And Access	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Require an account for — Accountability partnerships
+F03-661433d0b8	Member Registration, Onboarding And Access	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require an account for — Coaching relationships
+F03-505b5d824a	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Require an account for — Other personalized or transactional functionality
+F03-9b900e3add	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Subscriber-exclusive content requires appropriate authentication and valid entitlement
+F03-ff24047d2f	Member Registration, Onboarding And Access	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Encourage guest registration through the benefits of personalization, progress tracking and community participation without unnecessarily interrupting public workouts
+F04-bf7076c40a	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Member profiles should facilitate fitness-related connections rather than operate as personal social media timelines
+F04-7c036db627	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Display name
+F04-e709bd925d	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Profile photo
+F04-4d9d599b74	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Include appropriate — Optional biography
+F04-a07fb6b0e2	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Include appropriate — Friend connections
+F04-dc7deb9f22	Member Profiles And Privacy	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Include appropriate — Accountability connections
+F04-ef9a6220f9	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Member-controlled Trybe visibility
+F04-2c6258ab1b	Member Profiles And Privacy	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Member-controlled achievement visibility
+F04-5d4b74b089	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not create personal posting timelines
+F04-9a129df7e4	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Ordinary community conversations and posts originate within Trybes
+F04-e6e31adcd3	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Keep fitness goals, workout history, weight, measurements, progress photos, health-related information, private notes, email addresses and payment information private by default
+F04-e1762d5d77	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Allow appropriate visibility settings and revocable sharing permissions
+F04-200802da9a	Member Profiles And Privacy	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Never expose sensitive information simply because another person is a friend, follower, accountability partner, trainer or fellow Trybe member
+F05-59f6abd551	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Rotating encouraging quotes about showing up
+F05-b2a4fe2ca3	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Personalized workout suggestions
+F05-bf6994a9ff	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Pick For Me functionality with the ability to request another suggestion
+F05-e94dcd33c7	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Available-time workout suggestions for 5, 10, 15, 20 and 30+ minutes
+F05-001a4c104a	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Goal reminders
+F05-708a656406	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Quick progress logging
+F05-c2dedb0874	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Show-up streaks
+F05-31ab3439b1	Member Dashboard	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Upcoming live reservations
+F05-fec57448ad	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Planned workouts
+F05-b7df1cec82	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Authorized shared accountability activities
+F05-6df9ec059b	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Relevant Trybe updates
+F05-d7ed16faa5	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — New workouts, programs and live classes from followed trainers
+F05-2e1962f781	Member Dashboard	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Create an encouraging, useful member dashboard containing — Useful empty states for new members
+F05-7dbe0be09d	Member Dashboard	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Recommendations should consider goals, preferences, available time, equipment and fitness ability without unnecessarily restricting discovery
+F05-869c2914dc	Member Dashboard	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Avoid guilt-based messaging or discouraging members who have missed workouts
+F06-fafdf4dde8	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Support multiple simultaneous fitness goals
+F06-64ae13d007	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include family-centered and everyday goals, not just traditional athletic or weight-loss goals
+F06-25ab19162d	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide goal-specific tracking rather than treating every goal as weight loss
+F06-adba815aee	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Progress charts
+F06-43bfa168ec	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Milestones
+F06-f942c0d7bd	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Optional weight tracking
+F06-eaf56ff261	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Optional body measurements
+F06-bf714a319c	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Strength tracking
+F06-52d8c02f78	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Endurance tracking
+F06-6fd13e7e91	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Workout history
+F06-a5c7559dab	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Custom manual activity logging
+F06-66d04d5716	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Private progress photos
+F06-7052ae1771	Fitness Goals And Progress Tracking	External dependency	No	YELLOW	YELLOW	YELLOW	Goal-relevant educational tips
+F06-c76aee6230	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Encouraging progress feedback
+F06-b3a3049d78	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Non-scale victories
+F06-0092887fc3	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate goal-based workout and program suggestions
+F06-a010bb78da	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers should be able to tag content with relevant fitness goals
+F06-d72a016fea	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support relevant measurements and indicators for different goals
+F06-bc8193069a	Fitness Goals And Progress Tracking	External dependency	No	YELLOW	YELLOW	YELLOW	Educational tips should explain concepts such as normal weight fluctuations, muscle density, recovery, consistency and non-scale progress without making unsupported health claims
+F06-82dfc9a9c3	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Include optional private diastasis recti tracking
+F06-cef6dc085f	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Measurement date
+F06-6b02fc3b85	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Measurement method
+F06-2a368d4665	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Measurements above, at and below the belly button
+F06-9a4327cc49	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Optional symptoms and discomfort
+F06-95e87a98d5	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Core strength and stability observations
+F06-2d019f228d	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Optional doming or coning observations
+F06-8c7acd04f5	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Breathing and core exercise progress
+F06-2f06606cda	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Personal notes
+F06-c41660cb1b	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Notes from qualified healthcare professionals where voluntarily entered
+F06-8ad4af74b1	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Self-reported measurements must be presented as approximate observations, not diagnoses
+F06-2ffa7b02fa	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	GREEN	YELLOW	Do not imply that gap closure alone establishes recovery
+F06-ec52b33e97	Fitness Goals And Progress Tracking	External dependency	No	GREEN	YELLOW	YELLOW	Health-related educational content must be evidence-based and subject to appropriate qualified review before publication
+F06-a37e2e8f55	Fitness Goals And Progress Tracking	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not provide medical diagnoses or unsupported treatment recommendations
+F06-b3e7a9db6d	Fitness Goals And Progress Tracking	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Nutrition functionality remains disabled for launch
+F06-81205b0e01	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Optional front, side and back views
+F06-3d48265464	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Date-based organization
+F06-76dc2829c6	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Progress comparisons
+F06-813a031d26	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Optional notes and measurements
+F06-e1756dc5b2	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Member-controlled deletion
+F06-947d3c2e7d	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support private progress photos with — Explicit, granular sharing permissions
+F06-4de518f354	Fitness Goals And Progress Tracking	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Progress photos must never automatically appear in community feeds, trainer profiles, advertisements or testimonials
+F06-5b6d03c40d	Fitness Goals And Progress Tracking	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not use private progress photos for advertising, AI training or promotional purposes without separate explicit consent
+F06-018ed282fa	Fitness Goals And Progress Tracking	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to optionally share achievements or milestones without revealing their actual weight, measurements, photos or sensitive health information
+F07-0595ff0fc3	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support mutually accepted trainer-client relationships independent of purchases
+F07-955cd94dcb	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	A coaching relationship must not obligate trainers to provide unpaid personalized coaching
+F07-9abcdc00f0	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to grant and revoke individual trainer permissions for — Fitness goals
+F07-0844df8fee	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	GREEN	YELLOW	Allow members to grant and revoke individual trainer permissions for — Weight
+F07-023f9b8d8b	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to grant and revoke individual trainer permissions for — Body measurements
+F07-d80bfaf25c	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to grant and revoke individual trainer permissions for — Progress photos
+F07-b0ea9de9b0	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to grant and revoke individual trainer permissions for — Diastasis recti information
+F07-73c1c98790	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to grant and revoke individual trainer permissions for — Strength and endurance metrics
+F07-52e860c400	Trainer-Client Coaching Relationships	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Follows them
+F07-24760bd31b	Trainer-Client Coaching Relationships	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Joins their Trybe
+F07-9f260595f1	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Purchases a program
+F07-18cbea930a	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Attends a live class
+F07-ca4625a39d	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Purchases a membership
+F07-ab2b7412df	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers must never receive automatic access to private progress information simply because someone — Books a private training appointment
+F07-7ea68d1e45	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide a client-management area within Creator Studio
+F07-dfe7d65be5	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Viewing explicitly authorized progress information
+F07-fb5b3adb09	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Recommending workouts and programs
+F07-76dbf56a3b	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Suggesting fitness goals
+F07-3a3db31389	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	GREEN	YELLOW	Include appropriate functionality for — Providing progress feedback
+F07-7d1f3e0e39	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Supporting personalized coaching relationships
+F07-862e8fbef4	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Managing active clients
+F07-bf82353d22	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate functionality for — Appropriate notifications
+F07-805ca59e49	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow personalized coaching to be an optional membership benefit
+F07-1601c1b907	Trainer-Client Coaching Relationships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Enforce permissions server-side, log sensitive information access and revoke access promptly when permission is withdrawn or the relationship ends
+F08-4489bcba38	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Automatically log qualifying completed platform workouts, live classes, private sessions and program activities
+F08-ef9a053fb4	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow members to manually record activities they personally consider exercise
+F08-5162af6e27	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Manual activities should support — Custom activity name
+F08-0e87632cd4	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Manual activities should support — Date
+F08-caa79af4db	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Manual activities should support — Duration
+F08-7db4bd0936	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Manual activities should support — Optional intensity
+F08-56ca089d62	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Manual activities should support — Optional notes
+F08-37acd43f55	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Manual activities should support — Editing and deletion
+F08-55949cc309	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Do not automatically classify ordinary activities as workouts
+F08-0ebff326e0	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Prevent duplicate activity records, including retries and repeated requests
+F08-8ab28f7b84	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Distinguish manually reported activity from verified platform activity
+F08-689e8618d9	Workout History, Streaks And Achievements	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Manual activity records must not improperly trigger financial transactions, paid entitlements or verified program completion
+F08-9f2c2a7e44	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide useful weekly, monthly and lifetime activity summaries
+F08-103f66fd2a	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Count show-up streaks based on daily login, not mandatory exercise
+F08-67d31ddae0	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Current streak
+F08-53f641a369	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Longest streak
+F08-0c4b5a1ced	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Lifetime show-up days
+F08-7caf1ea13b	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Correct local-day handling
+F08-9c2804e66c	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Create an encouraging achievement system called Your Tryumphs
+F08-ff6e152c4f	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve earned achievements after streak resets
+F08-0c3eb08ab0	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow optional sharing with friends, accountability partners and eligible Trybes
+F08-cf137a06e3	Workout History, Streaks And Achievements	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Avoid competitive leaderboards, body comparisons and unhealthy exercise incentives
+F09-65b80673fa	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	All ordinary community posts originate within Trybes
+F09-7da61ac073	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not create personal social-media timelines or a separate general-purpose posting system
+F09-1532f7aae4	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	The main community feed should aggregate — Public posts from public Trybes for discovery
+F09-a27ad026c7	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	The main community feed should aggregate — Posts from joined Trybes
+F09-65bd5db3cf	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	The main community feed should aggregate — Eligible posts from followed trainers
+F09-84b9ce5b94	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	The main community feed should aggregate — Private posts from public Trybes the member belongs to
+F09-459bc85774	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	The main community feed should aggregate — Posts from private Trybes the member belongs to
+F09-00360cfe6c	Trybes And Community Feed	Required for gated functionality	No	GREEN	YELLOW	YELLOW	The main community feed should aggregate — Subscriber-exclusive posts where the member has the necessary entitlement
+F09-284fe97a9e	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Following a trainer must not bypass Trybe membership or subscriber restrictions
+F09-0cfccbe020	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Clearly identify the originating Trybe on each feed post
+F09-f68b6b938b	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide intuitive feed organization, such as For You, My Trybes, Following and Discover, where appropriate
+F09-8ebfb54d44	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Enforce visibility rules server-side
+F09-dcda4b9d5f	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Public Trybes
+F09-3060beef32	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Private Trybes with membership approval
+F09-42362d8acc	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Appropriately restricted invitation-only Trybes
+F09-8bd60ba66d	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Ordinary members may own a maximum of two Trybes but join unlimited Trybes
+F09-f0b15f8150	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Moderating another person's Trybe does not count toward the ownership limit
+F09-92db1cd864	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Ownership transfers must respect applicable limits
+F09-72e5411e26	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Verified trainers may own unlimited Trybes, subject to anti-abuse safeguards
+F09-320aabee1e	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve automatic official trainer Trybes and subscriber-exclusive Trybes
+F09-814204ca08	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Administrators must be able to restrict community creation privileges when abused
+F09-c1a85c96c3	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Trybe names and descriptions
+F09-bc53e39cc9	Trybes And Community Feed	Required for gated functionality	No	GREEN	GREEN	YELLOW	Support appropriate — Cover images
+F09-92bc7a7f48	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Support appropriate — Community rules
+F09-2a8b2b5a4b	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Owner and moderator roles
+F09-1a943240e5	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Membership approvals
+F09-33cd5e40bb	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Invitations
+F09-8584c2170b	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Support appropriate — Membership removal
+F09-f18d7daea1	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Support appropriate — Pinned posts
+F09-ac3b4e3b23	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Support appropriate — Announcements
+F09-77f48a0505	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Polls
+F09-6a58008448	Trybes And Community Feed	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Challenges
+F09-637d7becb9	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Reporting
+F09-a17ba2e01f	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Moderation
+F09-092532d409	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Allow in-platform sharing of Trybes through messaging
+F09-71358b9ec4	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Sharing a private Trybe must not bypass membership approval
+F09-c00a65bc74	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Invitation-only communities must retain appropriate discovery and invitation restrictions
+F09-18ccaddc4a	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Text posts
+F09-708d941639	Trybes And Community Feed	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Photo uploads
+F09-6ee18b42fb	Trybes And Community Feed	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Achievements
+F09-f3000ee97a	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Shared Tryumph workouts
+F09-bf2af5f4c7	Trybes And Community Feed	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Shared programs
+F09-a57e423492	Trybes And Community Feed	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Shared live classes
+F09-daa00a436a	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Other authorized Tryumph content links
+F09-109c36fe73	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not allow original community video uploads
+F09-a969730a7c	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Video uploads remain focused on approved trainer fitness content
+F09-87415c52a2	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers should be able to share existing workout videos into Trybes without uploading duplicate video files
+F09-057ff43435	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Use encouraging reactions rather than negative reaction systems
+F09-28c8926777	Trybes And Community Feed	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Implement appropriate photo moderation, reporting and abuse safeguards
+F09-82ff485f94	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Provide multi-Trybe publishing within Creator Studio
+F09-0c5cedfd49	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainers should be able to — Publish a post to multiple authorized Trybes simultaneously
+F09-b8e4d4e993	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainers should be able to — Save drafts
+F09-cf0299404f	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainers should be able to — Schedule posts
+F09-c92b802e55	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainers should be able to — Edit individual placements
+F09-6d52e51df6	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers should be able to — Edit all authorized placements when appropriate
+F09-41fa5d3748	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainers should be able to — Maintain separate comments and reactions within each Trybe
+F09-056e65c78f	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Suppress duplicate feed appearances when members belong to multiple selected Trybes without weakening audience restrictions
+F09-ca13a294de	Trybes And Community Feed	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Warn trainers before publishing potentially exclusive content into public communities
+F10-cf9d6919a9	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Distinguish between — Mutually accepted friendships
+F10-ede64bad68	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Distinguish between — One-way trainer follows
+F10-3373abf56b	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Distinguish between — Mutually accepted accountability partnerships
+F10-cbfcb8199c	Friends And Accountability Partners	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Distinguish between — Permission-based trainer-client coaching relationships
+F10-718bcc6b3e	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate friend discovery through usernames, display names, eligible Trybe connections, mutual connections and shareable profiles
+F10-03a79166bc	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not require access to members' phone contacts or address books
+F10-68d24ca5b7	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Allow multiple accountability partners
+F10-4da6c8317e	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Require mutual acceptance
+F10-6a285d4637	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Allow either participant to end the partnership without requiring approval from the other
+F10-d73a8dd7c2	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Shared fitness goals
+F10-437672c595	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Workout invitations
+F10-7c1bb8fbea	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Shared calendars
+F10-4ea811e8f9	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Check-ins
+F10-b58a0d7c4b	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Recurring check-in reminders, disabled until enabled
+F10-1023eeab6b	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Encouragement and achievement sharing
+F10-0082c28a64	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide an optional discovery feature for members seeking accountability partners
+F10-de9feaea8b	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Gender
+F10-c9c11d63c0	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Age range
+F10-61a78304b3	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Lifestyle
+F10-f95dac581e	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Availability
+F10-80dd337be4	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Fitness ability
+F10-4c20da67bc	Friends And Accountability Partners	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow voluntarily provided matching preferences for — Fitness interests
+F10-09508af101	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Protect member privacy
+F10-ae757dfed6	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not expose exact locations, private health information or sensitive personal details
+F10-a217151b90	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Matching preferences must not automatically make underlying private information publicly visible
+F10-399e24f6b7	Friends And Accountability Partners	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Require mutual acceptance before establishing partnerships or sharing private activities
+F11-6600559e3f	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide a personal fitness calendar containing — Reserved live classes
+F11-4224da9493	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide a personal fitness calendar containing — Private training appointments
+F11-8acbb98150	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide a personal fitness calendar containing — Planned on-demand workouts
+F11-fdcad42dda	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide a personal fitness calendar containing — Program activities
+F11-d0c4e450f4	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Provide a personal fitness calendar containing — Manually scheduled fitness activities
+F11-814cb61a09	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide a personal fitness calendar containing — Authorized accountability partner activities
+F11-88914d0911	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Workout scheduling
+F11-c7e45ff69c	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Optional recurring plans
+F11-49e5d9e534	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Optional reminders
+F11-005e197a25	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Rescheduling
+F11-978bf5f153	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Cancellation updates
+F11-440c21ce79	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Appropriate shared workout coordination
+F11-09b1dfaf1d	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Allow asynchronous on-demand workout invitations, where participants can complete the same workout independently
+F11-f73d4ee40b	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Visually distinguish personal activities, partner activities and shared activities
+F11-d0b9bf0b57	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Provide convenient access to partner messaging from shared calendars
+F11-fa0e520c46	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Accountability partners must be able to see authorized upcoming live class reservations and independently reserve spots in the same class, subject to availability, pricing and entitlements
+F11-fe08e7e568	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Upcoming live reservations may be shared with — Accountability partners
+F11-2e4b9cc242	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Upcoming live reservations may be shared with — Friends
+F11-9c8f4b5e33	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Upcoming live reservations may be shared with — Eligible Trybe feeds
+F11-cc11ad44f7	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Upcoming live reservations may be shared with — Any permitted combination of these audiences
+F11-aad75546d0	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Upcoming live reservations may be shared with — Nobody, if the member chooses to keep the reservation private
+F11-df884281f1	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Allow members to change sharing preferences after making reservations
+F11-9c8712318a	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow individual activities to remain private
+F11-efeb105651	Personal And Shared Fitness Calendars	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Private training appointments remain private unless appropriately authorized for sharing
+F11-e34c070acb	Personal And Shared Fitness Calendars	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Immediately revoke shared calendar access when a partnership ends or consent is withdrawn
+F11-f15d5f052c	Personal And Shared Fitness Calendars	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Never expose private bookings, health information or payment details without appropriate authorization
+F11-591bcba93f	Personal And Shared Fitness Calendars	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Calendar planning must not trigger payment, token deduction or workout completion
+F12-d04d59789e	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Use sensible privacy-conscious defaults
+F12-e743cbc126	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Accepted-friend messaging
+F12-65a63ab59a	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer inquiries without requiring friendship
+F12-46df8b2989	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Sharing eligible workouts, programs, live classes, profiles and Trybes through messages
+F12-bfdc18a7ae	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Conversation muting
+F12-5a9cf40c7b	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Blocking
+F12-fc696d8a7a	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Rate limiting
+F12-5168472911	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Unread message indicators
+F12-ed8f267dd9	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Appropriate participant-only message access
+F12-89aeb0c6e4	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Sharing content must not bypass access restrictions, membership requirements or payment entitlements
+F12-d1cebc6fc9	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Audit existing messaging functionality before introducing unnecessary complexity
+F12-d33e16f828	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	In-platform notifications
+F12-b516373430	Messaging, Notifications And Community Safety	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate email notifications
+F12-5945bda248	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Notification preferences
+F12-db183a9150	Messaging, Notifications And Community Safety	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live reservation reminders
+F12-7afaaeef9b	Messaging, Notifications And Community Safety	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Cancellation and rescheduling notices
+F12-06d5ef6e3e	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Relevant trainer and Trybe updates
+F12-4b54ce28ee	Messaging, Notifications And Community Safety	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Accountability invitations
+F12-894fd90d3c	Messaging, Notifications And Community Safety	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Optional progress summaries
+F12-ef10e48945	Messaging, Notifications And Community Safety	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Optional motivational reminders
+F12-40398cdb5b	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Quiet hours
+F12-3b6f70590a	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Avoid unnecessary notification volume
+F12-d2443300d7	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Blocking and muting
+F12-92ae3b78fd	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — User reporting
+F12-e86a46283a	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Content reporting
+F12-b60f6fcf7c	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Trybe moderator tools
+F12-b0ae07568a	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Participant removal
+F12-115a24ff50	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Temporary restrictions
+F12-ce0790ee64	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Administrative escalation
+F12-0a56b42fdc	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Appeals
+F12-df13341da5	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate — Audit trails
+F12-a123ed25af	Messaging, Notifications And Community Safety	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Verify that blocked users cannot bypass restrictions through alternative interaction paths
+F13-304ae1a33d	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — On-demand workouts
+F13-e5351f7bbe	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Live classes
+F13-fdebae3038	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Programs
+F13-99cc608eb9	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Trainer discovery
+F13-3f42598528	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Perform a comprehensive visual and functional review across — Trybes
+F13-923213ea03	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Use a consistent, clean, responsive, mobile-friendly filtering design
+F13-fd65619381	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Prominent search
+F13-108b43129f	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	A limited number of frequently used quick-filter chips
+F13-51073cb158	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Collapsible advanced filters
+F13-63580bd59a	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Visible active filters
+F13-e9e05b9eaa	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Individual filter removal
+F13-e5bcde3313	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Clear-all functionality
+F13-0d80934358	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Useful empty states
+F13-8981a40104	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Appropriate sorting
+F13-cbad04f711	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Avoid oversized filter panels, excessive visible options, horizontal overflow and inconsistent layouts
+F13-ec14df1caf	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve existing search functionality and business rules
+F13-b129ae4200	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Difficulty
+F13-1c09f5a7f4	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Equipment
+F13-9b6a5920d4	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — No-equipment options
+F13-cef036b8df	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Workout type
+F13-06ea17a898	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Trainer
+F13-3397ee285c	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Body area
+F13-eb4e22df0c	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Low-impact options
+F13-9d5f16fbff	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — No-jumping options
+F13-376ffeddd5	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Standing, seated and floor-based workouts
+F13-0d7923a028	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Postpartum suitability
+F13-40cec03a20	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Accessibility modifications
+F13-3b6664f981	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Free, paid and membership-included access
+F13-e180cf0d87	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Live availability
+F13-c322ccc59c	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Filters should be relevant to the content being browsed, including — Appropriate scheduling filters
+F13-f83f0859fd	Discovery, Search And Filtering	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Use search and filtering behavior to support privacy-conscious demand intelligence
+F13-2417234c96	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve public trainer discovery
+F13-4a2f99869a	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Biography
+F13-e344ca8271	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Trainer profiles should appropriately display — Verified credentials
+F13-829d5da236	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Specialties
+F13-53e5e7c5a8	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Experience
+F13-553e1e093f	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Available workouts
+F13-1773d8fa6e	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Upcoming live classes
+F13-5050625e7d	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Memberships
+F13-3687a2b5b0	Discovery, Search And Filtering	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Storefront and affiliate links
+F13-3f6badfa3d	Discovery, Search And Filtering	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer profiles should appropriately display — Appropriate availability information
+F13-742c26efdb	Discovery, Search And Filtering	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Allow trainer reviews from verified participants
+F13-6f2166d91f	Discovery, Search And Filtering	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include trainer responses, reporting and moderation safeguards
+F14-c8af7ed8d9	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve free public on-demand workouts as a core Tryumph offering
+F14-eb7d183f1a	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainers may require free account registration for individual workouts
+F14-895b7e4fb3	On-Demand Workouts And Playback	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve appropriate subscriber-exclusive content and scheduled releases
+F14-44ede30164	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Secure video uploads
+F14-365c957d6e	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Encoding and processing states
+F14-0f957233c6	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Content approval
+F14-a004170a07	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	RED	Protected playback where required
+F14-7b09019297	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Appropriate public guest playback
+F14-3a52652f4f	On-Demand Workouts And Playback	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Resume functionality for eligible members
+F14-613fbb156d	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Accessible playback controls
+F14-c05588f5fe	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Captions where available
+F14-31c48eca22	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Fullscreen playback
+F14-50977e3622	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Workout descriptions
+F14-8a417f8e21	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Equipment requirements
+F14-705bac3429	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Exercise modifications
+F14-6c98748675	On-Demand Workouts And Playback	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Relevant workout recommendations
+F14-e200eb3ac4	On-Demand Workouts And Playback	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Appropriate completion tracking
+F14-36e6074034	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve Spotify playlist links rather than unauthorized copyrighted music embedded in workout recordings
+F14-25a31a565f	On-Demand Workouts And Playback	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not automatically play another workout without appropriate user intent
+F14-f4c595e0b9	On-Demand Workouts And Playback	Mandatory for free-first	Yes	YELLOW	YELLOW	YELLOW	Ensure pending, rejected, private or unauthorized videos cannot be accessed through raw media URLs or alternative playback routes
+F15-09797d03e8	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing water-break-only advertising model
+F15-2df8a7e1d1	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Ads must never interrupt an active exercise set
+F15-fc3ead5952	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainers designate eligible water-break timestamps
+F15-dc3e876e68	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Videos without eligible water breaks must be labeled ad-free and must not generate workout ad revenue sharing
+F15-3326ea7a0e	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Eligible workout ad revenue attribution
+F15-beedcece26	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Direct sponsorship functionality where previously approved
+F15-a59a55c535	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Sponsor approval
+F15-0fe0540abb	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Clearly identified advertising
+F15-2bac559212	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Verified advertising revenue
+F15-a82b426d43	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Duplicate revenue attribution prevention
+F15-381839486b	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Existing community advertising rules
+F15-74eb8f2938	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate advertising frequency safeguards
+F15-973b810f1b	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not fabricate advertising revenue from impressions, unverified events or hypothetical sponsorships
+F15-805bd396e7	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Eligible workout advertising revenue is split 50/50 between trainer and Tryumph after applicable transaction fees and before hosting costs
+F15-8be13a5b27	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Community advertising revenue remains 100% Tryumph
+F15-8c8c8b5a7c	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live-class water-break sponsorships — Hosting trainers can start and end timed group-class water breaks without disconnecting LiveKit or altering attendance
+F15-91713d80a9	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live-class water-break sponsorships — Optional, disclosed live sponsorships appear only during trainer-initiated water breaks and respect trainer opt-out, ad-free access and private coaching exclusions
+F15-7d8275385c	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live-class water-break sponsorships — Founder HQ manages approved live sponsorship images and short videos, targeting classes, trainers, categories or platform inventory with schedules, inventory limits and viewer frequency caps
+F15-08a98fd3cc	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live-class water-break sponsorships — Live sponsorship placement uses a provider-independent interface and excludes private fitness, health and camera data from targeting
+F15-51868be0db	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live-class water-break sponsorships — Live sponsorship views are deduplicated across reconnects and reported to the hosting trainer and Founder HQ separately from attendance and admission earnings
+F15-bc0c63d012	Advertising And Sponsorships	External dependency	No	YELLOW	YELLOW	YELLOW	Live-class water-break sponsorships — Live sponsorship revenue reconciliation uses verified proceeds and a founder-approved revenue policy separately from live admission
+F15-badeb18c4c	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not use sensitive health information for advertising targeting
+F15-2e33135a2b	Advertising And Sponsorships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not introduce unapproved advertising contracts, categories, spending or financially consequential advertising policies
+F16-47c526dc77	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	$5 paid live drop-ins
+F16-c266ed0b90	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Free live classes
+F16-60ad9ccc2f	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Membership-included live attendance
+F16-2f9193587f	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer-defined schedules
+F16-8c07f560a2	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate class capacity controls
+F16-4e6017411e	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Reservation and cancellation functionality
+F16-27db28a4e8	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Correct local-time display
+F16-6121d74ee8	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Attendance verification
+F16-9867f00adf	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Reconnection safeguards
+F16-59e39cfa36	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Reservations must never deduct tokens
+F16-eb074c5c7a	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Tokens are deducted only upon verified successful admission to a paid live class
+F16-a35a3a3838	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Browsing a class: no deduction
+F16-c4a63c5b28	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Reserving a spot: no deduction
+F16-8c4f7984d7	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Adding a class to a calendar: no deduction
+F16-039f99cdef	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Canceling a reservation: no deduction
+F16-1e1e0363a6	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Not attending: no deduction
+F16-1aca3ab248	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Failed connection: no deduction
+F16-6c2f68db21	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Successful paid admission: one token
+F16-61d60f6952	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Disconnecting and rejoining the same class: no additional deduction
+F16-2ac7acab7b	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Attending a free class: no deduction
+F16-e9f0a6b8be	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Attending an eligible membership-included class: no token deduction
+F16-4f264b442c	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	If a trainer cancels a class after applicable tokens have been deducted, return the applicable tokens
+F16-95e068b09c	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Members without sufficient tokens or eligible entitlements must resolve payment before entering a paid class
+F16-a2bd7d7a5d	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Implement atomic, idempotent admission and payment handling
+F16-88bf41ebdd	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not treat merely requesting a room token, making a reservation or initiating a connection as sufficient evidence of attendance
+F16-608770f582	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Use verified admission and appropriate reconciliation to prevent charges for unsuccessful connections
+F16-abc10ba9b7	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve failure recovery and prevent concurrent admission or reconnect exploits
+F16-a6fb6189aa	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Maximum 31 included live attendances per member, per trainer, per America/Chicago calendar month
+F16-a36a49b2b0	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Lower allowances for limited-access tiers
+F16-9f91646f48	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Combined scheduled and subscriber live attendance allowances
+F16-892f00dc49	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Correct reconnect handling
+F16-2cbfecd3db	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Expiration of unused admission holds
+F16-eb1070af38	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Concurrent admission protection
+F16-a3c131d215	Live Class Discovery, Reservations And Attendance	Required for gated functionality	No	GREEN	YELLOW	YELLOW	No duplicate attendance consumption
+F17-c4b595bfa2	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Member cameras optional
+F17-8444433467	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Member microphones muted initially
+F17-20ce89637e	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Trainer-controlled participant interactions
+F17-c9c6fcd54b	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Live text chat
+F17-004bd80b9a	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Appropriate participant management
+F17-ef76d182cc	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live classroom defaults — Safety and moderation controls
+F17-a58d69fe9e	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide appropriate trainer hosting functionality and preserve existing classroom capabilities
+F17-0c98a23797	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Record only the trainer by default
+F17-40bf0be352	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Require explicit consent before recording member audio or video
+F17-72ea55de0f	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide clear recording notices and appropriate privacy controls
+F17-e593ebfb8f	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Live recording workflows
+F17-2225efd5cc	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Recording import
+F17-5c6af2cf19	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer review
+F17-c7d8d94eea	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Protected playback
+F17-44310faa52	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Recording recovery
+F17-22b9d8936c	Live Classroom And Recordings	External dependency	No	YELLOW	YELLOW	YELLOW	Appropriate retention controls
+F17-ae2daf2cdd	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Failed-import handling
+F17-e4c1fba925	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Prevent late or duplicate provider events from incorrectly reverting recording state
+F17-6ffe55b1e0	Live Classroom And Recordings	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve existing QA recording infrastructure and provider safeguards
+F18-282d80b103	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve trainer-defined pricing and private booking functionality
+F18-975c1a4fe2	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — 25% booking deposit
+F18-f076ec70ea	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Remaining 75% charged only after both eligible participants attend
+F18-9dfb650365	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Appropriate attendance verification
+F18-0e64dc4288	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — No duplicate charges
+F18-c67b742c45	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Failed-payment recovery
+F18-e8cc5dc745	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Replacement-card and authentication recovery
+F18-5b447f769e	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Existing rescheduling safeguards
+F18-bc24e6f150	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Cancellation and no-show policies
+F18-f9f4d6d016	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing payment model — Access restrictions where payment settlement is required
+F18-807c3e36ef	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the 90% trainer and 10% Tryumph revenue split after applicable transaction fees and before hosting costs
+F18-3e354eb692	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support appropriate trainer availability, appointment management and member communication
+F18-35404fe12e	Private 1-On-1 Training	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not introduce new financially consequential discounts, packages or cancellation policies without appropriate approval
+F19-399d6e2a62	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Free PDF-only
+F19-7b6e105002	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Paid PDF-only
+F19-b14a85bc79	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Membership-exclusive PDF-only
+F19-9d36e38ce5	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Free video-only
+F19-558eb0e62a	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Paid video-only
+F19-1565633545	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Membership-exclusive video-only
+F19-92fbda5a35	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Free hybrid
+F19-342f18c698	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Paid hybrid
+F19-2c4ecf1cae	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and fully verify all nine program combinations — Membership-exclusive hybrid
+F19-5ea960fa03	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Programs may include structured fitness plans, printable guides, workout series and challenges
+F19-b6685d2ff0	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Program discovery
+F19-36c25a44e8	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Descriptions and previews
+F19-b218563420	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Structured program organization
+F19-3e3a6ad3eb	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer-defined pricing
+F19-c40576189e	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate program schedules
+F19-2791bd4394	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Enrollment
+F19-7cc0caa973	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Progress tracking
+F19-89f81b42e4	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	PDF-based activity completion
+F19-a7aa8a41fc	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Video-based activity completion
+F19-ef9abfe5d0	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Trainer editing
+F19-67383e853d	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Content and asset approval
+F19-5b03048a06	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Protected media access
+F19-c1761ab464	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate membership entitlements
+F19-642b03e6cd	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Refund and expiration handling
+F19-425dd30b21	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Immutable purchased editions
+F19-71d6d627ea	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Provide authenticated in-platform PDF viewing and authorized downloading
+F19-84d927a9a4	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support printable worksheets and workout logs where appropriate
+F19-456e4d3aac	Programs Marketplace	Required for gated functionality	No	GREEN	GREEN	YELLOW	Private storage
+F19-ca9753f764	Programs Marketplace	Required for gated functionality	No	GREEN	GREEN	YELLOW	File type and size restrictions
+F19-3c23afcad0	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Independent malware scanning
+F19-159aa88ce2	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Exact-file review and scan attestations
+F19-d5bd2d5831	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Appropriate content review
+F19-800ab52f29	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Signed access
+F19-30d8ab9a69	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Signed URL expiration
+F19-5f33928870	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Wrong-edition denial
+F19-7398275566	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Pending and rejected asset denial
+F19-3db3f435f9	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Refunded and expired entitlement denial
+F19-2ff973ccf2	Programs Marketplace	Required for gated functionality	No	YELLOW	YELLOW	YELLOW	Raw storage and CDN access denial
+F19-19f8955974	Programs Marketplace	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not weaken independent scanning or approval requirements
+F19-87b187c970	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the 90% trainer and 10% Tryumph program revenue split after applicable transaction fees and before hosting costs
+F19-37ce7876b6	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Provide a dedicated searchable Programs discovery directory separate from the personal enrolled-program library
+F19-790b86cfb7	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Filter program discovery by PDF-only, video-only and mixed media, free, paid and members-only access, and known price range
+F19-15b7278f96	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Filter program discovery by difficulty, fitness goals, equipment, program duration and daily time commitment
+F19-fe8fb3612f	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Sort programs by relevance, newest, known price and popularity where sufficient data exists
+F19-eee0c93ff2	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Offer opt-in program recommendations based only on explicitly chosen browsing preferences and a non-personalized browsing option
+F19-5917a46517	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Show program cards with trainer, cover image, media format, duration, difficulty, price and access requirements
+F19-589016b4ac	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Reuse Trainer Studio program editing and independent review to manage discovery metadata including PDF-only daily time estimates
+F19-b8d0c414d8	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Cross-link eligible program discovery with trainer profiles, workouts, coaching, live classes and Trybes through existing routes
+F19-fce0f7eb6b	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Limit program discovery to currently eligible verified trainers and approved published editions with approved media and current PDF scan readiness
+F19-1cd8ad3964	Programs Marketplace	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dedicated program directory expansion — Keep private fitness goals and sensitive health information out of program recommendations and analytics while preserving gated paid access, PDF security and established program compensation
+F20-24efa79c73	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the existing three-tier membership architecture
+F20-351bffb183	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Up to three trainer-defined tiers
+F20-54730a3e9d	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Configurable membership names and benefits
+F20-e628d6b97f	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Subscriber Trybes
+F20-062dc1eed9	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Included live access where applicable
+F20-2a210fb7cb	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Included programs
+F20-411f79b437	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Exclusive content
+F20-1a866ada41	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Optional personalized coaching benefits
+F20-6a4c2c5566	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Pricing safeguards
+F20-b31e560726	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Existing subscriber contract protection
+F20-cf774557b4	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Recurring billing
+F20-fb9eda7980	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Cancellation and entitlement handling
+F20-cd6735e02b	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Billing Portal
+F20-3b23dbd87e	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Monthly attendance limits
+F20-fbda8c8a33	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Refund reconciliation
+F20-3ee0170d11	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Dispute reconciliation
+F20-fec1277bd3	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Transfer and payout reconciliation
+F20-49366fa44f	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve existing subscribers' contractual pricing and benefits when trainers modify membership offerings
+F20-d90b1e15fe	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve existing pricing safeguards and prevent financially unsustainable unlimited-live offerings
+F20-291ff8b524	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Membership compensation — Without live access: 90% trainer, 10% Tryumph
+F20-d9faf0ad7a	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Membership compensation — With live access: 80% trainer, 20% Tryumph
+F20-60f8a6b91c	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Applicable splits occur after transaction fees and before hosting expenses
+F20-b2cc67d70c	Trainer Memberships	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not introduce financially consequential trials, discounts, annual billing, pricing changes or new benefits without appropriate approval
+F21-34dec70af7	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Trainer onboarding
+F21-c95d240dc3	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Credential submission
+F21-20b3cb496f	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and complete — Certification verification
+F21-e65bb8731d	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and complete — CPR/AED verification
+F21-58b49b93db	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and complete — Manual administrative approval
+F21-2cdc717fd6	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and complete — Verified trainer badges
+F21-d573ec82ab	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Credential expiration tracking
+F21-69060983e9	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Renewal reminders
+F21-7c5bbfc527	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and complete — Appropriate restrictions when credentials expire
+F21-6ab217b2c6	Trainer Onboarding And Verification	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Trainer payout onboarding
+F21-b5f91bbd47	Trainer Onboarding And Verification	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Independent payout readiness verification
+F21-fc4dde2d99	Trainer Onboarding And Verification	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve and complete — Orientation and educational guidance
+F21-cdbbd9bb75	Trainer Onboarding And Verification	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Remove the five-video prerequisite for verified trainer live hosting wherever it remains
+F21-d467d1689a	Trainer Onboarding And Verification	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not require verified trainers to upload five on-demand videos before hosting live classes
+F21-b25dec601d	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve all other applicable safety, credential, account and payout eligibility requirements
+F21-49e4deceee	Trainer Onboarding And Verification	External dependency	No	GREEN	YELLOW	YELLOW	Professional liability insurance is an approved product direction
+F21-e0edfd8bea	Trainer Onboarding And Verification	External dependency	No	YELLOW	YELLOW	YELLOW	Assess practical requirements, affordability and implementation implications. Obtain founder approval of the final insurance policy before enforcing it
+F21-7ae1475d5c	Trainer Onboarding And Verification	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not invent credential requirements or legal obligations
+F22-d4ee64847e	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide a cohesive Creator Studio experience comparable in usability to established creator platforms while remaining focused on fitness businesses
+F22-f9f1cb71cd	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Studio overview
+F22-b6bb7687d9	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete — Content management
+F22-db745f5080	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Live class management
+F22-5e0f6b003a	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Client management
+F22-5152790e27	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve and complete — Calendar
+F22-65f98121a1	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve and complete — Analytics
+F22-fe76341845	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Earnings
+F22-92026d2711	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Payouts
+F22-032778fa5d	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve and complete — Storefront
+F22-be46a22b1f	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete — Spotlight
+F22-7bb6819697	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve and complete — Trainer Academy
+F22-821570940e	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Content drafts
+F22-a6a6e3b5d4	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Custom thumbnails
+F22-2ee817900e	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Content scheduling
+F22-a0d1a9e94f	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Subscriber-exclusive releases
+F22-03743533c9	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Content editing
+F22-35f087d446	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Approval feedback
+F22-3af2d4f443	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Program building
+F22-641e83e6f5	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Membership creation guidance
+F22-9800a289c1	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Unified scheduling
+F22-5385a725aa	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Business performance insights
+F22-c6b5de1dd9	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Content opportunity suggestions
+F22-5da80b16d7	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include appropriate — Trainer achievements
+F22-0d0dca4c79	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Include appropriate — Appropriate empty states
+F22-8f0b5216ca	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Replacing approved media must trigger appropriate renewed approval
+F22-c06740c067	Creator Studio	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Reuse existing workout videos in programs where authorized
+F22-bdb180848b	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Avoid unnecessary duplicate uploads and hosting expenses
+F22-8fc3a10b06	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Trainer Academy and standard trainer analytics must be free for verified trainers
+F22-c8909b77ca	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Content creation
+F22-17c62801d1	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Audience growth
+F22-e2a530e251	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Marketing
+F22-1e2ea6d9b7	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Pricing
+F22-a5586f07fb	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Business management
+F22-724e356251	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Platform rules
+F22-b66ecab578	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Compensation
+F22-32e67b26b3	Creator Studio	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide appropriate educational resources covering — Effective use of Creator Studio
+F22-4e78a83b2e	Creator Studio	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve existing educational functionality and resources
+F23-0bbbb68ef4	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve independent trainer storefronts and affiliate links
+F23-22ab938cc1	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Product images
+F23-7226ced2b0	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Product descriptions
+F23-0ac6a78d90	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — External purchase links
+F23-e7654b95ad	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Support appropriate — Affiliate disclosures
+F23-4d6abf8625	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Recommended workout equipment
+F23-b6a1f863f4	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Outbound click analytics
+F23-3198a44abd	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate — Product moderation and safety safeguards
+F23-f19364bb01	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Independent trainer storefront revenue remains 100% trainer
+F23-1ad39e40a3	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Trainer affiliate income remains 100% trainer
+F23-b7e0d34847	Trainer Storefronts And Affiliate Links	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Tryumph must not automatically collect a commission from independent external purchases
+F23-625672b287	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GRAY	GRAY	GRAY	Centralized Tryumph merchandise remains deferred
+F23-e2fbe08b47	Trainer Storefronts And Affiliate Links	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Preserve previously established merchandise compensation rules for future implementation without exposing unfinished functionality
+F24-66bda4142a	Spotlight Promotions	External dependency	No	YELLOW	YELLOW	YELLOW	Preserve Spotlight as part of the approved launch scope
+F24-e784cad361	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Support appropriate promotion of eligible trainer content, profiles, programs or live classes
+F24-f155f61856	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Promoted placements must be clearly identified
+F24-0bb1f546ae	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Campaign management
+F24-d39013e59d	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Eligibility controls
+F24-204ce2da8c	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Promotion reporting
+F24-3bf2251245	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Impression and click tracking
+F24-e9debfe8f1	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Conversion reporting where measurable
+F24-72eeae8dcd	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Placement frequency safeguards
+F24-e42e90863f	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Include appropriate — Privacy-conscious audience categories
+F24-88588ca33c	Spotlight Promotions	External dependency	No	YELLOW	YELLOW	YELLOW	Spotlight revenue remains 100% Tryumph
+F24-dfef7157f5	Spotlight Promotions	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not target sensitive personal or health information
+F24-4c9fe59ea6	Spotlight Promotions	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not enable paid Spotlight transactions until applicable terms, pricing, financial safeguards and required approvals are satisfied
+F24-38fe34a6bb	Spotlight Promotions	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not invent or independently approve consequential advertising pricing models
+F25-693ab63ade	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Treat analytics as a dedicated product and engineering workstream
+F25-18a9bf16ad	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Audit existing event collection, demand intelligence, creator metrics and founder analytics before adding new infrastructure
+F25-3db6dba6dc	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Analytics should help trainers understand what members want, identify content gaps and build successful businesses
+F25-07f8f72d6d	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Search categories and terms
+F25-8ddfff745b	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Searches producing no results
+F25-c5dfd30cc4	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Selected filters
+F25-7fd2854581	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Preferred workout durations
+F25-4daef5d4b7	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Equipment preferences
+F25-c4b218d329	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Workout type preferences
+F25-afdb11a8d5	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Search-to-workout conversion
+F25-5f0d2bb80e	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Content supply gaps
+F25-da26af203b	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Repeated unmet searches
+F25-990f243c1c	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Popular fitness interests and goals where appropriately aggregated
+F25-5971153b44	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Collect useful first-party analytics, including — Live attendance patterns
+F25-e7cf8f1347	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide trainers with aggregated platform-wide demand insights and eligible My Audience insights
+F25-5ad8c1b6d8	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Identify opportunities where demand exceeds available content
+F25-745558097d	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Content impressions
+F25-5eb77015bd	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Workout views
+F25-69ee8b128a	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Unique viewers
+F25-388c6f02b7	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Watch time
+F25-c98bda0eb8	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Audience retention
+F25-a89de00eff	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Workout completion
+F25-8c28a9426d	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Trainer follows
+F25-e7ae43a3ac	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Profile visits
+F25-b79bf9df39	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Discovery conversion
+F25-d741480d77	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Live reservations
+F25-bb89b1baba	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Live attendance
+F25-cec1f7fb94	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Cancellations
+F25-dcc25aaaab	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Include relevant metrics for — Repeat attendees
+F25-459ee9e95f	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Private training bookings
+F25-4794008044	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Repeat clients
+F25-f083c20821	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Program sales
+F25-3aeb39ba0b	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Program enrollment
+F25-79d99c4b56	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Program completion
+F25-4d76b5b669	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Membership growth
+F25-00498e3293	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Renewals
+F25-88b2072e3e	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Churn
+F25-2785ae7652	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Trybe membership growth
+F25-416aed11ac	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Community engagement
+F25-0c2a213542	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Include relevant metrics for — Poll participation
+F25-4fdc1db8ce	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Refunds
+F25-cfa8b077a8	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Transfers
+F25-4ab173c46a	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Include relevant metrics for — Spotlight performance
+F25-a934126da9	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	GREEN	YELLOW	Include relevant metrics for — External storefront clicks
+F25-88314897c9	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Support appropriate time-period comparisons and understandable reports
+F25-b31e929725	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Standard trainer analytics must be free for verified trainers
+F25-7f60846e27	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Privacy thresholds
+F25-61f98069c9	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Sensitive-term filtering
+F25-0c4898348c	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Appropriate categorization
+F25-db3578833f	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Deduplication
+F25-a6155b1b58	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Aggregated reporting
+F25-82f8f6f0c3	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Access restrictions
+F25-84cf78e97d	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Never expose individual search histories to trainers
+F25-f9e85bcad4	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Exclude private health information, progress photos, personal notes and private messages from general analytics
+F25-9f5c6f25d0	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Suppress small audience groups where reporting could identify individuals
+F25-596e3f4bde	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Do not sell personal member data
+F25-a63f140769	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Do not use sensitive fitness or health information for advertising targeting
+F25-8134579bbb	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Ensure analytics collection is appropriately disclosed
+F25-22b6312b02	Analytics And Demand Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Never display fabricated analytics. Use honest empty states when real data is unavailable
+F26-64af34c9a6	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete Founder HQ
+F26-952759c189	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Registered members
+F26-7af8a5fafd	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Member acquisition sources
+F26-9e39f26277	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Member activation
+F26-915c1b12a7	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Daily active members
+F26-e48c363593	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Weekly active members
+F26-35e6d62893	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Monthly active members
+F26-2166996a20	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Cohort retention
+F26-6c23ab40b7	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Trainer recruitment
+F26-34c7460795	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Trainer activation
+F26-3587eab8aa	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Active verified trainers
+F26-44a1f2de54	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Trainer retention
+F26-73faa50458	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Marketplace supply and demand
+F26-e012891f93	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Search and content gaps
+F26-04ede78b87	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Conversion funnels
+F26-98f2bb32bc	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Customer acquisition costs where measurable
+F26-28cde36a7e	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Customer lifetime value where sufficient data exists
+F26-ae80ee37c4	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Gross marketplace transaction volume
+F26-992407ce34	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Actual platform revenue
+F26-9e0e2596dd	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Trainer obligations
+F26-ce4a308620	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Transaction fees
+F26-11d2b274c7	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Disputes
+F26-3e4a8b4c13	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Hosting costs
+F26-da7cfe494e	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Operating expenses
+F26-3b1e7de6a1	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Revenue by product category
+F26-2de88c1d1c	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Profitability by revenue stream
+F26-ec71c55d70	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Profit and cash flow as separate measures
+F26-1badd7c210	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Provider usage
+F26-496f25fac3	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Startup-credit tracking where supported
+F26-2b66ffd9f2	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Operational alerts
+F26-d0ea5e7a70	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Pending approvals
+F26-1318d37320	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Unresolved reports
+F26-6e7e1c48c6	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Support requests
+F26-4611b69883	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Provide actionable business intelligence covering — Launch readiness
+F26-65bbef5e27	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide actionable business intelligence covering — Outstanding technical issues
+F26-013f502c23	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Distinguish actual financial data from estimates and forecasts
+F26-3ed2a0c297	Founder Hq And Business Intelligence	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Do not misrepresent gross marketplace transaction volume as Tryumph revenue
+F26-8bb5b2a88f	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not fabricate financial or operating metrics
+F26-1612081490	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Use manual entry or clearly identified unavailable states where provider integrations cannot supply information
+F26-36cc9aadac	Founder Hq And Business Intelligence	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve founder-only access and administrative authorization
+F27-408beaa1ff	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Eligible workout advertising: 50% trainer, 50% Tryumph
+F27-d3e2ca5740	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Paid live drop-ins: 50% trainer, 50% Tryumph
+F27-48e1270415	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Private training: 90% trainer, 10% Tryumph
+F27-28e21c9760	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Paid programs: 90% trainer, 10% Tryumph
+F27-2969cb79eb	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Memberships without live access: 90% trainer, 10% Tryumph
+F27-73b4d934aa	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Memberships with live access: 80% trainer, 20% Tryumph
+F27-1c6b31e4cc	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Community advertising: 100% Tryumph
+F27-f585d5073d	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Independent trainer storefronts: 100% trainer
+F27-29b3fbb88b	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve the following compensation model — Trainer affiliate earnings: 100% trainer
+F27-ee6a0a64a4	Financial Rules And Compensation	External dependency	No	YELLOW	YELLOW	YELLOW	Preserve the following compensation model — Spotlight revenue: 100% Tryumph
+F27-9e1e5a9fc4	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Applicable revenue splits occur after transaction fees and before hosting expenses
+F27-98861c3ce2	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve existing agreements, contractual pricing and transaction-specific compensation rules
+F27-11ae5b1877	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Financial ledgers
+F27-bfdc11a255	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Attendance-based charges
+F27-eb9a705f9d	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Payment receipts
+F27-a33dafc2bc	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Transfer reversals
+F27-5594b58d21	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Payout reconciliation
+F27-eb2a7c38c5	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Duplicate-event protection
+F27-97103974f9	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Missed-webhook recovery
+F27-695a06fb14	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Clearly distinguish — Pending trainer earnings
+F27-89981af57f	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Clearly distinguish — Available trainer earnings
+F27-db17d2578f	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Clearly distinguish — Funds transferred to Stripe
+F27-57d58d9756	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Clearly distinguish — Confirmed bank payouts
+F27-81ed8f4e35	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not represent a Stripe transfer as a confirmed bank payout
+F27-8a7d2b797a	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve existing transaction safeguards and reconciliation logic
+F27-130a6347f5	Financial Rules And Compensation	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not independently change compensation, refund policies, token pricing, token expiration, financial obligations or payout policies
+F27-2991f94895	Financial Rules And Compensation	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Prepare recommendations for unresolved consequential financial policies for founder approval
+F28-dfe1657e36	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Proceed under the planning assumption that Stripe Accounts v2 compatibility will be required rather than waiting for Stripe Support
+F28-730d333009	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Official provider requirements
+F28-c93c406c6f	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	GREEN	YELLOW	Existing Accounts v1 implementation
+F28-6741fabb03	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Accounts v2 migration requirements
+F28-7da83c89e0	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Existing connected account compatibility
+F28-5319b958dd	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Account verification
+F28-857b6e7c9c	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Capability requirements
+F28-d8522040c2	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Webhook implications
+F28-b17fbb02d6	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Account lifecycle handling
+F28-d73267ab0d	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Existing financial ledger compatibility
+F28-37e9cf5c27	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Migration and rollback risks
+F28-a1293da700	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Determine the safest implementation approach
+F28-1f546d953c	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Prepare an implementation plan and proceed with safe isolated engineering and testing
+F28-93af13743b	Stripe Connect Accounts V2	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Do not assume an unverified migration is safe or necessary
+F28-47c7d3cd84	Stripe Connect Accounts V2	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not modify production Stripe accounts, live settings or financial gates without explicit approval
+F28-2cfad89096	Stripe Connect Accounts V2	External dependency	No	YELLOW	YELLOW	YELLOW	Preserve existing verified sandbox behavior and avoid regressing working payment functionality
+F29-4d7594e57f	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Supabase
+F29-9962782900	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Supabase RLS
+F29-64d5680214	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Cloudflare Workers
+F29-241d18cc2b	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing TanStack Start and Vite architecture
+F29-7d9ea45b64	Provider Integrations And Infrastructure	Required for gated functionality	No	YELLOW	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Stripe and Stripe Connect
+F29-25bf6a1d98	Provider Integrations And Infrastructure	Required for gated functionality	No	YELLOW	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — LiveKit
+F29-0478efc443	Provider Integrations And Infrastructure	External dependency	Yes	YELLOW	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Bunny.net
+F29-f97a4bc177	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing private file storage
+F29-ba3fb62b3b	Provider Integrations And Infrastructure	Required for gated functionality	No	YELLOW	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing recording infrastructure
+F29-41785de956	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing email provider and SMTP configuration
+F29-c87fb2122e	Provider Integrations And Infrastructure	Required for gated functionality	No	YELLOW	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing advertising integrations
+F29-3dc5fe7843	Provider Integrations And Infrastructure	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing scheduled recovery jobs
+F29-1d315a6639	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and complete existing integrations and infrastructure, including — Existing staging and QA infrastructure
+F29-9095c7b8c7	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Audit the current state of all outstanding provider integration work
+F29-3859d30093	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve startup credits and cost safeguards
+F29-1428a9b9db	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Monitor provider usage and approaching limits where possible
+F29-3105843fbd	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not incur new expenses or enable automatic paid upgrades
+F29-314df9cbb1	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and verify — Signed webhook delivery
+F29-76ae06ef80	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and verify — Duplicate-event handling
+F29-48eb06939e	Provider Integrations And Infrastructure	External dependency	Yes	GREEN	YELLOW	YELLOW	Preserve and verify — Protected video playback
+F29-5aecbd0ff5	Provider Integrations And Infrastructure	External dependency	Yes	YELLOW	YELLOW	YELLOW	Preserve and verify — Unauthorized raw CDN access denial
+F29-1997f09f85	Provider Integrations And Infrastructure	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and verify — Secure PDF delivery
+F29-76d753cb7c	Provider Integrations And Infrastructure	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and verify — LiveKit two-participant attendance
+F29-302acc0510	Provider Integrations And Infrastructure	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and verify — Recording import and recovery
+F29-3107433b67	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Preserve and verify — Email confirmation and password recovery
+F29-0f796a35c2	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve and verify — Contact and support email delivery
+F29-8157bcbad6	Provider Integrations And Infrastructure	Required for gated functionality	No	GREEN	YELLOW	YELLOW	Preserve and verify — Payment and entitlement reconciliation
+F29-610f777e23	Provider Integrations And Infrastructure	External dependency	Yes	YELLOW	YELLOW	YELLOW	Preserve and verify — Backup and restore
+F29-e9c8d40d84	Provider Integrations And Infrastructure	External dependency	Yes	GREEN	YELLOW	YELLOW	Preserve and verify — Deployment rollback
+F29-fd88072a46	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	GREEN	YELLOW	Use existing isolated provider resources and synthetic accounts where authorized
+F29-ed19f5a135	Provider Integrations And Infrastructure	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not expose secrets or private provider credentials
+F30-fd0d348010	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Server-side authorization
+F30-a79bab4d33	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Private media and file access
+F30-13f3284cd3	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Sensitive information sharing and revocation
+F30-f9e0eb8d12	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Admin access restrictions
+F30-07d7c9bd0e	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Secure account and session management
+F30-00b3f9b857	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Appropriate stronger authentication for privileged accounts
+F30-b6f23b61a7	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Moderation and reporting
+F30-00019713b8	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Community safety
+F30-cdeef53c76	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Support workflows
+F30-74fd8cccf3	Security, Privacy, Moderation And Support	External dependency	Yes	YELLOW	YELLOW	YELLOW	Complete and verify — Account deletion
+F30-35247673e7	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Personal data access
+F30-8946acaf16	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Provider webhook verification
+F30-4a86c9528f	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Complete and verify — Operational monitoring
+F30-0c95c7ece1	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Billing
+F30-ed5d4f2eaf	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Technical problems
+F30-8d755e5bcb	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Trainer concerns
+F30-856e8bd358	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Safety
+F30-0c0ffe8e9d	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Account access
+F30-c7a0844287	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Support appropriate customer support categories for — Content concerns
+F30-22e58e92bd	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Provide appropriate administrative prioritization of urgent safety and payment issues
+F30-a2c99cd71c	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve content approval requirements
+F30-f8f2b009d3	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Trainer workout content, paid programs and protected program assets must receive appropriate review before publication
+F30-68acc1c0d2	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Community text and photos must have appropriate moderation and reporting safeguards
+F30-8bba40d800	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not weaken existing safeguards to make tests pass
+F30-dbc29f9280	Security, Privacy, Moderation And Support	External dependency	Yes	GREEN	YELLOW	YELLOW	Prepare necessary privacy, legal, health, advertising and consumer protection policies for founder review
+F30-b455dcaa47	Security, Privacy, Moderation And Support	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Do not independently approve legal obligations or claim legal compliance without appropriate verification
+F31-73ffca0b0f	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Preserve Tryumph's branding and encouraging product philosophy
+F31-2f47f3cf93	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Mobile-first responsive design
+F31-11d9152af8	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Consistent navigation
+F31-120ff598d2	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	YELLOW	YELLOW	YELLOW	Accessible interface controls
+F31-ad568f9ab0	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Appropriate keyboard navigation
+F31-c667f6cd53	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Readable text and contrast
+F31-ed1ac1189c	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Useful loading states
+F31-9dc77725f2	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Clear error messages
+F31-b31402d450	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Appropriate accessible workout information
+F31-f22e56dcbe	Accessibility, Design And Platform Experience	Post-launch enhancement	No	GREEN	YELLOW	YELLOW	Installable progressive web app functionality
+F31-eacaaa59c6	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Consistent desktop and mobile behavior
+F31-393ca2bcb8	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Oversized filter panels
+F31-0917ea9e4d	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Excessive visible controls
+F31-357fce4769	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Horizontal overflow
+F31-e9b7e7c184	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Inconsistent navigation
+F31-1ce129fa8e	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Unnecessary animations
+F31-631834501b	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Cluttered interfaces
+F31-15ee78b788	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Placeholder buttons
+F31-fe1f9ad1cd	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	YELLOW	YELLOW	YELLOW	Unfinished user-facing screens
+F31-8cac374ad6	Accessibility, Design And Platform Experience	Mandatory for free-first	Yes	GREEN	YELLOW	YELLOW	Use reasonable, reversible design decisions independently within the established Tryumph design direction

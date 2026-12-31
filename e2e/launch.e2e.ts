@@ -1562,10 +1562,24 @@ test("wallet recovers a failed owner profile read without presenting a balance o
   await page.goto("/wallet");
   const purchase = page.getByRole("button", { name: "Buy 1 token for $5", exact: true });
   await expect(page.getByRole("alert").filter({ hasText: "Could not load your wallet" })).toBeVisible();
-  await expect(purchase).toBeDisabled();
+  const paused = process.env["STRIPE_NEW_COLLECTION_PAUSED"] === "true";
+  if (paused) await expect(purchase).toHaveCount(0);
+  else await expect(purchase).toBeDisabled();
   await expect(page.getByRole("heading", { name: "History" })).toHaveCount(0);
   ready = true;
   await page.getByRole("button", { name: "Retry wallet" }).press("Enter");
   await expect(page.getByText("tokens · $15 value")).toBeVisible();
-  await expect(purchase).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
+  if (paused) await expect(purchase).toHaveCount(0);
+  else await expect(purchase).toBeEnabled();
+});
+
+test("collection hold hides wallet purchases from guests", async ({ page }) => {
+  test.skip(process.env["STRIPE_NEW_COLLECTION_PAUSED"] !== "true", "Requires the isolated collection-hold deployment profile");
+  await page.goto("/wallet");
+  await expect(page.getByRole("heading", { name: "Wallet", exact: true })).toBeVisible();
+  await expect(page.getByText("New token purchases are currently unavailable.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /sign in to buy/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /buy.*token/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "History", exact: true })).toHaveCount(0);
 });

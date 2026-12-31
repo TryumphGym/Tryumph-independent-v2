@@ -21,6 +21,11 @@ export default defineConfig(({ mode }) => {
         viteEnvironment: { name: "ssr" },
         ...(process.env["TRYUMPH_LOCAL_QA"] === "1" && {
           configPath: "wrangler.qa.jsonc",
+          ...(process.env["STRIPE_NEW_COLLECTION_PAUSED"] === "true" && {
+            config: (config) => ({
+              vars: { ...config.vars, STRIPE_NEW_COLLECTION_PAUSED: "true" },
+            }),
+          }),
         }),
       }),
       tanstackStart(),

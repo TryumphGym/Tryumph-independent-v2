@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TOKEN_PRICE } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { getCollectionStatus } from "@/lib/collection-status.functions";
 import { createTokenCheckout } from "@/lib/stripe.functions";
 import { PageHeader } from "@/components/Avatar";
 import { useUserId } from "@/lib/community";
@@ -20,15 +21,17 @@ export const Route = createFileRoute("/wallet")({
       { property: "og:description", content: "Pay as you go with tokens." },
     ],
   }),
+  loader: () => getCollectionStatus(),
   component: Wallet,
 });
 
 function Wallet() {
   const owner = useUserId();
-  return <WalletForAccount key={owner ?? "public"} owner={owner} />;
+  const { paused } = Route.useLoaderData();
+  return <WalletForAccount key={owner ?? "public"} owner={owner} paused={paused} />;
 }
 
-function WalletForAccount({ owner }: { owner: string | null }) {
+function WalletForAccount({ owner, paused }: { owner: string | null; paused: boolean }) {
   const { s, profileStatus, retryProfile } = useStore();
   const accountReady = owner !== null && s.signedIn && s.accountId === owner && profileStatus === "ready";
   const [busy, setBusy] = useState(false);
@@ -53,7 +56,7 @@ function WalletForAccount({ owner }: { owner: string | null }) {
   }, [accountReady]);
 
   const buy = async (n: number) => {
-    if (!accountReady || locked.current) return;
+    if (paused || !accountReady || locked.current) return;
     locked.current = true;
     setBusy(true);
     setCheckoutError(undefined);
@@ -83,9 +86,10 @@ function WalletForAccount({ owner }: { owner: string | null }) {
   return (
     <div>
       <PageHeader
-        eyebrow="Pay as you go"
+        eyebrow={paused ? "Account" : "Pay as you go"}
         title="Wallet"
-        sub="Tokens are only for live class drop-ins (1 token = 1 class). 1-on-1s are paid by card. Tokens never expire."
+        sub={paused ? "New token purchases are currently unavailable."
+          : "Tokens are only for live class drop-ins (1 token = 1 class). 1-on-1s are paid by card. Tokens never expire."}
       />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="card bg-brand p-6 text-primary-foreground">
@@ -102,7 +106,7 @@ function WalletForAccount({ owner }: { owner: string | null }) {
             <p className="mt-4">Sign in to see your balance.</p>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        {!paused && <div className="grid gap-4 sm:grid-cols-3">
           {[1, 5, 10].map((n) => (
             <div key={n} className="card p-6 text-center">
               <p className="font-display text-3xl font-bold">{n}</p>
@@ -126,14 +130,14 @@ function WalletForAccount({ owner }: { owner: string | null }) {
           <p className="text-xs text-muted-foreground sm:col-span-3">
             Stripe processes checkout. Tokens are added after the server verifies payment.
           </p>
-        </div>
+        </div>}
       </div>
-      {busy && <p className="mt-4" role="status">Opening secure checkout…</p>}
-      {checkoutError === "session" && <div className="mt-4">
+      {!paused && busy && <p className="mt-4" role="status">Opening secure checkout…</p>}
+      {!paused && checkoutError === "session" && <div className="mt-4">
         <p role="alert">Your session expired. Sign in again to open checkout.</p>
         <Link className="underline" to="/account">Sign in</Link>
       </div>}
-      {checkoutError === "checkout" && <p className="mt-4" role="alert">Could not open checkout. Choose a token amount to try again.</p>}
+      {!paused && checkoutError === "checkout" && <p className="mt-4" role="alert">Could not open checkout. Choose a token amount to try again.</p>}
       {accountReady && <><h2 className="mb-3 mt-10 text-xl font-bold">History</h2>
       <div className="card divide-y">
         {s.ledger.length === 0 && (

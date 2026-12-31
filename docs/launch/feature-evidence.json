@@ -305,9 +305,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Positive threaded send and denial through deployed UI."
+    "remaining": "Hosted two-participant role probe verified an accepted friend could send and the recipient could read. An unaccepted contact and a guest could not send. The simulated message was rolled back."
   },
   "Trainer inquiries without requiring friendship": {
     "origin": "Existing",
@@ -325,9 +325,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Positive threaded send and denial through deployed UI."
+    "remaining": "Hosted owner and recipient read paths plus guest and outsider denial verified in the supplemental messaging probe. Sender impersonation was also denied."
   },
   "Conversation muting": {
     "origin": "Existing",
@@ -345,9 +345,9 @@
     "frontend": "Complete",
     "backend": "Complete",
     "local": "Locally verified",
-    "hosted": "Hosted backend verified",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted UI block/mute toggle, unread and same-browser draft behavior."
+    "remaining": "Hosted participant block immediately denied a further message in the supplemental QA probe. Separate alternative-interaction-path and muting requirements remain unchanged."
   },
   "Blocking and muting": {
     "origin": "Existing",
@@ -795,9 +795,9 @@
     "frontend": "Owner roster supports removing a participant and separately allowing a fresh join; does not silently restore membership",
     "backend": "0091 owner-only standalone group removal revokes membership, stale invitations and moderator grants; public, approval and invitation admissions require a valid new join",
     "local": "trybe-member-removal (3), TrybeMemberRoster and private-trybe-admissions passed in run 47884595617; prior hosted removal/readmission evidence retained",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted integrated removal matrix; no subscriber entitlement cancellation or classroom host removal implied."
+    "remaining": "Previously approved hosted 0091 browser owner invited, removed and readmitted a synthetic member. Old invitation and after-removal group access were denied. A fresh invitation restored visibility. The hosted transaction and browser cleanup are documented in QA_INTEGRATED_CANDIDATE.md."
   },
   "Webhook implications": {
     "origin": "Newly requested",
@@ -1416,9 +1416,9 @@
     "frontend": "Admin credential queue and issuer verification links",
     "backend": "Admin-only recorded credential review, separate from public metadata",
     "local": "Admin audit history and forbidden evidence replacement tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+    "remaining": "Hosted rollback-only trainer credential submission and independent admin approval changed actual eligibility. Audit records identified the independent reviewer and verified decision. Revoking AED removed eligibility."
   },
   "CPR/AED verification": {
     "origin": "Existing",
@@ -1426,9 +1426,9 @@
     "frontend": "Studio surfaces current CPR/AED requirement and review status",
     "backend": "Eligibility checks current CPR and AED coverage",
     "local": "Missing and expired CPR/AED denial tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+    "remaining": "Hosted independent approval of CPR alone remained ineligible. Approval of both current CPR and AED enabled eligibility, and rejection of AED removed it."
   },
   "Manual administrative approval": {
     "origin": "Existing",
@@ -1436,9 +1436,9 @@
     "frontend": "Admin queue with explicit review decision and notes",
     "backend": "Server-authoritative verification and audit trail",
     "local": "Non-admin and trainer self-approval denial tests",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Synthetic credential lifecycle and denied-role browser acceptance"
+    "remaining": "Hosted trainer could not approve their own certificate or workout. Synthetic admin reviewed and audited independent credentials and approved and rejected a public workout; resulting eligibility and visibility changed as expected."
   },
   "Credential expiration tracking": {
     "origin": "Existing",
@@ -1936,9 +1936,9 @@
     "frontend": "Studio Recording Manager and admin approval queue",
     "backend": "Recording start, import claim, retry and pending approval have separate server transitions",
     "local": "Recordings regression covers completed import, concurrent claims, and retry after review",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted provider recording, import and recovery approval."
+    "remaining": "Hosted rollback-only workout approval and catalog withdrawal verified. Recording review and provider-backed publication and playback retain separate acceptance."
   },
   "Recording recovery": {
     "origin": "Existing",
@@ -5386,9 +5386,9 @@
     "frontend": "Trainer Welcome, public credential badges and Studio payout setup",
     "backend": "Verified credential gating is separate from Stripe Express capability and payout status",
     "local": "Trainer eligibility and Stripe reconciliation tests",
-    "hosted": "Hosted verified in part",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted sandbox Express onboarding and readiness previously verified; Accounts v2 parity remains open."
+    "remaining": "Hosted verified synthetic Studio and public trainer profile displayed the verified label. Expired trainer Studio showed the credentials restriction instead of access to creation. Financial payout onboarding is separately tracked."
   },
   "Trainer payout onboarding": {
     "origin": "Existing",
