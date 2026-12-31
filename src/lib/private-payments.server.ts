@@ -106,7 +106,7 @@ export async function advancePrivateAttendance(
     await enablePrivateParticipants(room, b.member_id, b.trainer_id, service);
     return;
   }
-  if (newCollectionPaused()) return;
+  if (newCollectionPaused("privateTraining")) return;
   const presence = await supabaseAdmin.rpc("record_private_both_present", {
     p_booking: b.checkout_id,
   });

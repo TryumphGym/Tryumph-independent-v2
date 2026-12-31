@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
+import { refundDispatchPaused } from "./stripe-client.server";
 
 export async function confirmedRefundCents(
   stripe: Stripe,
@@ -25,6 +26,7 @@ export async function recoverStripeRefund(
     createdAt?: string;
   },
 ): Promise<Stripe.Refund | null> {
+  if (refundDispatchPaused()) return null;
   const { key, intent, target, priorId, createdAt } = input;
   const read = () =>
     db

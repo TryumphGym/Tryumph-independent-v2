@@ -4,7 +4,7 @@ import {
   recoverStripeRefund,
 } from "./stripe-refund-recovery.server";
 import type Stripe from "stripe";
-import { createStripeClient, qaTransferDispatchPaused } from "./stripe-client.server";
+import { createStripeClient, requireTrainerTransferDispatch } from "./stripe-client.server";
 import { executeConnectOperation } from "./native-commerce.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -289,7 +289,7 @@ export async function adjustProgramCharge(
 }
 /** Uses existing Connect accounts, with its own exact-basis-point ledger. No legacy earning types/splits change. */
 export async function reconcileProgramTransfers(stripe?: Stripe) {
-  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
+  requireTrainerTransferDispatch();
   stripe ??= programStripe();
   const orders = await db
     .from("program_orders")

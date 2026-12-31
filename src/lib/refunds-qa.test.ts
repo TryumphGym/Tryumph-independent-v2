@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { qaRefundDispatchPaused, processRefundJobs } from "./refunds.server";
-import { qaTransferDispatchPaused } from "./stripe-client.server";
+import { processRefundJobs } from "./refunds.server";
+import { createStripeClient, qaTransferDispatchPaused, refundDispatchPaused } from "./stripe-client.server";
+import { newCollectionPaused, productionStripeOperationPaused } from "./commerce-hold.server";
+import { recoverStripeRefund } from "./stripe-refund-recovery.server";
 import { reconcilePendingTrainerTransfers } from "./transfer-reconciliation.server";
 import { reconcileProgramTransfers } from "./program-payments.server";
 import { reconcileCreatorTransfers } from "./creator-payments.server";
@@ -51,10 +53,10 @@ it.each([
 });
 
 it("allows the existing live mode policy and recognizes explicit QA test-only dispatch permission", () => {
-  fixture.env["STRIPE_QA_REFUNDS_ENABLED"] = "true";
-  expect(qaRefundDispatchPaused()).toBe(false);
+  fixture.env = { ...transferSandbox, STRIPE_QA_REFUNDS_ENABLED: "true" };
+  expect(refundDispatchPaused()).toBe(false);
   fixture.env = { APP_ORIGIN: "https://example.invalid", STRIPE_EXPECTED_MODE: "live" };
-  expect(qaRefundDispatchPaused()).toBe(false);
+  expect(refundDispatchPaused()).toBe(false);
   expect(fixture.table).not.toHaveBeenCalled();
   expect(fixture.fetch).not.toHaveBeenCalled();
 });
@@ -103,4 +105,55 @@ it("recognizes the isolated manual sandbox opt-in without initiating any transfe
   expect(qaTransferDispatchPaused()).toBe(false);
   expect(fixture.table).not.toHaveBeenCalled();
   expect(fixture.fetch).not.toHaveBeenCalled();
+});
+
+const production = {
+  APP_ORIGIN: "https://tryumphgym.com",
+  SUPABASE_URL: "https://ptdoswinanmsldyefsjs.supabase.co",
+  STRIPE_SECRET_KEY: "sk_live_fixture",
+  STRIPE_EXPECTED_MODE: "live",
+};
+
+it.each([
+  { STRIPE_SECRET_KEY: "sk_test_fixture", STRIPE_EXPECTED_MODE: "test" },
+  { STRIPE_EXPECTED_MODE: undefined },
+  { APP_ORIGIN: "https://tryumph-qa.mackenzie-anne-ryan.workers.dev" },
+  { SUPABASE_URL: "https://nrnivekaxbmkkpvyuwyp.supabase.co" },
+])("rejects mixed or unpinned production Stripe configuration %j", (overrides) => {
+  fixture.env = { ...production, ...overrides };
+  expect(() => createStripeClient()).toThrow("Invalid Stripe production configuration");
+  expect(fixture.fetch).not.toHaveBeenCalled();
+});
+
+it("keeps production workflows isolated when a Stripe live key is added", async () => {
+  fixture.env = { ...production };
+  expect(createStripeClient().live).toBe(true);
+  expect(newCollectionPaused()).toBe(true);
+  expect(productionStripeOperationPaused("connectOnboarding")).toBe(true);
+  expect(await processRefundJobs()).toEqual({ paused: true, completed: 0, failed: 0 });
+  for (const dispatch of [reconcilePendingTrainerTransfers, reconcileProgramTransfers, reconcileCreatorTransfers]) {
+    await expect(dispatch()).rejects.toThrow("Trainer transfers are paused.");
+  }
+  expect(fixture.table).not.toHaveBeenCalled();
+  expect(fixture.fetch).not.toHaveBeenCalled();
+
+  fixture.env["STRIPE_NEW_COLLECTION_PAUSED"] = "false";
+  fixture.env["STRIPE_LIVE_WALLET_ENABLED"] = "true";
+  expect(newCollectionPaused("wallet")).toBe(false);
+  expect(newCollectionPaused("dropIn")).toBe(true);
+  expect(newCollectionPaused("privateTraining")).toBe(true);
+  expect(refundDispatchPaused()).toBe(true);
+  fixture.env["STRIPE_NEW_COLLECTION_PAUSED"] = "true";
+  expect(newCollectionPaused("wallet")).toBe(true);
+});
+
+it.each([production, { ...transferSandbox, APP_ORIGIN: "https://tryumph-qa.other.invalid",
+  STRIPE_QA_REFUNDS_ENABLED: "true" }])("keeps shared refund recovery closed before state or Stripe access", async (env) => {
+  fixture.env = { ...env };
+  const provider = { refunds: { create: vi.fn(), retrieve: vi.fn(), list: vi.fn() } };
+  await expect(recoverStripeRefund(provider as never, {
+    key: "fixture", intent: "pi_fixture", target: 500,
+  })).resolves.toBeNull();
+  expect(fixture.table).not.toHaveBeenCalled();
+  for (const method of Object.values(provider.refunds)) expect(method).not.toHaveBeenCalled();
 });

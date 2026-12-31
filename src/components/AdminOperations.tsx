@@ -92,7 +92,7 @@ function OperationsForOwner({ owner }: { owner: string }) {
       {feedback && <p role={feedback.failed ? "alert" : "status"}>{feedback.text}</p>}
       {data?.stripeConnectParityAvailable && <StripeConnectParity owner={owner} />}
       {data && <>
-        {data.transfersPaused && <p role="status">Trainer transfers are paused in QA.</p>}
+        {data.transfersPaused && <p role="status">Trainer transfers are paused.</p>}
         {data.refundsPaused && <p role="status">Refund dispatch is paused. Queued jobs are retained.</p>}
         <QueueSection title="Refund requests" empty="No refund requests.">
           {data.refunds.map((row) => (

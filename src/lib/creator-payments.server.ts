@@ -6,7 +6,7 @@ import {
 import type Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { QA_DATABASE, QA_ORIGIN } from "./qa-fixture-scope.server";
-import { qaTransferDispatchPaused } from "./stripe-client.server";
+import { requireTrainerTransferDispatch } from "./stripe-client.server";
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { appOrigin } from "./app-origin.server";
@@ -611,7 +611,7 @@ export async function creatorBillingPortal(
   return { url: session.url };
 }
 export async function reconcileCreatorTransfers(stripe?: Stripe) {
-  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
+  requireTrainerTransferDispatch();
   stripe ??= programStripe();
   const rows = await db
     .from("creator_receipts")

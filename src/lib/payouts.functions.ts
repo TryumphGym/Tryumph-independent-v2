@@ -1,4 +1,5 @@
 import { appOrigin } from "./app-origin.server";
+import { productionStripeOperationPaused } from "./commerce-hold.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
@@ -19,6 +20,8 @@ export const startPayoutOnboarding = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     setResponseHeader("Cache-Control", "private, no-store");
     if (data.owner !== context.userId) throw new Error("Your account changed. Open payouts again.");
+    if (productionStripeOperationPaused("connectOnboarding"))
+      throw new Error("Stripe payout onboarding is currently unavailable.");
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
     const { data: prof, error: profileError } = await supabaseAdmin
@@ -186,6 +189,7 @@ export const getPayoutStatus = createServerFn({ method: "POST" })
     return {
       linked: !!acct?.stripe_account_id,
       enabled,
+      onboardingPaused: productionStripeOperationPaused("connectOnboarding"),
       financial,
       pending: sum((r) => r.status === "pending") + programPending,
       paid: sum((r) => r.status === "paid") + programTransferred,

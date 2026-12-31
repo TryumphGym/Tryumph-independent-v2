@@ -32,7 +32,7 @@ it("shows loading, recoverable read errors and real empty results while withhold
   expect(screen.getByText("Refund dispatch is paused. Queued jobs are retained.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Retry queued refunds" })).toBeNull();
   expect(fixture.dispatch).not.toHaveBeenCalled();
-  expect(screen.getByText("Trainer transfers are paused in QA.")).toBeVisible();
+  expect(screen.getByText("Trainer transfers are paused.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Process trainer transfers" })).toBeNull();
   expect(fixture.transfers).not.toHaveBeenCalled();
 });

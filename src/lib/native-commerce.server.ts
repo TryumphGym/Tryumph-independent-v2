@@ -1,5 +1,5 @@
 import { assertNoTransferDiscrepancy, refreshStripeTransferDestination } from "./transfer-reconciliation-guards.server";
-import { qaTransferDispatchPaused } from "./stripe-client.server";
+import { requireTrainerTransferDispatch } from "./stripe-client.server";
 import type Stripe from "stripe";
 /** Shared Connect execution for program and recurring-invoice ledgers. Claims/targets stay transactional in SQL. */
 export async function executeConnectOperation(
@@ -14,7 +14,7 @@ export async function executeConnectOperation(
     metadata?: Record<string, string>;
   },
 ) {
-  if (qaTransferDispatchPaused()) throw new Error("Trainer transfers are paused in QA.");
+  requireTrainerTransferDispatch();
   await assertNoTransferDiscrepancy(op.destination);
   if (op.kind === "reversal") {
     if (!op.transfer_id) throw new Error("Missing original transfer");

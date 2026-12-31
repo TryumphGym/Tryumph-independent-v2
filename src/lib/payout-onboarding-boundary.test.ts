@@ -4,6 +4,7 @@ import { getPayoutStatus, startPayoutOnboarding } from "./payouts.functions";
 
 const mock = vi.hoisted(() => ({
   from: vi.fn(), profile: vi.fn(), lookup: vi.fn(), create: vi.fn(), link: vi.fn(), connect: vi.fn(),
+  env: {} as Record<string, string>,
 }));
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
@@ -15,13 +16,14 @@ vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mock.from } }));
 vi.mock("./app-origin.server", () => ({ appOrigin: () => "https://qa.example.invalid" }));
-vi.mock("./runtime-env.server", () => ({ runtimeEnv: () => "test-fixture" }));
+vi.mock("./runtime-env.server", () => ({ runtimeEnv: (name: string) => mock.env[name] }));
 vi.mock("./stripe-client.server", () => ({ createStripeClient: mock.connect }));
 
 const owner = "synthetic-trainer";
 const request = { data: { owner }, context: { userId: owner, claims: {} } } as never;
 beforeEach(() => {
   vi.resetAllMocks();
+  mock.env = { STRIPE_SECRET_KEY: "sk_test_fixture" };
   mock.profile.mockResolvedValue({ data: { role: "trainer" }, error: null });
   mock.lookup.mockResolvedValue({ data: { stripe_account_id: "acct_existing" }, error: null });
   mock.from.mockImplementation((table: string) => ({
@@ -30,6 +32,14 @@ beforeEach(() => {
   }));
   mock.connect.mockReturnValue({ stripe: { accounts: { create: mock.create }, accountLinks: { create: mock.link } } });
   mock.link.mockResolvedValue({ url: "https://connect.stripe.com/setup/s/fixture" });
+});
+
+it("blocks live onboarding before Stripe or database work until explicitly enabled", async () => {
+  mock.env["APP_ORIGIN"] = "https://tryumphgym.com";
+  mock.env["STRIPE_SECRET_KEY"] = "sk_live_fixture";
+  await expect(startPayoutOnboarding(request)).rejects.toThrow("Stripe payout onboarding is currently unavailable.");
+  expect(mock.from).not.toHaveBeenCalled();
+  expect(mock.connect).not.toHaveBeenCalled();
 });
 
 it("rejects stale accounts before any database or Stripe operation and withholds payout reports from members", async () => {

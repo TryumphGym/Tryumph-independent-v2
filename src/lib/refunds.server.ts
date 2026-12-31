@@ -2,24 +2,12 @@ import {
   confirmedRefundCents,
   recoverStripeRefund,
 } from "./stripe-refund-recovery.server";
-import { createStripeClient, requireStripeMode, stripeRuntimeIsQa } from "./stripe-client.server";
+import { createStripeClient, refundDispatchPaused } from "./stripe-client.server";
 import { runtimeEnv } from "./runtime-env.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-export function qaRefundDispatchPaused() {
-  if (!stripeRuntimeIsQa()) return false;
-  if (runtimeEnv("STRIPE_QA_REFUNDS_ENABLED") !== "true" || runtimeEnv("STRIPE_EXPECTED_MODE") !== "test")
-    return true;
-  try {
-    requireStripeMode(runtimeEnv("STRIPE_SECRET_KEY"), "test", true);
-    return false;
-  } catch {
-    return true;
-  }
-}
-
 /** Persisted jobs + stable Stripe keys survive network/process failures. */
 export async function processRefundJobs() {
-  if (qaRefundDispatchPaused()) return { completed: 0, failed: 0, paused: true };
+  if (refundDispatchPaused()) return { completed: 0, failed: 0, paused: true };
   const key = runtimeEnv("STRIPE_SECRET_KEY");
   if (!key) throw new Error("Stripe is not configured; refund remains queued");
   const { stripe } = createStripeClient();

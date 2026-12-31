@@ -789,6 +789,10 @@ function Payouts({ owner, returned }: { owner: string; returned?: "retry" | "don
           <ShieldCheck className="h-4 w-4" />
           Stripe can receive transfers. Stripe schedules deposits to your bank.
         </p>
+      ) : st.onboardingPaused ? (
+        <p className="mt-2 text-sm text-muted-foreground" role="status">
+          Stripe payout onboarding is currently unavailable.
+        </p>
       ) : (
         <button
           className="btn btn-primary mt-2"
