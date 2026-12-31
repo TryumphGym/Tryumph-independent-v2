@@ -18,10 +18,14 @@ PROJECT = "ptdoswinanmsldyefsjs"
 OBJECT_COUNT = 8
 LEDGER_COUNT = 23
 LATEST_MIGRATION = "tryumph_launch_0078_creator_membership_tier_drafts"
+DUMP_SCHEMAS = ("public", "auth", "storage", "supabase_migrations", "tryumph_internal", "extensions")
 INVENTORY = """
 SELECT json_build_object(
   'ledger_count', (SELECT count(*) FROM supabase_migrations.schema_migrations),
   'latest_migration', (SELECT name FROM supabase_migrations.schema_migrations ORDER BY version DESC LIMIT 1),
+  'extensions', (SELECT json_agg(json_build_object(
+    'name', e.extname, 'version', e.extversion, 'schema', n.nspname
+  ) ORDER BY e.extname) FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace),
   'objects', coalesce((SELECT json_agg(json_build_object(
       'bucket', o.bucket_id, 'name', o.name, 'version', o.version,
       'size', o.metadata->>'size', 'updated_at', o.updated_at
@@ -130,8 +134,7 @@ def export(args):
         dump = root / "production.pgcustom"
         subprocess.run(
             ["pg_dump", "-w", "--format=custom", "--serializable-deferrable",
-             "--schema=public", "--schema=auth", "--schema=storage",
-             "--schema=supabase_migrations", "--file", str(dump)],
+             *(f"--schema={schema}" for schema in DUMP_SCHEMAS), "--file", str(dump)],
             env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
         if inventory(env, args.max_object_bytes) != before:
@@ -141,6 +144,7 @@ def export(args):
         manifest.write_text(json.dumps({
             "project": PROJECT, "ledger_count": before["ledger_count"],
             "latest_migration": before["latest_migration"], "objects": objects,
+            "dump_schemas": DUMP_SCHEMAS, "extensions": before["extensions"],
             "database_sha256": digest(dump),
         }))
         archive = root / "handoff.tar"
