@@ -15,6 +15,8 @@ from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 PROJECT = "ptdoswinanmsldyefsjs"
+RECOVERY_DB_PASSWORD = "TRYUMPH_RECOVERY_DB_PASSWORD"
+RECOVERY_STORAGE_KEY = "TRYUMPH_RECOVERY_STORAGE_KEY"
 OBJECT_COUNT = 8
 LEDGER_COUNT = 23
 LATEST_MIGRATION = "tryumph_launch_0078_creator_membership_tier_drafts"
@@ -93,10 +95,25 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def credentials(source):
+    if source == "environment":
+        # Remove both bindings before any subprocess receives its environment.
+        db_password = os.environ.pop(RECOVERY_DB_PASSWORD, "")
+        storage_key = os.environ.pop(RECOVERY_STORAGE_KEY, "")
+    else:
+        if not sys.stdin.isatty():
+            raise ValueError("Use a private interactive terminal. Credentials are entered at hidden prompts.")
+        db_password = getpass.getpass("Existing production database password: ")
+        storage_key = getpass.getpass("Existing production Storage server credential: ")
+    if not db_password or any(c in db_password for c in "\n\r"):
+        raise ValueError("Production database credential is missing or invalid.")
+    if not storage_key or any(c in storage_key for c in "\n\r"):
+        raise ValueError("Production Storage credential is missing or invalid.")
+    return db_password, storage_key
+
+
 def export(args):
     user = connection_user(args.host)
-    if not sys.stdin.isatty():
-        raise ValueError("Use a private interactive terminal. Credentials are entered at hidden prompts.")
     if args.max_object_bytes < 1 or args.output.is_symlink() or args.output.exists():
         raise ValueError("Choose a positive approved egress cap and a new output path.")
     parent = args.output.parent.absolute()
@@ -110,20 +127,16 @@ def export(args):
     with tempfile.TemporaryDirectory(prefix="export-", dir=parent) as tmp:
         root = Path(tmp)
         passfile = root / "pgpass"
-        db_password = getpass.getpass("Existing production database password: ")
-        if not db_password or "\n" in db_password or "\r" in db_password:
-            raise ValueError("Invalid database password input.")
+        db_password, token = credentials(args.credential_source)
         escaped = db_password.replace("\\", "\\\\").replace(":", "\\:")
         passfile.write_text(f"{args.host}:5432:postgres:{user}:{escaped}\n")
         del db_password, escaped
-        env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith("PG") and k not in (RECOVERY_DB_PASSWORD, RECOVERY_STORAGE_KEY)}
         env.update(PGHOST=args.host, PGPORT="5432", PGUSER=user, PGDATABASE="postgres",
                    PGSSLMODE="verify-full", PGSSLROOTCERT="system", PGPASSFILE=str(passfile),
                    PGCONNECT_TIMEOUT="12", PGOPTIONS="-c default_transaction_read_only=on")
         before = inventory(env, args.max_object_bytes)
-        token = getpass.getpass("Existing production Storage server credential: ").strip()
-        if not token or "\n" in token or "\r" in token:
-            raise ValueError("Invalid Storage credential input.")
         objects = []
         opener = build_opener(NoRedirect)
         for index, record in enumerate(before["objects"], start=1):
@@ -168,6 +181,7 @@ def export(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", required=True)
+    parser.add_argument("--credential-source", choices=("prompt", "environment"), default="prompt")
     parser.add_argument("--recipient-certificate", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--max-object-bytes", required=True, type=int)

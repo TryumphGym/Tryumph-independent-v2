@@ -1,0 +1,95 @@
+# Review before installing in the existing private Tryumph-independent repository.
+# This template is intentionally outside .github/workflows in the public repo.
+name: Encrypted production recovery backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      pooler_host:
+        description: Production Session pooler hostname from Supabase Connect
+        type: string
+        required: true
+      included_capacity_verified:
+        description: This one run fits remaining included Actions and Supabase capacity
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tryumph-production-recovery-export
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: >-
+      github.repository == 'TryumphGym/Tryumph-independent' &&
+      github.event.repository.private == true &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      inputs.included_capacity_verified
+    runs-on: ubuntu-24.04
+    environment: production-recovery
+    timeout-minutes: 12
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Prepare PostgreSQL 17 clients
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -x /usr/lib/postgresql/17/bin/pg_dump ]]; then
+            sudo apt-get update -q
+            sudo apt-get install -qy postgresql-common
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+            sudo apt-get install -qy postgresql-client-17
+          fi
+          printf '%s\n' /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Validate recipient and private export destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          cert=docs/launch/production-recovery-recipient-public.pem
+          fingerprint="$(openssl x509 -in "$cert" -noout -sha256 -fingerprint |
+            cut -d= -f2 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          [[ "$fingerprint" == 309a6829026f1e778da9f50fb784a25b5ce294575a9ebf1845e2d7fee0185b52 ]]
+          openssl x509 -in "$cert" -checkend 0 -noout
+          install -d -m 700 "$RUNNER_TEMP/tryumph-production-recovery"
+
+      - name: Export directly into an encrypted handoff
+        shell: bash
+        env:
+          TRYUMPH_PRODUCTION_POOLER_HOST: ${{ inputs.pooler_host }}
+          TRYUMPH_RECOVERY_DB_PASSWORD: ${{ secrets.TRYUMPH_RECOVERY_DB_PASSWORD }}
+          TRYUMPH_RECOVERY_STORAGE_KEY: ${{ secrets.TRYUMPH_RECOVERY_STORAGE_KEY }}
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/tryumph-production-recovery/tryumph-production.cms"
+          python3 scripts/export-production-recovery.py \
+            --host "$TRYUMPH_PRODUCTION_POOLER_HOST" \
+            --credential-source environment \
+            --recipient-certificate docs/launch/production-recovery-recipient-public.pem \
+            --max-object-bytes 26214400 \
+            --output "$bundle"
+          (( $(stat -c %s "$bundle") <= 67108864 ))
+          sha256sum "$bundle" | cut -d' ' -f1
+
+      - name: Retain ciphertext in the private repository
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tryumph-production-recovery-ciphertext
+          path: ${{ runner.temp }}/tryumph-production-recovery/tryumph-production.cms
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Remove the temporary export directory
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/tryumph-production-recovery"
