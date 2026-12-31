@@ -40,6 +40,7 @@ import { Route as ApiPublicHooksPushRemindersRouteImport } from './routes/api/pu
 import { Route as ApiPublicWebhooksAdsRouteImport } from './routes/api/public/webhooks/ads'
 import { Route as ApiPublicWebhooksLivekitRouteImport } from './routes/api/public/webhooks/livekit'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicWebhooksAdsLiveSponsorRouteImport } from './routes/api/public/webhooks/ads.live-sponsor'
 import { Route as ApiPublicWebhooksStripeConnectRouteImport } from './routes/api/public/webhooks/stripe.connect'
 import { Route as ApiPublicWebhooksStripeConnectV2RouteImport } from './routes/api/public/webhooks/stripe.connect-v2'
 
@@ -200,6 +201,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksAdsLiveSponsorRoute =
+  ApiPublicWebhooksAdsLiveSponsorRouteImport.update({
+    id: '/live-sponsor',
+    path: '/live-sponsor',
+    getParentRoute: () => ApiPublicWebhooksAdsRoute,
+  } as any)
 const ApiPublicWebhooksStripeConnectRoute =
   ApiPublicWebhooksStripeConnectRouteImport.update({
     id: '/connect',
@@ -242,9 +249,10 @@ export interface FileRoutesByFullPath {
   '/trainers/': typeof TrainersIndexRoute
   '/api/public/trainers': typeof ApiPublicTrainersRoute
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
-  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
+  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRouteWithChildren
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/ads/live-sponsor': typeof ApiPublicWebhooksAdsLiveSponsorRoute
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
   '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
@@ -277,9 +285,10 @@ export interface FileRoutesByTo {
   '/trainers': typeof TrainersIndexRoute
   '/api/public/trainers': typeof ApiPublicTrainersRoute
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
-  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
+  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRouteWithChildren
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/ads/live-sponsor': typeof ApiPublicWebhooksAdsLiveSponsorRoute
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
   '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
@@ -313,9 +322,10 @@ export interface FileRoutesById {
   '/trainers/': typeof TrainersIndexRoute
   '/api/public/trainers': typeof ApiPublicTrainersRoute
   '/api/public/hooks/push-reminders': typeof ApiPublicHooksPushRemindersRoute
-  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRoute
+  '/api/public/webhooks/ads': typeof ApiPublicWebhooksAdsRouteWithChildren
   '/api/public/webhooks/livekit': typeof ApiPublicWebhooksLivekitRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRouteWithChildren
+  '/api/public/webhooks/ads/live-sponsor': typeof ApiPublicWebhooksAdsLiveSponsorRoute
   '/api/public/webhooks/stripe/connect': typeof ApiPublicWebhooksStripeConnectRoute
   '/api/public/webhooks/stripe/connect-v2': typeof ApiPublicWebhooksStripeConnectV2Route
 }
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/ads/live-sponsor'
     | '/api/public/webhooks/stripe/connect'
     | '/api/public/webhooks/stripe/connect-v2'
   fileRoutesByTo: FileRoutesByTo
@@ -388,6 +399,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/ads/live-sponsor'
     | '/api/public/webhooks/stripe/connect'
     | '/api/public/webhooks/stripe/connect-v2'
   id:
@@ -423,6 +435,7 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/ads'
     | '/api/public/webhooks/livekit'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/ads/live-sponsor'
     | '/api/public/webhooks/stripe/connect'
     | '/api/public/webhooks/stripe/connect-v2'
   fileRoutesById: FileRoutesById
@@ -456,7 +469,7 @@ export interface RootRouteChildren {
   TrainersIndexRoute: typeof TrainersIndexRoute
   ApiPublicTrainersRoute: typeof ApiPublicTrainersRoute
   ApiPublicHooksPushRemindersRoute: typeof ApiPublicHooksPushRemindersRoute
-  ApiPublicWebhooksAdsRoute: typeof ApiPublicWebhooksAdsRoute
+  ApiPublicWebhooksAdsRoute: typeof ApiPublicWebhooksAdsRouteWithChildren
   ApiPublicWebhooksLivekitRoute: typeof ApiPublicWebhooksLivekitRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRouteWithChildren
 }
@@ -680,6 +693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/ads/live-sponsor': {
+      id: '/api/public/webhooks/ads/live-sponsor'
+      path: '/live-sponsor'
+      fullPath: '/api/public/webhooks/ads/live-sponsor'
+      preLoaderRoute: typeof ApiPublicWebhooksAdsLiveSponsorRouteImport
+      parentRoute: typeof ApiPublicWebhooksAdsRoute
+    }
     '/api/public/webhooks/stripe/connect': {
       id: '/api/public/webhooks/stripe/connect'
       path: '/connect'
@@ -696,6 +716,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface ApiPublicWebhooksAdsRouteChildren {
+  ApiPublicWebhooksAdsLiveSponsorRoute: typeof ApiPublicWebhooksAdsLiveSponsorRoute
+}
+
+const ApiPublicWebhooksAdsRouteChildren: ApiPublicWebhooksAdsRouteChildren = {
+  ApiPublicWebhooksAdsLiveSponsorRoute: ApiPublicWebhooksAdsLiveSponsorRoute,
+}
+
+const ApiPublicWebhooksAdsRouteWithChildren =
+  ApiPublicWebhooksAdsRoute._addFileChildren(ApiPublicWebhooksAdsRouteChildren)
 
 interface ApiPublicWebhooksStripeRouteChildren {
   ApiPublicWebhooksStripeConnectRoute: typeof ApiPublicWebhooksStripeConnectRoute
@@ -743,7 +774,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrainersIndexRoute: TrainersIndexRoute,
   ApiPublicTrainersRoute: ApiPublicTrainersRoute,
   ApiPublicHooksPushRemindersRoute: ApiPublicHooksPushRemindersRoute,
-  ApiPublicWebhooksAdsRoute: ApiPublicWebhooksAdsRoute,
+  ApiPublicWebhooksAdsRoute: ApiPublicWebhooksAdsRouteWithChildren,
   ApiPublicWebhooksLivekitRoute: ApiPublicWebhooksLivekitRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRouteWithChildren,
 }

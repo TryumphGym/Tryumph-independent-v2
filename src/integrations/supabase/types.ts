@@ -4984,6 +4984,18 @@ export type Database = {
         Args: { p_actor: string; p_session: string; p_break: string; p_slot: string; p_event: string }
         Returns: boolean
       }
+      record_live_sponsor_reconciliation: {
+        Args: {
+          p_source: string
+          p_receipt: string
+          p_slot: string
+          p_revision: number
+          p_evidence: string
+          p_gross: number
+          p_fee: number
+        }
+        Returns: string
+      }
       read_live_water_break: {
         Args: { p_actor: string; p_session: string };
         Returns: Json;

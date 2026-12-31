@@ -4106,9 +4106,9 @@
     "frontend": "ReportContent supports user reporting in community suggestions, friend requests and partner discovery",
     "backend": "Existing content report authorization, account-bound submission and admin safety review queue",
     "local": "ReportContent (3 tests) passed in isolated CI run 47847178535",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted user report submission, moderator triage and alternative entry paths."
+    "remaining": "Hosted QA synthetic user report reached the administrator queue. Reporter and reported account could not read the administrator case. The fixture was rolled back."
   },
   "Trybe moderator tools": {
     "origin": "Existing",
@@ -4146,9 +4146,9 @@
     "frontend": "Participant report actions route concerns to Admin Safety Center; admin review state and note, appeals, and safety review navigation; owner sees coaching access history separately",
     "backend": "0051 report review and moderation_actions audit, 0090 owner moderation audit, 0091 removal audit, 0164 authorized whole-Trybe report; admin review and participant evidence constraints retained",
     "local": "launch-completion, trybe-owner-moderation, trybe-member-removal, trybe-group-reports and ReportContent passed in run 47884595617",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified",
     "release": "Pending release",
-    "remaining": "Hosted admin queue, actor-specific audit and escalation acceptance; no automatic emergency notification."
+    "remaining": "Hosted QA independent admin advanced a real synthetic report from open to reviewing to resolved. The reporting member was denied review authority, and both transitions recorded the administrator in the audit trail. The fixture was rolled back."
   },
   "Audit trails": {
     "origin": "Existing",
@@ -7518,7 +7518,7 @@
     "local": "WaterBreakSponsor, ads webhook, ad settlement code and provider packet.",
     "hosted": "Pending hosted acceptance",
     "release": "Pending release",
-    "remaining": "Confirm approved sponsor/provider contract and privacy design, then exercise signed synthetic recognized revenue."
+    "remaining": "Local signed live-sponsor receipt adapter writes the existing eligibility-aware revision ledger. Approve provider source and fee attribution, verify the hosted signed exchange, and complete the other provider placement and privacy acceptance."
   },
   "Preserve startup credits and cost safeguards": {
     "origin": "Existing",
@@ -8144,10 +8144,10 @@
     "origin": "Newly requested",
     "implementation": "Partial",
     "frontend": "Scoped reports show reconciled live sponsorship amounts separately from admission and payout.",
-    "backend": "Private, service-only revisioned receipt ledger with the approved 50/50 net split and no provider ingestion or settlement.",
-    "local": "Partially verified Migration 0231 tests scoped receipt revisions, replay, conflicting evidence, opt-in and the fixed split without admission or earnings changes.",
+    "backend": "A closed-by-default signed receipt endpoint pins the source and uses an independent signing key. The private revision ledger verifies attribution and calculates the approved 50/50 net split without changing live admission or trainer payouts.",
+    "local": "Signed-ingress regressions and isolated PostgreSQL tested source and signature rejection, immutable replay, correction, eligibility, attribution and the fixed split.",
     "hosted": "Not hosted verified",
     "release": "Pending release",
-    "remaining": "Approve contract-specific fee attribution and revenue recognition. Verify signed synthetic receipts, delivery, reconciliation and reversals before provider wiring or settlement."
+    "remaining": "Approve the source, fee attribution and evidence contract. Accept a hosted signed receipt, replay and correction against actual provider-compatible fixtures, and agree on downstream settlement responsibilities."
   }
 }
