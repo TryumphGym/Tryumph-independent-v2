@@ -9,6 +9,7 @@ import { createStripeClient } from "./stripe-client.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TOKEN_PRICE } from "./data";
 import { isTaken, type BusyRow } from "./availability";
+import { qaWalletCheckoutScope } from "./qa-wallet.server";
 
 function stripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
@@ -23,7 +24,10 @@ export const createTokenCheckout = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (data.owner !== context.userId) throw new Error("Your account changed. Try again.");
-    requireNewCollection("wallet");
+    const fixture = qaWalletCheckoutScope(context.userId);
+    if (fixture && (data.tokens !== 1 || TOKEN_PRICE !== 5))
+      throw new Error("The QA wallet fixture can purchase exactly one $5 token.");
+    if (!fixture) requireNewCollection("wallet");
     const active = await context.supabase.rpc("account_can_act", {
       p_id: context.userId,
       p_content: false,
@@ -35,7 +39,7 @@ export const createTokenCheckout = createServerFn({ method: "POST" })
     const session = await s.checkout.sessions.create({
       mode: "payment",
       allowed_payment_method_types: ["card"],
-      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+      expires_at: fixture?.expiresAt ?? Math.floor(Date.now() / 1000) + 30 * 60,
       line_items: [
         {
           quantity: data.tokens,
@@ -56,7 +60,7 @@ export const createTokenCheckout = createServerFn({ method: "POST" })
       },
       success_url: `${origin}/wallet?paid=1`,
       cancel_url: `${origin}/wallet`,
-    });
+    }, fixture ? { idempotencyKey: fixture.idempotencyKey } : undefined);
     return { url: session.url };
   });
 

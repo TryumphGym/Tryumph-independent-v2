@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Coins } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TOKEN_PRICE } from "@/lib/data";
 import { useStore } from "@/lib/store";
-import { getCollectionStatus } from "@/lib/collection-status.functions";
+import { getCollectionStatus, getQaWalletCheckoutStatus } from "@/lib/collection-status.functions";
 import { createTokenCheckout } from "@/lib/stripe.functions";
 import { PageHeader } from "@/components/Avatar";
 import { useUserId } from "@/lib/community";
@@ -27,13 +28,26 @@ export const Route = createFileRoute("/wallet")({
 
 function Wallet() {
   const owner = useUserId();
-  const { paused } = Route.useLoaderData();
-  return <WalletForAccount key={owner ?? "public"} owner={owner} paused={paused} />;
+  const { paused, qaFixtureRuntime } = Route.useLoaderData();
+  return <WalletForAccount key={owner ?? "public"} owner={owner} paused={paused} qaFixtureRuntime={qaFixtureRuntime} />;
 }
 
-function WalletForAccount({ owner, paused }: { owner: string | null; paused: boolean }) {
+function WalletForAccount({ owner, paused: publicHold, qaFixtureRuntime }: {
+  owner: string | null;
+  paused: boolean;
+  qaFixtureRuntime: boolean;
+}) {
   const { s, profileStatus, retryProfile } = useStore();
   const accountReady = owner !== null && s.signedIn && s.accountId === owner && profileStatus === "ready";
+  const fixture = useQuery({
+    queryKey: ["qa-wallet-checkout", owner],
+    queryFn: ({ signal }) => getQaWalletCheckoutStatus({ signal }),
+    enabled: qaFixtureRuntime && publicHold && accountReady,
+    gcTime: 0,
+    retry: false,
+  });
+  const fixtureAvailable = publicHold && accountReady && fixture.data?.available === true;
+  const paused = publicHold && !fixtureAvailable;
   const [busy, setBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState<"session" | "checkout">();
   const locked = useRef(false);
@@ -107,7 +121,7 @@ function WalletForAccount({ owner, paused }: { owner: string | null; paused: boo
           )}
         </div>
         {!paused && <div className="grid gap-4 sm:grid-cols-3">
-          {[1, 5, 10].map((n) => (
+          {(fixtureAvailable ? [1] : [1, 5, 10]).map((n) => (
             <div key={n} className="card p-6 text-center">
               <p className="font-display text-3xl font-bold">{n}</p>
               <p className="text-muted-foreground">token{n > 1 ? "s" : ""}</p>

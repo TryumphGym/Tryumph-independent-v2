@@ -645,9 +645,9 @@
     "frontend": "Existing trainers retry through the same v1 Account Link flow and return to Studio Earnings.",
     "backend": "The stored account stays authoritative. Failed or unreadable mappings never create a replacement. Candidate observations use the preserved account ID and cannot write trainer payout readiness or settlement records.",
     "local": "Offline contract verifies the same ID in both account APIs and existing transfer, reversal and payout requests. New regression proves an Account Link failure followed by retry uses the existing ID twice with no account creation.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Approve sandbox parity for actual Stripe eligibility and existing-account behavior. Mature and newly linked v1 IDs must remain unchanged with the existing v1 settlement path authoritative."
+    "remaining": "A mature sandbox Express ID linked to a QA trainer was retrieved through both v1 and v2 without replacement. Verify new account visibility and real QA transfer, reversal and bank payout retrieval on the same mapping."
   },
   "Signed webhook delivery": {
     "origin": "Existing",
@@ -3066,9 +3066,9 @@
     "frontend": "Studio and admin payment or reconciliation surfaces",
     "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
     "local": "Finance, reconciliation, creator and private payments focused suites.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+    "remaining": "Hosted QA verified exactly one $5 wallet receipt and a matching fully refunded token, with no trainer earnings or outgoing movement. Attendance, coaching, program and membership compensation and money movement still need hosted acceptance."
   },
   "Attendance-based charges": {
     "origin": "Existing",
@@ -3086,9 +3086,9 @@
     "frontend": "Studio and admin payment or reconciliation surfaces",
     "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
     "local": "Finance, reconciliation, creator and private payments focused suites.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+    "remaining": "One $5 wallet payment was fully refunded in Stripe sandbox. The hosted QA receipt recorded the refund and its token became unspendable. Verify refunds for private training, programs and memberships, including partial amounts and refund-job dispatch."
   },
   "Disputes": {
     "origin": "Existing",
@@ -3126,9 +3126,9 @@
     "frontend": "Studio and admin payment or reconciliation surfaces",
     "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
     "local": "Finance, reconciliation, creator and private payments focused suites.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+    "remaining": "Resending the signed $5 sandbox Checkout event returned HTTP 200 without duplicating the wallet receipt or restoring its refunded token. Verify repeated and out-of-order events for private balances, memberships, transfers and payouts."
   },
   "Missed-webhook recovery": {
     "origin": "Existing",
@@ -3146,9 +3146,9 @@
     "frontend": "Studio and admin payment or reconciliation surfaces",
     "backend": "Strict event allowlists, signed inbox, replay, deduplication, failed/late update handling and monetary state separation",
     "local": "Finance, reconciliation, creator and private payments focused suites.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted QA financial scenario awaits bounded sandbox approval."
+    "remaining": "Hosted signed $5 wallet settlement, refund, replay and test-card decline preserved one receipt, zero spendable lots and no trainer movement. Other workflows and missed-webhook recovery still need hosted acceptance."
   },
   "Pending trainer earnings": {
     "origin": "Existing",
@@ -4496,9 +4496,9 @@
     "frontend": "The parity view distinguishes ready, restricted, closed and unobserved candidate states alongside recorded payout readiness.",
     "backend": "An applied recipient configuration and both active transfer and payout capabilities are required before the candidate records ready. Missing properties and closed accounts cannot look ready.",
     "local": "Mock Stripe SDK and database regressions cover missing capabilities, restricted transitions, closure and stale account mappings.",
-    "hosted": "Pending hosted acceptance",
+    "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Separate sandbox approval for signed thin and snapshot delivery, recipient account onboarding, mapped-account parity and payout-readiness cutover. Existing routing stays on v1."
+    "remaining": "Accounts v2 returned an applied Recipient configuration and active transfers and payouts for the existing linked sandbox Express trainer. Verify restricted and closed states, the signed thin-event path and new v2 onboarding."
   },
   "Account lifecycle handling": {
     "origin": "Existing",
