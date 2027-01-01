@@ -63,6 +63,15 @@ export function qaSandboxPaymentRoom(room: string, userId: string) {
   return { providerRoom: QA_PAYMENT_ROOM_PREFIX + room, expiresAt: deadline };
 }
 
+export const QA_PRIVATE_SESSION_PRICE_CENTS = 2000;
+
+export function qaPrivatePaymentRoom(room: string, memberId: string, trainerId: string) {
+  if (runtimeEnv("STRIPE_NEW_COLLECTION_PAUSED") !== "true" ||
+    !room.startsWith(`oneonone-${trainerId}-`) || memberId === trainerId ||
+    !qaSandboxPaymentRoom(room, trainerId)) return null;
+  return qaSandboxPaymentRoom(room, memberId);
+}
+
 export async function qaSandboxRoomService(room: string, userId: string) {
   const scope = qaSandboxPaymentRoom(room, userId);
   if (!scope) throw new Error("QA sandbox room is closed");

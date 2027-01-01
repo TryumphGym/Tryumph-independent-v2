@@ -3068,7 +3068,7 @@
     "local": "Finance, reconciliation, creator and private payments focused suites.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted QA verified exactly one $5 wallet receipt and a matching fully refunded token, with no trainer earnings or outgoing movement. Attendance, coaching, program and membership compensation and money movement still need hosted acceptance."
+    "remaining": "The hosted Tryumph Wallet purchase created one $5 receipt and one spendable token. The prior provider-originated fixture retained one fully refunded receipt and unspendable token. Neither created trainer earnings or outgoing movement. Attendance, coaching, program and membership ledgers still need hosted acceptance."
   },
   "Attendance-based charges": {
     "origin": "Existing",
@@ -3128,7 +3128,7 @@
     "local": "Finance, reconciliation, creator and private payments focused suites.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Resending the signed $5 sandbox Checkout event returned HTTP 200 without duplicating the wallet receipt or restoring its refunded token. Verify repeated and out-of-order events for private balances, memberships, transfers and payouts."
+    "remaining": "Two app Wallet checkout requests returned the same $5 Stripe session and one receipt. Resending the prior signed sandbox Checkout event returned HTTP 200 without duplicating that receipt or restoring its refunded token. Verify repeated and out-of-order events for private balances, memberships, transfers and payouts."
   },
   "Missed-webhook recovery": {
     "origin": "Existing",
@@ -3148,7 +3148,7 @@
     "local": "Finance, reconciliation, creator and private payments focused suites.",
     "hosted": "Hosted verified in part",
     "release": "Pending release",
-    "remaining": "Hosted signed $5 wallet settlement, refund, replay and test-card decline preserved one receipt, zero spendable lots and no trainer movement. Other workflows and missed-webhook recovery still need hosted acceptance."
+    "remaining": "A timed hosted QA Wallet purchase verified guest and unrelated buyer denial, one-session idempotency and one $5 credit without trainer movement. Prior signed Wallet refund, replay and decline verified. Other workflows and missed-webhook recovery still need hosted acceptance."
   },
   "Pending trainer earnings": {
     "origin": "Existing",

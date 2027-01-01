@@ -33,7 +33,7 @@ vi.mock("cloudflare:workers", () => ({
   env: { RECORDING_IMPORTS: { send: f.sendRecording } },
 }));
 
-import { qaSandboxRoomService } from "./qa-livekit.server";
+import { qaPrivatePaymentRoom, qaSandboxRoomService } from "./qa-livekit.server";
 import { QA_LIVEKIT_ROOM } from "./qa-livekit-room";
 import { issueLiveRoomToken } from "./live-token.server";
 import { Route } from "@/routes/api/public/webhooks/livekit";
@@ -283,6 +283,25 @@ it("confines provider methods to the exact namespaced QA room", async () => {
   f.env["LIVEKIT_QA_SANDBOX_PAYMENTS"] = "false";
   expect(() => room.listParticipants(logical)).toThrow("closed");
   expect(f.listParticipants).toHaveBeenCalledTimes(1);
+});
+
+it("lets only the two approved private booking actors use the exact timed payment room under the global hold", () => {
+  const trainer = "aef066d4-3bd6-4c22-905d-64dd13fbe162";
+  const logical = `oneonone-${trainer}-2027-01-01-12:00`;
+  Object.assign(f.env, {
+    STRIPE_NEW_COLLECTION_PAUSED: "true",
+    STRIPE_SECRET_KEY: "sk_test_fixture",
+    LIVEKIT_QA_SANDBOX_PAYMENTS: "true",
+    LIVEKIT_QA_SANDBOX_ROOM: logical,
+    LIVEKIT_QA_SANDBOX_UNTIL: new Date(Date.now() + 3600_000).toISOString(),
+  });
+  expect(qaPrivatePaymentRoom(logical, identity, trainer)).not.toBeNull();
+  expect(qaPrivatePaymentRoom(logical, trainer, trainer)).toBeNull();
+  expect(qaPrivatePaymentRoom(logical, "outsider", trainer)).toBeNull();
+  expect(qaPrivatePaymentRoom(logical, identity, "outsider")).toBeNull();
+  expect(qaPrivatePaymentRoom(logical.replace("12:00", "12:15"), identity, trainer)).toBeNull();
+  f.env["LIVEKIT_QA_SANDBOX_UNTIL"] = new Date(Date.now() - 1000).toISOString();
+  expect(qaPrivatePaymentRoom(logical, identity, trainer)).toBeNull();
 });
 
 it("keeps the approved test token in the QA provider namespace and uses normal entitlement checks", async () => {

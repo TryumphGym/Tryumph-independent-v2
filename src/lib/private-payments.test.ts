@@ -9,20 +9,14 @@ const f = vi.hoisted(() => ({
   create: vi.fn(),
   retrieve: vi.fn(),
   enable: vi.fn(),
+  env: {} as Record<string, string>,
 }));
 vi.mock("stripe", () => ({
   default: class {
     paymentIntents = { create: f.create, retrieve: f.retrieve };
   },
 }));
-vi.mock("./runtime-env.server", () => ({
-  runtimeEnv: (name: string) =>
-    name === "STRIPE_SECRET_KEY"
-      ? "sk_test_fixture"
-      : name === "STRIPE_EXPECTED_MODE"
-        ? "test"
-        : undefined,
-}));
+vi.mock("./runtime-env.server", () => ({ runtimeEnv: (name: string) => f.env[name] }));
 vi.mock("./attendance.server", () => ({ enablePrivateParticipants: f.enable }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
@@ -67,6 +61,7 @@ function service() {
   };
 }
 beforeEach(() => {
+  f.env = { STRIPE_SECRET_KEY: "sk_test_fixture", STRIPE_EXPECTED_MODE: "test" };
   f.rows = [];
   f.rpcs = [];
   f.calls = [];
@@ -75,6 +70,40 @@ beforeEach(() => {
   f.enable.mockReset();
 });
 describe("private provider orchestration (mocked providers, real orchestration)", () => {
+  it("limits a held QA private balance to $15 for the scoped two-party session", async () => {
+    const qaTrainer = "aef066d4-3bd6-4c22-905d-64dd13fbe162";
+    const qaMember = "454d3acf-8878-4590-8f12-87c3dd908ef5";
+    const qaRoom = `oneonone-${qaTrainer}-2027-01-01-12:00`;
+    const qb = { ...b, trainer_id: qaTrainer, member_id: qaMember };
+    Object.assign(f.env, {
+      APP_ORIGIN: "https://tryumph-qa.mackenzie-anne-ryan.workers.dev",
+      SUPABASE_URL: "https://nrnivekaxbmkkpvyuwyp.supabase.co",
+      STRIPE_NEW_COLLECTION_PAUSED: "true",
+      STRIPE_AUTO_RECONCILE_TRANSFERS: "false",
+      STRIPE_RECONCILIATION_ENABLED: "false",
+      CREATOR_MEMBERSHIPS_ENABLED: "false",
+      LIVEKIT_QA_ATTENDANCE_ONLY: "true",
+      LIVEKIT_QA_SANDBOX_PAYMENTS: "true",
+      LIVEKIT_QA_SANDBOX_ROOM: qaRoom,
+      LIVEKIT_QA_SANDBOX_UNTIL: new Date(Date.now() + 600_000).toISOString(),
+    });
+    const s = service() as unknown as RoomServiceClient;
+    f.rows = [qb];
+    f.rpcs = [true];
+    await advancePrivateAttendance(qaRoom, [qaTrainer, qaMember], s);
+    expect(f.create).not.toHaveBeenCalled();
+    expect(f.calls).not.toContain("claim_private_balance");
+
+    f.rows = [{ ...qb, balance_cents: 1500 }, { customer_id: "cus_test", payment_method_id: "pm_test" }, null];
+    f.rpcs = [true, true, [{ booking_id: qb.checkout_id, operation_key: "balance-fixture", intent_id: null, created_at: new Date().toISOString() }]];
+    f.create.mockResolvedValue({ id: "pi_test_balance", status: "requires_action" });
+    await advancePrivateAttendance(qaRoom, [qaTrainer, qaMember], s);
+    expect(f.create).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ amount: 1500, confirm: true, off_session: true }),
+      { idempotencyKey: "balance-fixture" },
+    );
+    expect(f.enable).not.toHaveBeenCalled();
+  });
   it("does not create a charge for one-party attendance", async () => {
     f.rows = [b];
     const s = service();

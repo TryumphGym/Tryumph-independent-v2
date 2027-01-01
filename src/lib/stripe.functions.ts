@@ -10,6 +10,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { TOKEN_PRICE } from "./data";
 import { isTaken, type BusyRow } from "./availability";
 import { qaWalletCheckoutScope } from "./qa-wallet.server";
+import { QA_PRIVATE_SESSION_PRICE_CENTS, qaPrivatePaymentRoom } from "./qa-livekit.server";
 
 function stripe() {
   const key = runtimeEnv("STRIPE_SECRET_KEY");
@@ -77,7 +78,12 @@ export const createBookingCheckout = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    requireNewCollection("privateTraining");
+    const qaRoom = qaPrivatePaymentRoom(
+      `oneonone-${data.trainerId}-${data.date}-${data.time}`, context.userId, data.trainerId,
+    );
+    if (!qaRoom) requireNewCollection("privateTraining");
+    if (qaRoom && qaRoom.expiresAt - Date.now() < 31 * 60_000)
+      throw new Error("The QA booking window is too short for Stripe Checkout.");
     if (context.userId === data.trainerId)
       throw new Error("You cannot book yourself.");
     const { supabaseAdmin } =
@@ -179,6 +185,13 @@ export const createBookingCheckout = createServerFn({ method: "POST" })
     const origin = appOrigin();
     let session: Stripe.Checkout.Session;
     try {
+      const holdExpiresAt = Math.floor(new Date(hold.data.expires_at).getTime() / 1000) - 5 * 60;
+      const expiresAt = qaRoom
+        ? Math.min(holdExpiresAt, Math.floor(qaRoom.expiresAt / 1000))
+        : holdExpiresAt;
+      if (qaRoom && (hold.data.total_cents !== QA_PRIVATE_SESSION_PRICE_CENTS ||
+        expiresAt - Math.floor(Date.now() / 1000) < 31 * 60))
+        throw new Error("The QA private booking requires the approved $20 price and an active checkout window.");
       session = await s.checkout.sessions.create(
         {
           mode: "payment",
@@ -191,9 +204,7 @@ export const createBookingCheckout = createServerFn({ method: "POST" })
             },
           },
           allowed_payment_method_types: ["card"],
-          expires_at:
-            Math.floor(new Date(hold.data.expires_at).getTime() / 1000) -
-            5 * 60,
+          expires_at: expiresAt,
           line_items: [
             {
               quantity: 1,

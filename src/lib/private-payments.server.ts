@@ -5,6 +5,8 @@ import { createStripeClient } from "./stripe-client.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   qaSandboxPaymentRoom,
+  qaPrivatePaymentRoom,
+  QA_PRIVATE_SESSION_PRICE_CENTS,
   usesQaLiveKitIsolation,
 } from "./qa-livekit.server";
 import { runtimeEnv } from "./runtime-env.server";
@@ -106,7 +108,10 @@ export async function advancePrivateAttendance(
     await enablePrivateParticipants(room, b.member_id, b.trainer_id, service);
     return;
   }
-  if (newCollectionPaused("privateTraining")) return;
+  if (newCollectionPaused("privateTraining")) {
+    if (b.balance_cents !== QA_PRIVATE_SESSION_PRICE_CENTS * 0.75 ||
+      !qaPrivatePaymentRoom(room, b.member_id, b.trainer_id)) return;
+  }
   const presence = await supabaseAdmin.rpc("record_private_both_present", {
     p_booking: b.checkout_id,
   });

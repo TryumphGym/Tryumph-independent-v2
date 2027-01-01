@@ -160,7 +160,7 @@ function WalletForAccount({ owner, paused: publicHold, qaFixtureRuntime }: {
         {s.ledger.map((l) => (
           <div key={l.id} className="flex justify-between gap-3 p-4 text-sm">
             <span className="min-w-0 break-words">
-              {l.label}
+              {l.label.replace(/^(Payment refund \$\d+\.\d{2})0+$/, "$1")}
               <span className="ml-2 text-muted-foreground">{l.date}</span>
             </span>
             <span
